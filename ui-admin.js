@@ -48,6 +48,9 @@
         refs.btnAdminExportRoutines = document.getElementById('btnAdminExportRoutines');
         refs.btnAdminImportRoutines = document.getElementById('btnAdminImportRoutines');
         refs.inputAdminImportRoutines = document.getElementById('inputAdminImportRoutines');
+        refs.btnAdminExportPlans = document.getElementById('btnAdminExportPlans');
+        refs.btnAdminImportPlans = document.getElementById('btnAdminImportPlans');
+        refs.inputAdminImportPlans = document.getElementById('inputAdminImportPlans');
         refsResolved = true;
         return refs;
     }
@@ -60,7 +63,10 @@
             btnAdminExportExercisesText,
             btnAdminExportRoutines,
             btnAdminImportRoutines,
-            inputAdminImportRoutines
+            inputAdminImportRoutines,
+            btnAdminExportPlans,
+            btnAdminImportPlans,
+            inputAdminImportPlans
         } = ensureRefs();
 
         btnSettingsAdmin?.addEventListener('click', () => {
@@ -89,6 +95,13 @@
 
         inputAdminImportRoutines?.addEventListener('change', () => {
             void importRoutines({ input: inputAdminImportRoutines, button: btnAdminImportRoutines });
+        });
+        btnAdminExportPlans?.addEventListener('click', () => {
+            void exportPlans(btnAdminExportPlans);
+        });
+        btnAdminImportPlans?.addEventListener('click', () => inputAdminImportPlans?.click());
+        inputAdminImportPlans?.addEventListener('change', () => {
+            void importPlans({ input: inputAdminImportPlans, button: btnAdminImportPlans });
         });
     }
 
@@ -363,8 +376,8 @@
                 title: 'Sauvegarde des routines',
                 message: buildExportMessage({
                     count: payload.routines.length,
-                    singular: 'séance',
-                    plural: 'séances',
+                    singular: 'routine',
+                    plural: 'routines',
                     verbSingular: 'exportée',
                     verbPlural: 'exportées',
                     filename
@@ -395,7 +408,7 @@
             input.value = '';
         }
 
-        if (!db?.getAll || !db?.put) {
+        if (!db?.getAll || !db?.writeImport) {
             void showAlert({
                 title: 'Import routines',
                 message: 'L’import des routines est indisponible.',
@@ -433,21 +446,20 @@
                     : []
             );
 
-            let importedCount = 0;
+            const pending = [];
             for (let index = 0; index < routines.length; index += 1) {
                 const normalized = normalizeImportedRoutine(routines[index], index);
                 if (!normalized) {
                     continue;
                 }
-                if (idSet.has(normalized.id)) {
-                    normalized.id = uid('routine');
-                }
+                while (idSet.has(normalized.id)) normalized.id = uid('routine');
                 normalized.name = ensureUniqueRoutineName(normalized.name, nameSet);
                 nameSet.add(normalized.name);
                 idSet.add(normalized.id);
-                await db.put('routines', normalized);
-                importedCount += 1;
+                pending.push(normalized);
             }
+            if (pending.length) await db.writeImport({ routines: pending });
+            const importedCount = pending.length;
 
             const message = importedCount
                 ? `${importedCount} routine(s) importée(s).`
@@ -502,8 +514,28 @@
                 : typeof routine.details === 'string'
                     ? routine.details
                     : '',
-            moves: normalizedMoves.filter(Boolean)
+            moves: normalizedMoves.filter(Boolean),
+            supersets: normalizeRoutineSupersets(routine.supersets, normalizedMoves.filter(Boolean))
         };
+    }
+
+    function normalizeRoutineSupersets(supersets, moves) {
+        if (!Array.isArray(supersets)) return [];
+        const moveIds = new Set(moves.map((move) => move.id));
+        const usedIds = new Set();
+        return supersets.map((superset, index) => {
+            if (!superset || typeof superset !== 'object') return null;
+            let id = String(superset.id || 'ss_' + (index + 1));
+            while (usedIds.has(id)) id = uid('ss');
+            usedIds.add(id);
+            return {
+                id,
+                color: superset.color || '#0f62fe',
+                moveIds: Array.isArray(superset.moveIds)
+                    ? [...new Set(superset.moveIds.map(String).filter((moveId) => moveIds.has(moveId)))]
+                    : []
+            };
+        }).filter((superset) => superset && superset.moveIds.length);
     }
 
     function normalizeImportedMove(move, index) {
@@ -581,6 +613,7 @@
             instructions: typeof routine.instructions_routine_global === 'string'
                 ? routine.instructions_routine_global
                 : '',
+            supersets: Array.isArray(routine.supersets) ? routine.supersets : [],
             moves: Array.isArray(routine.moves)
                 ? routine.moves.map((move) => ({
                     id: move.id,
@@ -594,6 +627,147 @@
                 }))
                 : []
         };
+    }
+
+    // Plans are portable with the routines they reference, without exporting sessions.
+    function getPlanRoutineIds(plan) {
+        return new Set([
+            ...Object.values(plan.days || {}).filter(Boolean),
+            ...Object.keys(plan.progressionModules?.routines || {})
+        ]);
+    }
+
+    async function exportPlans(button) {
+        if (!db?.getAll) return;
+        if (button) button.disabled = true;
+        try {
+            const [plans, routines] = await Promise.all([db.getAll('plans'), db.getAll('routines')]);
+            const ids = new Set(plans.flatMap((plan) => [...getPlanRoutineIds(plan)]));
+            const payload = {
+                format: 'a0-plans',
+                exportedAt: new Date().toISOString(),
+                plans,
+                routines: routines.filter((routine) => ids.has(routine.id)).map(toExportableRoutine)
+            };
+            const filename = `KroM_workout_plans_${formatDateStamp()}.json`;
+            await showExportInfoModal({
+                title: 'Sauvegarde des plans',
+                message: buildExportMessage({
+                    count: plans.length, singular: 'plan', plural: 'plans',
+                    verbSingular: 'exporté', verbPlural: 'exportés', filename
+                })
+            });
+            downloadJson(filename, payload);
+        } catch (error) {
+            console.warn('Export plans échoué :', error);
+            void showAlert({ title: 'Sauvegarde des plans', message: 'L’export des plans a échoué.', variant: 'error' });
+        } finally {
+            if (button) button.disabled = false;
+        }
+    }
+
+    function stableJson(value) {
+        if (Array.isArray(value)) return '[' + value.map(stableJson).join(',') + ']';
+        if (value && typeof value === 'object') {
+            return '{' + Object.keys(value).sort().map((key) => JSON.stringify(key) + ':' + stableJson(value[key])).join(',') + '}';
+        }
+        return JSON.stringify(value);
+    }
+
+    function preparePlanImport(payload, existingPlans, existingRoutines) {
+        const plans = Array.isArray(payload) ? payload : payload?.plans;
+        if (!Array.isArray(plans) || !plans.length) throw new Error('Aucun plan valide trouvé.');
+        const incomingRoutines = Array.isArray(payload?.routines) ? payload.routines : [];
+        const routineMap = new Map(existingRoutines.map((routine) => [routine.id, routine]));
+        const routineNames = new Set(existingRoutines.map((routine) => routine.name));
+        const remap = new Map();
+        const newRoutines = [];
+        const required = new Set();
+        const planSourceIds = new Set();
+        for (const plan of plans) {
+            if (!plan || typeof plan.id !== 'string' || !plan.id.trim() || planSourceIds.has(plan.id)
+                || typeof plan.name !== 'string' || !plan.name.trim()
+                || !plan.days || typeof plan.days !== 'object' || Array.isArray(plan.days)
+                || !Number.isInteger(plan.length) || plan.length < 1
+                || !Number.isInteger(plan.startDay) || plan.startDay < 1 || plan.startDay > 7
+                || typeof plan.startDate !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(plan.startDate)) {
+                throw new Error('Plan invalide ou dupliqué.');
+            }
+            planSourceIds.add(plan.id);
+            for (const id of getPlanRoutineIds(plan)) required.add(id);
+        }
+        const embedded = new Map();
+        for (const routine of incomingRoutines) {
+            if (!routine || typeof routine.id !== 'string' || !routine.id.trim() || embedded.has(routine.id)) {
+                throw new Error('Routine liée invalide ou dupliquée.');
+            }
+            embedded.set(routine.id, routine);
+        }
+        for (const id of required) {
+            const raw = embedded.get(id);
+            const existing = routineMap.get(id);
+            if (!raw) {
+                if (!existing) throw new Error('Routine manquante : ' + id);
+                remap.set(id, id);
+                continue;
+            }
+            const routine = normalizeImportedRoutine(raw, newRoutines.length);
+            if (existing && stableJson(normalizeImportedRoutine(existing, 0)) === stableJson(routine)) {
+                remap.set(id, id);
+                continue;
+            }
+            while (routineMap.has(routine.id)) routine.id = uid('routine');
+            routine.name = ensureUniqueRoutineName(routine.name, routineNames);
+            routineNames.add(routine.name);
+            routineMap.set(routine.id, routine);
+            remap.set(id, routine.id);
+            newRoutines.push(routine);
+        }
+        const planIds = new Set(existingPlans.map((plan) => plan.id));
+        const planNames = new Set(existingPlans.map((plan) => plan.name));
+        let active = existingPlans.some((plan) => plan.active);
+        const newPlans = plans.map((plan) => {
+            const next = { ...plan, days: Object.fromEntries(Object.entries(plan.days).map(([day, id]) => [day, id ? remap.get(id) : id])) };
+            if (plan.progressionModules?.routines) {
+                next.progressionModules = {
+                    ...plan.progressionModules,
+                    routines: Object.fromEntries(Object.entries(plan.progressionModules.routines).map(([id, modules]) => [remap.get(id), modules]))
+                };
+            }
+            while (planIds.has(next.id)) next.id = uid('plan');
+            next.name = ensureUniqueRoutineName(next.name, planNames);
+            next.active = !active && plan.active === true;
+            if (next.active) active = true;
+            planIds.add(next.id);
+            planNames.add(next.name);
+            return next;
+        });
+        return { plans: newPlans, routines: newRoutines };
+    }
+
+    async function importPlans({ input, button } = {}) {
+        const file = input?.files?.[0];
+        if (!file) return;
+        input.value = '';
+        if (button) button.disabled = true;
+        try {
+            if (!db?.writeImport) throw new Error('Import indisponible.');
+            const payload = JSON.parse(await file.text());
+            if (payload?.format && payload.format !== 'a0-plans') throw new Error('Format de plans invalide.');
+            const [plans, routines] = await Promise.all([db.getAll('plans'), db.getAll('routines')]);
+            const pending = preparePlanImport(payload, plans, routines);
+            await db.writeImport(pending);
+            void showAlert({
+                title: 'Import des plans',
+                message: `${pending.plans.length} plan(s) et ${pending.routines.length} routine(s) ajoutés.`,
+                variant: 'info'
+            });
+        } catch (error) {
+            console.warn('Import plans échoué :', error);
+            void showAlert({ title: 'Import des plans', message: 'Aucun plan importé. ' + error.message, variant: 'error' });
+        } finally {
+            if (button) button.disabled = false;
+        }
     }
 
     function downloadJson(filename, data) {

@@ -1048,7 +1048,7 @@
             input.value = '';
         }
 
-        if (!db?.getAll || !db?.del || !db?.saveSession) {
+        if (!db?.replaceSessions || typeof A.recalculateSessionOrm !== 'function') {
             if (A.components?.confirmDialog?.alert) {
                 await A.components.confirmDialog.alert({
                     title: 'Import',
@@ -1082,7 +1082,7 @@
                 throw new Error(`Format invalide : séance ${invalidIndex + 1} incorrecte.`);
             }
 
-            const confirmMessage = `Charger ${sessions.length} séance${sessions.length > 1 ? 's' : ''} et remplacer toutes les données actuelles ?`;
+            const confirmMessage = `Charger ${sessions.length} séance${sessions.length > 1 ? 's' : ''} et remplacer toutes les séances actuelles ?`;
             const confirmed = A.components?.confirmDialog?.confirm
                 ? await A.components.confirmDialog.confirm({
                     title: 'Import des séances',
@@ -1094,14 +1094,7 @@
                 return;
             }
 
-            await clearAllSessions();
-
-            for (const session of preparedSessions) {
-                await db.saveSession(session);
-            }
-            if (typeof A.recalculateAllOrm === 'function') {
-                await A.recalculateAllOrm();
-            }
+            await db.replaceSessions(preparedSessions, A.recalculateSessionOrm);
 
             const label = sessions.length > 1 ? 'séances' : 'séance';
             const successMessage = `${sessions.length} ${label} chargée${sessions.length > 1 ? 's' : ''}.`;
@@ -1115,22 +1108,22 @@
                 alert(successMessage);
             }
 
-            if (typeof A.renderWeek === 'function') {
-                await A.renderWeek();
-            }
-            if (typeof A.renderSession === 'function') {
-                await A.renderSession();
+            try {
+                await A.renderWeek?.();
+                await A.renderSession?.();
+            } catch (renderError) {
+                console.warn('Séances importées, rafraîchissement échoué :', renderError);
             }
         } catch (error) {
             console.warn('Import séances échoué :', error);
             if (A.components?.confirmDialog?.alert) {
                 await A.components.confirmDialog.alert({
                     title: 'Import',
-                    message: 'Le chargement des séances a échoué.',
+                    message: 'Le chargement des séances a échoué. Les séances existantes sont conservées.',
                     variant: 'error'
                 });
             } else {
-                alert('Le chargement des séances a échoué.');
+                alert('Le chargement des séances a échoué. Les séances existantes sont conservées.');
             }
         } finally {
             if (button) {

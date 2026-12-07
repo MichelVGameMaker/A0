@@ -378,6 +378,56 @@ const db = (() => {
         });
     }
 
+    // Commit a complete import in one transaction. Any failed request aborts all writes.
+    async function writeImport(batches, { replace = false } = {}) {
+        const stores = Object.keys(batches);
+        if (!stores.length) return;
+        if (memoryMode) {
+            const staged = stores.map((name) => {
+                const map = replace ? new Map() : new Map(memoryStore(name));
+                for (const row of batches[name]) {
+                    if (!row?.id || map.has(row.id)) throw new Error('Identifiant invalide ou dupliqué : ' + row?.id);
+                    map.set(row.id, row);
+                }
+                return [name, map];
+            });
+            staged.forEach(([name, map]) => { memoryStores[name] = map; });
+            return;
+        }
+        if (!handle) throw new Error('IndexedDB non initialisé.');
+        return new Promise((resolve, reject) => {
+            const tx = handle.transaction(stores, 'readwrite');
+            let failure;
+            tx.oncomplete = () => resolve();
+            tx.onabort = () => reject(failure || tx.error || new Error('Import annulé.'));
+            tx.onerror = () => { failure = tx.error || failure; };
+            try {
+                for (const name of stores) {
+                    const store = tx.objectStore(name);
+                    if (replace) store.clear();
+                    for (const row of batches[name]) store.add(row);
+                }
+            } catch (error) {
+                failure = error;
+                tx.abort();
+            }
+        });
+    }
+
+    async function replaceSessions(sessions, recalculate) {
+        const ids = new Set();
+        const prepared = sessions.map((session) => {
+            const row = ensureSession(session);
+            if (!row || !/^\d{8}$/.test(row.id) || ids.has(row.id)) {
+                throw new Error('Identifiant de séance invalide ou dupliqué : ' + row?.id);
+            }
+            ids.add(row.id);
+            recalculate(row);
+            return row;
+        });
+        await writeImport({ sessions: prepared }, { replace: true });
+    }
+
     async function rawGet(store, key) {
         if (memoryMode) {
             return memoryGet(store, key);
@@ -1014,6 +1064,8 @@ const db = (() => {
         del,
         getSession,
         saveSession,
+        replaceSessions,
+        writeImport,
         listSessionDates,
         listSessionDatesWithActivity,
         getActivePlan,
