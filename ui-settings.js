@@ -1283,7 +1283,7 @@
             input.value = '';
         }
 
-        if (!db?.getAll || !db?.del || !db?.saveSession) {
+        if (!db?.getAll || !db?.replaceSessions || typeof A.recalculateSessionOrm !== 'function') {
             if (A.components?.confirmDialog?.alert) {
                 await A.components.confirmDialog.alert({
                     title: 'Import FitHero',
@@ -1335,9 +1335,8 @@
                 }
             };
 
-            await clearAllSessions();
-
-            let imported = 0;
+            const preparedSessions = [];
+            const importedExercises = [];
             for (const workout of workouts) {
                 const session = await toFitHeroSession(workout, {
                     mappingBySlug,
@@ -1346,6 +1345,7 @@
                     exerciseByExternalKey,
                     catalogById,
                     missingEntries,
+                    importedExercises,
                     mappingStats,
                     nativeExercisesByName,
                     userExercisesByName
@@ -1353,13 +1353,18 @@
                 if (!session) {
                     continue;
                 }
-                await db.saveSession(session);
-                imported += 1;
+                preparedSessions.push(session);
             }
 
-            updateMissingFitHeroExercises(missingEntries);
-            if (typeof A.recalculateAllOrm === 'function') {
-                await A.recalculateAllOrm();
+            if (workouts.length && !preparedSessions.length) throw new Error('Aucune séance FitHero valide.');
+            await db.replaceSessions(preparedSessions, A.recalculateSessionOrm, { importedExercises });
+            const imported = preparedSessions.length;
+            let mappingWarning = '';
+            try {
+                updateMissingFitHeroExercises(missingEntries);
+            } catch (error) {
+                console.warn('Séances importées, suivi des exercices FitHero non enregistré :', error);
+                mappingWarning = '\nLe suivi des exercices non associés n’a pas pu être enregistré.';
             }
 
             const label = imported > 1 ? 'séances' : 'séance';
@@ -1369,7 +1374,7 @@
                 + `- ${mappingStats.native} trouvé/s dans la liste native\n`
                 + `- ${mappingStats.mapping} trouvé/s dans le mapping\n`
                 + `- ${mappingStats.user} trouvé/s dans les créations\n`
-                + `- ${mappingStats.created} non trouvés`;
+                + `- ${mappingStats.created} non trouvés` + mappingWarning;
             if (A.components?.confirmDialog?.alert) {
                 await A.components.confirmDialog.alert({
                     title: 'Import FitHero terminé',
@@ -1380,11 +1385,11 @@
                 alert(summaryMessage);
             }
 
-            if (typeof A.renderWeek === 'function') {
-                await A.renderWeek();
-            }
-            if (typeof A.renderSession === 'function') {
-                await A.renderSession();
+            try {
+                await A.renderWeek?.();
+                await A.renderSession?.();
+            } catch (renderError) {
+                console.warn('Séances FitHero importées, rafraîchissement échoué :', renderError);
             }
         } catch (error) {
             console.warn('Import FitHero échoué :', error);
@@ -1753,7 +1758,8 @@
             primary: primaryMuscle
         };
 
-        await db.put('exercises', exercise);
+        // Stage new exercises together with the sessions; no writes during conversion.
+        context.importedExercises.push(exercise);
         context?.exerciseById?.set(exercise.id, exercise);
         context?.exerciseByExternalKey?.set(key, exercise);
         context?.missingEntries?.push({
@@ -1885,16 +1891,6 @@
         throw error;
     }
 
-    async function clearAllSessions() {
-        const sessions = await db.getAll('sessions');
-        if (!Array.isArray(sessions) || !sessions.length) {
-            return;
-        }
-        await Promise.all(
-            sessions.map((session) => (session?.id ? db.del('sessions', session.id) : Promise.resolve(false)))
-        );
-    }
-
     async function toFitHeroSession(workout, context = {}) {
         if (!workout || typeof workout !== 'object') {
             return null;
@@ -1934,6 +1930,7 @@
                     exerciseByExternalKey: context.exerciseByExternalKey,
                     catalogById: context.catalogById,
                     missingEntries: context.missingEntries,
+                    importedExercises: context.importedExercises,
                     mappingStats: context.mappingStats,
                     nativeExercisesByName: context.nativeExercisesByName,
                     userExercisesByName: context.userExercisesByName
@@ -2015,7 +2012,8 @@
                 exerciseById: context?.exerciseById,
                 exerciseByExternalKey: context?.exerciseByExternalKey,
                 catalogById: context?.catalogById,
-                missingEntries: context?.missingEntries
+                missingEntries: context?.missingEntries,
+                importedExercises: context?.importedExercises
             });
             matchSource = resolvedExercise ? 'created' : matchSource;
         }

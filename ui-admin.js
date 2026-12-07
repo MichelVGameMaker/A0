@@ -688,7 +688,7 @@
             if (!plan || typeof plan.id !== 'string' || !plan.id.trim() || planSourceIds.has(plan.id)
                 || typeof plan.name !== 'string' || !plan.name.trim()
                 || !plan.days || typeof plan.days !== 'object' || Array.isArray(plan.days)
-                || !Number.isInteger(plan.length) || plan.length < 1
+                || !Number.isInteger(plan.length) || plan.length < 1 || plan.length > 28
                 || !Number.isInteger(plan.startDay) || plan.startDay < 1 || plan.startDay > 7
                 || typeof plan.startDate !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(plan.startDate)) {
                 throw new Error('Plan invalide ou dupliqué.');

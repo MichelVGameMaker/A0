@@ -382,9 +382,10 @@ const db = (() => {
     async function writeImport(batches, { replace = false } = {}) {
         const stores = Object.keys(batches);
         if (!stores.length) return;
+        const replaceStores = new Set(replace === true ? stores : Array.isArray(replace) ? replace : []);
         if (memoryMode) {
             const staged = stores.map((name) => {
-                const map = replace ? new Map() : new Map(memoryStore(name));
+                const map = replaceStores.has(name) ? new Map() : new Map(memoryStore(name));
                 for (const row of batches[name]) {
                     if (!row?.id || map.has(row.id)) throw new Error('Identifiant invalide ou dupliqué : ' + row?.id);
                     map.set(row.id, row);
@@ -404,7 +405,7 @@ const db = (() => {
             try {
                 for (const name of stores) {
                     const store = tx.objectStore(name);
-                    if (replace) store.clear();
+                    if (replaceStores.has(name)) store.clear();
                     for (const row of batches[name]) store.add(row);
                 }
             } catch (error) {
@@ -414,7 +415,7 @@ const db = (() => {
         });
     }
 
-    async function replaceSessions(sessions, recalculate) {
+    async function replaceSessions(sessions, recalculate, { importedExercises = [] } = {}) {
         const ids = new Set();
         const prepared = sessions.map((session) => {
             const row = ensureSession(session);
@@ -425,7 +426,9 @@ const db = (() => {
             recalculate(row);
             return row;
         });
-        await writeImport({ sessions: prepared }, { replace: true });
+        const batches = { sessions: prepared };
+        if (importedExercises.length) batches.exercises_import = importedExercises;
+        await writeImport(batches, { replace: ['sessions'] });
     }
 
     async function rawGet(store, key) {
