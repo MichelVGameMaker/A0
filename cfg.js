@@ -110,8 +110,10 @@
         if (!raw) {
             return { equipment: null, g1: null, g2: null };
         }
-        const hit = config.equipmentTranscode[String(raw).trim().toLowerCase()];
-        return { equipment: raw, g1: hit?.g1 || null, g2: hit?.g2 || null };
+        const key = String(raw).trim().toLowerCase();
+        const hit = config.equipmentTranscode[key];
+        const group = config.equipmentG2.find(value => value.toLowerCase() === key);
+        return { equipment: raw, g1: hit?.g1 || null, g2: hit?.g2 || group || null };
     };
 
     /**

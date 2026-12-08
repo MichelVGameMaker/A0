@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'v6';
+const CACHE_VERSION = 'v7';
 const CACHE_NAME = `a0-cache-${CACHE_VERSION}`;
 const CORE_ASSETS = [
   './',
@@ -6,6 +6,7 @@ const CORE_ASSETS = [
   './style.css',
   './manifest.webmanifest',
   './cfg.js',
+  './data-exchange.js',
   './db.js',
   './state.js',
   './preferences.js',
@@ -33,7 +34,7 @@ const CORE_ASSETS = [
   './ui-stats.js',
   './ui-session-execution-edit.js',
   './init.js',
-  './data/exercises.json',
+  './data/exercices.json',
   './icons/icon-192.png',
   './icons/icon-512.png'
 ];
@@ -41,7 +42,7 @@ const ASSETS = [
   './',
   './index.html',
   './style.css',
-  './data/exercises.json',
+  './data/exercices.json',
   './data/media/01qpYSe.gif',
   './data/media/03lzqwk.gif',
   './data/media/05Cf2v8.gif',

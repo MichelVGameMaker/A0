@@ -94,6 +94,8 @@
         refs.btnDataImportFitHero = document.getElementById('btnDataImportFitHero');
         refs.btnDataExportSessions = document.getElementById('btnDataExportSessions');
         refs.btnDataExportExercises = document.getElementById('btnDataExportExercises');
+        refs.btnDataImportExercises = document.getElementById('btnDataImportExercises');
+        refs.inputDataImportExercises = document.getElementById('inputDataImportExercises');
         refs.btnDataImportSessions = document.getElementById('btnDataImportSessions');
         refs.btnDataFitHeroMapping = document.getElementById('btnDataFitHeroMapping');
         refs.inputDataImportFitHero = document.getElementById('inputDataImportFitHero');
@@ -124,6 +126,8 @@
             btnDataImportFitHero,
             btnDataExportSessions,
             btnDataExportExercises,
+            btnDataImportExercises,
+            inputDataImportExercises,
             btnDataImportSessions,
             btnDataFitHeroMapping,
             inputDataImportFitHero,
@@ -172,6 +176,10 @@
         });
         btnDataExportExercises?.addEventListener('click', () => {
             void exportExercisesLibrary(btnDataExportExercises);
+        });
+        btnDataImportExercises?.addEventListener('click', () => inputDataImportExercises?.click());
+        inputDataImportExercises?.addEventListener('change', () => {
+            void importExercisesLibrary({ input: inputDataImportExercises, button: btnDataImportExercises });
         });
         btnDataImportSessions?.addEventListener('click', () => {
             inputDataImportSessions?.click();
@@ -803,6 +811,7 @@
                 : [];
             const payload = {
                 format: 'a0-sessions',
+                formatVersion: 1,
                 exportedAt: new Date().toISOString(),
                 sessions: exportableSessions
             };
@@ -883,11 +892,8 @@
     }
 
     function resolveSessionRoutineInstructions(session, routineIndex) {
-        const direct = typeof session?.instructions_routine_global === 'string'
-            ? session.instructions_routine_global.trim()
-            : '';
-        if (direct) {
-            return direct;
+        if (typeof session?.instructions_routine_global === 'string') {
+            return session.instructions_routine_global;
         }
         if (!routineIndex?.size || !Array.isArray(session?.exercises)) {
             return '';
@@ -964,78 +970,58 @@
     }
 
     async function exportExercisesLibrary(button) {
-        if (!db?.getAll) {
-            alert('L’export de la bibliothèque est indisponible.');
-            return;
-        }
-
-        if (button) {
-            button.disabled = true;
-        }
-
+        if (button) button.disabled = true;
         try {
-            const exercises = await db.getAll('exercises');
-            const payload = Array.isArray(exercises)
-                ? exercises
-                    .map((exercise) => toExportableExercise(exercise))
-                    .filter(Boolean)
-                : [];
+            const raw = await db.readExerciseLibrary();
+            const data = A0DataExchange.prepareLibrary(A0DataExchange.libraryPayload(raw), CFG);
+            const payload = A0DataExchange.libraryPayload(data);
             const filename = `KroM_exercises_${formatDateStamp()}.json`;
             await showExportInfoModal({
                 title: 'Sauvegarde de la bibliothèque d’exercices',
                 message: buildExportMessage({
-                    count: payload.length,
-                    singular: 'exercice',
-                    plural: 'exercices',
-                    verbSingular: 'exporté',
-                    verbPlural: 'exportés',
-                    filename
+                    count: A0DataExchange.libraryCount(data), singular: 'exercice', plural: 'exercices',
+                    verbSingular: 'exporté', verbPlural: 'exportés', filename
                 })
             });
             downloadJson(filename, payload);
         } catch (error) {
             console.warn('Export de la bibliothèque échoué :', error);
-            alert('L’export de la bibliothèque a échoué.');
+            alert('L’export de la bibliothèque a échoué. ' + error.message);
         } finally {
-            if (button) {
-                button.disabled = false;
-            }
+            if (button) button.disabled = false;
         }
     }
 
-    function toExportableExercise(exercise) {
-        if (!exercise || typeof exercise !== 'object') {
-            return null;
+    async function importExercisesLibrary({ input, button } = {}) {
+        const file = input?.files?.[0];
+        if (!file) return;
+        input.value = '';
+        if (button) button.disabled = true;
+        try {
+            const payload = await readJsonFile(file);
+            const data = A0DataExchange.prepareLibrary(payload, CFG);
+            const count = A0DataExchange.libraryCount(data);
+            const message = 'Remplacer la bibliothèque actuelle par ' + count + ' exercices ? '
+                + 'Les séances, routines et plans ne seront pas modifiés.'
+                + (Array.isArray(payload) ? '\nAncien export : origine déduite des identifiants ; détails non exportés non récupérables.' : '');
+            const confirmed = A.components?.confirmDialog?.confirm
+                ? await A.components.confirmDialog.confirm({ title: 'Import de la bibliothèque', message, variant: 'danger' })
+                : window.confirm(message);
+            if (!confirmed) return;
+            await db.replaceExerciseLibrary(data);
+            const success = count + ' exercices chargés.';
+            if (A.components?.confirmDialog?.alert) {
+                await A.components.confirmDialog.alert({ title: 'Import terminé', message: success, variant: 'info' });
+            } else alert(success);
+        } catch (error) {
+            console.warn('Import de la bibliothèque échoué :', error);
+            const message = 'Import refusé. ' + error.message;
+            if (A.components?.confirmDialog?.alert) {
+                await A.components.confirmDialog.alert({ title: 'Import de la bibliothèque', message, variant: 'error' });
+            } else alert(message);
+        } finally {
+            if (button) button.disabled = false;
         }
-        const exerciseId = String(exercise.exerciseId || exercise.id || '').trim();
-        if (!exerciseId) {
-            return null;
-        }
-
-        const equipments = normalizeToArray(exercise.equipments || exercise.equipmentGroup2 || exercise.equipment);
-        const targetMuscles = normalizeToArray(exercise.targetMuscles || exercise.muscle || exercise.muscleGroup2 || exercise.muscleGroup1);
-        const bodyParts = normalizeToArray(exercise.bodyParts || exercise.bodyPart || exercise.muscleGroup1);
-
-        return {
-            exerciseId,
-            name: exercise.name || exercise.exercise || exerciseId,
-            gifUrl: exercise.gifUrl || exercise.image || null,
-            targetMuscles,
-            bodyParts,
-            equipments,
-            secondaryMuscles: Array.isArray(exercise.secondaryMuscles) ? exercise.secondaryMuscles : [],
-            instructions: Array.isArray(exercise.instructions) ? exercise.instructions : []
-        };
-    }
-
-    function normalizeToArray(value) {
-        if (Array.isArray(value)) {
-            return value.filter(Boolean);
-        }
-        if (typeof value === 'string' && value.trim()) {
-            return [value.trim()];
-        }
-        return [];
     }
 
     async function importAppSessions({ input, button } = {}) {
@@ -1067,20 +1053,8 @@
 
         try {
             const payload = await readJsonFile(file);
-            const sessions = Array.isArray(payload)
-                ? payload
-                : Array.isArray(payload?.sessions)
-                    ? payload.sessions
-                    : null;
-            if (!sessions) {
-                throw new Error('Format invalide : sessions manquant.');
-            }
-
-            const preparedSessions = sessions.map((session) => normalizeImportedSession(session));
-            const invalidIndex = preparedSessions.findIndex((session) => !isSessionPayloadValid(session));
-            if (invalidIndex !== -1) {
-                throw new Error(`Format invalide : séance ${invalidIndex + 1} incorrecte.`);
-            }
+            const preparedSessions = A0DataExchange.prepareSessions(payload);
+            const sessions = preparedSessions;
 
             const confirmMessage = `Charger ${sessions.length} séance${sessions.length > 1 ? 's' : ''} et remplacer toutes les séances actuelles ?`;
             const confirmed = A.components?.confirmDialog?.confirm
@@ -1094,7 +1068,7 @@
                 return;
             }
 
-            await db.replaceSessions(preparedSessions, A.recalculateSessionOrm);
+            await db.replaceSessions(preparedSessions, A.recalculateSessionOrm, { canonical: true });
 
             const label = sessions.length > 1 ? 'séances' : 'séance';
             const successMessage = `${sessions.length} ${label} chargée${sessions.length > 1 ? 's' : ''}.`;
@@ -1119,117 +1093,17 @@
             if (A.components?.confirmDialog?.alert) {
                 await A.components.confirmDialog.alert({
                     title: 'Import',
-                    message: 'Le chargement des séances a échoué. Les séances existantes sont conservées.',
+                    message: 'Le chargement des séances a échoué. Les séances existantes sont conservées. ' + error.message,
                     variant: 'error'
                 });
             } else {
-                alert('Le chargement des séances a échoué. Les séances existantes sont conservées.');
+                alert('Le chargement des séances a échoué. Les séances existantes sont conservées. ' + error.message);
             }
         } finally {
             if (button) {
                 button.disabled = false;
             }
         }
-    }
-
-    function withSetDoneStatus(session) {
-        if (!session || typeof session !== 'object') {
-            return session;
-        }
-        if (!Array.isArray(session.exercises)) {
-            return { ...session };
-        }
-        const exercises = session.exercises.map((exercise) => {
-            if (!exercise || typeof exercise !== 'object' || !Array.isArray(exercise.sets)) {
-                return exercise;
-            }
-            const sets = exercise.sets.map((set) => {
-                if (!set || typeof set !== 'object') {
-                    return set;
-                }
-                if (typeof set.done === 'boolean') {
-                    return set;
-                }
-                const rawStatus = typeof set.status === 'string'
-                    ? set.status
-                    : typeof set.statut === 'string'
-                        ? set.statut
-                        : '';
-                const normalized = rawStatus.trim().toLowerCase();
-                if (!normalized) {
-                    return set;
-                }
-                if (['fait', 'done'].includes(normalized)) {
-                    return { ...set, done: true };
-                }
-                if (['prévu', 'prevu', 'planned'].includes(normalized)) {
-                    return { ...set, done: false };
-                }
-                return set;
-            });
-            return { ...exercise, sets };
-        });
-        return { ...session, exercises };
-    }
-
-    function normalizeImportedSession(session) {
-        if (!session || typeof session !== 'object') {
-            return session;
-        }
-        const normalized = {
-            ...session,
-            comments_session_global: typeof session.comments_session_global === 'string'
-                ? session.comments_session_global
-                : '',
-            instructions_routine_global: typeof session.instructions_routine_global === 'string'
-                ? session.instructions_routine_global
-                : ''
-        };
-        if (Array.isArray(session.exercises)) {
-            normalized.exercises = session.exercises.map((exercise) => normalizeImportedSessionExercise(exercise));
-        }
-        const routineMeta = resolveSessionRoutineMeta(normalized);
-        normalized.is_routine = routineMeta.is_routine;
-        normalized.routine_id = routineMeta.routine_id;
-        normalized.routine_name = routineMeta.routine_name;
-        return withSetDoneStatus(normalized);
-    }
-
-    function normalizeImportedSessionExercise(exercise) {
-        if (!exercise || typeof exercise !== 'object') {
-            return exercise;
-        }
-        return {
-            ...exercise,
-            is_routine: typeof exercise.is_routine === 'boolean'
-                ? exercise.is_routine
-                : Boolean(exercise.routine_id || exercise.routine_name),
-            routine_id: typeof exercise.routine_id === 'string'
-                ? exercise.routine_id
-                : typeof exercise.routineId === 'string'
-                    ? exercise.routineId
-                    : '',
-            routine_name: typeof exercise.routine_name === 'string'
-                ? exercise.routine_name
-                : typeof exercise.routineName === 'string'
-                    ? exercise.routineName
-                    : '',
-            instructions_routine_exercice: typeof exercise.instructions_routine_exercice === 'string'
-                ? exercise.instructions_routine_exercice
-                : '',
-            comments_session_exercice: typeof exercise.comments_session_exercice === 'string'
-                ? exercise.comments_session_exercice
-                : ''
-        };
-    }
-
-    function isSessionPayloadValid(session) {
-        if (!session || typeof session !== 'object') {
-            return false;
-        }
-        const id = typeof session.id === 'string' ? session.id.trim() : '';
-        const date = typeof session.date === 'string' ? session.date.trim() : '';
-        return Boolean(id || date);
     }
 
     function downloadJson(filename, data) {
@@ -1466,10 +1340,10 @@
 
     async function loadExercisesCatalog() {
         try {
-            const url = new URL('data/exercises.json', document.baseURI).href;
+            const url = new URL('data/exercices.json', document.baseURI).href;
             const response = await fetch(url, { cache: 'no-store' });
             if (!response.ok) {
-                throw new Error('exercises.json introuvable');
+                throw new Error('exercices.json introuvable');
             }
             const data = await response.json();
             return Array.isArray(data) ? data : [];

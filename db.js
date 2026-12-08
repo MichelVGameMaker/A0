@@ -157,126 +157,58 @@ const db = (() => {
      * Importe les exercices externes la première fois.
      * @returns {Promise<void>} Promesse résolue une fois l'import terminé ou ignoré.
      */
+    async function readExerciseLibrary() {
+        const names = A0DataExchange.stores;
+        if (memoryMode) return Object.fromEntries(names.map(name => [name, Array.from(memoryStore(name).values())]));
+        if (!handle) throw new Error('IndexedDB non initialisé.');
+        return new Promise((resolve, reject) => {
+            const tx = handle.transaction(names, 'readonly');
+            const data = {};
+            tx.oncomplete = () => resolve(data);
+            tx.onabort = () => reject(tx.error || new Error('Lecture de la bibliothèque annulée.'));
+            for (const name of names) {
+                const request = tx.objectStore(name).getAll();
+                request.onsuccess = () => { data[name] = request.result || []; };
+            }
+        });
+    }
+
+    async function replaceExerciseLibrary(data) {
+        const [sessions, routines, plans] = await Promise.all([
+            getAll('sessions'), getAll('routines'), getAll('plans')
+        ]);
+        const missing = A0DataExchange.missingReferences(data, sessions, routines, plans);
+        if (missing.length) {
+            throw new Error('Exercices utilisés mais absents du fichier : ' + missing.slice(0, 15).join(', ')
+                + (missing.length > 15 ? '… (' + missing.length + ' au total)' : ''));
+        }
+        await writeImport(data, { replace: true });
+    }
+
     async function importExternalExercisesIfNeeded(options = {}) {
         const { force = false } = options;
         const currentCount = await rawCount('exercises_native');
-        if (!force && currentCount > 0) {
+        if (!force && currentCount > 0) return;
+        const url = new URL('data/exercices.json', document.baseURI).href;
+        const response = await fetch(url, { cache: 'no-store' });
+        if (!response.ok) throw new Error('data/exercices.json introuvable');
+        const seed = A0DataExchange.prepareLibrary(await response.json(), CFG);
+        const raw = await readExerciseLibrary();
+        const hasExisting = A0DataExchange.libraryCount(raw) > 0;
+        if (!hasExisting && raw.exercises_overrides.length === 0) {
+            await writeImport(seed, { replace: true });
             return;
         }
-
-        try {
-            const url = new URL('data/exercises.json', document.baseURI).href;
-            const response = await fetch(url, { cache: 'no-store' });
-            if (!response.ok) {
-                throw new Error('data/exercises.json introuvable');
-            }
-            const raw = await response.text();
-            let data;
-            try {
-                data = JSON.parse(raw);
-            } catch (parseError) {
-                data = parseLooseExercises(raw);
-            }
-            if (!Array.isArray(data)) {
-                console.warn('exercises.json pas un tableau, import ignoré.');
-                return;
-            }
-
-            if (force) {
-                await rawClear('exercises_native');
-            }
-
-            const BATCH = 200;
-            for (let index = 0; index < data.length; index += BATCH) {
-                const slice = data.slice(index, index + BATCH);
-                const rows = await Promise.all(slice.map(normalizeExercise));
-                for (const row of rows) {
-                    if (row) {
-                        await rawPut('exercises_native', row);
-                    }
-                }
-            }
-            console.log('Import exercises terminé.');
-        } catch (error) {
-            console.warn('Import externe sauté :', error.message);
+        // Synchronization updates the base catalog, never removes local exercises or overrides,
+        // and does not resurrect deleted personalized/FitHero rows from the bundled catalog.
+        const existing = A0DataExchange.prepareLibrary(A0DataExchange.libraryPayload(raw), CFG);
+        const known = new Set([...existing.exercises_user, ...existing.exercises_import].map(row => row.id));
+        const native = new Map(existing.exercises_native.map(row => [row.id, row]));
+        for (const row of seed.exercises_native) {
+            if (!known.has(row.id)) native.set(row.id, row);
         }
-    }
-
-    function parseLooseExercises(raw) {
-        const lines = String(raw || '').split(/\r?\n/);
-        const exercises = [];
-        let current = null;
-        let listKey = null;
-
-        function pushCurrent() {
-            if (current && Object.keys(current).length) {
-                exercises.push(current);
-            }
-            current = null;
-            listKey = null;
-        }
-
-        function parseValue(line) {
-            const rawValue = line.split(':').slice(1).join(':').trim().replace(/,$/, '');
-            try {
-                return JSON.parse(rawValue);
-            } catch {
-                return rawValue.replace(/^"|"$/g, '');
-            }
-        }
-
-        for (const line of lines) {
-            const trimmed = line.trim();
-            if (!trimmed) {
-                continue;
-            }
-            if (trimmed.startsWith('"gifUrl"')) {
-                if (current) {
-                    pushCurrent();
-                }
-                current = { gifUrl: parseValue(trimmed) };
-                continue;
-            }
-            if (!current) {
-                continue;
-            }
-            if (trimmed.startsWith('"targetMuscles"')) {
-                listKey = 'targetMuscles';
-                current[listKey] = [];
-                continue;
-            }
-            if (trimmed.startsWith('"bodyParts"')) {
-                listKey = 'bodyParts';
-                current[listKey] = [];
-                continue;
-            }
-            if (trimmed.startsWith('"equipments"')) {
-                listKey = 'equipments';
-                current[listKey] = [];
-                continue;
-            }
-            if (trimmed.startsWith('"secondaryMuscles"')) {
-                listKey = 'secondaryMuscles';
-                current[listKey] = [];
-                continue;
-            }
-            if (listKey) {
-                if (trimmed.startsWith(']')) {
-                    listKey = null;
-                    continue;
-                }
-                const item = trimmed.replace(/,$/, '');
-                if (item) {
-                    current[listKey].push(item.replace(/^"|"$/g, ''));
-                }
-            }
-        }
-
-        if (current) {
-            pushCurrent();
-        }
-
-        return exercises;
+        existing.exercises_native = [...native.values()];
+        await writeImport(existing, { replace: true });
     }
 
     async function reset() {
@@ -415,10 +347,10 @@ const db = (() => {
         });
     }
 
-    async function replaceSessions(sessions, recalculate, { importedExercises = [] } = {}) {
+    async function replaceSessions(sessions, recalculate, { importedExercises = [], canonical = false } = {}) {
         const ids = new Set();
         const prepared = sessions.map((session) => {
-            const row = ensureSession(session);
+            const row = canonical ? session : ensureSession(session);
             if (!row || !/^\d{8}$/.test(row.id) || ids.has(row.id)) {
                 throw new Error('Identifiant de séance invalide ou dupliqué : ' + row?.id);
             }
@@ -634,76 +566,6 @@ const db = (() => {
 
     function isImportExerciseId(id) {
         return typeof id === 'string' && id.startsWith('import--');
-    }
-
-    async function fileExists(url) {
-        try {
-            const response = await fetch(url, { method: 'HEAD' });
-            return response.ok;
-        } catch {
-            return false;
-        }
-    }
-
-    async function normalizeExercise(exercise) {
-        const inferredId = inferExerciseId(exercise);
-        const id = String(exercise.exerciseId || exercise.id || exercise._id || exercise.uuid || inferredId || '').trim();
-        if (!id) {
-            return null;
-        }
-
-        const rawEquipment = Array.isArray(exercise.equipments) && exercise.equipments.length
-            ? exercise.equipments[0]
-            : exercise.equipment;
-        const equipment = CFG.decodeEquipment(rawEquipment);
-
-        const rawTarget = Array.isArray(exercise.targetMuscles) && exercise.targetMuscles.length
-            ? exercise.targetMuscles[0]
-            : exercise.target;
-        const rawBody = Array.isArray(exercise.bodyParts) && exercise.bodyParts.length
-            ? exercise.bodyParts[0]
-            : exercise.bodyPart;
-        const muscle = CFG.muscleTranscode[String(rawTarget || '').toLowerCase()] || {};
-
-        let image = exercise.gifUrl || exercise.image || null;
-        if (image) {
-            try {
-                const fileName = image.split('/').pop();
-                const localPath = new URL(`data/media/${fileName}`, document.baseURI).href;
-                if (await fileExists(localPath)) {
-                    image = localPath;
-                }
-            } catch {
-                /* ignore */
-            }
-        }
-
-        return {
-            id,
-            name: exercise.name || exercise.exercise || id,
-            equipment: rawEquipment || null,
-            equipmentGroup1: equipment.g1 || null,
-            equipmentGroup2: equipment.g2 || null,
-            muscle: rawTarget || null,
-            muscleGroup1: muscle.g1 || null,
-            muscleGroup2: muscle.g2 || null,
-            muscleGroup3: muscle.g3 || null,
-            bodyPart: muscle.g1 || rawBody || null,
-            image,
-            secondaryMuscles: exercise.secondaryMuscles || [],
-            instructions: exercise.instructions || [],
-            origin: 'native'
-        };
-    }
-
-    function inferExerciseId(exercise) {
-        const source = exercise?.gifUrl || exercise?.image || '';
-        if (!source) {
-            return '';
-        }
-        const file = String(source).split('/').pop() || '';
-        const clean = file.split('?')[0].split('#')[0];
-        return clean.replace(/\.[^/.]+$/, '');
     }
 
     async function countStore(store) {
@@ -1001,7 +863,7 @@ const db = (() => {
                 type: exerciseId || set?.type || null,
                 time,
                 distance,
-                setType: null,
+                setType: set?.setType ?? null,
                 done: set?.done === true
             };
         });
@@ -1073,6 +935,8 @@ const db = (() => {
         listSessionDatesWithActivity,
         getActivePlan,
         importExternalExercisesIfNeeded,
+        readExerciseLibrary,
+        replaceExerciseLibrary,
         reset
     };
 })();
