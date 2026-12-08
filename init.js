@@ -157,7 +157,21 @@
             navMenu.setAttribute('aria-expanded', String(open));
         };
         const canReturn = () => Boolean(backControl() || visibleScreen()?.id === 'screenSettings');
-        const updateBack = () => { navBack.disabled = !canReturn(); };
+        const settingsScreens = new Set([
+            'screenSettings', 'screenPreferences', 'screenData', 'screenApplication',
+            'screenAdmin', 'screenFitHeroMapping'
+        ]);
+        const updateBack = () => {
+            navBack.disabled = !canReturn();
+            if (settingsScreens.has(visibleScreen()?.id)) {
+                setActiveMenuItem('navSettings');
+            }
+        };
+        const setActiveMenuItem = (id) => {
+            menu.querySelectorAll('.tab').forEach((button) => {
+                button.classList.toggle('active', button.id === id);
+            });
+        };
         const prepareNavigation = () => {
             setMenu(false);
             A.components?.inlineKeyboard?.detach?.();
