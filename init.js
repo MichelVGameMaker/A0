@@ -143,39 +143,80 @@
             screenFitHeroMapping
         } = refs;
 
-        tabSessions?.addEventListener('pointerdown', async (event) => {
-            event.preventDefault();
-            const isActive = tabSessions.classList.contains('active');
-            const isOnSessions = screenSessions && !screenSessions.hidden;
-            if (isActive && isOnSessions) {
-                const opened = A.openTimerKeyboard?.();
-                if (!opened) {
-                    const isHidden = A.isTimerHidden?.();
-                    A.setTimerVisibility?.({ hidden: isHidden === false });
-                } else {
-                    A.setTimerVisibility?.({ hidden: true });
-                }
-                return;
-            }
-            A.setTimerVisibility?.({ hidden: true });
+        const navBack = document.getElementById('navBack');
+        const navTimer = document.getElementById('navTimer');
+        const navMenu = document.getElementById('navMenu');
+        const menu = document.getElementById('mainNavMenu');
+        const screens = Array.from(document.querySelectorAll('section.screen'));
+        const visibleScreen = () => screens.find((screen) => !screen.hidden);
+        const backControl = () => visibleScreen()?.querySelector(
+            '.header-left button[title="Retour"], .header-left button[id*="Back"], .header-left button[id*="back"]'
+        );
+        const setMenu = (open) => {
+            menu.hidden = !open;
+            navMenu.setAttribute('aria-expanded', String(open));
+        };
+        const canReturn = () => Boolean(backControl() || visibleScreen()?.id === 'screenSettings');
+        const updateBack = () => { navBack.disabled = !canReturn(); };
+        const prepareNavigation = () => {
+            setMenu(false);
+            A.components?.inlineKeyboard?.detach?.();
+        };
+        const openSessions = async () => {
+            prepareNavigation();
+            if (screenSessions && !screenSessions.hidden) return;
             setActiveTab('tabSessions');
             showOnly('sessions');
             await A.renderWeek();
             await A.renderSession();
-        });
+        };
 
-        tabStats?.addEventListener('pointerdown', async (event) => {
-            event.preventDefault();
-            A.setTimerVisibility?.({ hidden: true });
+        navBack.addEventListener('click', () => {
+            setMenu(false);
+            const back = backControl();
+            if (back) {
+                back.click();
+            } else if (visibleScreen()?.id === 'screenSettings') {
+                void openSessions();
+            }
+        });
+        navTimer.addEventListener('click', () => {
+            setMenu(false);
+            A.components?.inlineKeyboard?.detach?.();
+            A.setTimerVisibility?.({ hidden: !A.isTimerHidden?.() });
+        });
+        navMenu.addEventListener('click', () => {
+            setMenu(menu.hidden);
+        });
+        document.addEventListener('click', (event) => {
+            if (!menu.hidden && !menu.contains(event.target) && !navMenu.contains(event.target)) {
+                setMenu(false);
+            }
+        });
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape' && !menu.hidden) {
+                setMenu(false);
+                navMenu.focus();
+            }
+        });
+        const observer = new MutationObserver(updateBack);
+        screens.forEach((screen) => observer.observe(screen, { attributes: true, attributeFilter: ['hidden'] }));
+        updateBack();
+
+        tabSessions?.addEventListener('click', openSessions);
+        tabStats?.addEventListener('click', async () => {
+            prepareNavigation();
             setActiveTab('tabStats');
             await A.openStatsSection?.();
         });
-
-        tabPlanning?.addEventListener('pointerdown', async (event) => {
-            event.preventDefault();
-            A.setTimerVisibility?.({ hidden: true });
+        tabPlanning?.addEventListener('click', async () => {
+            prepareNavigation();
             setActiveTab('tabPlanning');
             await A.openPlanning?.();
+        });
+        document.getElementById('navSettings')?.addEventListener('click', () => {
+            prepareNavigation();
+            A.openSettings?.();
         });
 
         screenSessions?.setAttribute('data-screen', 'sessions');
