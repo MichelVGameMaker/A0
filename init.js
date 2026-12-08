@@ -157,20 +157,43 @@
             navMenu.setAttribute('aria-expanded', String(open));
         };
         const canReturn = () => Boolean(backControl() || visibleScreen()?.id === 'screenSettings');
-        const settingsScreens = new Set([
-            'screenSettings', 'screenPreferences', 'screenData', 'screenApplication',
-            'screenAdmin', 'screenFitHeroMapping'
+        const sectionByScreen = new Map([
+            ['screenSessions', 'tabSessions'],
+            ['screenStatExercises', 'tabStats'],
+            ['screenStatExercisesDetail', 'tabStats'],
+            ['screenStatMuscles', 'tabStats'],
+            ['screenStatMusclesDetail', 'tabStats'],
+            ['screenPlanning', 'tabPlanning'],
+            ['screenPlanningRoutines', 'tabPlanning'],
+            ['screenPlanEdit', 'tabPlanning'],
+            ['screenPlanCycle', 'tabPlanning'],
+            ['screenMeso', 'tabPlanning'],
+            ['screenProgression', 'tabPlanning'],
+            ['screenSettings', 'navSettings'],
+            ['screenPreferences', 'navSettings'],
+            ['screenData', 'navSettings'],
+            ['screenApplication', 'navSettings'],
+            ['screenAdmin', 'navSettings'],
+            ['screenFitHeroMapping', 'navSettings']
         ]);
-        const updateBack = () => {
+        const sectionButtons = Array.from(menu.querySelectorAll('.tab'));
+        let currentSection = 'tabSessions';
+        const updateNavigation = () => {
             navBack.disabled = !canReturn();
-            if (settingsScreens.has(visibleScreen()?.id)) {
-                setActiveMenuItem('navSettings');
-            }
-        };
-        const setActiveMenuItem = (id) => {
-            menu.querySelectorAll('.tab').forEach((button) => {
-                button.classList.toggle('active', button.id === id);
+            // Shared exercise/routine screens retain their caller's section.
+            const active = sectionButtons.find((button) => button.classList.contains('active'));
+            currentSection = sectionByScreen.get(visibleScreen()?.id) || active?.id || currentSection;
+            const currentButton = sectionButtons.find((button) => button.id === currentSection);
+            if (!currentButton) return;
+            sectionButtons.forEach((button) => {
+                const isCurrent = button === currentButton;
+                button.hidden = isCurrent;
+                button.classList.toggle('active', isCurrent);
             });
+            navMenu.textContent = currentButton.textContent.trim();
+            const label = currentButton.getAttribute('aria-label') + ' — changer de section';
+            navMenu.title = label;
+            navMenu.setAttribute('aria-label', label);
         };
         const prepareNavigation = () => {
             setMenu(false);
@@ -200,6 +223,7 @@
             A.setTimerVisibility?.({ hidden: !A.isTimerHidden?.() });
         });
         navMenu.addEventListener('click', () => {
+            updateNavigation();
             setMenu(menu.hidden);
         });
         document.addEventListener('click', (event) => {
@@ -213,9 +237,12 @@
                 navMenu.focus();
             }
         });
-        const observer = new MutationObserver(updateBack);
+        const observer = new MutationObserver(() => {
+            setMenu(false);
+            updateNavigation();
+        });
         screens.forEach((screen) => observer.observe(screen, { attributes: true, attributeFilter: ['hidden'] }));
-        updateBack();
+        updateNavigation();
 
         tabSessions?.addEventListener('click', openSessions);
         tabStats?.addEventListener('click', async () => {
