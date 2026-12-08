@@ -2071,46 +2071,8 @@
     }
 
     function switchScreen(target) {
-        const {
-            screenSessions,
-            screenExercises,
-            screenExerciseEdit,
-            screenExerciseRead,
-            screenExecEdit,
-            screenRoutineList,
-            screenRoutineEdit,
-            screenRoutineMoveEdit,
-            screenStatExercises,
-            screenStatExercisesDetail,
-            screenSettings,
-            screenStatMuscles,
-            screenStatMusclesDetail,
-            screenPreferences,
-            screenData,
-            screenMeso
-        } = ensureRefs();
-        const map = {
-            screenSessions,
-            screenExercises,
-            screenExerciseEdit,
-            screenExerciseRead,
-            screenExecEdit,
-            screenRoutineList,
-            screenRoutineEdit,
-            screenRoutineMoveEdit,
-            screenStatExercises,
-            screenStatExercisesDetail,
-            screenSettings,
-            screenStatMuscles,
-            screenStatMusclesDetail,
-            screenPreferences,
-            screenData,
-            screenMeso
-        };
-        Object.entries(map).forEach(([key, element]) => {
-            if (element) {
-                element.hidden = key !== target;
-            }
+        document.querySelectorAll('section.screen').forEach((screen) => {
+            screen.hidden = screen.id !== target;
         });
         A.updateTimerUI?.();
     }

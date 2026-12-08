@@ -181,8 +181,6 @@
         const nextTab = state.showSessionTab ? initialTab : (initialTab === 'session' ? 'exec' : initialTab);
         setExecActiveTab(nextTab);
         setMetaMode('history');
-        A.setTimerVisibility?.({ hidden: true });
-        updateTimerUI();
         switchScreen('screenExecEdit');
         if (state.showSessionTab) {
             await renderSets();
@@ -267,6 +265,7 @@
         refs.screenPreferences = document.getElementById('screenPreferences');
         refs.screenData = document.getElementById('screenData');
         refs.tabSessions = document.getElementById('tabSessions');
+        refs.navTimer = document.getElementById('navTimer');
         refs.execBack = document.getElementById('execBack');
         refs.execExerciseEdit = document.getElementById('execExerciseEdit');
         refs.execTitle = document.getElementById('execTitle');
@@ -696,7 +695,7 @@
         });
 
         execTimerDialog.addEventListener('close', () => {
-            if (!isTimerHidden()) {
+            if (!execTimerDialog.open && !isTimerHidden()) {
                 setTimerVisibility({ hidden: true });
             }
         });
@@ -2865,9 +2864,6 @@
 
     function switchScreen(target) {
         inlineKeyboard?.detach?.();
-        if (target === 'screenSessions') {
-            A.setTimerVisibility?.({ hidden: true });
-        }
         const {
             screenSessions,
             screenExercises,
@@ -3443,28 +3439,11 @@
 
     function updateSessionTabDisplay(timer = ensureSharedTimer()) {
         ensureRefs();
-        const { tabSessions, execTimerDialog } = refs;
-        if (!tabSessions) {
-            return;
-        }
-        const isActive = tabSessions.classList.contains('active');
-        tabSessions.classList.toggle('tab--session-timer', isActive);
-        tabSessions.classList.toggle('tab--session-date', !isActive);
-        const showClose = isActive && execTimerDialog?.open && !isTimerHidden();
-        if (showClose) {
-            tabSessions.classList.remove('tab--warning', 'tab--negative');
-            tabSessions.innerHTML = '<span class="tab-session-close">✕</span>';
-            return;
-        }
-        if (!isActive) {
-            tabSessions.classList.remove('tab--warning', 'tab--negative');
-            const date = A.activeDate || A.today();
-            tabSessions.textContent = date
-                .toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })
-                .replace('.', '');
-            return;
-        }
-
+        const { navTimer } = refs;
+        if (!navTimer) return;
+        const expanded = !isTimerHidden();
+        navTimer.setAttribute('aria-expanded', String(expanded));
+        navTimer.setAttribute('aria-label', expanded ? 'Replier le chronomètre' : 'Déplier le chronomètre');
         const remaining = timer.remainSec;
         const sign = remaining < 0 ? '-' : '';
         const abs = Math.abs(remaining);
@@ -3472,16 +3451,17 @@
         const seconds = abs % 60;
         const isNegative = remaining <= 0;
         const isWarning = remaining > 0 && remaining <= 10;
-        tabSessions.classList.toggle('tab--warning', isWarning);
-        tabSessions.classList.toggle('tab--negative', isNegative);
-        tabSessions.innerHTML = `<span class="tab-session-time">${sign}${minutes}:${String(seconds).padStart(2, '0')}</span>`;
+        navTimer.classList.toggle('tab--warning', isWarning);
+        navTimer.classList.toggle('tab--negative', isNegative);
+        navTimer.innerHTML = `<span class="tab-session-arrow" aria-hidden="true">${expanded ? '⌄' : '⌃'}</span><span class="tab-session-time">${sign}${minutes}:${String(seconds).padStart(2, '0')}</span>`;
     }
     A.updateSessionTabDisplay = () => updateSessionTabDisplay();
     A.updateTimerUI = () => updateTimerUI();
 
     function syncTimerBarSpacer(execTimerBar, shouldHide) {
         const root = document.documentElement;
-        root.style.setProperty('--timer-bar-h', '0px');
+        const height = shouldHide ? 0 : refs.execTimerDialog?.getBoundingClientRect().height || 0;
+        root.style.setProperty('--timer-bar-h', `${Math.ceil(height)}px`);
     }
 
     function findSetById(sets, setId) {
