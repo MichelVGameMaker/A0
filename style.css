@@ -3595,53 +3595,58 @@ input[type="number"]{ -moz-appearance:textfield; }
 }
 
 
-/* Navigation principale : retour, chronomètre global et menu. */
+/* Navigation principale : trois boutons circulaires et sélecteur vertical. */
+.tabbar {
+    --nav-circle-size: var(--tab-h);
+}
+.tabbar > .tab, .nav-section-switcher .tab {
+    width: var(--nav-circle-size);
+    height: var(--nav-circle-size);
+    border-radius: 50%;
+    transform: none;
+    flex-shrink: 0;
+}
 #navBack:disabled {
     opacity: .35;
     cursor: default;
 }
 #navTimer {
-    width: var(--tab-size-active);
     border: 4px solid var(--emphase);
     display: flex;
     flex-direction: column;
     gap: 2px;
-    font-size: 20px;
+    font-size: 17px;
     font-variant-numeric: tabular-nums;
     line-height: 1;
     color: var(--black);
 }
-#navTimer .tab-session-arrow { font-size: 14px; }
+#navTimer .tab-session-arrow { font-size: 12px; }
+#navTimer .tab-session-time { white-space: nowrap; letter-spacing: -.3px; }
 #navTimer.tab--warning { color: var(--alert); }
 #navTimer.tab--negative { color: var(--red); }
+.nav-section-switcher {
+    position: relative;
+    width: var(--nav-circle-size);
+    height: var(--nav-circle-size);
+    justify-self: center;
+    align-self: center;
+}
+#navMenu {
+    border: 4px solid var(--emphase);
+}
 .main-nav-menu {
     position: absolute;
-    bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom, 0px));
-    left: 50%;
-    transform: translateX(-50%);
-    width: min(320px, 92vw);
-    box-sizing: border-box;
-    display: grid;
-    gap: 6px;
-    padding: 10px;
-    border: 1px solid var(--panelBord);
-    border-radius: var(--radius);
-    background: var(--panelBack);
-    box-shadow: 0 6px 20px rgba(0,0,0,.25);
+    bottom: calc(100% + 10px);
+    left: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
 }
-.main-nav-menu[hidden] { display: none; }
+.main-nav-menu[hidden], .main-nav-menu .tab[hidden] { display: none; }
 .main-nav-menu .tab {
-    width: 100%;
-    height: 44px;
-    justify-content: flex-start;
-    padding: 0 12px;
-    border: 1px solid var(--panelBord);
-    border-radius: var(--radius);
-    box-shadow: none;
-    font-size: 16px;
-    transform: none;
+    background-color: rgba(var(--priorityBack) / 1);
 }
-.main-nav-menu .tab.active { border: 2px solid var(--emphase); }
 /* Non-modal : le panneau n'intercepte plus les clics sur le reste de l'écran. */
 #dlgExecTimer.modal-centered {
     inset: auto auto calc(var(--tabbar-h) + env(safe-area-inset-bottom, 0px)) 50%;
