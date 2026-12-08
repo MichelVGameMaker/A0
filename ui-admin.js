@@ -107,10 +107,7 @@
 
     function highlightSettingsTab() {
         document.querySelectorAll('.tabbar .tab').forEach((button) => button.classList.remove('active'));
-        const tabPlanning = document.getElementById('tabPlanning');
-        if (tabPlanning) {
-            tabPlanning.classList.add('active');
-        }
+        document.getElementById('navSettings')?.classList.add('active');
     }
 
     function switchScreen(target) {

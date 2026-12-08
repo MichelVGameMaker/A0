@@ -212,9 +212,7 @@
 
     function highlightSettingsTab() {
         document.querySelectorAll('.tabbar .tab').forEach((button) => button.classList.remove('active'));
-        if (refs.tabPlanning) {
-            refs.tabPlanning.classList.add('active');
-        }
+        document.getElementById('navSettings')?.classList.add('active');
     }
 
     function highlightStatsTab() {
