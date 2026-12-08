@@ -62,12 +62,14 @@ const A0DataExchange = (() => {
                         && ['reps','weight','rpe','rest','time','distance'].every(key => nullableNumber(set[key]))
                         && text(set.setType), prefix + ' : données invalides.');
                     positions.add(set.pos);
-                    const { status, statut, ...rest } = set;
+                    const { status, statut, position, duration, seconds, meters, kilometers,
+                        updatedAt, updated_at, createdAt, created_at, ...rest } = set;
                     return { ...rest, id: setId(session.id, exercise.exercise_name, set.pos),
                         date: new Date(set.date).toISOString(), type: exercise.exercise_id,
                         time: set.time ?? null, distance: set.distance ?? null, setType: set.setType ?? null };
                 });
-                const { comments, instructions_routine, ...rest } = exercise;
+                const { comments, instructions_routine, exerciseId, exerciseName, routineId, routineName,
+                    routineInstructions, routine_instructions, instructions, exercise_note, note, details, pos, ...rest } = exercise;
                 return { ...rest, comments_session_exercice: optionalText(exercise.comments_session_exercice),
                     instructions_routine_exercice: optionalText(exercise.instructions_routine_exercice), sets };
             });

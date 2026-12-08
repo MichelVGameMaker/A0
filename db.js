@@ -173,22 +173,63 @@ const db = (() => {
         });
     }
 
-    async function replaceExerciseLibrary(data) {
-        const [sessions, routines, plans] = await Promise.all([
-            getAll('sessions'), getAll('routines'), getAll('plans')
-        ]);
+    function assertLibraryReferences(data, sessions, routines, plans) {
         const missing = A0DataExchange.missingReferences(data, sessions, routines, plans);
         if (missing.length) {
             throw new Error('Exercices utilisés mais absents du fichier : ' + missing.slice(0, 15).join(', ')
                 + (missing.length > 15 ? '… (' + missing.length + ' au total)' : ''));
         }
-        await writeImport(data, { replace: true });
+    }
+
+    async function replaceExerciseLibrary(data) {
+        const dependencyStores = ['sessions', 'routines', 'plans'];
+        if (memoryMode) {
+            const dependencies = dependencyStores.map(name => Array.from(memoryStore(name).values()));
+            assertLibraryReferences(data, ...dependencies);
+            await writeImport(data, { replace: true });
+            return;
+        }
+        if (!handle) throw new Error('IndexedDB non initialisé.');
+        return new Promise((resolve, reject) => {
+            const tx = handle.transaction([...A0DataExchange.stores, ...dependencyStores], 'readwrite');
+            let failure;
+            tx.oncomplete = () => resolve();
+            tx.onabort = () => reject(failure || tx.error || new Error('Import de la bibliothèque annulé.'));
+            const dependencies = {};
+            let remaining = dependencyStores.length;
+            for (const name of dependencyStores) {
+                const request = tx.objectStore(name).getAll();
+                request.onsuccess = () => {
+                    dependencies[name] = request.result || [];
+                    if (--remaining !== 0) return;
+                    try {
+                        assertLibraryReferences(data, ...dependencyStores.map(key => dependencies[key]));
+                        for (const storeName of A0DataExchange.stores) {
+                            const store = tx.objectStore(storeName);
+                            store.clear();
+                            for (const row of data[storeName]) store.add(row);
+                        }
+                    } catch (error) {
+                        failure = error;
+                        tx.abort();
+                    }
+                };
+            }
+        });
     }
 
     async function importExternalExercisesIfNeeded(options = {}) {
         const { force = false } = options;
         const currentCount = await rawCount('exercises_native');
-        if (!force && currentCount > 0) return;
+        if (!force && currentCount > 0) {
+            // Repair the persisted catalog without fetching or replacing personalized data.
+            const raw = await readExerciseLibrary();
+            const normalized = A0DataExchange.prepareLibrary(A0DataExchange.libraryPayload(raw), CFG);
+            if (A0DataExchange.stores.some(name => JSON.stringify(raw[name]) !== JSON.stringify(normalized[name]))) {
+                await writeImport(normalized, { replace: true });
+            }
+            return;
+        }
         const url = new URL('data/exercices.json', document.baseURI).href;
         const response = await fetch(url, { cache: 'no-store' });
         if (!response.ok) throw new Error('data/exercices.json introuvable');

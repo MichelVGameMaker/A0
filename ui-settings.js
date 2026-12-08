@@ -997,6 +997,7 @@
         if (!file) return;
         input.value = '';
         if (button) button.disabled = true;
+        let committed = false;
         try {
             const payload = await readJsonFile(file);
             const data = A0DataExchange.prepareLibrary(payload, CFG);
@@ -1009,13 +1010,14 @@
                 : window.confirm(message);
             if (!confirmed) return;
             await db.replaceExerciseLibrary(data);
+            committed = true;
             const success = count + ' exercices chargés.';
             if (A.components?.confirmDialog?.alert) {
                 await A.components.confirmDialog.alert({ title: 'Import terminé', message: success, variant: 'info' });
             } else alert(success);
         } catch (error) {
             console.warn('Import de la bibliothèque échoué :', error);
-            const message = 'Import refusé. ' + error.message;
+            const message = (committed ? 'Bibliothèque enregistrée, erreur d’affichage : ' : 'Import refusé. ') + error.message;
             if (A.components?.confirmDialog?.alert) {
                 await A.components.confirmDialog.alert({ title: 'Import de la bibliothèque', message, variant: 'error' });
             } else alert(message);
@@ -1051,6 +1053,7 @@
             button.disabled = true;
         }
 
+        let committed = false;
         try {
             const payload = await readJsonFile(file);
             const preparedSessions = A0DataExchange.prepareSessions(payload);
@@ -1069,6 +1072,7 @@
             }
 
             await db.replaceSessions(preparedSessions, A.recalculateSessionOrm, { canonical: true });
+            committed = true;
 
             const label = sessions.length > 1 ? 'séances' : 'séance';
             const successMessage = `${sessions.length} ${label} chargée${sessions.length > 1 ? 's' : ''}.`;
@@ -1090,14 +1094,16 @@
             }
         } catch (error) {
             console.warn('Import séances échoué :', error);
+            const message = (committed ? 'Séances enregistrées, erreur d’affichage : '
+                : 'Le chargement des séances a échoué. Les séances existantes sont conservées. ') + error.message;
             if (A.components?.confirmDialog?.alert) {
                 await A.components.confirmDialog.alert({
                     title: 'Import',
-                    message: 'Le chargement des séances a échoué. Les séances existantes sont conservées. ' + error.message,
+                    message,
                     variant: 'error'
                 });
             } else {
-                alert('Le chargement des séances a échoué. Les séances existantes sont conservées. ' + error.message);
+                alert(message);
             }
         } finally {
             if (button) {
