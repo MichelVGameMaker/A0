@@ -642,22 +642,59 @@
         actionsGrid.className = 'inline-keyboard-actions';
         content.appendChild(actionsGrid);
 
-        // Match scrolling clearance to the actual rendered keypad size.
+        const ensureActiveSetInView = (keyboardRect) => {
+            const row = active?.revealRow;
+            if (!row?.isConnected || active.mode === 'timer') return;
+            const scroller = row.closest('.content');
+            if (!scroller) return;
+
+            const rowRect = row.getBoundingClientRect();
+            const scrollRect = scroller.getBoundingClientRect();
+            const header = scroller.parentElement?.querySelector(':scope > .header');
+            const viewport = window.visualViewport;
+            const visibleTop = Math.max(
+                scrollRect.top + scroller.clientTop,
+                header?.getBoundingClientRect().bottom ?? 0,
+                viewport?.offsetTop ?? 0
+            );
+            const visibleBottom = Math.min(
+                scrollRect.top + scroller.clientTop + scroller.clientHeight,
+                keyboardRect.top,
+                viewport ? viewport.offsetTop + viewport.height : window.innerHeight
+            );
+            if (!rowRect.height || visibleBottom <= visibleTop) return;
+
+            // A row taller than the available space is aligned at the top.
+            if (rowRect.top < visibleTop || rowRect.height > visibleBottom - visibleTop) {
+                scroller.scrollTop += rowRect.top - visibleTop;
+            } else if (rowRect.bottom > visibleBottom) {
+                scroller.scrollTop += rowRect.bottom - visibleBottom;
+            }
+        };
+
+        // Let the measured spacer participate in layout before checking visibility.
         let keyboardSpaceFrame = null;
-        const syncKeyboardSpace = () => {
+        let revealAfterLayout = false;
+        const syncKeyboardSpace = (reveal = true) => {
             if (!active || keyboard.hidden) return;
-            if (keyboardSpaceFrame !== null) cancelAnimationFrame(keyboardSpaceFrame);
+            revealAfterLayout ||= reveal;
+            if (keyboardSpaceFrame !== null) return;
             keyboardSpaceFrame = requestAnimationFrame(() => {
                 keyboardSpaceFrame = null;
+                const shouldReveal = revealAfterLayout;
+                revealAfterLayout = false;
                 if (!active || keyboard.hidden) return;
-                const height = Math.ceil(keyboard.getBoundingClientRect().height);
+
+                const keyboardRect = keyboard.getBoundingClientRect();
+                const height = Math.ceil(keyboardRect.height);
                 if (height > 0) {
                     document.documentElement.style.setProperty('--inline-keyboard-h', `${height}px`);
+                    if (shouldReveal) ensureActiveSetInView(keyboardRect);
                 }
             });
         };
-        window.addEventListener('resize', syncKeyboardSpace);
-        window.visualViewport?.addEventListener('resize', syncKeyboardSpace);
+        window.addEventListener('resize', () => syncKeyboardSpace());
+        window.visualViewport?.addEventListener('resize', () => syncKeyboardSpace());
 
         let timerModePointerGuard = false;
         let timerRefreshInterval = null;
@@ -908,6 +945,7 @@
                 cancelAnimationFrame(keyboardSpaceFrame);
                 keyboardSpaceFrame = null;
             }
+            revealAfterLayout = false;
             document.documentElement.style.removeProperty('--inline-keyboard-h');
             keyboard.hidden = true;
             keyboard.removeAttribute('data-visible');
@@ -1251,7 +1289,7 @@
                 }
                 renderKeys(currentLayout, currentMode);
                 renderActions(resolveActions());
-                syncKeyboardSpace();
+                syncKeyboardSpace(false);
             }
         };
         components.inlineKeyboard = api;
