@@ -1470,6 +1470,7 @@
                 return `${sign}${minutes}:${String(seconds).padStart(2, '0')}`;
             };
             inlineKeyboard.attach(input, {
+                revealRow: row,
                 layout: resolveKeyboardLayout(field),
                 mode: 'input',
                 decimalSeparator: field === 'weight' ? ',' : undefined,
