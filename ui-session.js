@@ -464,7 +464,8 @@
             setSessionScrollTarget(exerciseId);
             void A.openExecEdit?.({
                 currentId: exerciseId,
-                callerScreen: 'screenSessions'
+                callerScreen: 'screenSessions',
+                initialTab: 'exec'
             });
         };
         const fireLongPress = () => {
@@ -776,6 +777,7 @@
                     void A.openExecEdit({
                         currentId: exerciseInstanceId,
                         callerScreen: 'screenSessions',
+                        initialTab: 'session',
                         focusSetIndex: index,
                         focusField: normalizeFocusField(field)
                     });
@@ -831,6 +833,7 @@
             void addSetToSessionExercise(exerciseInstanceId);
         });
         setsWrapper.appendChild(addSetButton);
+        listCard.bindSetAreaFallback(setsWrapper);
     }
 
     async function updateSessionExerciseCard(exercise, dateKey) {
