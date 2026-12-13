@@ -114,7 +114,29 @@
         return icon;
     }
 
+    // A click in the series area outside an input selects repetitions
+    // for the clicked row (or the nearest row in the gap between rows).
+    function bindSetAreaFallback(wrapper) {
+        wrapper.onclick = (event) => {
+            if (event.target.closest('button, a, input, textarea, select, [role="button"]')) return;
+            const rows = [...wrapper.querySelectorAll('.session-card-sets-row')];
+            if (!rows.length) return;
+            const directRow = event.target.closest('.session-card-sets-row');
+            const distance = (row) => {
+                const { top, bottom } = row.getBoundingClientRect();
+                return Math.max(top - event.clientY, event.clientY - bottom, 0);
+            };
+            const row = directRow || rows.reduce((nearest, candidate) =>
+                distance(candidate) < distance(nearest) ? candidate : nearest);
+            const reps = row.querySelector('[data-field="reps"]');
+            if (!reps) return;
+            event.stopPropagation();
+            reps.click();
+        };
+    }
+
     components.listCard = {
+        bindSetAreaFallback,
         createStructure,
         createHandle,
         createIcon
