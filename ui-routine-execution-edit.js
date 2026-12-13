@@ -449,7 +449,9 @@
                 },
                 {
                     label: 'fermer\n▼',
-                    className: 'inline-keyboard-action--close'
+                    className: 'inline-keyboard-action--close',
+                    close: false,
+                    onClick: () => A.closeExerciseSetKeyboard()
                 }
             ];
         };
@@ -1306,7 +1308,7 @@
             if (!move.exerciseId) {
                 return;
             }
-            void A.openRoutineMoveEdit({ routineId: state.routineId, moveId: move.id, callerScreen: 'screenRoutineEdit' });
+            void A.openRoutineMoveEdit({ routineId: state.routineId, moveId: move.id, callerScreen: 'screenRoutineEdit', initialTab: 'exec' });
         });
         const oldName = card.querySelector('.exercise-card-name');
         if (titleRow && oldName) {
