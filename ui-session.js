@@ -1592,6 +1592,21 @@
         session.comments_session_global = comments ? `${comments}\n${routineName}` : routineName;
     }
 
+    A.createExerciseSessionDraft = function createExerciseSessionDraft(date, exercise, existingSession) {
+        const session = existingSession || createSession(date);
+        const created = createSessionExercise({
+            date: session.date, sessionId: session.id, exerciseId: exercise.id,
+            exerciseName: exercise.name || 'Exercice', sort: session.exercises.length + 1,
+            sets: []
+        });
+        const ids = new Set(session.exercises.map(item => item.id));
+        const baseId = created.id;
+        let suffix = 2;
+        while (ids.has(created.id)) created.id = baseId + '-' + suffix++;
+        session.exercises.push(created);
+        return { session, exercise: created };
+    };
+
     function createSession(date) {
         return {
             id: A.sessionId(date),

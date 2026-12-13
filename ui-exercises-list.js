@@ -624,6 +624,7 @@
             screenData,
             screenFitHeroMapping
         };
+        document.querySelectorAll('section.screen').forEach(element => { element.hidden = element.id !== target; });
         Object.entries(map).forEach(([key, element]) => {
             if (element) {
                 element.hidden = key !== target;

@@ -31,8 +31,6 @@
         if (!refs.screenRoutineMoveEdit) {
             return;
         }
-        wireNavigation();
-        wireTabs();
         wireActions();
         wireMetaDialog();
         wireDetailsDialog();
@@ -45,7 +43,8 @@
             moveId,
             callerScreen = 'screenRoutineEdit',
             focusSetIndex = null,
-            focusField = null
+            focusField = null,
+            initialTab = 'session'
         } = options;
         if (!routineId || !moveId) {
             return;
@@ -53,7 +52,7 @@
         state.routineId = routineId;
         state.moveId = moveId == null ? null : String(moveId);
         state.callerScreen = callerScreen;
-        state.replaceCallerScreen = 'screenRoutineMoveEdit';
+        state.replaceCallerScreen = 'screenExecEdit';
         if (Number.isInteger(focusSetIndex) && focusSetIndex >= 0) {
             state.pendingFocus = { index: focusSetIndex, field: focusField };
         } else {
@@ -68,13 +67,11 @@
             return;
         }
 
-        const { routineMoveTitle } = assertRefs();
-        routineMoveTitle.textContent = move.exerciseName || 'Exercice';
-        state.activeTab = 'routine';
-        resetRoutineMoveSecondaryTabs();
+        await A.openExecEdit({
+            exerciseRefId: move.exerciseId, callerScreen, initialTab,
+            routineContext: { title: move.exerciseName, onBack: returnToCaller }
+        });
         renderSets();
-        await setRoutineMoveActiveTab(state.activeTab);
-        switchScreen('screenRoutineMoveEdit');
     };
 
     A.openRoutineMoveMeta = async function openRoutineMoveMeta(options = {}) {
@@ -121,18 +118,8 @@
         refs.screenStatMusclesDetail = document.getElementById('screenStatMusclesDetail');
         refs.screenPreferences = document.getElementById('screenPreferences');
         refs.screenData = document.getElementById('screenData');
-        refs.routineMoveTitle = document.getElementById('routineMoveTitle');
         refs.routineMoveSets = document.getElementById('routineMoveSets');
-        refs.routineMoveTabs = document.getElementById('routineMoveTabs');
         refs.routineMoveTabRoutine = document.getElementById('routineMoveTabRoutine');
-        refs.routineMoveTabExec = document.getElementById('routineMoveTabExec');
-        refs.routineMoveTabHistory = document.getElementById('routineMoveTabHistory');
-        refs.routineMoveTabStats = document.getElementById('routineMoveTabStats');
-        refs.routineMoveExecPanel = document.getElementById('routineMoveExecPanel');
-        refs.routineMoveHistoryPanel = document.getElementById('routineMoveHistoryPanel');
-        refs.routineMoveStatsPanel = document.getElementById('routineMoveStatsPanel');
-        refs.routineMoveBack = document.getElementById('routineMoveBack');
-        refs.routineMoveDone = document.getElementById('routineMoveDone');
         refs.routineMoveAddSet = document.getElementById('routineMoveAddSet');
         refs.routineMoveDelete = document.getElementById('routineMoveDelete');
         refs.routineMoveReplace = document.getElementById('routineMoveReplace');
@@ -164,17 +151,8 @@
         ensureRefs();
         const required = [
             'screenRoutineMoveEdit',
-            'routineMoveTitle',
             'routineMoveSets',
-            'routineMoveTabs',
             'routineMoveTabRoutine',
-            'routineMoveTabExec',
-            'routineMoveTabHistory',
-            'routineMoveTabStats',
-            'routineMoveExecPanel',
-            'routineMoveHistoryPanel',
-            'routineMoveStatsPanel',
-            'routineMoveBack',
             'routineMoveAddSet',
             'routineMoveDelete',
             'routineMoveReplace',
@@ -196,105 +174,6 @@
             throw new Error(`ui-routine-execution-edit.js: références manquantes (${missing.join(', ')})`);
         }
         return refs;
-    }
-
-    function wireNavigation() {
-        const { routineMoveBack, routineMoveDone } = assertRefs();
-        routineMoveBack.addEventListener('click', () => {
-            inlineKeyboard?.detach?.();
-            returnToCaller();
-        });
-        routineMoveDone?.addEventListener('click', () => {
-            inlineKeyboard?.detach?.();
-            returnToCaller();
-        });
-    }
-
-    function wireTabs() {
-        const { routineMoveTabs } = assertRefs();
-        routineMoveTabs?.addEventListener('click', (event) => {
-            const button = event.target.closest('[data-tab]');
-            if (!button) {
-                return;
-            }
-            const nextTab = button.dataset.tab;
-            void setRoutineMoveActiveTab(nextTab);
-        });
-    }
-
-    async function setRoutineMoveActiveTab(tab) {
-        const {
-            routineMoveTabs,
-            routineMoveTabRoutine,
-            routineMoveTabExec,
-            routineMoveTabHistory,
-            routineMoveTabStats
-        } = assertRefs();
-        const nextTab = ['routine', 'exec', 'history', 'stats'].includes(tab) ? tab : 'routine';
-        state.activeTab = nextTab;
-
-        routineMoveTabs.querySelectorAll('[data-tab]').forEach((button) => {
-            const isActive = button.dataset.tab === nextTab;
-            button.classList.toggle('is-active', isActive);
-            button.setAttribute('aria-selected', isActive ? 'true' : 'false');
-        });
-        routineMoveTabRoutine.hidden = nextTab !== 'routine';
-        routineMoveTabExec.hidden = nextTab !== 'exec';
-        routineMoveTabHistory.hidden = nextTab !== 'history';
-        routineMoveTabStats.hidden = nextTab !== 'stats';
-
-        await renderRoutineMoveTab(nextTab);
-    }
-
-    async function renderRoutineMoveTab(tab, options = {}) {
-        const { force = false } = options;
-        const move = findMove();
-        if (!move?.exerciseId) {
-            return;
-        }
-        const { routineMoveExecPanel, routineMoveHistoryPanel, routineMoveStatsPanel } = assertRefs();
-        if (tab === 'exec' && (force || !routineMoveExecPanel.dataset.loaded)) {
-            routineMoveExecPanel.innerHTML = '';
-            const exercise = await db.get('exercises', move.exerciseId);
-            if (exercise && typeof A.renderExerciseReadExecPanel === 'function') {
-                A.renderExerciseReadExecPanel({
-                    exercise,
-                    container: routineMoveExecPanel,
-                    originLabel: 'Routine'
-                });
-            }
-            routineMoveExecPanel.dataset.loaded = '1';
-        }
-        if (tab === 'history' && (force || !routineMoveHistoryPanel.dataset.loaded)) {
-            routineMoveHistoryPanel.innerHTML = '';
-            const exercise = await db.get('exercises', move.exerciseId);
-            if (exercise && typeof A.renderExerciseReadHistoryPanel === 'function') {
-                await A.renderExerciseReadHistoryPanel({
-                    exercise,
-                    exerciseId: move.exerciseId,
-                    container: routineMoveHistoryPanel
-                });
-            }
-            routineMoveHistoryPanel.dataset.loaded = '1';
-        }
-        if (tab === 'stats' && (force || !routineMoveStatsPanel.dataset.loaded)) {
-            routineMoveStatsPanel.innerHTML = '';
-            if (typeof A.renderExerciseReadStatsPanel === 'function') {
-                await A.renderExerciseReadStatsPanel({
-                    exerciseId: move.exerciseId,
-                    container: routineMoveStatsPanel
-                });
-            }
-            routineMoveStatsPanel.dataset.loaded = '1';
-        }
-    }
-
-    function resetRoutineMoveSecondaryTabs() {
-        const { routineMoveExecPanel, routineMoveHistoryPanel, routineMoveStatsPanel } = assertRefs();
-        [routineMoveExecPanel, routineMoveHistoryPanel, routineMoveStatsPanel].forEach((panel) => {
-            panel.innerHTML = '';
-            delete panel.dataset.loaded;
-        });
     }
 
     function wireActions() {
@@ -701,6 +580,7 @@
                 return;
             }
             inlineKeyboard.attach(input, {
+                revealRow: row,
                 layout: resolveKeyboardLayout(field),
                 mode: 'input',
                 decimalSeparator: field === 'weight' ? ',' : undefined,
@@ -1095,8 +975,11 @@
         }
         move.exerciseId = nextId;
         move.exerciseName = nextExercise.name || nextId;
-        const { routineMoveTitle } = assertRefs();
-        routineMoveTitle.textContent = move.exerciseName || 'Exercice';
+        if (isRoutineMoveEditActive()) {
+            await A.openExecEdit({ exerciseRefId: nextId, callerScreen: state.callerScreen,
+                routineContext: { title: move.exerciseName, onBack: returnToCaller } });
+            renderSets();
+        }
         await persistRoutine({ refresh: false });
         if (!syncRoutineCardReplacement(previousMoveId, move)) {
             await A.refreshRoutineEdit();
@@ -1272,7 +1155,8 @@
         return state.routine.moves?.find((move) => String(move.id) === targetId) || null;
     }
 
-    function returnToCaller() {
+    async function returnToCaller() {
+        if (state.pendingSave) { clearTimeout(state.pendingSave); state.pendingSave = null; await persistRoutine({ refresh: false }); }
         if (A.closeDialog) {
             A.closeDialog(refs.dlgRoutineMoveEditor);
         } else {
@@ -1282,7 +1166,7 @@
             A.setRoutineEditScrollTarget?.(state.moveId);
         }
         switchScreen(state.callerScreen || 'screenRoutineEdit');
-        void A.refreshRoutineEdit();
+        await A.refreshRoutineEdit();
     }
 
     function getSupersetPalette() {
@@ -1422,7 +1306,7 @@
             if (!move.exerciseId) {
                 return;
             }
-            void A.openExerciseRead({ currentId: move.exerciseId, callerScreen: 'screenRoutineEdit' });
+            void A.openRoutineMoveEdit({ routineId: state.routineId, moveId: move.id, callerScreen: 'screenRoutineEdit' });
         });
         const oldName = card.querySelector('.exercise-card-name');
         if (titleRow && oldName) {
@@ -1443,8 +1327,8 @@
     }
 
     function isRoutineMoveEditActive() {
-        const screen = refs.screenRoutineMoveEdit || document.getElementById('screenRoutineMoveEdit');
-        return Boolean(screen && !screen.hidden);
+        const screen = refs.screenExecEdit;
+        return Boolean(screen && !screen.hidden && A.isRoutineExerciseDetail?.());
     }
 
     function switchScreen(target) {
@@ -1480,6 +1364,7 @@
             screenPreferences,
             screenData
         };
+        document.querySelectorAll('section.screen').forEach(element => { element.hidden = element.id !== target; });
         Object.entries(map).forEach(([key, element]) => {
             if (!element) {
                 return;

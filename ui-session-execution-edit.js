@@ -113,87 +113,105 @@
     });
 
     /* ACTIONS */
+    // Single exercise detail view; only the series panel depends on context.
     A.openExecEdit = async function openExecEdit(options = {}) {
-        const {
-            currentId,
-            exerciseRefId = null,
-            callerScreen = 'screenSessions',
-            focusSetIndex = null,
-            focusField = null,
-            openMeta = false,
-            showSessionTab = true,
-            initialTab = 'session',
-            selectedDateKey = null
-        } = options;
-        if (!currentId && !exerciseRefId) {
-            return;
-        }
-        const hasSessionContext = Boolean(currentId);
-        let exercise = null;
-        let session = null;
-        let date = A.activeDate || A.today();
-        if (hasSessionContext) {
-            const dateKey = A.ymd(date);
-            session = await db.getSession(dateKey);
-            if (!session) {
-                alert('Aucune séance pour cette date.');
-                return;
-            }
-            exercise = Array.isArray(session.exercises) ? session.exercises.find((item) => item.id === currentId) : null;
-            if (!exercise) {
-                alert('Exercice introuvable dans la séance.');
-                return;
-            }
-            normalizeExerciseSets(exercise);
-            state.dateKey = dateKey;
-            state.exerciseId = currentId;
-            state.exerciseRefId = exercise.exercise_id || null;
-        } else {
+        const { currentId, exerciseRefId = null, callerScreen = 'screenSessions',
+            focusSetIndex = null, focusField = null, openMeta = false,
+            initialTab = 'session', selectedDateKey = null, dateKey: explicitDateKey = null,
+            routineContext = null, returnAction = null } = options;
+        if (!currentId && !exerciseRefId) return;
+        inlineKeyboard?.detach?.();
+        let exercise, session = null, dateKey = null, draft = false;
+        if (routineContext) {
             exercise = await db.get('exercises', exerciseRefId);
-            if (!exercise) {
-                alert('Exercice introuvable.');
-                return;
+        } else if (currentId) {
+            dateKey = explicitDateKey || A.ymd(A.activeDate || A.today());
+            session = await db.getSession(dateKey);
+            exercise = session?.exercises?.find(item => item.id === currentId);
+        } else {
+            const definition = await db.get('exercises', exerciseRefId);
+            if (!definition) { alert('Exercice introuvable.'); return; }
+            const today = A.today();
+            const dates = (await db.listSessionDates()).map(item => item.date)
+                .filter(key => key <= A.ymd(today)).sort((a,b) => b.localeCompare(a));
+            if (selectedDateKey) {
+                const candidate = await db.getSession(selectedDateKey);
+                const match = candidate?.exercises?.find(item => item.exercise_id === exerciseRefId);
+                if (match) { session = candidate; exercise = match; dateKey = selectedDateKey; }
             }
-            state.dateKey = null;
-            state.exerciseId = null;
-            state.exerciseRefId = exercise.id;
+            if (!exercise) {
+                for (const key of dates) {
+                    const candidate = await db.getSession(key);
+                    const match = candidate?.exercises?.find(item => item.exercise_id === exerciseRefId &&
+                        item.sets?.some(set => set.done === true));
+                    if (match) { session = candidate; exercise = match; dateKey = key; break; }
+                }
+            }
+            if (!exercise) {
+                dateKey = A.ymd(today);
+                session = await db.getSession(dateKey);
+                exercise = session?.exercises?.find(item => item.exercise_id === exerciseRefId);
+                if (!exercise) {
+                    ({ session, exercise } = A.createExerciseSessionDraft(today, definition, session));
+                    draft = true;
+                }
+            }
         }
-        state.historySelectedDateKey = selectedDateKey || state.dateKey;
+        if (!exercise) { alert('Exercice introuvable.'); return; }
+        if (!routineContext) normalizeExerciseSets(exercise);
+        state.routineContext = routineContext;
+        state.returnAction = returnAction;
+        state.draft = draft;
+        state.dateKey = dateKey;
+        state.exerciseId = routineContext ? null : exercise.id;
+        state.exerciseRefId = routineContext ? exerciseRefId : exercise.exercise_id;
+        state.historySelectedDateKey = selectedDateKey || dateKey;
         state.callerScreen = callerScreen;
         state.session = session;
-        state.showSessionTab = Boolean(showSessionTab && hasSessionContext);
+        state.showSessionTab = true;
         state.replaceCallerScreen = 'screenExecEdit';
-        if (Number.isInteger(focusSetIndex) && focusSetIndex >= 0) {
-            state.pendingFocus = {
-                index: focusSetIndex,
-                field: focusField
-            };
-        } else {
-            state.pendingFocus = null;
-        }
+        state.pendingFocus = Number.isInteger(focusSetIndex) && focusSetIndex >= 0
+            ? { index: focusSetIndex, field: focusField } : null;
         const { execTitle, execEditDateTab } = assertRefs();
-        execTitle.textContent = exercise.exercise_name || exercise.name || 'Exercice';
-        if (execEditDateTab) {
-            execEditDateTab.textContent = formatExecDateTab(date);
-        }
-        setSessionTabVisibility(state.showSessionTab);
+        execTitle.textContent = routineContext?.title || exercise.exercise_name || exercise.name || 'Exercice';
+        const date = dateKey ? new Date(dateKey + 'T12:00:00') : null;
+        execEditDateTab.textContent = routineContext ? 'Routine' : formatExecDateTab(date);
+        document.getElementById('sessionSeriesPanel').hidden = Boolean(routineContext);
+        document.getElementById('routineMoveTabRoutine').hidden = !routineContext;
+        setSessionTabVisibility(true);
         await renderExerciseDuplicateTabs(exercise);
-        const nextTab = state.showSessionTab ? initialTab : (initialTab === 'session' ? 'exec' : initialTab);
-        setExecActiveTab(nextTab);
-        setMetaMode('history');
+        setExecActiveTab(initialTab === 'routine' ? 'session' : initialTab);
+        if (!routineContext) setMetaMode('history');
         switchScreen('screenExecEdit');
-        if (state.showSessionTab) {
-            await renderSets();
-        }
-        if (openMeta) {
-            setTimeout(() => {
-                if (state.exerciseId === currentId) {
-                    openMoveEditorDialog();
-                }
-            }, 0);
-        }
+        if (!routineContext) await renderSets();
+        if (openMeta && !routineContext && !draft) openMoveEditorDialog();
     };
 
+    A.isRoutineExerciseDetail = () => Boolean(state.routineContext);
+
+    A.refreshExerciseDetail = async function refreshExerciseDetail(exerciseId) {
+        if (exerciseId !== state.exerciseRefId) {
+            return A.openExerciseRead({ currentId: exerciseId, callerScreen: state.callerScreen });
+        }
+        if (state.routineContext) {
+            const definition = await db.get('exercises', exerciseId);
+            if (definition) state.routineContext.title = definition.name;
+            return A.openExecEdit({ exerciseRefId: exerciseId, routineContext: state.routineContext,
+                callerScreen: state.callerScreen, initialTab: state.activeTab });
+        }
+        return A.openExecEdit({ ...(state.draft ? { exerciseRefId: exerciseId } :
+            { currentId: state.exerciseId, dateKey: state.dateKey }), callerScreen: state.callerScreen,
+            initialTab: state.activeTab, returnAction: state.returnAction });
+    };
+
+    A.openExerciseDetailSession = async function openExerciseDetailSession(dateKey, currentId) {
+        const previousRoutine = state.routineContext;
+        const callerScreen = state.callerScreen;
+        const exerciseRefId = state.exerciseRefId;
+        const returnAction = previousRoutine ? () => A.openExecEdit({ exerciseRefId,
+            routineContext: previousRoutine, callerScreen, initialTab: 'history' }) : state.returnAction;
+        return A.openExecEdit({ currentId, dateKey, callerScreen, initialTab: 'session', returnAction });
+    };
 
     A.openExecHistoryForDate = async function openExecHistoryForDate(selectedDateKey = null) {
         const { execReadHistoryContent } = assertRefs();
@@ -236,6 +254,9 @@
 
         state.dateKey = dateKey;
         state.exerciseId = currentId;
+        state.routineContext = null;
+        state.returnAction = null;
+        state.draft = false;
         state.callerScreen = callerScreen;
         state.session = session;
         state.pendingFocus = null;
@@ -512,6 +533,7 @@
         } = assertRefs();
         const allowed = state.showSessionTab ? ['session', 'exec', 'history', 'stats'] : ['exec', 'history', 'stats'];
         const tab = allowed.includes(nextTab) ? nextTab : allowed[0];
+        if (state.activeTab !== tab) closeInlineInputs();
         state.activeTab = tab;
         execEditTabs.querySelectorAll('[data-tab]').forEach((button) => {
             if (!state.showSessionTab && button === execEditDateTab) {
@@ -2216,7 +2238,9 @@
         if (!state.session) {
             return;
         }
+        if (state.draft && !getExercise()?.sets?.length) return;
         await db.saveSession(state.session);
+        state.draft = false;
         if (shouldRender) {
             void renderSets();
         }
@@ -2527,6 +2551,7 @@
         );
         hydrateSetIdentifiers(exercise, exercise.sets || []);
         state.exerciseId = exercise.id;
+        state.exerciseRefId = nextId;
         const { execTitle } = assertRefs();
         execTitle.textContent = nextName || 'Exercice';
         updateExecDetailsPreview(exercise);
@@ -2535,6 +2560,7 @@
             resetTimerState();
         }
         await persistSession(false);
+        if (!refs.screenExecEdit.hidden) await renderExerciseDuplicateTabs(exercise);
         A.storeSessionScroll?.();
         if (!syncSessionCardReplacement(previousId, exercise)) {
             await refreshSessionViews();
@@ -2636,7 +2662,7 @@
                 : sets.findIndex((set) => set?.done !== true);
             if (nextIndex >= 0) {
                 inlineKeyboard?.detach?.();
-                await A.openExecEdit({ currentId: ex.id, callerScreen: 'screenSessions', focusSetIndex: nextIndex, focusField: 'reps' });
+                await A.openExecEdit({ currentId: ex.id, dateKey: state.dateKey, callerScreen: state.callerScreen, returnAction: state.returnAction, focusSetIndex: nextIndex, focusField: 'reps' });
                 return true;
             }
         }
@@ -2831,16 +2857,23 @@
     }
 
     function backToCaller() {
+        if (state.returnAction) { const back = state.returnAction; state.returnAction = null; void back(); return; }
+        if (state.routineContext) {
+            const back = state.routineContext.onBack;
+            state.routineContext = null;
+            void back?.();
+            return;
+        }
         if (A.closeDialog) {
             A.closeDialog(refs.dlgExecMoveEditor);
         } else {
             refs.dlgExecMoveEditor?.close();
         }
-        if (state.exerciseId) {
+        if (state.callerScreen === 'screenSessions' && state.exerciseId) {
             A.setSessionScrollTarget?.(state.exerciseId);
         }
         switchScreen(state.callerScreen || 'screenSessions');
-        void refreshSessionViews();
+        if (state.callerScreen === 'screenSessions') void refreshSessionViews();
     }
 
     async function openExerciseDefinitionEdit() {
@@ -2897,6 +2930,7 @@
             screenPreferences,
             screenData
         };
+        document.querySelectorAll('section.screen').forEach(element => { element.hidden = element.id !== target; });
         Object.entries(map).forEach(([key, element]) => {
             if (element) {
                 element.hidden = key !== target;
