@@ -285,7 +285,8 @@
             void A.openRoutineMoveEdit?.({
                 routineId: state.routineId,
                 moveId,
-                callerScreen: 'screenRoutineEdit'
+                callerScreen: 'screenRoutineEdit',
+                initialTab: 'exec'
             });
         };
         const fireLongPress = () => {
@@ -1009,7 +1010,8 @@
             void A.openRoutineMoveEdit({
                 routineId: state.routineId,
                 moveId: move.id,
-                callerScreen: 'screenRoutineEdit'
+                callerScreen: 'screenRoutineEdit',
+                initialTab: 'exec'
             });
         });
         const titleRow = document.createElement('div');
@@ -1047,6 +1049,7 @@
                         routineId: state.routineId,
                         moveId: move.id,
                         callerScreen: 'screenRoutineEdit',
+                        initialTab: 'session',
                         focusSetIndex: index,
                         focusField: normalizeFocusField(field)
                     });
@@ -1096,6 +1099,7 @@
             void addSetToMove(move.id);
         });
         setsWrapper.appendChild(addSetButton);
+        listCard.bindSetAreaFallback(setsWrapper);
     }
 
     function updateRoutineMoveCard(move) {

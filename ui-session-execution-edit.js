@@ -1295,7 +1295,9 @@
                     },
                     {
                         label: 'fermer\n▼',
-                        className: 'inline-keyboard-action--close'
+                        className: 'inline-keyboard-action--close',
+                        close: false,
+                        onClick: () => A.closeExerciseSetKeyboard()
                     }
                 ];
             }
@@ -1336,7 +1338,9 @@
                 },
                 {
                     label: 'fermer\n▼',
-                    className: 'inline-keyboard-action--close'
+                    className: 'inline-keyboard-action--close',
+                    close: false,
+                    onClick: () => A.closeExerciseSetKeyboard()
                 }
             ];
         };
@@ -2855,6 +2859,20 @@
         const screen = document.getElementById('screenSessions');
         return Boolean(screen && !screen.hidden);
     }
+
+    // Only the explicit Close action returns to the originating screen.
+    // Other keyboard dismissals (field changes, tab changes, etc.) remain local.
+    A.closeExerciseSetKeyboard = async () => {
+        const isExerciseScreen = document.getElementById('screenExecEdit')?.hidden === false;
+        const returnsToCaller = isExerciseScreen &&
+            (Boolean(state.routineContext) || state.callerScreen === 'screenSessions');
+        if (returnsToCaller && !state.routineContext) {
+            // Save the current values before reloading the session list.
+            await persistSession(false);
+        }
+        inlineKeyboard?.detach?.();
+        if (returnsToCaller) backToCaller();
+    };
 
     function backToCaller() {
         if (state.returnAction) { const back = state.returnAction; state.returnAction = null; void back(); return; }
