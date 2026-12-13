@@ -133,7 +133,9 @@
     function wireForm() {
         refs.exTargetMuscle.addEventListener('change', updateGroupInfo);
         refs.exEditBack?.addEventListener('click', async () => {
-            if (state.callerScreen === 'screenExerciseRead' && state.currentId) {
+            if (state.callerScreen === 'screenExecEdit' && state.currentId) {
+                await A.refreshExerciseDetail(state.currentId);
+            } else if (state.callerScreen === 'screenExerciseRead' && state.currentId) {
                 await A.openExerciseRead({ currentId: state.currentId, callerScreen: 'screenExercises' });
             } else {
                 await A.openExercises({ callerScreen: 'screenExerciseEdit' });
@@ -212,7 +214,9 @@
         if (existing?.name && existing.name !== name) {
             await syncSessionExerciseNames(exercise.id, name);
         }
-        if (state.callerScreen === 'screenExerciseRead' && exercise.id) {
+        if (state.callerScreen === 'screenExecEdit' && exercise.id) {
+            await A.refreshExerciseDetail(exercise.id);
+        } else if (state.callerScreen === 'screenExerciseRead' && exercise.id) {
             await A.openExerciseRead({ currentId: exercise.id, callerScreen: 'screenExercises' });
         } else {
             await A.openExercises({ callerScreen: 'screenExerciseEdit' });

@@ -30,40 +30,7 @@
         if (!currentId) {
             return;
         }
-        if (typeof A.openExecEdit === 'function') {
-            await A.openExecEdit({
-                exerciseRefId: currentId,
-                callerScreen,
-                showSessionTab: false,
-                initialTab: tab,
-                selectedDateKey
-            });
-            return;
-        }
-        ensureRefs();
-        assertRefs();
-
-        state.currentId = currentId;
-        state.callerScreen = callerScreen;
-
-        const exercise = await db.get('exercises', currentId);
-        if (!exercise) {
-            alert('Exercice introuvable.');
-            return;
-        }
-
-        state.exercise = exercise;
-        refs.exReadTitle.textContent = exercise.name || 'Exercice';
-        renderExerciseExecPanel(exercise);
-        await renderExerciseHistoryPanel({
-            exercise,
-            exerciseId: state.currentId,
-            container: refs.exReadHistoryList,
-            selectedDateKey
-        });
-        setActiveTab(tab);
-
-        switchScreen('screenExerciseRead');
+        await A.openExecEdit({ exerciseRefId: currentId, callerScreen, initialTab: tab, selectedDateKey });
     };
 
     A.openExerciseActionsDialog = async function openExerciseActionsDialog(options = {}) {
@@ -293,7 +260,7 @@
         }
         if (action === 'edit') {
             dlgExerciseActions.close();
-            await A.openExerciseEdit({ currentId: state.currentId, callerScreen: 'screenExerciseRead' });
+            await A.openExerciseEdit({ currentId: state.currentId, callerScreen: state.callerScreen });
             return;
         }
         if (action === 'convert') {
@@ -315,7 +282,7 @@
             };
             await db.put('exercises', copy);
             dlgExerciseActions.close();
-            await A.openExerciseEdit({ currentId: copy.id, callerScreen: 'screenExerciseRead' });
+            await A.openExerciseEdit({ currentId: copy.id, callerScreen: state.callerScreen });
             return;
         }
         if (action === 'delete') {
@@ -353,7 +320,7 @@
         const sourceExercise = state.exercise;
         A.openExercises?.({
             mode: 'add',
-            callerScreen: 'screenExerciseRead',
+            callerScreen: state.callerScreen,
             selectionLimit: 1,
             onAdd: (ids) => {
                 const exerciseId = Array.isArray(ids) ? ids[0] : null;
@@ -643,6 +610,10 @@
         const dateKey = session?.date || session?.id;
         const targetDate = parseDateKey(dateKey);
         if (!targetDate || Number.isNaN(targetDate.getTime())) {
+            return;
+        }
+        if (!document.getElementById('screenExecEdit')?.hidden && exerciseInstanceId && A.openExerciseDetailSession) {
+            await A.openExerciseDetailSession(A.ymd(targetDate), exerciseInstanceId);
             return;
         }
         A.activeDate = targetDate;
