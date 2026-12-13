@@ -719,8 +719,40 @@
         };
 
 
-        const bindPressRelease = (button, onRelease, { pressedClass = 'inline-keyboard-key--pressed' } = {}) => {
+        // iOS may retarget the compatibility click after a keyboard action hides
+        // its button on pointerup. Consume only the click from that same gesture;
+        // a new pointerdown (or keyboard activation) is never blocked.
+        let keyboardRelease = null;
+        const clearKeyboardRelease = () => { keyboardRelease = null; };
+        document.addEventListener('pointerdown', clearKeyboardRelease, true);
+        document.addEventListener('keydown', clearKeyboardRelease, true);
+        document.addEventListener('pointercancel', clearKeyboardRelease, true);
+        document.addEventListener('pointerup', (event) => {
+            if (keyboard.hidden || !keyboard.contains(event.target)) return;
+            keyboardRelease = { at: performance.now() };
+        }, true);
+        document.addEventListener('click', (event) => {
+            const release = keyboardRelease;
+            clearKeyboardRelease();
+            if (!release || performance.now() - release.at > 800 || keyboard.contains(event.target)) return;
+            event.preventDefault();
+            event.stopImmediatePropagation();
+        }, true);
+
+        const bindPressRelease = (button, onRelease, {
+            pressedClass = 'inline-keyboard-key--pressed', activateOnClick = false
+        } = {}) => {
             if (!button || typeof onRelease !== 'function') {
+                return;
+            }
+            // Keep the explicit Close button under the finger until the click
+            // itself has been dispatched, instead of hiding it on pointerup.
+            if (activateOnClick) {
+                button.addEventListener('click', (event) => {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    void onRelease();
+                });
                 return;
             }
             let pressed = false;
@@ -847,7 +879,7 @@
                 if (layout === 'rpe' && key !== '-') {
                     button.dataset.rpe = key;
                 }
-                bindPressRelease(button, () => handleInput(key));
+                bindPressRelease(button, () => handleInput(key), { activateOnClick: key === 'close' });
                 grid.appendChild(button);
             });
         };
@@ -907,7 +939,10 @@
                     if (action?.close !== false) {
                         handleClose();
                     }
-                }, { pressedClass: 'inline-keyboard-key--pressed' });
+                }, {
+                    pressedClass: 'inline-keyboard-key--pressed',
+                    activateOnClick: button.classList.contains('inline-keyboard-action--close')
+                });
                 actionsGrid.appendChild(button);
             });
         };
