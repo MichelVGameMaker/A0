@@ -1497,6 +1497,7 @@
             };
             inlineKeyboard.attach(input, {
                 revealRow: row,
+                stepperPanel: ensureInlineEditor()?.getStepperPanel?.(),
                 layout: resolveKeyboardLayout(field),
                 mode: 'input',
                 decimalSeparator: field === 'weight' ? ',' : undefined,
@@ -1567,6 +1568,7 @@
                 getValue: () => input.value,
                 onChange: (next) => {
                     input.value = next;
+                    ensureInlineEditor()?.refreshSteppers?.();
                     if (field === 'rpe') {
                         applyRpeTone(input, next);
                     }
@@ -1612,8 +1614,8 @@
                 }
             });
             input.addEventListener('click', () => {
-                setActiveCell(field);
                 openEditor(field);
+                setActiveCell(field);
                 attachInlineKeyboard(input, field);
             });
             return input;

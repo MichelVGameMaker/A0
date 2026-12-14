@@ -630,6 +630,22 @@
         keyboard.className = 'inline-keyboard';
         keyboard.hidden = true;
 
+        const stepperHost = document.createElement('div');
+        stepperHost.className = 'inline-keyboard-stepper-host';
+        stepperHost.hidden = true;
+        keyboard.appendChild(stepperHost);
+
+        const renderSteppers = () => {
+            const panel = active?.mode === 'input' ? active.stepperPanel : null;
+            if (panel) {
+                if (stepperHost.firstElementChild !== panel) stepperHost.replaceChildren(panel);
+                stepperHost.hidden = false;
+            } else {
+                stepperHost.hidden = true;
+                stepperHost.replaceChildren();
+            }
+        };
+
         const content = document.createElement('div');
         content.className = 'inline-keyboard-content';
         keyboard.appendChild(content);
@@ -983,6 +999,8 @@
             revealAfterLayout = false;
             document.documentElement.style.removeProperty('--inline-keyboard-h');
             keyboard.hidden = true;
+            stepperHost.hidden = true;
+            stepperHost.replaceChildren();
             keyboard.removeAttribute('data-visible');
             document.body?.classList.remove('inline-keyboard-visible');
             document.removeEventListener('pointerdown', handleOutside, true);
@@ -1274,6 +1292,7 @@
             }
             const previousMode = active.mode;
             active.mode = nextMode;
+            renderSteppers();
             applyLayout(active.layout, active.mode);
             renderActions(resolveActions());
             syncKeyboardSpace();
@@ -1294,6 +1313,7 @@
             const layout = handlers.layout || 'default';
             const mode = handlers.mode || 'input';
             active = { target, ...handlers, layout, mode };
+            renderSteppers();
             applyLayout(layout, mode);
             renderKeys(currentLayout, currentMode);
             renderActions(resolveActions());
@@ -1332,7 +1352,7 @@
     };
 
     /**
-     * Fabrique un éditeur en ligne (insère des steppers autour d'une ligne de série).
+     * Fabrique un éditeur de série dont les steppers sont hébergés dans le clavier.
      * @param {HTMLElement} container
      * @returns {{ open(row:HTMLElement, options?:object):void, close():void, isOpen():boolean }}
      */
@@ -1417,16 +1437,10 @@
         const ACTIVE_CLASSES = ['routine-set-row-active'];
 
         const close = () => {
-            if (!active) {
-                return;
-            }
-            const { row, nodes, config } = active;
-            if (Array.isArray(nodes)) {
-                nodes.forEach((node) => node?.remove?.());
-            }
-            if (row) {
-                row.classList.remove(...ACTIVE_CLASSES);
-            }
+            if (!active) return;
+            const { row, panel, config } = active;
+            panel?.remove();
+            row?.classList.remove(...ACTIVE_CLASSES);
             document.removeEventListener('pointerdown', handleOutside);
             config?.onClose?.();
             active = null;
@@ -1435,130 +1449,20 @@
         const inlineKeyboard = components.inlineKeyboard || components.createInlineKeyboard?.();
 
         const handleOutside = (event) => {
-            if (!active) {
-                return;
-            }
+            if (!active) return;
             const target = event.target;
             const insideKeyboard = inlineKeyboard?.contains?.(target, event.composedPath?.());
-            if (!container.contains(target) && !insideKeyboard) {
-                close();
-            }
-        };
-
-        const updateMoveButtons = () => {
-            if (!active?.moveButtons) {
-                return;
-            }
-            const { position, total } = active.order || { position: 1, total: 1 };
-            active.moveButtons.forEach((button) => {
-                if (button.dataset?.inlineMove === 'plus') {
-                    button.disabled = position <= 1;
-                }
-                if (button.dataset?.inlineMove === 'minus') {
-                    button.disabled = position >= total;
-                }
-            });
-        };
-
-        const detachNodes = () => {
-            if (!active?.nodes) {
-                return;
-            }
-            active.nodes.forEach((node) => node?.remove?.());
-        };
-
-        const attachNodes = () => {
-            if (!active?.row || !active?.nodes || !container?.contains(active.row)) {
-                return;
-            }
-            const [plusRow, minusRow, actionsRow] = active.nodes;
-            if (plusRow) {
-                container.insertBefore(plusRow, active.row);
-            }
-            if (minusRow) {
-                if (active.row.nextSibling) {
-                    container.insertBefore(minusRow, active.row.nextSibling);
-                } else {
-                    container.appendChild(minusRow);
-                }
-            }
-            if (actionsRow) {
-                const anchor = minusRow?.nextSibling ?? active.row.nextSibling;
-                if (anchor) {
-                    container.insertBefore(actionsRow, anchor);
-                } else {
-                    container.appendChild(actionsRow);
-                }
-            }
-        };
-
-        const updateActiveRow = (nextRow) => {
-            if (!nextRow || nextRow === active?.row) {
-                attachNodes();
-                return;
-            }
-            if (active?.row) {
-                active.row.classList.remove(...ACTIVE_CLASSES);
-            }
-            active.row = nextRow;
-            active.row.classList.add(...ACTIVE_CLASSES);
-            attachNodes();
+            if (!container.contains(target) && !insideKeyboard) close();
         };
 
         const reposition = (row, order) => {
-            if (!active) {
-                return;
+            if (!active) return;
+            if (row instanceof HTMLElement && row !== active.row) {
+                active.row?.classList.remove(...ACTIVE_CLASSES);
+                active.row = row;
+                row.classList.add(...ACTIVE_CLASSES);
             }
-            if (row instanceof HTMLElement) {
-                updateActiveRow(row);
-            } else {
-                attachNodes();
-            }
-            if (order) {
-                active.order = normalizeOrder({ ...(active.order || {}), ...order });
-                updateMoveButtons();
-            }
-        };
-
-        const handleMoveResult = (result, direction) => {
-            if (!active) {
-                return;
-            }
-            if (result?.row instanceof HTMLElement) {
-                updateActiveRow(result.row);
-            } else {
-                attachNodes();
-            }
-            const baseOrder = active.order || { position: 1, total: 1 };
-            const nextOrder = result?.order
-                ? normalizeOrder({ ...baseOrder, ...result.order })
-                : normalizeOrder({ ...baseOrder, position: baseOrder.position + (direction === 'up' ? -1 : 1) });
-            active.order = nextOrder;
-            updateMoveButtons();
-        };
-
-        const applyMove = async (direction) => {
-            const onMove = active?.config?.onMove;
-            if (typeof onMove !== 'function') {
-                return;
-            }
-            detachNodes();
-            try {
-                const result = onMove(direction);
-                if (result && typeof result.then === 'function') {
-                    result
-                        .then((payload) => handleMoveResult(payload, direction))
-                        .catch((error) => {
-                            close();
-                            throw error;
-                        });
-                    return;
-                }
-                handleMoveResult(result, direction);
-            } catch (error) {
-                close();
-                throw error;
-            }
+            if (order) active.order = normalizeOrder({ ...active.order, ...order });
         };
 
         const syncStateFromInputs = (state, config) => {
@@ -1615,34 +1519,24 @@
         };
 
         const refreshStepperLabels = (state) => {
-            if (!active?.nodes?.length) {
-                return;
-            }
-            const weightStep = getWeightDeltaStep(state?.weight);
-            active.nodes.forEach((node) => {
-                if (!(node instanceof HTMLElement)) {
-                    return;
-                }
-                const isPlus = node.classList.contains('inline-set-editor-plus');
-                const direction = isPlus ? 1 : -1;
-                const repsButton = node.querySelector('.inline-set-editor-reps');
-                const weightButton = node.querySelector('.inline-set-editor-weight');
-                const rpeButton = node.querySelector('.inline-set-editor-rpe');
-                if (repsButton) {
-                    repsButton.textContent = formatStepperDelta(direction);
-                }
-                if (weightButton) {
-                    weightButton.textContent = formatStepperDelta(direction * weightStep);
-                }
-                if (rpeButton) {
-                    rpeButton.textContent = formatStepperDelta(direction * 0.5);
-                }
+            if (!active?.panel) return;
+            const weightStep = getWeightDeltaStep(state.weight);
+            active.panel.querySelectorAll('[data-step-field]').forEach((button) => {
+                const direction = Number(button.dataset.stepDirection);
+                const field = button.dataset.stepField;
+                const step = field === 'weight' ? weightStep : field === 'rpe' ? 0.5 : field === 'seconds' ? 10 : 1;
+                button.textContent = formatStepperDelta(direction * step) + (field === 'seconds' ? 's' : '');
             });
+        };
+
+        const refreshSteppers = () => {
+            if (!active) return;
+            syncStateFromInputs(active.state, active.config);
+            refreshStepperLabels(active.state);
         };
 
         const adjustState = (state, field, delta, config) => {
             syncStateFromInputs(state, config);
-            inlineKeyboard?.selectTarget?.(undefined, { select: false });
             switch (field) {
                 case 'reps': {
                     const current = Math.max(0, parseIntSafe(state.reps, 0));
@@ -1696,62 +1590,45 @@
             config?.onSelectField?.(field);
         };
 
-        const createStepperButton = (label, onClick, disabled = false, aria) => {
-            const button = document.createElement('button');
-            button.type = 'button';
-            button.className = 'btn primary inline-set-editor-button';
-            button.textContent = label;
-            if (aria) {
-                button.setAttribute('aria-label', aria);
-            }
-            button.disabled = Boolean(disabled);
-            button.addEventListener('click', (event) => {
-                event.preventDefault();
-                onClick?.();
+        const buildStepperPanel = (state, config) => {
+            const panel = document.createElement('div');
+            panel.className = 'inline-keyboard-steppers';
+            panel.setAttribute('role', 'group');
+            panel.setAttribute('aria-label', 'Ajuster les valeurs de la série');
+            const fields = [
+                ['reps', 'Reps', 'les répétitions'],
+                ['weight', 'Poids', 'le poids'],
+                ['rpe', 'RPE', 'le RPE'],
+                ['seconds', 'Repos', 'le repos']
+            ];
+            fields.forEach(([field, label, description]) => {
+                const group = document.createElement('div');
+                group.className = 'inline-keyboard-stepper-group';
+                const heading = document.createElement('span');
+                heading.className = 'inline-keyboard-stepper-label';
+                heading.textContent = label;
+                group.appendChild(heading);
+                [1, -1].forEach((direction) => {
+                    const button = document.createElement('button');
+                    button.type = 'button';
+                    button.className = 'inline-keyboard-stepper';
+                    button.dataset.stepField = field;
+                    button.dataset.stepDirection = String(direction);
+                    button.setAttribute('aria-label', (direction > 0 ? 'Augmenter ' : 'Diminuer ') + description);
+                    button.addEventListener('pointerdown', (event) => {
+                        if (event.button === 0) event.preventDefault();
+                    });
+                    button.addEventListener('click', (event) => {
+                        event.preventDefault();
+                        event.stopPropagation();
+                        if (active?.panel !== panel) return;
+                        adjustState(state, field, direction * (field === 'seconds' ? 10 : 1), config);
+                    });
+                    group.appendChild(button);
+                });
+                panel.appendChild(group);
             });
-            return button;
-        };
-
-        const buildStepperRow = (type, state, config, order, moveButtons) => {
-            const row = document.createElement('div');
-            row.className = `exec-grid routine-set-grid inline-set-editor-row inline-set-editor-${type}`;
-            if (container?.closest?.('#screenExecEdit')) {
-                row.classList.add('routine-set-grid--with-meta');
-            }
-            const delta = type === 'plus' ? 1 : -1;
-            const secondsDelta = type === 'plus' ? 10 : -10;
-            const weightStep = getWeightDeltaStep(state?.weight);
-
-            const repsBtn = createStepperButton(
-                formatStepperDelta(delta),
-                () => adjustState(state, 'reps', delta, config),
-                false,
-                `${type === 'plus' ? 'Augmenter' : 'Diminuer'} les répétitions`
-            );
-            repsBtn.classList.add('inline-set-editor-reps');
-            const weightBtn = createStepperButton(
-                formatStepperDelta(delta * weightStep),
-                () => adjustState(state, 'weight', delta, config),
-                false,
-                `${type === 'plus' ? 'Augmenter' : 'Diminuer'} le poids`
-            );
-            weightBtn.classList.add('inline-set-editor-weight');
-            const rpeBtn = createStepperButton(
-                formatStepperDelta(delta * 0.5),
-                () => adjustState(state, 'rpe', delta, config),
-                false,
-                `${type === 'plus' ? 'Augmenter' : 'Diminuer'} le RPE`
-            );
-            rpeBtn.classList.add('inline-set-editor-rpe');
-            const secondsBtn = createStepperButton(
-                type === 'plus' ? '+10s' : '−10s',
-                () => adjustState(state, 'seconds', secondsDelta, config),
-                false,
-                `${type === 'plus' ? 'Augmenter' : 'Diminuer'} le repos (10 secondes)`
-            );
-            secondsBtn.classList.add('inline-set-editor-rest');
-            row.append(repsBtn, weightBtn, rpeBtn, secondsBtn);
-            return row;
+            return panel;
         };
 
         const open = (row, options = {}) => {
@@ -1762,20 +1639,17 @@
             const config = { ...options };
             const state = normalizeValues(config.values || {});
             const order = normalizeOrder(config.order || { position: 1, total: 1 });
-            active = { row, config, state, order, nodes: [], moveButtons: [] };
+            active = { row, config, state, order, panel: null };
             row.classList.add(...ACTIVE_CLASSES);
             config.onOpen?.();
 
-            const plusRow = buildStepperRow('plus', state, config, order, active.moveButtons);
-            const minusRow = buildStepperRow('minus', state, config, order, active.moveButtons);
-            active.nodes = [plusRow, minusRow].filter(Boolean);
-            attachNodes();
-            updateMoveButtons();
+            active.panel = buildStepperPanel(state, config);
             refreshStepperLabels(state);
             emitChange(config, state);
             document.addEventListener('pointerdown', handleOutside);
         };
 
-        return { open, close, isOpen: () => Boolean(active), reposition };
+        return { open, close, isOpen: () => Boolean(active), reposition, refreshSteppers,
+            getStepperPanel: () => active?.panel || null };
     };
 })();

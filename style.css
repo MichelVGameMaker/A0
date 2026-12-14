@@ -2558,22 +2558,6 @@ textarea:focus{
   color: var(--black);
 }
 
-.inline-set-editor-row .inline-set-editor-reps{
-  grid-column: 2;
-}
-
-.inline-set-editor-row .inline-set-editor-weight{
-  grid-column: 3;
-}
-
-.inline-set-editor-row .inline-set-editor-rpe{
-  grid-column: 4;
-}
-
-.inline-set-editor-row .inline-set-editor-rest{
-  grid-column: 5;
-}
-
 .exec-set-row{
   color: var(--black);
 }
@@ -2724,29 +2708,48 @@ textarea:focus{
   box-shadow: inset 0 0 0 1px var(--emphase);
 }
 
-.inline-set-editor-row{
-  margin-top: 4px;
+.inline-keyboard-stepper-host[hidden]{
+  display: none;
 }
 
-.inline-set-editor-button{
+.inline-keyboard-steppers{
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  margin-bottom: 4px;
+}
+
+.inline-keyboard-stepper-group{
+  display: grid;
+  gap: 3px;
+  grid-template-rows: auto 32px 32px;
+  min-width: 0;
+}
+
+.inline-keyboard-stepper-label{
+  text-align: center;
+  font-size: 11px;
+  line-height: 1.1;
+  font-weight: var(--fw-base);
+  color: var(--black);
+}
+
+.inline-keyboard-stepper{
   width: 100%;
-  min-height: var(--control-h);
+  min-width: 0;
+  border: 1px solid var(--emphase);
+  border-radius: 10px;
+  background: var(--selectedBack);
+  color: var(--black);
+  font: inherit;
+  font-size: 15px;
   font-weight: var(--fw-strong);
-  border-color: var(--panelBord);
+  padding: 0;
+  touch-action: manipulation;
 }
 
-.inline-set-editor-plus .inline-set-editor-button{
-  background: var(--selectedBack);
-  color: var(--black);
-}
-
-.inline-set-editor-minus .inline-set-editor-button{
-  background: var(--selectedBack);
-  color: var(--black);
-}
-
-.inline-set-editor-actions{
-  margin-top: 4px;
+.inline-keyboard-stepper:active{
+  filter: brightness(0.9);
 }
 
 .inline-keyboard{
@@ -2758,7 +2761,12 @@ textarea:focus{
   background: rgba(248, 248, 248, 0.98);
   box-shadow: 0 -4px 24px rgba(0, 0, 0, 0.08);
   z-index: var(--z-keyboard);
-  min-height: var(--inline-keyboard-h);
+  /* The measured height is for scroll clearance only, not a feedback loop. */
+  min-height: calc(240px + env(safe-area-inset-bottom, 0px));
+}
+
+.inline-keyboard-stepper-host:not([hidden]) + .inline-keyboard-content{
+  margin-top: 3px;
 }
 
 .inline-keyboard-content{
