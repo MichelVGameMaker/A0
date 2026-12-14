@@ -2708,21 +2708,17 @@ textarea:focus{
   box-shadow: inset 0 0 0 1px var(--emphase);
 }
 
-.inline-keyboard-stepper-host[hidden]{
-  display: none;
-}
-
 .inline-keyboard-steppers{
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 6px;
+  gap: 10px;
   margin-bottom: 4px;
 }
 
 .inline-keyboard-stepper-group{
   display: grid;
   gap: 3px;
-  grid-template-rows: auto 32px 32px;
+  grid-template-rows: 13px 40px 40px;
   min-width: 0;
 }
 
@@ -2732,24 +2728,6 @@ textarea:focus{
   line-height: 1.1;
   font-weight: var(--fw-base);
   color: var(--black);
-}
-
-.inline-keyboard-stepper{
-  width: 100%;
-  min-width: 0;
-  border: 1px solid var(--emphase);
-  border-radius: 10px;
-  background: var(--selectedBack);
-  color: var(--black);
-  font: inherit;
-  font-size: 15px;
-  font-weight: var(--fw-strong);
-  padding: 0;
-  touch-action: manipulation;
-}
-
-.inline-keyboard-stepper:active{
-  filter: brightness(0.9);
 }
 
 .inline-keyboard{
@@ -2765,21 +2743,20 @@ textarea:focus{
   min-height: calc(240px + env(safe-area-inset-bottom, 0px));
 }
 
-.inline-keyboard-stepper-host:not([hidden]) + .inline-keyboard-content{
-  margin-top: 3px;
-}
-
 .inline-keyboard-content{
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  margin-top: 8px;
+  margin-top: 3px;
   gap: 10px;
+  /* Four 45px rows + three 10px gaps, in every keyboard mode. */
+  height: 210px;
 }
 
 .inline-keyboard-grid{
   grid-column: span 3;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(4, 45px);
   grid-auto-rows: 45px;
   gap: 10px;
 }
@@ -2872,6 +2849,14 @@ body.inline-keyboard-visible #screenSessions > .content{
   transition: background-color 120ms ease, border-color 120ms ease, filter 80ms ease, transform 80ms ease;
 }
 
+.inline-keyboard-key.inline-keyboard-stepper{
+  width: 100%;
+  min-width: 0;
+  height: 40px;
+  padding: 0;
+  touch-action: manipulation;
+}
+
 .inline-keyboard-key--danger{
   border-color: var(--red);
   color: var(--red);
@@ -2893,7 +2878,7 @@ body.inline-keyboard-visible #screenSessions > .content{
 }
 
 .inline-keyboard-grid[data-layout="edit"]{
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   grid-auto-rows: 45px;
 }
 
@@ -2913,7 +2898,7 @@ body.inline-keyboard-visible #screenSessions > .content{
 }
 
 .inline-keyboard-grid[data-layout="timer"]{
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   grid-auto-rows: 45px;
 }
 

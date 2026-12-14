@@ -1486,6 +1486,11 @@
             if (!inlineKeyboard) {
                 return;
             }
+            // Programmatic field selection follows the same lifecycle as a tap.
+            if (!ensureInlineEditor()?.isEditingRow?.(row)) {
+                openEditor(field);
+                setActiveCell(field);
+            }
             const getTimerDisplayLabel = () => {
                 const timer = ensureSharedTimer();
                 const remaining = safeInt(timer.remainSec, 0);

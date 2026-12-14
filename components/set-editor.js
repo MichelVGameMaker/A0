@@ -632,17 +632,12 @@
 
         const stepperHost = document.createElement('div');
         stepperHost.className = 'inline-keyboard-stepper-host';
-        stepperHost.hidden = true;
         keyboard.appendChild(stepperHost);
 
         const renderSteppers = () => {
-            const panel = active?.mode === 'input' ? active.stepperPanel : null;
-            if (panel) {
-                if (stepperHost.firstElementChild !== panel) stepperHost.replaceChildren(panel);
-                stepperHost.hidden = false;
-            } else {
-                stepperHost.hidden = true;
-                stepperHost.replaceChildren();
+            const panel = active?.stepperPanel;
+            if (panel && stepperHost.firstElementChild !== panel) {
+                stepperHost.replaceChildren(panel);
             }
         };
 
@@ -987,7 +982,7 @@
             }
             document.removeEventListener('pointermove', handleOutsideMove, true);
             document.removeEventListener('pointerup', handleOutsideEnd, true);
-            document.removeEventListener('pointercancel', handleOutsideEnd, true);
+            document.removeEventListener('pointercancel', clearPendingOutside, true);
             pendingOutside = null;
         };
 
@@ -999,7 +994,6 @@
             revealAfterLayout = false;
             document.documentElement.style.removeProperty('--inline-keyboard-h');
             keyboard.hidden = true;
-            stepperHost.hidden = true;
             stepperHost.replaceChildren();
             keyboard.removeAttribute('data-visible');
             document.body?.classList.remove('inline-keyboard-visible');
@@ -1007,25 +1001,12 @@
             clearPendingOutside();
             stopTimerRefreshLoop();
             releaseTimerModePointerGuard();
-            active?.onClose?.();
+            const previous = active;
             active = null;
+            previous?.onClose?.();
         };
 
-        const isInteractiveTarget = (target) => {
-            if (!target) {
-                return false;
-            }
-            if (target.isContentEditable) {
-                return true;
-            }
-            return Boolean(
-                target.closest?.(
-                    'button, input, select, textarea, [role="button"], [role="tab"], [data-interactive="true"]'
-                )
-            );
-        };
-
-        const shouldIgnoreOutside = (event) => {
+         const shouldIgnoreOutside = (event) => {
             if (!active) {
                 return true;
             }
@@ -1036,13 +1017,11 @@
             const target = event.target;
             const isInsideKeyboard = path.includes(keyboard) || keyboard.contains(target);
             const isInsideTarget = path.includes(active.target) || active.target?.contains?.(target);
-            const isInsideInlineSetEditor = path.some((node) => node?.classList?.contains?.('inline-set-editor-row'));
-            const allowInlineSetEditor = isInsideInlineSetEditor && isInteractiveTarget(target);
             const isInlineInput = target?.closest?.('.set-edit-input');
             if (timerModePointerGuard) {
                 return true;
             }
-            if (isInsideKeyboard || isInsideTarget || allowInlineSetEditor || isInlineInput) {
+            if (isInsideKeyboard || isInsideTarget || isInlineInput) {
                 return true;
             }
             return false;
@@ -1082,7 +1061,7 @@
             };
             document.addEventListener('pointermove', handleOutsideMove, true);
             document.addEventListener('pointerup', handleOutsideEnd, true);
-            document.addEventListener('pointercancel', handleOutsideEnd, true);
+            document.addEventListener('pointercancel', clearPendingOutside, true);
         };
 
         const selectTarget = (target = active?.target, options = {}) => {
@@ -1310,6 +1289,11 @@
         };
 
         const attach = (target, handlers = {}) => {
+            // A series keyboard must never open without its stepper controls.
+            if (!(handlers.stepperPanel instanceof HTMLElement)) {
+                handleClose();
+                return false;
+            }
             const layout = handlers.layout || 'default';
             const mode = handlers.mode || 'input';
             active = { target, ...handlers, layout, mode };
@@ -1328,12 +1312,14 @@
             document.addEventListener('pointerdown', handleOutside, true);
             selectTarget(target);
             syncKeyboardSpace();
+            return true;
         };
 
         const api = {
             attach,
             detach: handleClose,
             isOpen: () => Boolean(active),
+            ownsStepperPanel: (panel) => Boolean(active && panel && active.stepperPanel === panel),
             contains,
             selectTarget,
             setMode,
@@ -1436,23 +1422,18 @@
 
         const ACTIVE_CLASSES = ['routine-set-row-active'];
 
+        const inlineKeyboard = components.inlineKeyboard || components.createInlineKeyboard?.();
+
         const close = () => {
             if (!active) return;
             const { row, panel, config } = active;
-            panel?.remove();
-            row?.classList.remove(...ACTIVE_CLASSES);
-            document.removeEventListener('pointerdown', handleOutside);
-            config?.onClose?.();
             active = null;
-        };
-
-        const inlineKeyboard = components.inlineKeyboard || components.createInlineKeyboard?.();
-
-        const handleOutside = (event) => {
-            if (!active) return;
-            const target = event.target;
-            const insideKeyboard = inlineKeyboard?.contains?.(target, event.composedPath?.());
-            if (!container.contains(target) && !insideKeyboard) close();
+            // Only the keyboard owns the mounted panel and its dismissal.
+            if (inlineKeyboard?.ownsStepperPanel?.(panel)) {
+                inlineKeyboard.detach();
+            }
+            row?.classList.remove(...ACTIVE_CLASSES);
+            config?.onClose?.();
         };
 
         const reposition = (row, order) => {
@@ -1611,7 +1592,7 @@
                 [1, -1].forEach((direction) => {
                     const button = document.createElement('button');
                     button.type = 'button';
-                    button.className = 'inline-keyboard-stepper';
+                    button.className = 'inline-keyboard-key inline-keyboard-stepper';
                     button.dataset.stepField = field;
                     button.dataset.stepDirection = String(direction);
                     button.setAttribute('aria-label', (direction > 0 ? 'Augmenter ' : 'Diminuer ') + description);
@@ -1635,6 +1616,10 @@
             if (!row) {
                 return;
             }
+            if (active?.row === row) {
+                refreshSteppers();
+                return;
+            }
             close();
             const config = { ...options };
             const state = normalizeValues(config.values || {});
@@ -1646,10 +1631,10 @@
             active.panel = buildStepperPanel(state, config);
             refreshStepperLabels(state);
             emitChange(config, state);
-            document.addEventListener('pointerdown', handleOutside);
         };
 
         return { open, close, isOpen: () => Boolean(active), reposition, refreshSteppers,
+            isEditingRow: (row) => active?.row === row,
             getStepperPanel: () => active?.panel || null };
     };
 })();
