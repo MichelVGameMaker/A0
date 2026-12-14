@@ -2849,6 +2849,14 @@ body.inline-keyboard-visible #screenSessions > .content{
   transition: background-color 120ms ease, border-color 120ms ease, filter 80ms ease, transform 80ms ease;
 }
 
+/* Match the typography of the series entry cells, not the numeric keypad. */
+.inline-keyboard-key.inline-keyboard-stepper,
+.inline-keyboard-key[data-timer-role="adjust"]{
+  font-family: var(--font);
+  font-size: var(--fs-base);
+  font-weight: var(--fw-base);
+}
+
 .inline-keyboard-key.inline-keyboard-stepper{
   width: 100%;
   min-width: 0;
