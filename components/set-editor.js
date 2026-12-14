@@ -715,7 +715,7 @@
             integer: ['1',  '2',  '3',  '4',   '5', '6',   '7',    '8',   '9',     null,  '0',  'del'],
             rpe:     ['5',  '5.5', '6', '6.5', '7', '7.5', '8',    '8.5', '9',     '9.5', '10', '-'],
             time:    ['1',  '2',  '3',  '4',   '5', '6',   '7',    '8',   '9',     ':',   '0',  'del'],
-            timer:   ['timerReset', 'timerDisplay', null, '-10', '+10'],
+            timer:   ['timerDisplay', 'timerReset', '-10', '+10'],
             edit:    ['trash', 'up', 'down']
         };
 
@@ -871,10 +871,11 @@
                     button.dataset.timerRole = 'display';
                 }
                 if (key === 'timerReset') {
-                    button.dataset.wide = 'true';
+                    button.dataset.tall = 'true';
                     button.dataset.timerRole = 'reset';
                 }
                 if (key === '-10' || key === '+10' || key === 'timerToggle') {
+                    if (key !== 'timerToggle') button.dataset.tall = 'true';
                     button.dataset.timerRole = key === 'timerToggle' ? 'toggle' : 'adjust';
                 }
                 if (key === 'trash') {
