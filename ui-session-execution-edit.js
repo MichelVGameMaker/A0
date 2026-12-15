@@ -1508,6 +1508,25 @@
                 decimalSeparator: field === 'weight' ? ',' : undefined,
                 splitTimeField: field === 'minutes' || field === 'seconds',
                 timeField: field,
+                getTimerSummary: () => {
+                    const attachment = ensureSharedTimer().attachment;
+                    const exercise = getExercise();
+                    const selectedSet = exercise?.sets?.[currentIndex];
+                    const series = attachment || {
+                        exerciseName: exercise?.exercise_name || exercise?.name || exercise?.exercise_id || 'Exercice',
+                        setPos: selectedSet?.pos ?? currentIndex + 1,
+                        reps: value.reps,
+                        weight: value.weight,
+                        rpe: value.rpe
+                    };
+                    const reps = series.reps == null || series.reps === '' ? '—' : formatNumber(series.reps);
+                    const weight = series.weight == null || series.weight === '' ? '—' : `${formatNumber(series.weight)} kg`;
+                    const rpe = series.rpe == null || series.rpe === '' ? '—' : formatNumber(series.rpe);
+                    return {
+                        exerciseName: series.exerciseName,
+                        setValues: `Série ${series.setPos ?? '—'} · ${reps} reps · ${weight} · RPE ${rpe}`
+                    };
+                },
                 getTimerDisplay: getTimerDisplayLabel,
                 getTimerToggleLabel: () => (ensureSharedTimer().running ? 'pause' : 'play'),
                 onKey: (key, context = {}) => {
@@ -3205,11 +3224,12 @@
         return {
             dateKey: state.dateKey,
             exerciseId: exercise.id || exercise.exercise_id,
-            exerciseName: exercise.exercise_name || exercise.exercise_id || 'Exercice',
+            exerciseName: exercise.exercise_name || exercise.name || exercise.exercise_id || 'Exercice',
             setId: set.id ?? null,
-            setPos: safeInt(set.pos, null),
+            setPos: safeInt(set.pos, exercise.sets.indexOf(set) + 1),
             reps: safePositiveInt(set.reps),
-            weight: sanitizeWeight(set.weight)
+            weight: sanitizeWeight(set.weight),
+            rpe: set.rpe != null && set.rpe !== '' ? clampRpe(set.rpe) : null
         };
     }
 
