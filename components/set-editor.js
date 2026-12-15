@@ -641,14 +641,28 @@
         timerExerciseName.className = 'inline-keyboard-timer-exercise';
         const timerSetValues = document.createElement('div');
         timerSetValues.className = 'inline-keyboard-timer-values';
-        timerSummary.append(timerExerciseName, timerSetValues);
+        const timerUnlink = document.createElement('button');
+        timerUnlink.type = 'button';
+        timerUnlink.className = 'inline-keyboard-timer-unlink';
+        timerUnlink.title = 'Déconnecter le timer de la série';
+        timerUnlink.setAttribute('aria-label', timerUnlink.title);
+        timerUnlink.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 7H7a5 5 0 0 0 0 10h2M15 7h2a5 5 0 0 1 0 10h-2M8 12h2m4 0h2M3 3l18 18"/></svg>';
+        timerUnlink.addEventListener('click', (event) => {
+            event.preventDefault();
+            event.stopPropagation();
+            if (active?.mode === 'timer') active.onTimerDisconnect?.();
+        });
+        timerSummary.append(timerExerciseName, timerSetValues, timerUnlink);
 
         const renderSteppers = () => {
             if (active?.mode === 'timer') {
-                const summary = active.getTimerSummary?.() || {};
-                timerExerciseName.textContent = summary.exerciseName || 'Exercice';
+                const summary = active.getTimerSummary?.();
+                timerExerciseName.hidden = !summary;
+                timerSetValues.hidden = !summary;
+                timerUnlink.hidden = !summary || typeof active.onTimerDisconnect !== 'function';
+                timerExerciseName.textContent = summary?.exerciseName || '';
                 timerExerciseName.title = timerExerciseName.textContent;
-                timerSetValues.textContent = summary.setValues || '—';
+                timerSetValues.textContent = summary?.setValues || '';
                 if (stepperHost.firstElementChild !== timerSummary) {
                     stepperHost.replaceChildren(timerSummary);
                 }
@@ -933,6 +947,7 @@
                     stopTimerRefreshLoop();
                     return;
                 }
+                renderSteppers();
                 renderKeys(currentLayout, currentMode);
             }, 1000);
         };
@@ -1351,6 +1366,7 @@
                 if (!active) {
                     return;
                 }
+                renderSteppers();
                 renderKeys(currentLayout, currentMode);
                 renderActions(resolveActions());
                 syncKeyboardSpace(false);
