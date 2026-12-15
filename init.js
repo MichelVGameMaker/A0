@@ -219,8 +219,7 @@
         });
         navTimer.addEventListener('click', () => {
             setMenu(false);
-            A.components?.inlineKeyboard?.detach?.();
-            A.setTimerVisibility?.({ hidden: !A.isTimerHidden?.() });
+            A.openTimerKeyboard?.();
         });
         navMenu.addEventListener('click', () => {
             updateNavigation();
