@@ -108,91 +108,28 @@
         return `@${formatSynopsisRpe(value)}`;
     }
 
-    function formatExerciseMetricSingleDecimal(value, suffix = '') {
-        const numeric = Number(value);
-        if (!Number.isFinite(numeric)) {
-            return '—';
-        }
-        return `${numeric.toFixed(1).replace('.', ',')}${suffix}`;
-    }
-
-    function computeExerciseStatsLine(sets) {
-        const eligibleSets = (Array.isArray(sets) ? sets : []).filter((set) => {
-            const rpe = Number(set?.rpe);
-            const reps = Number(set?.reps);
-            const weight = Number(set?.weight);
-            return Number.isFinite(rpe) && rpe >= (A.getMinTrackedRpe?.() ?? 7) && Number.isFinite(reps) && reps > 0 && Number.isFinite(weight) && weight > 0;
-        });
-        if (!eligibleSets.length) {
-            return {
-                orm: null,
-                ormRpe: null,
-                rpeAvg: null
-            };
-        }
-        let ormSum = 0;
-        let ormCount = 0;
-        let ormRpeSum = 0;
-        let ormRpeCount = 0;
-        let rpeSum = 0;
-        let rpeCount = 0;
-        eligibleSets.forEach((set) => {
-            const reps = Number(set?.reps);
-            const weight = Number(set?.weight);
-            const rpe = Number(set?.rpe);
-            const orm = A.calculateOrm?.(weight, reps);
-            if (Number.isFinite(orm)) {
-                ormSum += orm;
-                ormCount += 1;
-            }
-            const ormRpe = A.calculateOrmWithRpe?.(weight, reps, rpe);
-            if (Number.isFinite(ormRpe)) {
-                ormRpeSum += ormRpe;
-                ormRpeCount += 1;
-            }
-            if (Number.isFinite(rpe)) {
-                rpeSum += rpe;
-                rpeCount += 1;
-            }
-        });
-        return {
-            orm: ormCount ? ormSum / ormCount : null,
-            ormRpe: ormRpeCount ? ormRpeSum / ormRpeCount : null,
-            rpeAvg: rpeCount ? rpeSum / rpeCount : null
-        };
-    }
-
-    function formatExerciseStatsValues(sets) {
-        const stats = computeExerciseStatsLine(sets);
-        return {
-            orm: formatExerciseMetricSingleDecimal(stats.orm, 'kg'),
-            ormRpe: formatExerciseMetricSingleDecimal(stats.ormRpe, 'kg'),
-            rpeAvg: formatExerciseMetricSingleDecimal(stats.rpeAvg)
-        };
-    }
-
-    function renderExerciseStatsLine(element, sets, historyLabel = 'Historique') {
+    function renderExerciseStatsLine(element, sets, historyLabel = 'Historique', weightUnit = 'kg') {
         if (!element) {
             return;
         }
-        const values = formatExerciseStatsValues(sets);
+        const values = A.getExerciseSessionSummary(sets, weightUnit);
         element.innerHTML = '';
         const spacer = document.createElement('span');
         spacer.className = 'exercise-card-stats-cell exercise-card-stats-cell--spacer';
         spacer.setAttribute('aria-hidden', 'true');
-        const orm = document.createElement('span');
-        orm.className = 'exercise-card-stats-cell';
-        orm.textContent = values.orm;
-        const ormRpe = document.createElement('span');
-        ormRpe.className = 'exercise-card-stats-cell';
-        ormRpe.textContent = values.ormRpe;
+        const reps = document.createElement('span');
+        reps.className = 'exercise-card-stats-cell';
+        reps.textContent = values.totalReps;
+        const volume = document.createElement('span');
+        volume.className = 'exercise-card-stats-cell';
+        volume.textContent = values.totalVolume;
         const rpe = document.createElement('span');
         rpe.className = 'exercise-card-stats-cell';
-        rpe.textContent = `@${values.rpeAvg}`;
+        rpe.textContent = values.rpeAvg === '—' ? '—' : `@${values.rpeAvg}`;
         const history = document.createElement('span');
         history.className = 'exercise-card-stats-cell exercise-card-stats-cell--history';
         history.textContent = historyLabel || 'Historique';
-        element.append(spacer, orm, ormRpe, rpe, history);
+        element.append(spacer, reps, volume, rpe, history);
     }
 
     function normalizeFocusField(field) {
@@ -713,9 +650,6 @@
                 typeof A.buildSessionExerciseMeta === 'function'
                     ? await A.buildSessionExerciseMeta(exercise, sets, { dateKey: key })
                     : { goalsByPos: new Map(), activeHistoryLabel: 'Historique', activeHistorySets: [] };
-            const statsLine = document.createElement('div');
-            statsLine.className = 'exercise-card-stats';
-            renderExerciseStatsLine(statsLine, sets, meta?.activeHistoryLabel);
             const detailsButton = document.createElement('button');
             detailsButton.type = 'button';
             detailsButton.className = 'exercise-card-menu-button';
@@ -735,7 +669,7 @@
             const setsWrapper = document.createElement('div');
             setsWrapper.className = 'session-card-sets';
             await renderSessionCardSets({ exercise, setsWrapper, dateKey: key, meta });
-            body.append(titleRow, statsLine, setsWrapper);
+            body.append(titleRow, setsWrapper);
 
             card.setAttribute('aria-label', exerciseName);
             attachSessionCardPressHandlers(card);
@@ -821,6 +755,11 @@
                 setsWrapper.appendChild(line);
             });
         }
+        const statsLine = document.createElement('div');
+        statsLine.className = 'exercise-card-stats';
+        const weightUnit = exercise?.weight_unit === 'imperial' ? 'lb' : 'kg';
+        renderExerciseStatsLine(statsLine, sets, meta?.activeHistoryLabel, weightUnit);
+        setsWrapper.appendChild(statsLine);
         const addSetButton = document.createElement('button');
         addSetButton.type = 'button';
         addSetButton.className = 'btn full session-card-add-set';
@@ -847,7 +786,6 @@
             return false;
         }
         const setsWrapper = card.querySelector('.session-card-sets');
-        const statsLine = card.querySelector('.exercise-card-stats');
         if (!setsWrapper) {
             return false;
         }
@@ -857,9 +795,6 @@
             typeof A.buildSessionExerciseMeta === 'function'
                 ? await A.buildSessionExerciseMeta(exercise, sets, { dateKey })
                 : { goalsByPos: new Map(), medalsByPos: new Map(), activeHistorySets: [], activeHistoryLabel: 'Historique' };
-        if (statsLine) {
-            renderExerciseStatsLine(statsLine, sets, meta?.activeHistoryLabel);
-        }
         await renderSessionCardSets({ exercise, setsWrapper, dateKey, meta });
         return true;
     }
