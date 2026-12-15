@@ -3302,19 +3302,93 @@
     }
     A.isTimerHidden = () => isTimerHidden();
     A.openTimerKeyboard = () => {
-        if (!inlineKeyboard) {
-            return false;
+        if (!inlineKeyboard) return false;
+        setTimerVisibility({ hidden: true });
+        if (inlineKeyboard.isOpen() && inlineKeyboard.getMode() === 'timer') {
+            inlineKeyboard.detach();
+            return true;
         }
-        const activeInput = document.activeElement instanceof HTMLInputElement ? document.activeElement : null;
-        const fallbackInput = refs.execSets?.querySelector?.('.exec-rest-second-cell, .exec-rest-minute-cell, .exec-reps-cell');
-        const input = activeInput || fallbackInput;
-        if (!(input instanceof HTMLInputElement)) {
-            return false;
-        }
-        input.click();
-        inlineKeyboard.setMode?.('timer');
-        inlineKeyboard.refresh?.();
-        return true;
+        inlineKeyboard.detach();
+        const timer = ensureSharedTimer();
+        const callerScreen = document.querySelector('section.screen:not([hidden])')?.id || 'screenSessions';
+        const currentExercise = callerScreen === 'screenExecEdit' && !state.routineContext ? getExercise() : null;
+        const attachment = timer.attachment;
+        const exerciseId = attachment?.exerciseId || currentExercise?.id;
+        const dateKey = attachment?.dateKey || (currentExercise ? state.dateKey : null);
+        const series = attachment || (currentExercise ? buildTimerAttachment({
+            exercise: currentExercise, setIndex: (currentExercise.sets?.length || 0) - 1
+        }) : null);
+        let adding = false;
+        const getTimerSummary = () => {
+            if (!series) return {
+                exerciseName: currentExercise?.exercise_name || currentExercise?.name || 'Chronomètre',
+                setValues: 'Aucune série associée'
+            };
+            const reps = series.reps == null || series.reps === '' ? '—' : formatNumber(series.reps);
+            const weight = series.weight == null || series.weight === '' ? '—' : `${formatNumber(series.weight)} kg`;
+            const rpe = series.rpe == null || series.rpe === '' ? '—' : formatNumber(series.rpe);
+            return {
+                exerciseName: series.exerciseName,
+                setValues: `Série ${series.setPos ?? '—'} · ${reps} reps · ${weight} · RPE ${rpe}`
+            };
+        };
+        const addTimerSet = async () => {
+            if (adding || !exerciseId || !dateKey) return;
+            adding = true;
+            try {
+                const alreadyEditing = callerScreen === 'screenExecEdit' &&
+                    currentExercise?.id === exerciseId && state.dateKey === dateKey;
+                inlineKeyboard.detach();
+                if (!alreadyEditing) {
+                    const session = await db.getSession(dateKey);
+                    const exercise = session?.exercises?.find(item => item.id === exerciseId || item.exercise_id === exerciseId);
+                    if (!exercise) return;
+                    await A.openExecEdit({
+                        currentId: exercise.id,
+                        dateKey,
+                        callerScreen: callerScreen === 'screenExecEdit' ? state.callerScreen : callerScreen,
+                        initialTab: 'session'
+                    });
+                    if (state.exerciseId !== exercise.id || state.dateKey !== dateKey) return;
+                } else {
+                    setExecActiveTab('session');
+                }
+                resetTimerToDefault();
+                await addSet();
+            } finally {
+                adding = false;
+            }
+        };
+        const opened = inlineKeyboard.attach(null, {
+            mode: 'timer',
+            getTimerSummary,
+            getTimerDisplay: () => {
+                const remaining = safeInt(ensureSharedTimer().remainSec, 0);
+                const absolute = Math.abs(remaining);
+                return `${remaining < 0 ? '-' : ''}${Math.floor(absolute / 60)}:${String(absolute % 60).padStart(2, '0')}`;
+            },
+            onKey: (key) => {
+                if (key === 'timerReset') resetTimerToDefault();
+                else if (key === '-10') void adjustTimer(-10);
+                else if (key === '+10') void adjustTimer(10);
+                else if (key === 'timerDisplay' || key === 'timerToggle') {
+                    if (ensureSharedTimer().running) pauseTimer();
+                    else resumeTimer();
+                }
+                else return false;
+                inlineKeyboard.refresh();
+                return true;
+            },
+            actions: [
+                { label: 'Ajouter', className: 'inline-keyboard-action--emphase',
+                    disabled: !exerciseId || !dateKey, close: false, onClick: addTimerSet },
+                { label: 'fermer\n▼', className: 'inline-keyboard-action--close',
+                    close: false, onClick: () => inlineKeyboard.detach() }
+            ],
+            onClose: () => updateSessionTabDisplay()
+        });
+        updateSessionTabDisplay();
+        return opened;
     };
 
     function resetTimerState() {
@@ -3521,7 +3595,7 @@
         ensureRefs();
         const { navTimer } = refs;
         if (!navTimer) return;
-        const expanded = !isTimerHidden();
+        const expanded = !isTimerHidden() || Boolean(inlineKeyboard?.isOpen?.() && inlineKeyboard?.getMode?.() === 'timer');
         navTimer.setAttribute('aria-expanded', String(expanded));
         navTimer.setAttribute('aria-label', expanded ? 'Replier le chronomètre' : 'Déplier le chronomètre');
         const remaining = timer.remainSec;
