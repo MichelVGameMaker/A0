@@ -527,11 +527,7 @@
                 return {
                     session,
                     exerciseInstanceId: match.id || match.exercise_id || null,
-                    sets: match.sets.filter(
-                        (set) =>
-                            set?.done === true &&
-                            (set.reps || set.weight || set.rpe || set.rest)
-                    )
+                    sets: getCompletedHistorySets(match.sets)
                 };
             })
             .filter((item) => item && item.sets.length > 0);
@@ -708,15 +704,28 @@
         return line;
     }
 
+    function getCompletedHistorySets(sets) {
+        return (Array.isArray(sets) ? sets : []).filter(
+            (set) => set?.done === true && (set.reps || set.weight || set.rpe || set.rest)
+        );
+    }
+
+    // Shared by the exercise history and the session exercise cards.
+    A.getExerciseSessionSummary = function getExerciseSessionSummary(sets, weightUnit = 'kg') {
+        const stats = computeHistorySessionStats(getCompletedHistorySets(sets));
+        return {
+            totalReps: Number.isFinite(stats.totalReps) ? `${formatNumber(stats.totalReps)}x` : '—',
+            totalVolume: Number.isFinite(stats.totalVolume) ? `${formatNumber(stats.totalVolume)}${weightUnit}` : `—${weightUnit}`,
+            rpeAvg: Number.isFinite(stats.rpeAvg) ? formatRpeValue(stats.rpeAvg) : '—',
+            orm: Number.isFinite(stats.orm) ? `${formatOrmValue(stats.orm)}${weightUnit}` : `—${weightUnit}`,
+            ormRpe: Number.isFinite(stats.ormRpe) ? `${formatOrmValue(stats.ormRpe)}${weightUnit}` : `—${weightUnit}`
+        };
+    };
+
     function buildHistoryStatsLine(sets, weightUnit) {
         const line = document.createElement('div');
         line.className = 'details exercise-history-set-line exercise-history-stats-line';
-        const stats = computeHistorySessionStats(sets);
-        const totalReps = Number.isFinite(stats?.totalReps) ? `${formatNumber(stats.totalReps)}x` : '—';
-        const totalVolume = Number.isFinite(stats?.totalVolume) ? `${formatNumber(stats.totalVolume)}${weightUnit}` : `—${weightUnit}`;
-        const rpeAvg = Number.isFinite(stats?.rpeAvg) ? formatRpeValue(stats.rpeAvg) : '—';
-        const orm = Number.isFinite(stats?.orm) ? `${formatOrmValue(stats.orm)}${weightUnit}` : `—${weightUnit}`;
-        const ormRpe = Number.isFinite(stats?.ormRpe) ? `${formatOrmValue(stats.ormRpe)}${weightUnit}` : `—${weightUnit}`;
+        const { totalReps, totalVolume, rpeAvg, orm, ormRpe } = A.getExerciseSessionSummary(sets, weightUnit);
 
         line.append(
             createHistoryPart('exercise-history-set-line__reps', totalReps),
