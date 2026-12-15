@@ -634,7 +634,25 @@
         stepperHost.className = 'inline-keyboard-stepper-host';
         keyboard.appendChild(stepperHost);
 
+        const timerSummary = document.createElement('div');
+        timerSummary.className = 'inline-keyboard-timer-summary';
+        const timerExerciseName = document.createElement('div');
+        timerExerciseName.className = 'inline-keyboard-timer-exercise';
+        const timerSetValues = document.createElement('div');
+        timerSetValues.className = 'inline-keyboard-timer-values';
+        timerSummary.append(timerExerciseName, timerSetValues);
+
         const renderSteppers = () => {
+            if (active?.mode === 'timer') {
+                const summary = active.getTimerSummary?.() || {};
+                timerExerciseName.textContent = summary.exerciseName || 'Exercice';
+                timerExerciseName.title = timerExerciseName.textContent;
+                timerSetValues.textContent = summary.setValues || '—';
+                if (stepperHost.firstElementChild !== timerSummary) {
+                    stepperHost.replaceChildren(timerSummary);
+                }
+                return;
+            }
             const panel = active?.stepperPanel;
             if (panel && stepperHost.firstElementChild !== panel) {
                 stepperHost.replaceChildren(panel);
