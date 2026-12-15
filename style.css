@@ -2718,8 +2718,10 @@ textarea:focus{
 /* Same vertical footprint as the three-row stepper panel. */
 .inline-keyboard-timer-summary{
   box-sizing: border-box;
+  position: relative;
   height: 99px;
   margin-bottom: 10px;
+  padding-inline: 38px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -2742,7 +2744,36 @@ textarea:focus{
 }
 
 .inline-keyboard-timer-exercise{
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.2;
   font-weight: var(--fw-strong);
+}
+
+.inline-keyboard-timer-unlink{
+  position: absolute;
+  top: 6px;
+  right: 0;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 1px solid var(--panelBord);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--black);
+  touch-action: manipulation;
+}
+
+.inline-keyboard-timer-exercise[hidden],
+.inline-keyboard-timer-values[hidden],
+.inline-keyboard-timer-unlink[hidden]{
+  display: none;
 }
 
 .inline-keyboard-timer-values{
