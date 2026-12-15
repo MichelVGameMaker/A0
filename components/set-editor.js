@@ -628,6 +628,7 @@
 
         const keyboard = document.createElement('div');
         keyboard.className = 'inline-keyboard';
+        keyboard.id = 'inlineSeriesKeyboard';
         keyboard.hidden = true;
 
         const stepperHost = document.createElement('div');
@@ -951,6 +952,7 @@
                 button.type = 'button';
                 const className = ['inline-keyboard-action', action?.className].filter(Boolean).join(' ');
                 button.className = className;
+                button.disabled = Boolean(action?.disabled);
                 if (action?.label) {
                     button.textContent = action.label;
                 } else if (action?.icon) {
@@ -963,6 +965,7 @@
                     button.style.gridRow = `span ${action.span}`;
                 }
                 bindPressRelease(button, async () => {
+                    if (button.disabled) return;
                     if (typeof action?.onClick === 'function') {
                         await action.onClick();
                     }
@@ -1285,6 +1288,7 @@
                 return;
             }
             const nextMode = mode || (active.mode === 'edit' ? 'input' : 'edit');
+            if (nextMode !== 'timer' && !(active.stepperPanel instanceof HTMLElement)) return;
             if (active.mode === nextMode) {
                 return;
             }
@@ -1308,13 +1312,13 @@
         };
 
         const attach = (target, handlers = {}) => {
-            // A series keyboard must never open without its stepper controls.
-            if (!(handlers.stepperPanel instanceof HTMLElement)) {
+            // Standalone timer mode needs no editable cell or stepper panel.
+            const mode = handlers.mode || 'input';
+            if (mode !== 'timer' && !(handlers.stepperPanel instanceof HTMLElement)) {
                 handleClose();
                 return false;
             }
             const layout = handlers.layout || 'default';
-            const mode = handlers.mode || 'input';
             active = { target, ...handlers, layout, mode };
             renderSteppers();
             applyLayout(layout, mode);
