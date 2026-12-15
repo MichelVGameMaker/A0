@@ -707,7 +707,7 @@
             void adjustTimer(10);
         });
         timerReset.addEventListener('click', () => {
-            resetTimerToDefault();
+            resetTimerToDefault({ keepAttachment: true });
         });
 
         execTimerDialog.addEventListener('click', (event) => {
@@ -1286,11 +1286,12 @@
             if (mode === 'timer') {
                 return [
                     {
-                        label: hasNextSet() ? 'Suivant' : 'Ajouter',
+                        label: hasNextSet() && ensureSharedTimer().attachment ? 'Suivant' : 'Ajouter',
                         className: 'inline-keyboard-action--emphase',
+                        disabled: !ensureSharedTimer().attachment,
                         close: false,
                         onClick: () => {
-                            void goToNextSetOrCreate();
+                            if (ensureSharedTimer().attachment) void goToNextSetOrCreate();
                         }
                     },
                     {
@@ -1508,31 +1509,14 @@
                 decimalSeparator: field === 'weight' ? ',' : undefined,
                 splitTimeField: field === 'minutes' || field === 'seconds',
                 timeField: field,
-                getTimerSummary: () => {
-                    const attachment = ensureSharedTimer().attachment;
-                    const exercise = getExercise();
-                    const selectedSet = exercise?.sets?.[currentIndex];
-                    const series = attachment || {
-                        exerciseName: exercise?.exercise_name || exercise?.name || exercise?.exercise_id || 'Exercice',
-                        setPos: selectedSet?.pos ?? currentIndex + 1,
-                        reps: value.reps,
-                        weight: value.weight,
-                        rpe: value.rpe
-                    };
-                    const reps = series.reps == null || series.reps === '' ? '—' : formatNumber(series.reps);
-                    const weight = series.weight == null || series.weight === '' ? '—' : `${formatNumber(series.weight)} kg`;
-                    const rpe = series.rpe == null || series.rpe === '' ? '—' : formatNumber(series.rpe);
-                    return {
-                        exerciseName: series.exerciseName,
-                        setValues: `Série ${series.setPos ?? '—'} · ${reps} reps · ${weight} · RPE ${rpe}`
-                    };
-                },
+                getTimerSummary,
+                onTimerDisconnect: disconnectTimerFromSet,
                 getTimerDisplay: getTimerDisplayLabel,
                 getTimerToggleLabel: () => (ensureSharedTimer().running ? 'pause' : 'play'),
                 onKey: (key, context = {}) => {
                     if (context.mode === 'timer') {
                         if (key === 'timerReset') {
-                            resetTimerToDefault();
+                            resetTimerToDefault({ keepAttachment: true });
                             inlineKeyboard?.refresh?.();
                             return true;
                         }
@@ -1557,7 +1541,7 @@
                             return true;
                         }
                         if (key === 'done') {
-                            void goToNextSetOrCreate();
+                            if (ensureSharedTimer().attachment) void goToNextSetOrCreate();
                             return true;
                         }
                         if (key === 'close') {
@@ -3246,6 +3230,24 @@
         return null;
     }
 
+    function getTimerSummary() {
+        const series = ensureSharedTimer().attachment;
+        if (!series) return null;
+        const reps = series.reps == null || series.reps === '' ? '—' : formatNumber(series.reps);
+        const weight = series.weight == null || series.weight === '' ? '—' : `${formatNumber(series.weight)} kg`;
+        const rpe = series.rpe == null || series.rpe === '' ? '—' : formatNumber(series.rpe);
+        return {
+            exerciseName: series.exerciseName,
+            setValues: `Série ${series.setPos ?? '—'} · ${reps} reps · ${weight} · RPE ${rpe}`
+        };
+    }
+
+    function disconnectTimerFromSet() {
+        ensureSharedTimer().attachment = null;
+        updateTimerUI();
+        inlineKeyboard?.refresh?.();
+    }
+
     function formatTimerAttachment(attachment) {
         if (!attachment?.exerciseName || !attachment?.setPos) {
             return '';
@@ -3309,30 +3311,13 @@
             return true;
         }
         inlineKeyboard.detach();
-        const timer = ensureSharedTimer();
         const callerScreen = document.querySelector('section.screen:not([hidden])')?.id || 'screenSessions';
         const currentExercise = callerScreen === 'screenExecEdit' && !state.routineContext ? getExercise() : null;
-        const attachment = timer.attachment;
-        const exerciseId = attachment?.exerciseId || currentExercise?.id;
-        const dateKey = attachment?.dateKey || (currentExercise ? state.dateKey : null);
-        const series = attachment || (currentExercise ? buildTimerAttachment({
-            exercise: currentExercise, setIndex: (currentExercise.sets?.length || 0) - 1
-        }) : null);
         let adding = false;
-        const getTimerSummary = () => {
-            if (!series) return {
-                exerciseName: currentExercise?.exercise_name || currentExercise?.name || 'Chronomètre',
-                setValues: 'Aucune série associée'
-            };
-            const reps = series.reps == null || series.reps === '' ? '—' : formatNumber(series.reps);
-            const weight = series.weight == null || series.weight === '' ? '—' : `${formatNumber(series.weight)} kg`;
-            const rpe = series.rpe == null || series.rpe === '' ? '—' : formatNumber(series.rpe);
-            return {
-                exerciseName: series.exerciseName,
-                setValues: `Série ${series.setPos ?? '—'} · ${reps} reps · ${weight} · RPE ${rpe}`
-            };
-        };
         const addTimerSet = async () => {
+            const attachment = ensureSharedTimer().attachment;
+            const exerciseId = attachment?.exerciseId;
+            const dateKey = attachment?.dateKey;
             if (adding || !exerciseId || !dateKey) return;
             adding = true;
             try {
@@ -3362,13 +3347,14 @@
         const opened = inlineKeyboard.attach(null, {
             mode: 'timer',
             getTimerSummary,
+            onTimerDisconnect: disconnectTimerFromSet,
             getTimerDisplay: () => {
                 const remaining = safeInt(ensureSharedTimer().remainSec, 0);
                 const absolute = Math.abs(remaining);
                 return `${remaining < 0 ? '-' : ''}${Math.floor(absolute / 60)}:${String(absolute % 60).padStart(2, '0')}`;
             },
             onKey: (key) => {
-                if (key === 'timerReset') resetTimerToDefault();
+                if (key === 'timerReset') resetTimerToDefault({ keepAttachment: true });
                 else if (key === '-10') void adjustTimer(-10);
                 else if (key === '+10') void adjustTimer(10);
                 else if (key === 'timerDisplay' || key === 'timerToggle') {
@@ -3379,9 +3365,10 @@
                 inlineKeyboard.refresh();
                 return true;
             },
-            actions: [
+            actions: () => [
                 { label: 'Ajouter', className: 'inline-keyboard-action--emphase',
-                    disabled: !exerciseId || !dateKey, close: false, onClick: addTimerSet },
+                    disabled: !ensureSharedTimer().attachment?.exerciseId || !ensureSharedTimer().attachment?.dateKey,
+                    close: false, onClick: addTimerSet },
                 { label: 'fermer\n▼', className: 'inline-keyboard-action--close',
                     close: false, onClick: () => inlineKeyboard.detach() }
             ],
@@ -3461,15 +3448,16 @@
         }
     }
 
-    function resetTimerToDefault() {
+    function resetTimerToDefault({ keepAttachment = false } = {}) {
         const timer = ensureSharedTimer();
+        const attachment = keepAttachment ? timer.attachment : null;
         stopTimer();
         const defaultRest = getDefaultRest();
         Object.assign(timer, defaultTimerState(), {
             startSec: defaultRest,
-            remainSec: defaultRest
+            remainSec: defaultRest,
+            attachment
         });
-        void applyAttachmentRestValue(defaultRest);
         updateTimerUI();
     }
     A.resetTimerToDefault = resetTimerToDefault;
