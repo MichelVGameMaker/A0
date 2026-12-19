@@ -26,6 +26,39 @@
         }
         select.value = existing.normalizeTrainingLocation(value) || '';
     };
+    const trainingTypes = Object.freeze({
+        strength: 'Force', hypertrophy: 'Hypertrophie', endurance: 'Endurance',
+        technique: 'Technique', activation: 'Activation', mobility: 'Mobilité',
+        rehabilitation: 'Rééducation', recovery: 'Récupération'
+    });
+    const stopReasons = Object.freeze({
+        muscle_fatigue: 'Fatigue musculaire', reps_reached: 'Répétitions atteintes',
+        joint_caution: 'Prudence articulaire', pain: 'Douleur',
+        technique_breakdown: 'Dégradation technique', lack_of_time: 'Manque de temps'
+    });
+    const enumValue = (choices, value) => typeof value === 'string' &&
+        Object.prototype.hasOwnProperty.call(choices, value) ? value : null;
+    const populateSelect = (select, choices, value, emptyLabel) => {
+        if (!select) return;
+        if (!select.options.length) {
+            select.add(new Option(emptyLabel, ''));
+            for (const [key, label] of Object.entries(choices)) select.add(new Option(label, key));
+        } else {
+            select.options[0].text = emptyLabel;
+        }
+        select.value = enumValue(choices, value) || '';
+    };
+    existing.normalizeTrainingType = value => enumValue(trainingTypes, value);
+    existing.trainingTypeLabel = value => trainingTypes[existing.normalizeTrainingType(value)] || '';
+    existing.populateTrainingTypeSelect = (select, value, emptyLabel = 'Type non renseigné') =>
+        populateSelect(select, trainingTypes, value, emptyLabel);
+    existing.normalizeStopReason = value => enumValue(stopReasons, value);
+    existing.stopReasonLabel = value => stopReasons[existing.normalizeStopReason(value)] || '';
+    existing.populateStopReasonSelect = (select, value) =>
+        populateSelect(select, stopReasons, value, 'Non renseigné');
+    // Effective type is derived on read only; never write a session default to its exercises.
+    existing.effectiveTrainingType = (session, exercise) =>
+        existing.normalizeTrainingType(exercise?.training_type) || existing.normalizeTrainingType(session?.training_type);
     existing.executionSymmetryLabel = value => value === true ? 'Dissymétrique' : value === false ? 'Symétrique' : 'Non renseignée';
 
 

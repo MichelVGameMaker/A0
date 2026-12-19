@@ -771,6 +771,7 @@ const db = (() => {
         const sessionComments = pickOptionalText(session.comments_session_global, session.comments);
         session.comments_session_global = normalizeOptionalText(sessionComments);
         session.location = window.App.normalizeTrainingLocation(session.location);
+        session.training_type = window.App.normalizeTrainingType(session.training_type);
         delete session.comments;
         if (Array.isArray(session.exercises)) {
             session.exercises = normalizeSessionExercises(session);
@@ -823,6 +824,8 @@ const db = (() => {
             instructions_routine_exercice: normalizeOptionalText(routineInstructions),
             comments_session_exercice: normalizeOptionalText(exerciseComments),
             is_asymmetric: typeof exercise.is_asymmetric === 'boolean' ? exercise.is_asymmetric : null,
+            stop_reason: window.App.normalizeStopReason(exercise.stop_reason),
+            training_type: window.App.normalizeTrainingType(exercise.training_type),
             date,
             type: typeof exercise.type === 'string' && exercise.type.length ? exercise.type : exerciseId,
             category: typeof exercise.category === 'string' && exercise.category.length ? exercise.category : 'weight_reps',
@@ -838,6 +841,7 @@ const db = (() => {
             category: normalized.category
         });
 
+        delete normalized.effective_training_type; // computed only for analysis/export
         delete normalized.exerciseId;
         delete normalized.exerciseName;
         delete normalized.routineInstructions;

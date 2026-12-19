@@ -3746,26 +3746,60 @@ input[type="number"]{ -moz-appearance:textfield; }
 }
 
 
-/* Lieu des séances/routines et annotation d'exercice */
+/* Lieu et type des séances/routines, annotation d'exercice */
 .training-location-row {
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: 8px;
     margin-top: var(--gap);
 }
-.training-location-select {
-    width: auto;
-    max-width: 100%;
+.training-location-select, .training-type-select {
+    width: 100%;
+    min-width: 0;
     min-height: 40px;
+    box-sizing: border-box;
 }
-#dlgExecDetails .session-comment-textarea { min-height: 96px; }
-#dlgExecDetails .modal-body { min-height: 0; }
-#dlgExecDetails .modal-form { max-height: 70dvh; }
+#dlgExecDetails .session-comment-textarea { min-height: 80px; }
+#dlgExecDetails .modal-body { min-height: 0; overflow-y: auto; }
+#dlgExecDetails.modal-top { max-height: 80dvh; }
+#dlgExecDetails .modal-form { max-height: 80dvh; }
 .exec-symmetry-field {
     display: flex;
     align-items: center;
+    justify-content: center;
     gap: 10px;
     min-height: 44px;
+    font-size: var(--fs-small);
+    cursor: pointer;
 }
-.exec-symmetry-field small { display: block; color: var(--muted); }
+.exec-symmetry-toggle {
+    appearance: none;
+    -webkit-appearance: none;
+    flex: 0 0 48px;
+    width: 48px;
+    height: 28px;
+    margin: 0;
+    border: 1px solid var(--clickableBord);
+    border-radius: 20px;
+    background: var(--clickableBack);
+    position: relative;
+    cursor: pointer;
+    touch-action: manipulation;
+}
+.exec-symmetry-toggle::after {
+    content: "";
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--emphase);
+    transition: transform 120ms ease;
+}
+.exec-symmetry-toggle:checked::after { transform: translateX(20px); }
+.exec-symmetry-toggle:focus-visible { outline: 2px solid var(--focusedBord); outline-offset: 3px; }
+.exec-symmetry-field .symmetry-asymmetric { color: var(--muted); }
+.exec-symmetry-field .symmetry-symmetric { font-weight: var(--fw-strong); }
+.exec-symmetry-field:has(.exec-symmetry-toggle:checked) .symmetry-symmetric { color: var(--muted); font-weight: normal; }
+.exec-symmetry-field:has(.exec-symmetry-toggle:checked) .symmetry-asymmetric { color: inherit; font-weight: var(--fw-strong); }

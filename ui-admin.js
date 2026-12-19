@@ -505,6 +505,7 @@
             name,
             icon: typeof routine.icon === 'string' && routine.icon.trim() ? routine.icon.trim() : '🏋️',
             location: A.normalizeTrainingLocation(routine.location),
+            training_type: A.normalizeTrainingType(routine.training_type),
             instructions_routine_global: typeof routine.instructions_routine_global === 'string'
                 ? routine.instructions_routine_global
                 : typeof routine.instructions === 'string'
@@ -609,6 +610,7 @@
             name: routine.name,
             icon: routine.icon,
             location: A.normalizeTrainingLocation(routine.location),
+            training_type: A.normalizeTrainingType(routine.training_type),
             instructions: typeof routine.instructions_routine_global === 'string'
                 ? routine.instructions_routine_global
                 : '',

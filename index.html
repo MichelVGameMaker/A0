@@ -80,8 +80,8 @@
         </div>
   
         <div class="training-location-row">
-            <label class="lbl" for="sessionLocation">Lieu</label>
             <select id="sessionLocation" class="input training-location-select" aria-label="Lieu de la séance"></select>
+            <select id="sessionTrainingType" class="input training-type-select" aria-label="Type de la séance"></select>
         </div>
 
         <!-- Liste des exercices de la séance -->
@@ -641,8 +641,8 @@
         </div>
 
         <div class="training-location-row">
-            <label class="lbl" for="routineLocation">Lieu</label>
             <select id="routineLocation" class="input training-location-select" aria-label="Lieu de la routine"></select>
+            <select id="routineTrainingType" class="input training-type-select" aria-label="Type de la routine"></select>
         </div>
 
         <section id="routineList" class="session-list" aria-label="Exercices de la routine"></section>
@@ -1643,9 +1643,14 @@
                     <label class="lbl" for="execDetailsInput">Commentaires</label>
                     <textarea id="execDetailsInput" class="input session-comment-textarea" rows="4" placeholder="Ajouter des commentaires sur l'exercice"></textarea>
                     <label class="exec-symmetry-field">
-                        <input type="checkbox" class="app-check" id="execAsymmetric">
-                        <span>Exécution dissymétrique <small>(décochée : symétrique)</small></span>
+                        <span class="symmetry-symmetric">Symétrique</span>
+                        <input type="checkbox" role="switch" class="exec-symmetry-toggle" id="execAsymmetric" aria-label="Exécution dissymétrique">
+                        <span class="symmetry-asymmetric">Dissymétrique</span>
                     </label>
+                    <label class="lbl" for="execStopReason">Motif d’arrêt</label>
+                    <select id="execStopReason" class="input"></select>
+                    <label class="lbl" for="execTrainingType">Type d’exercice</label>
+                    <select id="execTrainingType" class="input"></select>
                 </div>
             </div>
         </div>

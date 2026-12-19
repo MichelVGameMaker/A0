@@ -28,6 +28,7 @@
         targetTopGapPx: null
     };
     let activeContextCard = null;
+    let pendingSessionMetadata = Promise.resolve();
     const ROUTINE_ADD_MODIFIER_OPTIONS = [
         { value: 'reps', label: 'Reps', type: 'percent' },
         { value: 'weight', label: 'Poids', type: 'percent' },
@@ -46,26 +47,31 @@
         wireSessionNavigation();
         wireSessionEditor();
         wireSessionComments();
-        ensureRefs().sessionLocation?.addEventListener('change', async (event) => {
-            const select = event.currentTarget;
-            const date = new Date(A.activeDate);
-            const value = A.normalizeTrainingLocation(select.value);
-            select.disabled = true;
-            try {
-                const session = await ensureSessionForDate(date);
-                session.location = value;
-                await db.saveSession(session);
-            } catch (error) {
-                console.error('Impossible de sauvegarder le lieu de séance.', error);
-                alert('Le lieu de séance n’a pas été enregistré.');
-                await A.renderSession();
-            } finally {
-                select.disabled = false;
-            }
-        });
+        wireSessionMetadata();
         wireSessionContextDialog();
         wireSessionScrollRestore();
     });
+
+    function wireSessionMetadata() {
+        const { sessionLocation, sessionTrainingType } = ensureRefs();
+        // Serialize changes to the same day so rapid selections cannot overwrite each other.
+        const wire = (select, field, normalize) => select?.addEventListener('change', event => {
+            const date = new Date(A.activeDate);
+            const value = normalize(event.currentTarget.value);
+            pendingSessionMetadata = pendingSessionMetadata.then(async () => {
+                const session = await ensureSessionForDate(date);
+                session[field] = value;
+                await db.saveSession(session);
+            }).catch(async error => {
+                console.error('Impossible de sauvegarder les informations de séance.', error);
+                alert('Les informations de séance n’ont pas été enregistrées.');
+                await A.renderSession();
+            });
+        });
+        A.waitForSessionMetadata = () => pendingSessionMetadata;
+        wire(sessionLocation, 'location', A.normalizeTrainingLocation);
+        wire(sessionTrainingType, 'training_type', A.normalizeTrainingType);
+    }
 
     function getRpeDatasetValue(value) {
         const numeric = Number.parseFloat(value);
@@ -254,7 +260,7 @@
         }
     }
 
-    function showDetailsPopover(target, instructionsText, commentsText, symmetry) {
+    function showDetailsPopover(target, instructionsText, commentsText, symmetry, effectiveType, stopReason) {
         if (!target) {
             return;
         }
@@ -265,7 +271,7 @@
         text.className = 'exec-details-popover__text';
         const instructions = typeof instructionsText === 'string' ? instructionsText.trim() : '';
         const comments = typeof commentsText === 'string' ? commentsText.trim() : '';
-        if (!instructions && !comments && typeof symmetry !== 'boolean') {
+        if (!instructions && !comments && typeof symmetry !== 'boolean' && !effectiveType && !stopReason) {
             text.textContent = 'Aucune instructions / commentaires';
         } else {
             if (instructions) {
@@ -283,6 +289,12 @@
             const symmetryNode = document.createElement('div');
             symmetryNode.textContent = 'Exécution : ' + A.executionSymmetryLabel(symmetry);
             text.appendChild(symmetryNode);
+        }
+        for (const [label, value] of [['Type', A.trainingTypeLabel(effectiveType)], ['Motif d’arrêt', A.stopReasonLabel(stopReason)]]) {
+            if (!value) continue;
+            const node = document.createElement('div');
+            node.textContent = label + ' : ' + value;
+            text.appendChild(node);
         }
         popover.append(text);
         document.body.appendChild(popover);
@@ -623,6 +635,7 @@
         updateSessionEditButtons(session);
         updateSessionCommentsPreview(session);
         A.populateTrainingLocationSelect(refs.sessionLocation, session?.location);
+        A.populateTrainingTypeSelect(refs.sessionTrainingType, session?.training_type);
         updateSessionDurationPreview(session);
         sessionList.innerHTML = '';
         if (!(session?.exercises?.length)) {
@@ -686,7 +699,8 @@
                 const comments = typeof exercise.comments_session_exercice === 'string'
                     ? exercise.comments_session_exercice.trim()
                     : '';
-                showDetailsPopover(detailsButton, instructions, comments, exercise.is_asymmetric);
+                showDetailsPopover(detailsButton, instructions, comments, exercise.is_asymmetric,
+                    A.effectiveTrainingType({ training_type: refs.sessionTrainingType?.value ?? session.training_type }, exercise), exercise.stop_reason);
             });
             end.appendChild(detailsButton);
             const setsWrapper = document.createElement('div');
@@ -1018,6 +1032,7 @@
         }
 
         const dateKey = A.ymd(A.activeDate);
+        await pendingSessionMetadata;
         const session = (await db.getSession(dateKey)) || createSession(A.activeDate);
         const existing = new Set((session.exercises || []).map((exercise) => exercise.exercise_id));
         let firstAddedId = null;
@@ -1073,6 +1088,7 @@
         const mode = ['rpe', 'previous'].includes(options.mode) ? options.mode : 'template';
         const modifiers = normalizeRoutineAddModifiers(options?.modifiers);
         const dateKey = A.ymd(A.activeDate);
+        await pendingSessionMetadata;
         const session = (await db.getSession(dateKey)) || createSession(A.activeDate);
         const existingIds = new Set((session.exercises || []).map((exercise) => exercise.exercise_id));
         let firstAddedId = null;
@@ -1088,6 +1104,7 @@
                 continue;
             }
             session.location = A.normalizeTrainingLocation(session.location) || A.normalizeTrainingLocation(routine.location);
+            session.training_type = A.normalizeTrainingType(session.training_type) || A.normalizeTrainingType(routine.training_type);
             appendRoutineNameToSessionComments(session, routine.name || 'Routine');
             for (const move of routine.moves) {
                 if (existingIds.has(move.exerciseId)) {
@@ -1575,6 +1592,7 @@
             date: A.sessionISO(date),
             comments_session_global: '',
             location: null,
+            training_type: null,
             instructions_routine_global: '',
             exercises: []
         };
@@ -1602,7 +1620,9 @@
             exercise_name: exerciseName || 'Exercice',
             instructions_routine_exercice: routineInstructions || '',
             comments_session_exercice: comments || '',
-            is_asymmetric: null,
+            is_asymmetric: false,
+            stop_reason: null,
+            training_type: null,
             is_routine: Boolean(isRoutine),
             routine_id: routineId || '',
             routine_name: routineName || '',
@@ -1844,6 +1864,7 @@
         refs.dlgExecMoveEditor = document.getElementById('dlgExecMoveEditor');
         refs.btnSessionComments = document.getElementById('btnSessionComments');
         refs.sessionLocation = document.getElementById('sessionLocation');
+        refs.sessionTrainingType = document.getElementById('sessionTrainingType');
         refs.sessionCommentsPreview = document.getElementById('sessionCommentsPreview');
         refs.sessionDurationPreview = document.getElementById('sessionDurationPreview');
         refs.sessionCommentDurationPreview = document.getElementById('sessionCommentDurationPreview');
@@ -2507,6 +2528,7 @@
             name: `Routine du ${dateLabel}`,
             icon: '🏋️',
             location: A.normalizeTrainingLocation(session.location),
+            training_type: A.normalizeTrainingType(session.training_type),
             instructions_routine_global: '',
             moves
         };

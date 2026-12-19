@@ -527,6 +527,8 @@
                 return {
                     session,
                     exerciseInstanceId: match.id || match.exercise_id || null,
+                    trainingType: A.effectiveTrainingType(session, match),
+                    stopReason: match.stop_reason,
                     sets: getCompletedHistorySets(match.sets)
                 };
             })
@@ -554,7 +556,7 @@
         }
 
         const weightUnit = exercise?.weight_unit === 'imperial' ? 'lb' : 'kg';
-        items.forEach(({ session, exerciseInstanceId, sets }) => {
+        items.forEach(({ session, exerciseInstanceId, sets, trainingType, stopReason }) => {
             const wrapper = document.createElement('div');
             wrapper.className = 'exercise-history-session';
             const sessionDateKey = session?.date || session?.id || '';
@@ -568,6 +570,13 @@
             dateLabel.className = 'lbl';
             dateLabel.textContent = formatSessionDate(session);
             wrapper.appendChild(dateLabel);
+            const contextLabel = [A.trainingTypeLabel(trainingType), A.stopReasonLabel(stopReason)].filter(Boolean).join(' • ');
+            if (contextLabel) {
+                const contextLine = document.createElement('div');
+                contextLine.className = 'details';
+                contextLine.textContent = contextLabel;
+                wrapper.appendChild(contextLine);
+            }
 
             const statsLine = buildHistoryStatsLine(sets, weightUnit);
             wrapper.appendChild(statsLine);

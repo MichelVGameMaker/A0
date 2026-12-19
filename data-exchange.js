@@ -34,6 +34,7 @@ const A0DataExchange = (() => {
                 && Array.isArray(session.exercises) && !ids.has(session.id)
                 && text(session.comments_session_global) && text(session.instructions_routine_global), where + ' : structure, date ou identifiant invalide.');
             requireValue(session.location == null || ['gym','home','work','stadium','forest','pool'].includes(session.location), where + ' : lieu invalide.');
+            requireValue(session.training_type == null || window.App.normalizeTrainingType(session.training_type) !== null, where + ' : type invalide.');
             ids.add(session.id);
             requireValue(!nonblank(session.comments) || session.comments === session.comments_session_global,
                 where + ' : ancien commentaire non repris dans le champ actuel.');
@@ -51,6 +52,8 @@ const A0DataExchange = (() => {
                     && typeof exercise.routine_name === 'string' && text(exercise.comments_session_exercice)
                     && text(exercise.instructions_routine_exercice), loc + ' : structure invalide.');
                 requireValue(exercise.is_asymmetric == null || typeof exercise.is_asymmetric === 'boolean', loc + ' : symétrie invalide.');
+                requireValue(exercise.training_type == null || window.App.normalizeTrainingType(exercise.training_type) !== null, loc + ' : type invalide.');
+                requireValue(exercise.stop_reason == null || window.App.normalizeStopReason(exercise.stop_reason) !== null, loc + ' : motif d’arrêt invalide.');
                 exerciseIds.add(exercise.id);
                 requireValue(!nonblank(exercise.comments) || exercise.comments === exercise.comments_session_exercice,
                     loc + ' : ancien commentaire non repris dans le champ actuel.');
@@ -71,8 +74,8 @@ const A0DataExchange = (() => {
                         time: set.time ?? null, distance: set.distance ?? null, setType: set.setType ?? null };
                 });
                 const { comments, instructions_routine, exerciseId, exerciseName, routineId, routineName,
-                    routineInstructions, routine_instructions, instructions, exercise_note, note, details, pos, ...rest } = exercise;
-                return { ...rest, is_asymmetric: exercise.is_asymmetric ?? null, comments_session_exercice: optionalText(exercise.comments_session_exercice),
+                    routineInstructions, routine_instructions, instructions, exercise_note, note, details, pos, effective_training_type, ...rest } = exercise;
+                return { ...rest, is_asymmetric: exercise.is_asymmetric ?? null, training_type: exercise.training_type ?? null, stop_reason: exercise.stop_reason ?? null, comments_session_exercice: optionalText(exercise.comments_session_exercice),
                     instructions_routine_exercice: optionalText(exercise.instructions_routine_exercice), sets };
             });
             if (session.supersets !== undefined) {
@@ -86,7 +89,7 @@ const A0DataExchange = (() => {
                 }
             }
             const { comments, instructions_routine, ...rest } = session;
-            return { ...rest, location: session.location ?? null, comments_session_global: optionalText(session.comments_session_global),
+            return { ...rest, location: session.location ?? null, training_type: session.training_type ?? null, comments_session_global: optionalText(session.comments_session_global),
                 instructions_routine_global: session.instructions_routine_global ?? '', exercises,
                 is_routine: exercises.some(e => e.is_routine),
                 routine_id: [...new Set(exercises.map(e => e.routine_id.trim()).filter(Boolean))],

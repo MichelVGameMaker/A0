@@ -114,6 +114,7 @@
     /* ACTIONS */
     // Single exercise detail view; only the series panel depends on context.
     A.openExecEdit = async function openExecEdit(options = {}) {
+        await A.waitForSessionMetadata?.();
         const { currentId, exerciseRefId = null, callerScreen = 'screenSessions',
             focusSetIndex = null, focusField = null, openMeta = false,
             initialTab = 'session', selectedDateKey = null, dateKey: explicitDateKey = null,
@@ -231,6 +232,7 @@
     };
 
     A.openExecMoveMeta = async function openExecMoveMeta(options = {}) {
+        await A.waitForSessionMetadata?.();
         const { currentId, callerScreen = 'screenSessions' } = options;
         if (!currentId) {
             return;
@@ -325,6 +327,8 @@
         refs.dlgExecDetails = document.getElementById('dlgExecDetails');
         refs.execDetailsInput = document.getElementById('execDetailsInput');
         refs.execAsymmetric = document.getElementById('execAsymmetric');
+        refs.execStopReason = document.getElementById('execStopReason');
+        refs.execTrainingType = document.getElementById('execTrainingType');
         refs.execDetailsClose = document.getElementById('execDetailsClose');
         refs.execDetailsCancel = document.getElementById('execDetailsCancel');
         refsResolved = true;
@@ -378,6 +382,8 @@
             'dlgExecDetails',
             'execDetailsInput',
             'execAsymmetric',
+            'execStopReason',
+            'execTrainingType',
             'execDetailsClose',
             'execDetailsCancel'
         ];
@@ -718,20 +724,24 @@
     }
 
     async function openExecDetailsDialog() {
-        const { dlgExecDetails, execDetailsInput, execAsymmetric } = ensureRefs();
+        const { dlgExecDetails, execDetailsInput, execAsymmetric, execStopReason, execTrainingType } = ensureRefs();
         const exercise = getExercise();
         if (!dlgExecDetails || !execDetailsInput || !execAsymmetric || !exercise || dlgExecDetails.open) return;
         commentsState.exercise = exercise;
         commentsState.saving = false;
         execDetailsInput.value = exercise.comments_session_exercice || '';
         execAsymmetric.checked = exercise.is_asymmetric === true;
+        A.populateStopReasonSelect(execStopReason, exercise.stop_reason);
+        const defaultType = A.trainingTypeLabel(state.session?.training_type);
+        A.populateTrainingTypeSelect(execTrainingType, exercise.training_type,
+            defaultType ? 'Hérité : ' + defaultType : 'Non renseigné');
         dlgExecDetails.showModal();
         // Do not automatically summon the iOS keyboard: both dismissal buttons stay accessible.
         execDetailsInput.blur();
     }
 
     async function closeExecDetailsDialog({ revert }) {
-        const { dlgExecDetails, execDetailsInput, execAsymmetric, execDetailsClose, execDetailsCancel } = ensureRefs();
+        const { dlgExecDetails, execDetailsInput, execAsymmetric, execStopReason, execTrainingType, execDetailsClose, execDetailsCancel } = ensureRefs();
         if (!dlgExecDetails?.open || commentsState.saving) return;
         if (revert) {
             dlgExecDetails.close();
@@ -747,8 +757,12 @@
         execDetailsCancel.disabled = true;
         const previousComments = exercise.comments_session_exercice;
         const previousSymmetry = exercise.is_asymmetric;
+        const previousStopReason = exercise.stop_reason;
+        const previousType = exercise.training_type;
         exercise.comments_session_exercice = execDetailsInput.value;
         exercise.is_asymmetric = execAsymmetric.checked;
+        exercise.stop_reason = A.normalizeStopReason(execStopReason.value);
+        exercise.training_type = A.normalizeTrainingType(execTrainingType.value);
         try {
             // Save once, including a draft with no sets. IndexedDB normalization
             // can replace exercise objects, so do not retain them across writes.
@@ -762,6 +776,8 @@
             if (current) {
                 current.comments_session_exercice = previousComments;
                 current.is_asymmetric = previousSymmetry;
+                current.stop_reason = previousStopReason;
+                current.training_type = previousType;
             }
             console.error('Impossible de sauvegarder les commentaires exercice.', error);
             alert('Le commentaire n’a pas été enregistré. Réessayez ou fermez avec ✕.');

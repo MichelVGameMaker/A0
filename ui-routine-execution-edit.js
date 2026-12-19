@@ -1081,6 +1081,7 @@
             name: routine.name || 'Routine',
             icon: routine.icon || '🏋️',
             location: A.normalizeTrainingLocation(routine.location),
+            training_type: A.normalizeTrainingType(routine.training_type),
             instructions_routine_global: pickTextValue(routine.instructions_routine_global, routine.details),
             supersets: Array.isArray(routine.supersets)
                 ? routine.supersets.map((superset, index) => ({
@@ -1122,6 +1123,7 @@
             name: routine.name,
             icon: routine.icon,
             location: A.normalizeTrainingLocation(routine.location),
+            training_type: A.normalizeTrainingType(routine.training_type),
             instructions_routine_global: routine.instructions_routine_global || '',
             supersets: Array.isArray(routine.supersets)
                 ? routine.supersets
