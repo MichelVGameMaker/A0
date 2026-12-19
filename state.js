@@ -12,6 +12,22 @@
     /* WIRE */
 
     /* ACTIONS */
+    const locations = Object.freeze({
+        gym: '🏋️ Salle', home: '🏠 Maison', work: '💼 Travail',
+        stadium: '🏟️ Stade', forest: '🌲 Forêt', pool: '🏊 Piscine'
+    });
+    existing.normalizeTrainingLocation = value => Object.prototype.hasOwnProperty.call(locations, value) ? value : null;
+    existing.trainingLocationLabel = value => locations[existing.normalizeTrainingLocation(value)] || '';
+    existing.populateTrainingLocationSelect = (select, value) => {
+        if (!select) return;
+        if (!select.options.length) {
+            select.add(new Option('📍 Non renseigné', ''));
+            for (const [key, label] of Object.entries(locations)) select.add(new Option(label, key));
+        }
+        select.value = existing.normalizeTrainingLocation(value) || '';
+    };
+    existing.executionSymmetryLabel = value => value === true ? 'Dissymétrique' : value === false ? 'Symétrique' : 'Non renseignée';
+
 
     /* UTILS */
     /**
@@ -244,3 +260,4 @@
 
     window.App = existing;
 })();
+

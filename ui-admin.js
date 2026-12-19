@@ -504,6 +504,7 @@
             id: typeof routine.id === 'string' && routine.id.trim() ? routine.id.trim() : uid('routine'),
             name,
             icon: typeof routine.icon === 'string' && routine.icon.trim() ? routine.icon.trim() : '🏋️',
+            location: A.normalizeTrainingLocation(routine.location),
             instructions_routine_global: typeof routine.instructions_routine_global === 'string'
                 ? routine.instructions_routine_global
                 : typeof routine.instructions === 'string'
@@ -607,6 +608,7 @@
             id: routine.id,
             name: routine.name,
             icon: routine.icon,
+            location: A.normalizeTrainingLocation(routine.location),
             instructions: typeof routine.instructions_routine_global === 'string'
                 ? routine.instructions_routine_global
                 : '',
@@ -838,3 +840,4 @@
         }
     }
 })();
+

@@ -3744,3 +3744,28 @@ input[type="number"]{ -moz-appearance:textfield; }
     box-sizing: border-box;
     width: 100%;
 }
+
+
+/* Lieu des séances/routines et annotation d'exercice */
+.training-location-row {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: var(--gap);
+}
+.training-location-select {
+    width: auto;
+    max-width: 100%;
+    min-height: 40px;
+}
+#dlgExecDetails .session-comment-textarea { min-height: 96px; }
+#dlgExecDetails .modal-body { min-height: 0; }
+#dlgExecDetails .modal-form { max-height: 70dvh; }
+.exec-symmetry-field {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+}
+.exec-symmetry-field small { display: block; color: var(--muted); }

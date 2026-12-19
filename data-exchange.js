@@ -33,6 +33,7 @@ const A0DataExchange = (() => {
             requireValue(record(session) && validSessionId(session.id) && validDate(session.date)
                 && Array.isArray(session.exercises) && !ids.has(session.id)
                 && text(session.comments_session_global) && text(session.instructions_routine_global), where + ' : structure, date ou identifiant invalide.');
+            requireValue(session.location == null || ['gym','home','work','stadium','forest','pool'].includes(session.location), where + ' : lieu invalide.');
             ids.add(session.id);
             requireValue(!nonblank(session.comments) || session.comments === session.comments_session_global,
                 where + ' : ancien commentaire non repris dans le champ actuel.');
@@ -49,6 +50,7 @@ const A0DataExchange = (() => {
                     && typeof exercise.is_routine === 'boolean' && typeof exercise.routine_id === 'string'
                     && typeof exercise.routine_name === 'string' && text(exercise.comments_session_exercice)
                     && text(exercise.instructions_routine_exercice), loc + ' : structure invalide.');
+                requireValue(exercise.is_asymmetric == null || typeof exercise.is_asymmetric === 'boolean', loc + ' : symétrie invalide.');
                 exerciseIds.add(exercise.id);
                 requireValue(!nonblank(exercise.comments) || exercise.comments === exercise.comments_session_exercice,
                     loc + ' : ancien commentaire non repris dans le champ actuel.');
@@ -70,7 +72,7 @@ const A0DataExchange = (() => {
                 });
                 const { comments, instructions_routine, exerciseId, exerciseName, routineId, routineName,
                     routineInstructions, routine_instructions, instructions, exercise_note, note, details, pos, ...rest } = exercise;
-                return { ...rest, comments_session_exercice: optionalText(exercise.comments_session_exercice),
+                return { ...rest, is_asymmetric: exercise.is_asymmetric ?? null, comments_session_exercice: optionalText(exercise.comments_session_exercice),
                     instructions_routine_exercice: optionalText(exercise.instructions_routine_exercice), sets };
             });
             if (session.supersets !== undefined) {
@@ -84,7 +86,7 @@ const A0DataExchange = (() => {
                 }
             }
             const { comments, instructions_routine, ...rest } = session;
-            return { ...rest, comments_session_global: optionalText(session.comments_session_global),
+            return { ...rest, location: session.location ?? null, comments_session_global: optionalText(session.comments_session_global),
                 instructions_routine_global: session.instructions_routine_global ?? '', exercises,
                 is_routine: exercises.some(e => e.is_routine),
                 routine_id: [...new Set(exercises.map(e => e.routine_id.trim()).filter(Boolean))],
@@ -226,3 +228,4 @@ const A0DataExchange = (() => {
     }
     return { stores, prepareSessions, prepareLibrary, libraryPayload, libraryCount, missingReferences };
 })();
+

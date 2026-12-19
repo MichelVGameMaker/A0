@@ -46,6 +46,23 @@
         wireSessionNavigation();
         wireSessionEditor();
         wireSessionComments();
+        ensureRefs().sessionLocation?.addEventListener('change', async (event) => {
+            const select = event.currentTarget;
+            const date = new Date(A.activeDate);
+            const value = A.normalizeTrainingLocation(select.value);
+            select.disabled = true;
+            try {
+                const session = await ensureSessionForDate(date);
+                session.location = value;
+                await db.saveSession(session);
+            } catch (error) {
+                console.error('Impossible de sauvegarder le lieu de séance.', error);
+                alert('Le lieu de séance n’a pas été enregistré.');
+                await A.renderSession();
+            } finally {
+                select.disabled = false;
+            }
+        });
         wireSessionContextDialog();
         wireSessionScrollRestore();
     });
@@ -237,7 +254,7 @@
         }
     }
 
-    function showDetailsPopover(target, instructionsText, commentsText) {
+    function showDetailsPopover(target, instructionsText, commentsText, symmetry) {
         if (!target) {
             return;
         }
@@ -248,7 +265,7 @@
         text.className = 'exec-details-popover__text';
         const instructions = typeof instructionsText === 'string' ? instructionsText.trim() : '';
         const comments = typeof commentsText === 'string' ? commentsText.trim() : '';
-        if (!instructions && !comments) {
+        if (!instructions && !comments && typeof symmetry !== 'boolean') {
             text.textContent = 'Aucune instructions / commentaires';
         } else {
             if (instructions) {
@@ -261,6 +278,11 @@
                 commentsNode.textContent = `Commentaires : ${comments}`;
                 text.appendChild(commentsNode);
             }
+        }
+        if (typeof symmetry === 'boolean') {
+            const symmetryNode = document.createElement('div');
+            symmetryNode.textContent = 'Exécution : ' + A.executionSymmetryLabel(symmetry);
+            text.appendChild(symmetryNode);
         }
         popover.append(text);
         document.body.appendChild(popover);
@@ -600,6 +622,7 @@
         const session = await db.getSession(key);
         updateSessionEditButtons(session);
         updateSessionCommentsPreview(session);
+        A.populateTrainingLocationSelect(refs.sessionLocation, session?.location);
         updateSessionDurationPreview(session);
         sessionList.innerHTML = '';
         if (!(session?.exercises?.length)) {
@@ -663,7 +686,7 @@
                 const comments = typeof exercise.comments_session_exercice === 'string'
                     ? exercise.comments_session_exercice.trim()
                     : '';
-                showDetailsPopover(detailsButton, instructions, comments);
+                showDetailsPopover(detailsButton, instructions, comments, exercise.is_asymmetric);
             });
             end.appendChild(detailsButton);
             const setsWrapper = document.createElement('div');
@@ -1064,6 +1087,7 @@
             if (!routine) {
                 continue;
             }
+            session.location = A.normalizeTrainingLocation(session.location) || A.normalizeTrainingLocation(routine.location);
             appendRoutineNameToSessionComments(session, routine.name || 'Routine');
             for (const move of routine.moves) {
                 if (existingIds.has(move.exerciseId)) {
@@ -1550,6 +1574,7 @@
             id: A.sessionId(date),
             date: A.sessionISO(date),
             comments_session_global: '',
+            location: null,
             instructions_routine_global: '',
             exercises: []
         };
@@ -1577,6 +1602,7 @@
             exercise_name: exerciseName || 'Exercice',
             instructions_routine_exercice: routineInstructions || '',
             comments_session_exercice: comments || '',
+            is_asymmetric: null,
             is_routine: Boolean(isRoutine),
             routine_id: routineId || '',
             routine_name: routineName || '',
@@ -1817,6 +1843,7 @@
         refs.sessionEditorCancel = document.getElementById('sessionEditorCancel');
         refs.dlgExecMoveEditor = document.getElementById('dlgExecMoveEditor');
         refs.btnSessionComments = document.getElementById('btnSessionComments');
+        refs.sessionLocation = document.getElementById('sessionLocation');
         refs.sessionCommentsPreview = document.getElementById('sessionCommentsPreview');
         refs.sessionDurationPreview = document.getElementById('sessionDurationPreview');
         refs.sessionCommentDurationPreview = document.getElementById('sessionCommentDurationPreview');
@@ -2479,6 +2506,7 @@
             id: routineId,
             name: `Routine du ${dateLabel}`,
             icon: '🏋️',
+            location: A.normalizeTrainingLocation(session.location),
             instructions_routine_global: '',
             moves
         };
@@ -2541,3 +2569,4 @@
         return prefix ? `${prefix}-${base}-${time}` : `${base}-${time}`;
     }
 })();
+

@@ -79,6 +79,11 @@
             <button id="btnSessionEditFull" class="btn ghost session-comments-more" type="button" aria-label="Éditer la séance">...</button>
         </div>
   
+        <div class="training-location-row">
+            <label class="lbl" for="sessionLocation">Lieu</label>
+            <select id="sessionLocation" class="input training-location-select" aria-label="Lieu de la séance"></select>
+        </div>
+
         <!-- Liste des exercices de la séance -->
         <section id="sessionList" class="session-list" aria-label="Séance du jour"></section>
   
@@ -633,6 +638,11 @@
                 <span id="routineDetailsPreview" class="session-comments-text details" data-empty="true" data-placeholder="Instructions de routine"></span>
             </button>
             <button id="routineEditMenu" class="btn ghost session-comments-more" type="button" aria-label="Actions de routine">...</button>
+        </div>
+
+        <div class="training-location-row">
+            <label class="lbl" for="routineLocation">Lieu</label>
+            <select id="routineLocation" class="input training-location-select" aria-label="Lieu de la routine"></select>
         </div>
 
         <section id="routineList" class="session-list" aria-label="Exercices de la routine"></section>
@@ -1625,13 +1635,17 @@
     <form method="dialog" class="modal-form">
         <div class="modal-header">
             <div class="title modal-title">Instructions et commentaire d’exercice</div>
-            <button id="execDetailsCancel" class="btn ghost modal-close" type="button">✕</button>
+            <button id="execDetailsCancel" class="btn ghost modal-close" type="button" aria-label="Annuler les modifications" autofocus>✕</button>
         </div>
         <div class="modal-body">
             <div class="bloque">
                 <div class="vstack">
                     <label class="lbl" for="execDetailsInput">Commentaires</label>
-                    <textarea id="execDetailsInput" class="input session-comment-textarea" rows="8" placeholder="Ajouter des commentaires sur l'exercice"></textarea>
+                    <textarea id="execDetailsInput" class="input session-comment-textarea" rows="4" placeholder="Ajouter des commentaires sur l'exercice"></textarea>
+                    <label class="exec-symmetry-field">
+                        <input type="checkbox" class="app-check" id="execAsymmetric">
+                        <span>Exécution dissymétrique <small>(décochée : symétrique)</small></span>
+                    </label>
                 </div>
             </div>
         </div>
@@ -1721,3 +1735,4 @@
   
 </body>
 </html>
+

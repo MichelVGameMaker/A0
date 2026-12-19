@@ -22,8 +22,7 @@
     };
     const commentsState = {
         exercise: null,
-        initialComments: '',
-        saveTimer: null
+        saving: false
     };
     let medalPopover = null;
     let medalPopoverCleanup = null;
@@ -325,6 +324,7 @@
         refs.execDetailsPreview = document.getElementById('execDetailsPreview');
         refs.dlgExecDetails = document.getElementById('dlgExecDetails');
         refs.execDetailsInput = document.getElementById('execDetailsInput');
+        refs.execAsymmetric = document.getElementById('execAsymmetric');
         refs.execDetailsClose = document.getElementById('execDetailsClose');
         refs.execDetailsCancel = document.getElementById('execDetailsCancel');
         refsResolved = true;
@@ -377,6 +377,7 @@
             'execMetaToggle',
             'dlgExecDetails',
             'execDetailsInput',
+            'execAsymmetric',
             'execDetailsClose',
             'execDetailsCancel'
         ];
@@ -473,10 +474,11 @@
             execDetailsClose,
             execDetailsCancel
         } = ensureRefs();
-        if (!btnExecDetails || !dlgExecDetails) {
+        // The optional legacy preview button no longer exists on the exercise screen.
+        if (!dlgExecDetails) {
             return;
         }
-        btnExecDetails.addEventListener('click', () => {
+        btnExecDetails?.addEventListener('click', () => {
             if (detailsPopover) {
                 clearDetailsPopover();
                 return;
@@ -510,15 +512,7 @@
             void closeExecDetailsDialog({ revert: false });
         });
         dlgExecDetails.addEventListener('close', () => {
-            void flushExecDetailsSave();
-        });
-        execDetailsInput?.addEventListener('input', () => {
-            if (!commentsState.exercise) {
-                return;
-            }
-            commentsState.exercise.comments_session_exercice = execDetailsInput.value;
-            updateExecDetailsPreview(commentsState.exercise);
-            scheduleExecDetailsSave();
+            commentsState.exercise = null;
         });
     }
 
@@ -724,64 +718,59 @@
     }
 
     async function openExecDetailsDialog() {
-        const { dlgExecDetails, execDetailsInput } = ensureRefs();
+        const { dlgExecDetails, execDetailsInput, execAsymmetric } = ensureRefs();
         const exercise = getExercise();
-        if (!dlgExecDetails || !execDetailsInput || !exercise) {
-            return;
-        }
+        if (!dlgExecDetails || !execDetailsInput || !execAsymmetric || !exercise || dlgExecDetails.open) return;
         commentsState.exercise = exercise;
-        execDetailsInput.value = typeof exercise.comments_session_exercice === 'string'
-            ? exercise.comments_session_exercice
-            : '';
-        commentsState.initialComments = execDetailsInput.value;
+        commentsState.saving = false;
+        execDetailsInput.value = exercise.comments_session_exercice || '';
+        execAsymmetric.checked = exercise.is_asymmetric === true;
         dlgExecDetails.showModal();
-        focusTextareaAtEnd(execDetailsInput);
+        // Do not automatically summon the iOS keyboard: both dismissal buttons stay accessible.
+        execDetailsInput.blur();
     }
 
     async function closeExecDetailsDialog({ revert }) {
-        const { dlgExecDetails, execDetailsInput } = ensureRefs();
-        if (!dlgExecDetails || !execDetailsInput) {
-            return;
-        }
-        if (commentsState.exercise) {
-            const nextDetails = revert ? commentsState.initialComments || '' : execDetailsInput.value;
-            commentsState.exercise.comments_session_exercice = nextDetails;
-            execDetailsInput.value = nextDetails;
-            updateExecDetailsPreview(commentsState.exercise);
-        }
-        if (A.closeDialog) {
-            A.closeDialog(dlgExecDetails);
-        } else {
+        const { dlgExecDetails, execDetailsInput, execAsymmetric, execDetailsClose, execDetailsCancel } = ensureRefs();
+        if (!dlgExecDetails?.open || commentsState.saving) return;
+        if (revert) {
             dlgExecDetails.close();
-        }
-        try {
-            await flushExecDetailsSave();
-        } catch (error) {
-            console.error('Impossible de sauvegarder les commentaires exercice.', error);
-        }
-        if (!revert && isSessionScreenActive()) {
-            await refreshSessionViews();
-        }
-    }
-
-    function scheduleExecDetailsSave() {
-        if (commentsState.saveTimer) {
-            clearTimeout(commentsState.saveTimer);
-        }
-        commentsState.saveTimer = setTimeout(() => {
-            void flushExecDetailsSave();
-        }, 300);
-    }
-
-    async function flushExecDetailsSave() {
-        if (commentsState.saveTimer) {
-            clearTimeout(commentsState.saveTimer);
-            commentsState.saveTimer = null;
-        }
-        if (!commentsState.exercise || !state.session) {
             return;
         }
-        await persistSession(false);
+        const exercise = getExercise();
+        if (!exercise || !state.session || exercise.id !== commentsState.exercise?.id) {
+            dlgExecDetails.close();
+            return;
+        }
+        commentsState.saving = true;
+        execDetailsClose.disabled = true;
+        execDetailsCancel.disabled = true;
+        const previousComments = exercise.comments_session_exercice;
+        const previousSymmetry = exercise.is_asymmetric;
+        exercise.comments_session_exercice = execDetailsInput.value;
+        exercise.is_asymmetric = execAsymmetric.checked;
+        try {
+            // Save once, including a draft with no sets. IndexedDB normalization
+            // can replace exercise objects, so do not retain them across writes.
+            await db.saveSession(state.session);
+            state.draft = false;
+            updateExecDetailsPreview(getExercise());
+            if (document.activeElement === execDetailsInput) execDetailsInput.blur();
+            dlgExecDetails.close();
+        } catch (error) {
+            const current = getExercise();
+            if (current) {
+                current.comments_session_exercice = previousComments;
+                current.is_asymmetric = previousSymmetry;
+            }
+            console.error('Impossible de sauvegarder les commentaires exercice.', error);
+            alert('Le commentaire n’a pas été enregistré. Réessayez ou fermez avec ✕.');
+        } finally {
+            commentsState.saving = false;
+            execDetailsClose.disabled = false;
+            execDetailsCancel.disabled = false;
+        }
+        if (!dlgExecDetails.open && isSessionScreenActive()) await refreshSessionViews();
     }
 
     function updateExecDetailsPreview(exercise) {
@@ -794,23 +783,6 @@
             : '';
         execDetailsPreview.textContent = comments;
         execDetailsPreview.dataset.empty = comments ? 'false' : 'true';
-    }
-
-    function focusTextareaAtEnd(textarea) {
-        if (!textarea) {
-            return;
-        }
-        const focusInput = () => {
-            textarea.focus();
-            const length = textarea.value.length;
-            textarea.setSelectionRange(length, length);
-        };
-        requestAnimationFrame(() => {
-            focusInput();
-            if (document.activeElement !== textarea) {
-                setTimeout(focusInput, 0);
-            }
-        });
     }
 
     function getMetaModeLabel(mode = state.metaMode) {
@@ -3663,3 +3635,4 @@
         return Math.max(0, Math.round(numeric * 100) / 100);
     }
 })();
+

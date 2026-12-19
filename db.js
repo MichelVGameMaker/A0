@@ -420,8 +420,11 @@ const db = (() => {
             return memoryPut(store, value);
         }
         return new Promise((resolve, reject) => {
-            const request = transaction(store, 'readwrite').put(value);
-            request.onsuccess = () => resolve(true);
+            const objectStore = transaction(store, 'readwrite');
+            const tx = objectStore.transaction;
+            const request = objectStore.put(value);
+            tx.oncomplete = () => resolve(true);
+            tx.onabort = () => reject(tx.error || request.error || new Error('Transaction annulée.'));
             request.onerror = () => reject(request.error);
         });
     }
@@ -767,6 +770,7 @@ const db = (() => {
         }
         const sessionComments = pickOptionalText(session.comments_session_global, session.comments);
         session.comments_session_global = normalizeOptionalText(sessionComments);
+        session.location = window.App.normalizeTrainingLocation(session.location);
         delete session.comments;
         if (Array.isArray(session.exercises)) {
             session.exercises = normalizeSessionExercises(session);
@@ -818,6 +822,7 @@ const db = (() => {
             exercise_name: exerciseName,
             instructions_routine_exercice: normalizeOptionalText(routineInstructions),
             comments_session_exercice: normalizeOptionalText(exerciseComments),
+            is_asymmetric: typeof exercise.is_asymmetric === 'boolean' ? exercise.is_asymmetric : null,
             date,
             type: typeof exercise.type === 'string' && exercise.type.length ? exercise.type : exerciseId,
             category: typeof exercise.category === 'string' && exercise.category.length ? exercise.category : 'weight_reps',
@@ -981,3 +986,4 @@ const db = (() => {
         reset
     };
 })();
+

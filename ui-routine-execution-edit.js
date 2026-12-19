@@ -1080,6 +1080,7 @@
             id: routine.id,
             name: routine.name || 'Routine',
             icon: routine.icon || '🏋️',
+            location: A.normalizeTrainingLocation(routine.location),
             instructions_routine_global: pickTextValue(routine.instructions_routine_global, routine.details),
             supersets: Array.isArray(routine.supersets)
                 ? routine.supersets.map((superset, index) => ({
@@ -1120,6 +1121,7 @@
             id: routine.id,
             name: routine.name,
             icon: routine.icon,
+            location: A.normalizeTrainingLocation(routine.location),
             instructions_routine_global: routine.instructions_routine_global || '',
             supersets: Array.isArray(routine.supersets)
                 ? routine.supersets
@@ -1560,3 +1562,4 @@
         return `${prefix}-${Math.random().toString(36).slice(2, 10)}-${Date.now().toString(36)}`;
     }
 })();
+

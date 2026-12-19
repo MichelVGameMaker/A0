@@ -378,7 +378,7 @@
 
         const details = document.createElement('div');
         details.className = 'details';
-        details.textContent = buildDetails(routine);
+        details.textContent = [A.trainingLocationLabel(routine.location), buildDetails(routine)].filter(Boolean).join(' • ');
 
         body.append(title, details);
 
@@ -627,3 +627,4 @@
         state.active = target === 'screenRoutineList';
     }
 })();
+

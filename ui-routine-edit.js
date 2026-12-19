@@ -107,6 +107,7 @@
         refs.screenFitHeroMapping = document.getElementById('screenFitHeroMapping');
         refs.routineName = document.getElementById('routineName');
         refs.routineIcon = document.getElementById('routineIcon');
+        refs.routineLocation = document.getElementById('routineLocation');
         refs.btnRoutineDetails = document.getElementById('btnRoutineDetails');
         refs.routineDurationPreview = document.getElementById('routineDurationPreview');
         refs.routineDetailsPreview = document.getElementById('routineDetailsPreview');
@@ -575,6 +576,7 @@
             id: uid('routine'),
             name: `${base.name || 'Routine'} (copie)`,
             icon: base.icon,
+            location: A.normalizeTrainingLocation(base.location),
             instructions_routine_global: base.instructions_routine_global || '',
             moves: base.moves.map((move, index) => ({
                 id: uid('move'),
@@ -651,7 +653,7 @@
     }
 
     function createEmptyRoutine(id) {
-        return { id, name: 'Routine', icon: ICONS[0], instructions_routine_global: '', supersets: [], moves: [] };
+        return { id, name: 'Routine', icon: ICONS[0], location: null, instructions_routine_global: '', supersets: [], moves: [] };
     }
 
     function pickTextValue(...values) {
@@ -671,6 +673,7 @@
             id: routine.id || state.routineId,
             name: routine.name || 'Routine',
             icon: routine.icon || ICONS[0],
+            location: A.normalizeTrainingLocation(routine.location),
             instructions_routine_global: pickTextValue(routine.instructions_routine_global, routine.details),
             supersets: Array.isArray(routine.supersets) ? [...routine.supersets] : [],
             moves: Array.isArray(routine.moves) ? [...routine.moves] : []
@@ -708,6 +711,24 @@
             routineEditorCancel,
             routineEditTitle
         } = assertRefs();
+        refs.routineLocation?.addEventListener('change', async (event) => {
+            if (!state.routine) return;
+            const select = event.currentTarget;
+            const routine = state.routine;
+            const previous = routine.location;
+            routine.location = A.normalizeTrainingLocation(select.value);
+            select.disabled = true;
+            try {
+                await persistRoutine();
+            } catch (error) {
+                routine.location = previous;
+                A.populateTrainingLocationSelect(select, previous);
+                console.error('Impossible de sauvegarder le lieu de routine.', error);
+                alert('Le lieu de routine n’a pas été enregistré.');
+            } finally {
+                select.disabled = false;
+            }
+        });
         routineName.addEventListener('input', () => {
             if (!state.routine) {
                 return;
@@ -888,6 +909,7 @@
         const { routineName, routineIcon, routineEditTitle, routineDetailsInput } = assertRefs();
         routineName.value = state.routine.name || '';
         routineIcon.value = state.routine.icon || ICONS[0];
+        A.populateTrainingLocationSelect(refs.routineLocation, state.routine.location);
         if (routineDetailsInput) {
             routineDetailsInput.value = state.routine.instructions_routine_global || '';
         }
@@ -1379,6 +1401,7 @@
             id: routine.id,
             name: routine.name,
             icon: routine.icon,
+            location: A.normalizeTrainingLocation(routine.location),
             instructions_routine_global: routine.instructions_routine_global || '',
             supersets: Array.isArray(routine.supersets)
                 ? routine.supersets
@@ -1521,6 +1544,8 @@
         }
         const name = routine?.name || 'Routine';
         const lines = ['Routine de musculation:', '', `> ROUTINE ${name.toUpperCase()}`, ''];
+        const location = A.trainingLocationLabel(routine.location);
+        if (location) lines.push('Lieu : ' + location, '');
         const moves = Array.isArray(routine?.moves) ? [...routine.moves] : [];
         moves.sort((a, b) => (a?.pos ?? 0) - (b?.pos ?? 0));
         if (!moves.length) {
@@ -1787,3 +1812,4 @@
         state.active = target === 'screenRoutineEdit';
     }
 })();
+

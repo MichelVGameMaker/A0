@@ -633,6 +633,9 @@
         for (const dateKey of dateKeys) {
             const session = await db.getSession(dateKey);
             lines.push(`> SÉANCE DU ${formatShareDateLabelFromSession(dateKey, session, { uppercase: true })}`);
+            const location = A.trainingLocationLabel(session?.location);
+            if (location) lines.push('Lieu : ' + location);
+            if (session?.comments_session_global?.trim()) lines.push('Commentaires séance : ' + session.comments_session_global.trim());
             lines.push('');
             const exercises = Array.isArray(session?.exercises) ? [...session.exercises] : [];
             exercises.sort((a, b) => (a?.sort ?? 0) - (b?.sort ?? 0));
@@ -645,6 +648,8 @@
             for (const exercise of exercises) {
                 const name = exercise?.exercise_name || exercise?.name || exercise?.exercise_id || 'Exercice';
                 lines.push(name);
+                lines.push('Exécution : ' + A.executionSymmetryLabel(exercise.is_asymmetric));
+                if (exercise.comments_session_exercice?.trim()) lines.push('Commentaire : ' + exercise.comments_session_exercice.trim());
                 const sets = Array.isArray(exercise?.sets) ? [...exercise.sets] : [];
                 sets.sort((a, b) => (a?.pos ?? 0) - (b?.pos ?? 0));
                 const setLines = sets
@@ -848,6 +853,7 @@
             : normalized.exercises;
         return {
             ...rest,
+            location: A.normalizeTrainingLocation(normalized.location),
             is_routine: routineMeta.is_routine,
             routine_id: routineMeta.routine_id,
             routine_name: routineMeta.routine_name,
@@ -863,6 +869,7 @@
         const { comments, instructions_routine, ...rest } = exercise;
         return {
             ...rest,
+            is_asymmetric: typeof exercise.is_asymmetric === 'boolean' ? exercise.is_asymmetric : null,
             is_routine: Boolean(exercise.is_routine),
             routine_id: typeof exercise.routine_id === 'string' ? exercise.routine_id : '',
             routine_name: typeof exercise.routine_name === 'string' ? exercise.routine_name : ''
@@ -2038,3 +2045,4 @@
         });
     }
 })();
+
