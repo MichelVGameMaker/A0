@@ -65,6 +65,18 @@
         } finally { clearTimeout(timeout); }
     }
 
+    // Read-only access restricted to published Coach reports.
+    A.readCoach = async (date) => {
+        if (date && !/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new Error();
+        const cfg = await config();
+        if (!cfg) return undefined;
+        const path = '/contents/reports' + (date ? '/' + date + '.json' : '');
+        const result = await api(cfg.token, new AbortController(), path + '?ref=main');
+        if (!result || !date) return result;
+        const bytes = Uint8Array.from(atob(result.content), c => c.charCodeAt(0));
+        return JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));
+    };
+
     function encode(text) {
         const bytes = encoder.encode(text);
         if (bytes.length > 1000000) throw new Stop('Fichier mensuel trop volumineux. Envoi interrompu.');
@@ -199,6 +211,7 @@
         settings = null;
         el('Key').value = '';
         await config(null);
+        A.clearCoach?.();
         display('Jeton oublié sur cet appareil.');
     };
     A.startSync = async () => {

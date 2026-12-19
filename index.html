@@ -31,7 +31,7 @@
 
   <!-- Manifest + CSS -->
   <link rel="manifest" href="./manifest.webmanifest" />
-  <link rel="stylesheet" href="style.css?v=10" />
+  <link rel="stylesheet" href="style.css?v=11" />
 </head>
 
 <body>
@@ -1200,6 +1200,25 @@
 <!-- ==================== -->
 
  
+<section class="screen" hidden id="screenCoach" data-screen="coach">
+    <header class="header">
+        <div class="header-left"><button class="btn" id="coachBack" title="Retour" aria-label="Retour aux séances">←</button></div>
+        <div class="header-center">Coach</div>
+        <div class="header-right"><button class="btn" id="coachRefresh" aria-label="Actualiser le bilan">↻</button></div>
+    </header>
+    <main class="content">
+        <div class="coach-wrap">
+            <select id="coachDate" aria-label="Date du bilan" hidden></select>
+            <div class="coach-tabs" role="group" aria-label="Rubriques Coach">
+                <button aria-pressed="true" data-view="summary">Bilan</button>
+                <button aria-pressed="false" data-view="actions">Actions</button>
+                <button aria-pressed="false" data-view="context">Suivi</button>
+            </div>
+            <div id="coachBody"></div>
+            <p id="coachStatus" role="status"></p>
+        </div>
+    </main>
+</section>
 <!-- Barre d’onglets fixe pour la navigation principale(Tab Bar) -->
 <nav class="tabbar safe-bottom" aria-label="Navigation principale">
     <div class="nav-section-switcher">
@@ -1207,6 +1226,7 @@
         <div id="mainNavMenu" class="main-nav-menu" role="group" aria-label="Autres sections" hidden>
             <button id="navSettings" class="tab" type="button" title="Réglages" aria-label="Réglages">⚙️</button>
             <button id="tabPlanning" class="tab" type="button" title="Plan" aria-label="Plan">🗓️</button>
+            <button id="tabCoach" class="tab" type="button" title="Coach" aria-label="Coach">🧭</button>
             <button id="tabStats" class="tab" type="button" title="Statistiques" aria-label="Statistiques">📈</button>
             <button id="tabSessions" class="tab active" type="button" title="Séance" aria-label="Séance" hidden>🏋️</button>
         </div>
@@ -1751,8 +1771,9 @@
 <script src="ui-volume.js?v=20"></script>
 <script src="ui-stats.js"></script>
 <script src="ui-session-execution-edit.js"></script>
-<script src="github-sync.js"></script>
-<script src="init.js?v=3"></script>
+<script src="github-sync.js?v=21"></script>
+<script src="ui-coach.js"></script>
+<script src="init.js?v=4"></script>
 <script>
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {

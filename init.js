@@ -160,6 +160,7 @@
         };
         const canReturn = () => Boolean(backControl() || visibleScreen()?.id === 'screenSettings');
         const sectionByScreen = new Map([
+            ['screenCoach', 'tabCoach'],
             ['screenSessions', 'tabSessions'],
             ['screenStatExercises', 'tabStats'],
             ['screenStatExercisesDetail', 'tabStats'],
@@ -197,7 +198,9 @@
             navMenu.title = label;
             navMenu.setAttribute('aria-label', label);
         };
+        const coach = document.getElementById('screenCoach');
         const prepareNavigation = () => {
+            if (!coach.hidden) coach.hidden = true;
             setMenu(false);
             A.components?.inlineKeyboard?.detach?.();
         };
@@ -245,6 +248,13 @@
         screens.forEach((screen) => observer.observe(screen, { attributes: true, attributeFilter: ['hidden'] }));
         updateNavigation();
 
+        document.getElementById('coachBack').addEventListener('click', openSessions);
+        document.getElementById('tabCoach').addEventListener('click', () => {
+            prepareNavigation();
+            setActiveTab('tabCoach');
+            screens.forEach(screen => { screen.hidden = screen !== coach; });
+            A.openCoach();
+        });
         tabSessions?.addEventListener('click', openSessions);
         tabStats?.addEventListener('click', async () => {
             prepareNavigation();

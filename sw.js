@@ -1,9 +1,9 @@
-const CACHE_VERSION = 'v20';
+const CACHE_VERSION = 'v21';
 const CACHE_NAME = `a0-cache-${CACHE_VERSION}`;
 const CORE_ASSETS = [
   './',
   './index.html',
-  './style.css?v=10',
+  './style.css?v=11',
   './manifest.webmanifest',
   './cfg.js',
   './data-exchange.js',
@@ -33,8 +33,9 @@ const CORE_ASSETS = [
   './ui-volume.js?v=20',
   './ui-stats.js',
   './ui-session-execution-edit.js',
-  './github-sync.js',
-  './init.js?v=3',
+  './github-sync.js?v=21',
+  './ui-coach.js',
+  './init.js?v=4',
   './data/exercices.json',
   './icons/icon-192.png',
   './icons/icon-512.png'

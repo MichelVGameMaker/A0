@@ -3828,3 +3828,23 @@ input[type="number"]{ -moz-appearance:textfield; }
 #syncEnable, #syncNow { background:#12604d; color:white }
 #syncInfo { font-size:14px; font-weight:600 }
 #a0Sync .syncBody { font-weight:400; font-size:15px }
+
+/* Coach */
+.coach-wrap { max-width:620px; margin:auto; padding:14px 12px 50px; font-weight:400; color:#163634 }
+.coach-wrap select { width:100%; font-size:16px; border:0; background:transparent; color:inherit; padding:8px 0 14px }
+.coach-tabs,.coach-metrics { display:flex; gap:4px }
+.coach-tabs { padding:4px; background:#e1e9e7; border-radius:14px }
+.coach-tabs button { flex:1; min-height:40px; border:0; border-radius:11px; background:transparent; color:inherit; font:600 15px system-ui }
+.coach-tabs [aria-pressed=true] { background:white; box-shadow:0 1px 5px #1133331c }
+#coachBody article { background:white; border-radius:18px; padding:18px; margin:14px 0; overflow-wrap:anywhere }
+#coachBody .coach-hero { background:#103d39; color:white }
+.coach-hero small { color:#8ce4d3; font-weight:600 }
+#coachBody h2 { font-size:20px; margin:10px 0 0; line-height:1.32 }
+#coachBody h3 { font-size:17px; margin:0 }
+.coach-metrics { margin-top:16px; border-top:1px solid #ffffff42; padding-top:12px }
+.coach-metrics div { flex:1; font-size:14px }
+.coach-metrics strong { display:block; font-size:26px }
+#coachBody p { font-size:15px; line-height:1.45; margin:10px 0 0; white-space:pre-line }
+#coachBody p+p { border-top:1px solid #e3ebe9; padding-top:12px }
+#coachStatus { color:#526662; font-size:13px; text-align:center }
+#coachRefresh { font-size:24px }
