@@ -56,7 +56,9 @@ const db = (() => {
         if (store === 'exercises') {
             return putExercise(value);
         }
-        return rawPut(store, value);
+        const result = await rawPut(store, value);
+        if (store === 'sessions') window.App.scheduleSync?.();
+        return result;
     }
 
     /**
@@ -372,7 +374,10 @@ const db = (() => {
         return new Promise((resolve, reject) => {
             const tx = handle.transaction(stores, 'readwrite');
             let failure;
-            tx.oncomplete = () => resolve();
+            tx.oncomplete = () => {
+                if (stores.includes('sessions')) window.App.scheduleSync?.();
+                resolve();
+            };
             tx.onabort = () => reject(failure || tx.error || new Error('Import annulé.'));
             tx.onerror = () => { failure = tx.error || failure; };
             try {
@@ -972,6 +977,7 @@ const db = (() => {
 
     return {
         init,
+        persistent: () => Boolean(handle && !memoryMode),
         get,
         put,
         getAll,

@@ -69,6 +69,8 @@
         await A.renderWeek();
         await A.renderSession();
         hideSplash();
+        void A.startSync?.();
+        void A.renderVolumeScreen?.();
     }
 
     A.recalculateSessionOrm = function recalculateSessionOrm(session) {

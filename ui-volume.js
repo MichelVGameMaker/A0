@@ -66,7 +66,6 @@
     document.addEventListener('DOMContentLoaded', () => {
         ensureRefs();
         wireEvents();
-        void A.renderVolumeScreen();
     });
 
     /* ACTIONS */

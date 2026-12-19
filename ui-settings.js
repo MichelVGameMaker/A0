@@ -755,6 +755,7 @@
     }
 
     async function resetAppStorage() {
+        await A.disconnectSync?.().catch(() => {});
         localStorage.clear();
         sessionStorage.clear();
 
@@ -800,6 +801,12 @@
         }
     }
 
+    A.exportSessionRows = async function () {
+        const [sessions, routines] = await Promise.all([db.getAll('sessions'), db.getAll('routines')]);
+        const index = buildRoutineIndex(routines);
+        return sessions.map(session => toExportableSession(session, index));
+    };
+
     async function exportSessions(button) {
         if (!db?.getAll) {
             alert('La sauvegarde des séances est indisponible.');
@@ -811,14 +818,7 @@
         }
 
         try {
-            const [sessions, routines] = await Promise.all([
-                db.getAll('sessions'),
-                db.getAll('routines')
-            ]);
-            const routineIndex = buildRoutineIndex(routines);
-            const exportableSessions = Array.isArray(sessions)
-                ? sessions.map((session) => toExportableSession(session, routineIndex))
-                : [];
+            const exportableSessions = await A.exportSessionRows();
             const payload = {
                 format: 'a0-sessions',
                 formatVersion: 1,

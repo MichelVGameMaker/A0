@@ -3803,3 +3803,28 @@ input[type="number"]{ -moz-appearance:textfield; }
 .exec-symmetry-field .symmetry-symmetric { font-weight: var(--fw-strong); }
 .exec-symmetry-field:has(.exec-symmetry-toggle:checked) .symmetry-symmetric { color: var(--muted); font-weight: normal; }
 .exec-symmetry-field:has(.exec-symmetry-toggle:checked) .symmetry-asymmetric { color: inherit; font-weight: var(--fw-strong); }
+
+#a0Sync {
+  background: var(--panelBack);
+  color: var(--filledColor);
+  border: 1px solid var(--panelBord);
+  border-radius: 16px;
+  padding: 14px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+#a0Sync summary { cursor:pointer; font-weight:600 }
+#a0Sync small { display:block; font-size:14px; font-weight:400 }
+#a0Sync .syncBody, #syncSetup:not([hidden]), #syncControls:not([hidden]) {
+  display:grid; grid-template-columns:minmax(0,1fr); gap:12px; margin-top:12px;
+}
+#a0Sync p { margin:0; font-size:14px }
+#a0Sync input:not([type=checkbox]) {
+  width:100%; min-width:0; padding:10px; font-size:16px; box-sizing:border-box;
+  background:var(--priorityBack); color:inherit; border:1px solid var(--panelBord); border-radius:10px
+}
+#a0Sync input[type=checkbox] { width:20px; height:20px; vertical-align:middle }
+#a0Sync button { min-height:44px; height:auto; white-space:normal }
+#syncEnable, #syncNow { background:#12604d; color:white }
+#syncInfo { font-size:14px; font-weight:600 }
+#a0Sync .syncBody { font-weight:400; font-size:15px }

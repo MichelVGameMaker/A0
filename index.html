@@ -31,7 +31,7 @@
 
   <!-- Manifest + CSS -->
   <link rel="manifest" href="./manifest.webmanifest" />
-  <link rel="stylesheet" href="style.css?v=9" />
+  <link rel="stylesheet" href="style.css?v=10" />
 </head>
 
 <body>
@@ -1122,6 +1122,29 @@
 
     <main class="content">
         <div class="bloque">
+            <details id="a0Sync">
+                <summary>Synchronisation GitHub <small id="syncBadge">Désactivée</small></summary>
+                <div class="syncBody">
+                    <strong>MichelVGameMaker / A0-Data · privé</strong>
+                    <p>Envoi des séances et commentaires vers GitHub. Les suppressions locales ne sont pas répercutées. Les versions envoyées restent dans l’historique Git.</p>
+                    <div id="syncSetup">
+                        <a href="https://github.com/settings/personal-access-tokens/new?name=A0-Sync&amp;contents=write" target="_blank" rel="noopener noreferrer">Créer un jeton GitHub limité</a>
+                        <p>Choisis « Only select repositories » → A0-Data uniquement, puis « Contents » → « Read and write ». Utilise un appareil personnel. Le jeton est conservé dans ce navigateur et accessible aux scripts du même domaine.</p>
+                        <input id="syncKey" type="password" placeholder="github_pat_…" aria-label="Jeton GitHub" autocomplete="off" autocapitalize="off" spellcheck="false">
+                        <label>Depuis le (vide pour tout l’historique)<input id="syncFrom" type="date"></label>
+                        <button class="btn full" id="syncEnable" disabled>Activer et envoyer</button>
+                    </div>
+                    <div id="syncControls" hidden>
+                        <label><input id="syncAuto" type="checkbox"> Envoi automatique</label>
+                        <p id="syncRange"></p>
+                        <button class="btn full" id="syncNow">Synchroniser maintenant</button>
+                        <button class="btn full" id="syncOff">Déconnecter et oublier le jeton</button>
+                    </div>
+                    <small>Envoi 30 s après la dernière modification, à l’ouverture, au retour dans l’app et à la reconnexion.</small>
+                    <div role="status" id="syncInfo"></div>
+                    <small id="syncLast"></small>
+                </div>
+            </details>
             <article id="btnDataExportSessions" class="exercise-card list-card clickable" role="button" aria-label="Sauvegarder les séances">
                 <div class="exercise-card-row list-card__row">
                     <div class="exercise-card-left list-card__start">
@@ -1702,7 +1725,7 @@
 <!-- JS (ordre important) -->
 <script src="cfg.js"></script>
 <script src="data-exchange.js"></script>
-<script src="db.js"></script>
+<script src="db.js?v=20"></script>
 <script src="state.js"></script>
 <script src="preferences.js"></script>
 <script src="components/list-card.js"></script>
@@ -1722,13 +1745,14 @@
 <script src="ui-meso.js"></script>
 <script src="ui-progression.js"></script>
 <script src="ui-preferences.js"></script>
-<script src="ui-settings.js"></script>
+<script src="ui-settings.js?v=20"></script>
 <script src="ui-admin.js"></script>
 <script src="ui-fithero-mapping.js"></script>
-<script src="ui-volume.js"></script>
+<script src="ui-volume.js?v=20"></script>
 <script src="ui-stats.js"></script>
 <script src="ui-session-execution-edit.js"></script>
-<script src="init.js?v=2"></script>
+<script src="github-sync.js"></script>
+<script src="init.js?v=3"></script>
 <script>
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
