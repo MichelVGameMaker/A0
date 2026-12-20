@@ -114,26 +114,54 @@
         return icon;
     }
 
-    // A click in the series area outside an input selects repetitions
-    // for the clicked row (or the nearest row in the gap between rows).
+    // Measure only missed taps. A tie goes to the first row/column in DOM order.
+    function nearestBox(elements, point, start, end) {
+        let best = null;
+        let distance = Infinity;
+        for (const element of elements) {
+            const rect = element.getBoundingClientRect();
+            if (!rect.width || !rect.height) continue;
+            const delta = Math.max(rect[start] - point, point - rect[end], 0);
+            if (delta < distance) {
+                best = element;
+                distance = delta;
+                if (!delta) break;
+            }
+        }
+        return best;
+    }
+
     function bindSetAreaFallback(wrapper) {
         wrapper.onclick = (event) => {
-            if (event.target.closest('button, a, input, textarea, select, [role="button"]')) return;
-            const rows = [...wrapper.querySelectorAll('.session-card-sets-row')];
-            if (!rows.length) return;
-            const directRow = event.target.closest('.session-card-sets-row');
-            const distance = (row) => {
-                const { top, bottom } = row.getBoundingClientRect();
-                return Math.max(top - event.clientY, event.clientY - bottom, 0);
-            };
-            const row = directRow || rows.reduce((nearest, candidate) =>
-                distance(candidate) < distance(nearest) ? candidate : nearest);
-            const reps = row.querySelector('[data-field="reps"]');
-            if (!reps) return;
+            if (event.defaultPrevented || event.target.closest(
+                'button, a, input, textarea, select, [role="button"], .exec-meta-cell'
+            )) return;
+            const selector = '.session-card-sets-row, .exec-set-row, .routine-set-row';
+            let row = event.target.closest(selector);
+            if (!row) {
+                // Exclude the summary, add button and space outside the series.
+                if (event.target !== wrapper) return;
+                const rows = wrapper.querySelectorAll(selector);
+                if (!rows.length || event.clientY < rows[0].getBoundingClientRect().top ||
+                    event.clientY > rows[rows.length - 1].getBoundingClientRect().bottom) return;
+                row = nearestBox(rows, event.clientY, 'top', 'bottom');
+            }
+            if (!row) return;
+            const cell = nearestBox(row.querySelectorAll(
+                '.session-card-set-cell, .set-edit-input, .exec-meta-cell'
+            ), event.clientX, 'left', 'right');
+            if (!cell) return;
+            // Keep the existing repetitions shortcut for a card's read-only goal.
+            const target = cell.matches('.session-card-set-cell:not([data-field])')
+                ? row.querySelector('[data-field="reps"]') : cell;
+            if (!target || target.disabled) return;
             event.stopPropagation();
-            reps.click();
+            target.click();
         };
     }
+
+    // Both persistent editors are present before this script loads.
+    document.querySelectorAll('#execSets, #routineMoveSets').forEach(bindSetAreaFallback);
 
     components.listCard = {
         bindSetAreaFallback,

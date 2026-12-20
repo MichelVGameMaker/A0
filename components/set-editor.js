@@ -1054,7 +1054,9 @@
             const target = event.target;
             const isInsideKeyboard = path.includes(keyboard) || keyboard.contains(target);
             const isInsideTarget = path.includes(active.target) || active.target?.contains?.(target);
-            const isInlineInput = target?.closest?.('.set-edit-input');
+            // A gap is resolved on click, after pointerup. Keep the keyboard in place.
+            const isInlineInput = target?.closest?.('.set-edit-input') ||
+                (target?.closest?.('#execSets, #routineMoveSets') && !target.closest('.exec-meta-cell'));
             if (timerModePointerGuard) {
                 return true;
             }
