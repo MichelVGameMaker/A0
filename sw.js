@@ -1,9 +1,9 @@
-const CACHE_VERSION = 'v31';
+const CACHE_VERSION = 'v32';
 const CACHE_NAME = `a0-cache-${CACHE_VERSION}`;
 const CORE_ASSETS = [
   './',
   './index.html',
-  './style.css?v=15',
+  './style.css?v=16',
   './manifest.webmanifest',
   './cfg.js',
   './data-exchange.js',
@@ -13,7 +13,7 @@ const CORE_ASSETS = [
   './components/list-card.js',
   './components/set-row.js',
   './components/tag-group.js',
-  './components/set-editor.js?v=10',
+  './components/set-editor.js?v=11',
   './components/modal-dialog.js?v=31',
   './components/confirm-dialog.js?v=31',
   './ui-week-strip.js',

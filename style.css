@@ -3113,6 +3113,12 @@ body.inline-keyboard-visible #screenSessions > .content{
   outline:2px solid var(--emphase);
   outline-offset:-2px;
 }
+.set-edit-input[readonly]{
+  -webkit-user-select:none;
+  user-select:none;
+  -webkit-touch-callout:none;
+  caret-color:transparent;
+}
 .set-row .set-edit-input.set-edit-input--active{
   background:white;
   box-shadow:inset 0 0 0 2px var(--emphase);

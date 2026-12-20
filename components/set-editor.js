@@ -1112,7 +1112,11 @@
             if (typeof target.focus === 'function') {
                 target.focus({ preventScroll: true });
             }
-            if (select) {
+            // The keypad replaces the first value itself. Native selection shows iOS handles.
+            if (target.readOnly && target.classList.contains('set-edit-input')) {
+                const end = target.value.length;
+                target.setSelectionRange?.(end, end);
+            } else if (select) {
                 target.select?.();
             }
             active.replaceOnInput = Boolean(select);
