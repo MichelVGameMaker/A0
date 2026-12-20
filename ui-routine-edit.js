@@ -599,6 +599,11 @@
                     : []
             }))
         };
+        const moveIds = new Map(base.moves.map((move, index) => [move.id, newRoutine.moves[index].id]));
+        newRoutine.supersets = (base.supersets || []).map(group => ({
+            id: uid('ss'), color: group.color,
+            moveIds: group.moveIds.map(id => moveIds.get(id)).filter(Boolean)
+        })).filter(group => group.moveIds.length >= 2);
         await db.put('routines', newRoutine);
         state.routineId = newRoutine.id;
         state.routine = normalizeRoutine(newRoutine);
@@ -678,7 +683,7 @@
             location: A.normalizeTrainingLocation(routine.location),
             training_type: A.normalizeTrainingType(routine.training_type),
             instructions_routine_global: pickTextValue(routine.instructions_routine_global, routine.details),
-            supersets: Array.isArray(routine.supersets) ? [...routine.supersets] : [],
+            supersets: Array.isArray(routine.supersets) ? routine.supersets.filter(group => new Set(group.moveIds || []).size >= 2) : [],
             moves: Array.isArray(routine.moves) ? [...routine.moves] : []
         };
         normalized.moves = normalized.moves.map((move, index) => ({
@@ -1162,14 +1167,10 @@
         }
         const sets = Array.isArray(move.sets) ? move.sets : [];
         const previous = sets.length ? sets[sets.length - 1] : null;
-        const restForNewSet = getRestForNewSet(previous?.rest);
-        const preferredValues = previous ? sanitizeSetValues(previous) : null;
+        const preferredValues = await A.preferences.resolveNewSet(move.exerciseId, sets);
         const newSet = {
             pos: sets.length + 1,
-            reps: preferredValues?.reps ?? 8,
-            weight: preferredValues?.weight ?? null,
-            rpe: preferredValues?.rpe ?? null,
-            rest: restForNewSet
+            ...preferredValues
         };
         move.sets = [...sets, newSet];
         move.sets.forEach((set, idx) => {
@@ -1179,55 +1180,6 @@
         if (!updateRoutineMoveCard(move)) {
             renderRoutineList();
         }
-    }
-
-    function sanitizeSetValues(source) {
-        return {
-            reps: safePositiveInt(source?.reps),
-            weight: sanitizeWeight(source?.weight),
-            rpe: source?.rpe != null && source?.rpe !== '' ? clampRpe(source?.rpe) : null
-        };
-    }
-
-    function findSetByPosition(sets, position) {
-        if (!Array.isArray(sets) || !position) {
-            return null;
-        }
-        const exactMatch = sets.find((set, index) => safeInt(set.pos, index + 1) === position);
-        if (exactMatch) {
-            return exactMatch;
-        }
-        return sets[position - 1] ?? null;
-    }
-
-    function findLastSet(sets) {
-        if (!Array.isArray(sets) || !sets.length) {
-            return null;
-        }
-        let best = null;
-        let bestPos = -Infinity;
-        sets.forEach((set, index) => {
-            const pos = safeInt(set.pos, index + 1);
-            if (pos >= bestPos) {
-                bestPos = pos;
-                best = set;
-            }
-        });
-        return best;
-    }
-
-    function getRestForNewSet(previousRest) {
-        const preferences = A.preferences;
-        const restDefaultDuration = Math.max(0, safeInt(preferences?.getRestDefaultDuration?.(), 80));
-        const lastRestDuration = Math.max(0, safeInt(preferences?.getLastRestDuration?.(), restDefaultDuration));
-        const restDefaultEnabled = preferences?.getRestDefaultEnabled?.() !== false;
-        if (restDefaultEnabled) {
-            return restDefaultDuration;
-        }
-        if (previousRest != null) {
-            return Math.max(0, safeInt(previousRest, lastRestDuration));
-        }
-        return lastRestDuration;
     }
 
     function makeRoutineCardInteractive(card, handle) {
@@ -1416,9 +1368,9 @@
                     .map((superset, index) => ({
                         id: superset.id || `ss_${index + 1}`,
                         color: superset.color || '#0f62fe',
-                        moveIds: Array.isArray(superset.moveIds) ? superset.moveIds.map((moveId) => String(moveId)) : []
+                        moveIds: Array.isArray(superset.moveIds) ? [...new Set(superset.moveIds.map(String))].filter(id => routine.moves?.some(move => String(move.id) === id)) : []
                     }))
-                    .filter((superset) => superset.moveIds.length > 0)
+                    .filter((superset) => superset.moveIds.length >= 2)
                 : [],
             moves: routine.moves.map((move, index) => ({
                 id: move.id,

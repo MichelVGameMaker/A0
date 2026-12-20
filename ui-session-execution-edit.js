@@ -506,12 +506,12 @@
         });
         dlgExecDetails.addEventListener('click', (event) => {
             if (event.target === dlgExecDetails) {
-                void closeExecDetailsDialog({ revert: false });
+                void closeExecDetailsDialog({ revert: true });
             }
         });
         dlgExecDetails.addEventListener('cancel', (event) => {
             event.preventDefault();
-            void closeExecDetailsDialog({ revert: false });
+            void closeExecDetailsDialog({ revert: true });
         });
         dlgExecDetails.querySelector('form')?.addEventListener('submit', (event) => {
             event.preventDefault();
@@ -962,7 +962,7 @@
         }
         const rows = Array.from(execSets.querySelectorAll('.exec-set-row'));
         rows.forEach((row, index) => {
-            if (index < startIndex || !sets[index]) {
+            if (!sets[index]) {
                 return;
             }
             const metaCell = row.querySelector('.exec-meta-cell');
@@ -1320,6 +1320,7 @@
                             { reps: value.reps, weight: value.weight, rpe: value.rpe, rest: value.rest },
                             { done: true, render: false }
                         );
+                        await refreshSetMetaFrom(0);
                         startTimer(value.rest, { setId: set.id, setIndex: currentIndex });
                         inlineKeyboard?.setMode?.('timer');
                         inlineKeyboard?.refresh?.();
@@ -1802,9 +1803,18 @@
                 }
             }
         });
-        let weightRecordAssigned = false;
-        let ormRecordAssigned = false;
-        let repsRecordAssigned = false;
+        const eligible = (currentSets || []).map((set,index) => ({set, pos: safeInt(set.pos,index+1)})).filter(item => item.set.done === true);
+        const best = (score, threshold) => eligible.reduce((winner, item) => {
+            const value = score(item.set);
+            return value != null && value > threshold && (!winner || value > winner.value)
+                ? {pos: item.pos, value} : winner;
+        }, null)?.pos;
+        const weightWinner = best(set => sanitizeWeight(set.weight), maxWeight);
+        const ormWinner = best(set => resolveSetOrm(set.orm), maxOrm);
+        const repsWinner = best(set => {
+            const weight = sanitizeWeight(set.weight), reps = safePositiveInt(set.reps);
+            return weight != null && reps > (maxRepsByWeight.get(normalizeWeightKey(weight)) ?? 0) ? reps : null;
+        }, 0);
         const medalsByPos = new Map();
         (Array.isArray(currentSets) ? currentSets : []).forEach((set, index) => {
             const pos = safeInt(set?.pos, index + 1);
@@ -1816,23 +1826,9 @@
                 medalsByPos.set(pos, medals);
                 return;
             }
-            if (!weightRecordAssigned && weight != null && weight > maxWeight) {
-                medals.push('weight');
-                weightRecordAssigned = true;
-            }
-            const orm = resolveSetOrm(set?.orm);
-            if (!ormRecordAssigned && orm != null && orm > maxOrm) {
-                medals.push('orm');
-                ormRecordAssigned = true;
-            }
-            if (!repsRecordAssigned && weight != null && reps > 0) {
-                const key = normalizeWeightKey(weight);
-                const bestReps = maxRepsByWeight.get(key) ?? 0;
-                if (reps > bestReps) {
-                    medals.push('reps');
-                    repsRecordAssigned = true;
-                }
-            }
+            if (pos === weightWinner) medals.push('weight');
+            if (pos === ormWinner) medals.push('orm');
+            if (pos === repsWinner) medals.push('reps');
             const bestAtPos = bestByPos.get(pos);
             if (
                 bestAtPos &&
@@ -1863,6 +1859,7 @@
                 : null;
             if (exercise && Array.isArray(exercise.sets) && exercise.sets.length) {
                 exercise.sets.forEach((set, index) => {
+                    if (set.done !== true) return;
                     results.push({
                         pos: safeInt(set?.pos, index + 1),
                         reps: safePositiveInt(set?.reps),
@@ -2062,14 +2059,10 @@
         const sets = Array.isArray(exercise.sets) ? exercise.sets : [];
         const previous = sets.length ? sets[sets.length - 1] : null;
         const now = new Date().toISOString();
-        const restForNewSet = getRestForNewSet(previous?.rest);
-        const preferredValues = await resolveNewSetValues(exercise, sets, previous);
+        const preferredValues = await A.preferences.resolveNewSet(exercise.exercise_id, sets, state.dateKey);
         const newSet = {
             pos: sets.length + 1,
-            reps: preferredValues?.reps ?? 8,
-            weight: preferredValues?.weight ?? null,
-            rpe: preferredValues?.rpe ?? null,
-            rest: restForNewSet,
+            ...preferredValues,
             done: false,
             date: now,
             time: previous?.time ?? null,
@@ -2383,7 +2376,7 @@
 
     function isSetEligibleForOrmMeanForSessionEdit(set) {
         const rpe = Number(set?.rpe);
-        return Number.isFinite(rpe) && rpe >= (A.getMinTrackedRpe?.() ?? 7);
+        return set?.done === true && Number.isFinite(rpe) && rpe >= (A.getMinTrackedRpe?.() ?? 7);
     }
 
     function resolveSetOrmValueForSessionEdit(set) {
@@ -2407,7 +2400,7 @@
     }
 
     function resolveRoutineSetWeightForSessionEdit(ormMean, set) {
-        const baseOrm = Number(ormMean);
+        const baseOrm = ormMean == null ? NaN : Number(ormMean);
         const reps = Number(set?.reps);
         const rpe = Number(set?.rpe);
         if (!Number.isFinite(baseOrm) || !Number.isFinite(reps) || reps <= 0 || !Number.isFinite(rpe)) {
@@ -2471,13 +2464,30 @@
             return;
         }
         const original = state.session.exercises[index];
-        const baseId =
-            original.id || buildSessionExerciseId(state.session.id, original.exercise_name || original.exercise_id);
+        const session = state.session;
+        refs.dlgExecMoveEditor?.close();
+        A.openExercises({ mode: 'add', callerScreen: state.replaceCallerScreen || 'screenExecEdit',
+            selectionLimit: 1, excludedIds: session.exercises.map(ex => ex.exercise_id),
+            onAdd: async ([nextId]) => {
+                if (!nextId || state.session !== session || session.exercises.some(ex => ex.exercise_id === nextId)) return;
+                const exercise = await db.get('exercises', nextId);
+                if (!exercise || session.exercises.some(ex => ex.exercise_id === nextId)) return;
+                await copyExercise(exercise);
+            }
+        });
+        async function copyExercise(exercise) {
+        const baseId = buildSessionExerciseId(session.id, exercise.name || exercise.id);
         const copy = {
             ...original,
             id: buildUniqueSessionExerciseId(baseId),
+            exercise_id: exercise.id, exercise_name: exercise.name || exercise.id, type: exercise.id,
+            is_routine: false, routine_id: '', routine_name: '', comments_session_exercice: '',
+            is_asymmetric: false, stop_reason: null,
             date: state.session.date,
-            sets: Array.isArray(original.sets) ? original.sets.map((set) => ({ ...set })) : []
+            sets: Array.isArray(original.sets) ? original.sets.map(set => ({
+                reps: set.reps, weight: set.weight, rpe: set.rpe, rest: set.rest, done: false,
+                pos: set.pos, time: set.time, distance: set.distance, setType: set.setType
+            })) : []
         };
         refreshSetOrderMetadata(copy, copy.sets || []);
         state.session.exercises.splice(index + 1, 0, copy);
@@ -2493,6 +2503,7 @@
         A.setSessionScrollTarget?.(copy.id);
         await refreshSessionViews();
         A.ensureSessionCardInView?.(copy.id);
+        }
     }
 
     async function replaceExercise() {
@@ -2519,6 +2530,7 @@
             mode: 'add',
             callerScreen: state.replaceCallerScreen || 'screenExecEdit',
             selectionLimit: 1,
+            excludedIds: state.session.exercises.map(ex => ex.exercise_id),
             presetGroupFilter: defaultMuscleGroup,
             onAdd: (ids) => {
                 const [nextId] = ids;
@@ -2534,7 +2546,7 @@
         if (!exercise || !state.session) {
             return;
         }
-        if (exercise.exercise_id === nextId) {
+        if (state.session.exercises.some(ex => ex.exercise_id === nextId)) {
             return;
         }
         const previousId = exercise.id || exercise.exercise_id;
@@ -2543,6 +2555,7 @@
             alert('Exercice introuvable.');
             return;
         }
+        if (state.session.exercises.some(item => item.exercise_id === nextId)) return;
         const nextName = nextExercise.name || nextId;
         exercise.exercise_id = nextId;
         exercise.exercise_name = nextName;
@@ -2732,13 +2745,16 @@
             });
             execSupersetList.appendChild(row);
         });
-        dlgExecSupersetEditor.showModal();
+        if (!dlgExecSupersetEditor.open) dlgExecSupersetEditor.showModal();
+        dlgExecSupersetEditor.onclose = () => {
+            state.session.supersets = ensureSessionSupersets().filter(s => s.exerciseIds?.length >= 2);
+            void persistSession(false);
+            void refreshSessionViews();
+        };
         dlgExecSupersetEditor.onclick = (event) => {
             if (event.target === dlgExecSupersetEditor) {
-                state.session.supersets = ensureSessionSupersets().filter((s) => Array.isArray(s.exerciseIds) && s.exerciseIds.length > 0);
+                state.session.supersets = ensureSessionSupersets().filter((s) => Array.isArray(s.exerciseIds) && s.exerciseIds.length >= 2);
                 dlgExecSupersetEditor.close();
-                void persistSession(false);
-                void refreshSessionViews();
             }
         };
     }
@@ -3051,126 +3067,12 @@
         return Math.max(0, minutes * 60 + seconds);
     }
 
-    async function resolveNewSetValues(exercise, sets, previous) {
-        const source = A.preferences?.getNewSetValueSource?.() ?? 'last_set';
-        const exerciseId = exercise.exercise_id;
-        if (source === 'last_session') {
-            const fromPreviousSession = await findPreviousSessionSet(exerciseId, sets.length + 1);
-            if (fromPreviousSession) {
-                return sanitizeSetValues(fromPreviousSession);
-            }
-            if (previous) {
-                return sanitizeSetValues(previous);
-            }
-            const lastFromHistory = await findPreviousSessionLastSet(exerciseId);
-            if (lastFromHistory) {
-                return sanitizeSetValues(lastFromHistory);
-            }
-            return null;
-        }
-        if (previous) {
-            return sanitizeSetValues(previous);
-        }
-        const lastFromHistory = await findPreviousSessionLastSet(exerciseId);
-        if (lastFromHistory) {
-            return sanitizeSetValues(lastFromHistory);
-        }
-        return null;
-    }
-
-    function sanitizeSetValues(source) {
-        return {
-            reps: safePositiveInt(source?.reps),
-            weight: sanitizeWeight(source?.weight),
-            rpe: source?.rpe != null && source?.rpe !== '' ? clampRpe(source?.rpe) : null
-        };
-    }
-
-    async function findPreviousSessionSet(exerciseId, position) {
-        const exercise = await findPreviousSessionExercise(exerciseId);
-        if (!exercise) {
-            return null;
-        }
-        return findSetByPosition(exercise.sets, position);
-    }
-
-    async function findPreviousSessionLastSet(exerciseId) {
-        const exercise = await findPreviousSessionExercise(exerciseId);
-        if (!exercise) {
-            return null;
-        }
-        return findLastSet(exercise.sets);
-    }
-
-    async function findPreviousSessionExercise(exerciseId) {
-        const dateKey = state.dateKey;
-        if (!dateKey || !exerciseId) {
-            return null;
-        }
-        const sessions = await db.listSessionDates();
-        const previousDates = sessions
-            .map((entry) => entry.date)
-            .filter((date) => date && date < dateKey)
-            .sort((a, b) => b.localeCompare(a));
-        for (const date of previousDates) {
-            const session = await db.getSession(date);
-            const exercise = Array.isArray(session?.exercises)
-                ? session.exercises.find((item) => item.exercise_id === exerciseId)
-                : null;
-            if (exercise && Array.isArray(exercise.sets) && exercise.sets.length) {
-                return exercise;
-            }
-        }
-        return null;
-    }
-
-    function findSetByPosition(sets, position) {
-        if (!Array.isArray(sets) || !position) {
-            return null;
-        }
-        const exactMatch = sets.find((set, index) => safeInt(set.pos, index + 1) === position);
-        if (exactMatch) {
-            return exactMatch;
-        }
-        return sets[position - 1] ?? null;
-    }
-
-    function findLastSet(sets) {
-        if (!Array.isArray(sets) || !sets.length) {
-            return null;
-        }
-        let best = null;
-        let bestPos = -Infinity;
-        sets.forEach((set, index) => {
-            const pos = safeInt(set.pos, index + 1);
-            if (pos >= bestPos) {
-                bestPos = pos;
-                best = set;
-            }
-        });
-        return best;
-    }
-
     function getDefaultRest() {
         const preferences = A.preferences;
         const restDefaultDuration = Math.max(0, safeInt(preferences?.getRestDefaultDuration?.(), 80));
         const lastRestDuration = Math.max(0, safeInt(preferences?.getLastRestDuration?.(), restDefaultDuration));
         const restDefaultEnabled = preferences?.getRestDefaultEnabled?.() !== false;
         return restDefaultEnabled ? restDefaultDuration : lastRestDuration;
-    }
-
-    function getRestForNewSet(previousRest) {
-        const preferences = A.preferences;
-        const restDefaultDuration = Math.max(0, safeInt(preferences?.getRestDefaultDuration?.(), 80));
-        const lastRestDuration = Math.max(0, safeInt(preferences?.getLastRestDuration?.(), restDefaultDuration));
-        const restDefaultEnabled = preferences?.getRestDefaultEnabled?.() !== false;
-        if (restDefaultEnabled) {
-            return restDefaultDuration;
-        }
-        if (previousRest != null) {
-            return Math.max(0, safeInt(previousRest, lastRestDuration));
-        }
-        return lastRestDuration;
     }
 
     function updateLastRestDuration(value) {

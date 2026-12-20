@@ -41,6 +41,8 @@
                 alert('Exercice introuvable.');
                 return;
             }
+            refs.exEditDelete.hidden = exercise.origin === 'native';
+            refs.exEditDelete.textContent = exercise.origin === 'modified' ? 'Réinitialiser' : '🗑️ Supprimer';
             refs.exName.value = exercise.name || '';
             refs.exTargetMuscle.value = exercise.muscle || '';
             refs.exImage.value = exercise.image || '';
@@ -158,17 +160,21 @@
         if (!state.currentId) {
             return;
         }
+        const exercise = await db.get('exercises', state.currentId);
+        if (exercise?.origin === 'native') return;
+        const reset = exercise?.origin === 'modified';
         const confirmed = A.components?.confirmDialog?.confirm
             ? await A.components.confirmDialog.confirm({
-                title: 'Supprimer un exercice',
-                message: 'Supprimer cet exercice ?',
+                title: reset ? 'Réinitialiser un exercice' : 'Supprimer un exercice',
+                message: reset ? 'Rétablir la version native de cet exercice ?' : 'Supprimer cet exercice ?',
                 variant: 'danger'
             })
-            : confirm('Supprimer cet exercice ?');
+            : confirm(reset ? 'Rétablir la version native ?' : 'Supprimer cet exercice ?');
         if (!confirmed) {
             return;
         }
         await db.del('exercises', state.currentId);
+        if (reset) { const native = await db.get('exercises', state.currentId); if (native) await syncSessionExerciseNames(native.id, native.name); }
         await A.openExercises({ callerScreen: 'screenExerciseEdit' });
     }
 
@@ -252,10 +258,20 @@
                 updates.push(db.saveSession(session));
             }
         });
-        if (updates.length) {
-            await Promise.all(updates);
+        const routines = await db.getAll('routines');
+        for (const routine of routines) {
+            let changed = false;
+            for (const move of routine.moves || []) {
+                if (move.exerciseId === exerciseId && move.exerciseName !== nextName) {
+                    move.exerciseName = nextName; changed = true;
+                }
+            }
+            if (changed) updates.push(db.put('routines', routine));
         }
+        if (updates.length) await Promise.all(updates);
     }
+
+    A.syncExerciseNames = syncSessionExerciseNames;
 
     function updateGroupInfo() {
         const value = refs.exTargetMuscle.value;

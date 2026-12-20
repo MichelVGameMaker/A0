@@ -198,13 +198,16 @@
         return state.routines;
     }
 
+    let renderRequest = 0;
     async function renderList() {
+        const request = ++renderRequest;
+        const filtered = await getFilteredRoutines();
+        if (request !== renderRequest) return;
         const { routineCatalog } = assertRefs();
         routineCatalog.innerHTML = '';
         if (state.listMode === 'add' && state.includeNone) {
             routineCatalog.appendChild(renderNoneCard());
         }
-        const filtered = await getFilteredRoutines();
         if (!filtered.length) {
             if (state.listMode === 'add' && state.includeNone) {
                 updateSelectionBar();
@@ -236,18 +239,8 @@
         }
         const { routineFilterGroup, routineFilterType } = assertRefs();
         fillSelect(routineFilterGroup, CFG.musclesG2, 'Groupe musculaire');
-        const trainingTypes = ['Hypertrophie', 'Force', 'Volume', 'Salle', 'Maison'];
-        routineFilterType.innerHTML = '';
-        const placeholder = document.createElement('option');
-        placeholder.value = '';
-        placeholder.textContent = "Type d'entraînement";
-        routineFilterType.appendChild(placeholder);
-        trainingTypes.forEach((label) => {
-            const option = document.createElement('option');
-            option.value = label.toLowerCase();
-            option.textContent = label;
-            routineFilterType.appendChild(option);
-        });
+        routineFilterType.replaceChildren();
+        A.populateTrainingTypeSelect(routineFilterType, '', "Type d’entraînement");
         state.filtersInited = true;
     }
 
@@ -282,57 +275,21 @@
         A.watchValueState?.([routineSearch, routineFilterGroup, routineFilterType]);
     }
 
-    function normalizeSearchTerms(query) {
-        return String(query || '')
-            .toLowerCase()
-            .split(/\s+/)
-            .filter(Boolean);
-    }
-
-    function matchesRoutineSearch(routine, terms) {
-        if (!terms.length) {
-            return true;
-        }
-        const name = routine?.name || '';
-        const details = routine?.instructions_routine_global || routine?.details || '';
-        const moves = Array.isArray(routine?.moves) ? routine.moves : [];
-        const moveNames = moves.map((move) => move?.exerciseName || '').filter(Boolean).join(' ');
-        const haystack = `${name} ${details} ${moveNames}`.toLowerCase();
-        return terms.every((term) => haystack.includes(term));
-    }
-
-    async function getFilteredRoutines() {
-        const query = state.filters.search.toLowerCase().trim();
-        const searchTerms = normalizeSearchTerms(query);
-        const groupFilter = state.filters.group;
-
-        let exerciseLookup = null;
-        if (groupFilter) {
-            const exercises = await db.getAll('exercises');
-            exerciseLookup = new Map(
-                (Array.isArray(exercises) ? exercises : []).map((exercise) => [
-                    exercise?.id,
-                    (exercise?.muscleGroup2 || '').toString().trim()
-                ])
-            );
-        }
-
-        return state.routines.filter((routine) => {
-            if (query && !matchesRoutineSearch(routine, searchTerms)) {
-                return false;
-            }
-            if (groupFilter) {
-                const moves = Array.isArray(routine?.moves) ? routine.moves : [];
-                const matchesGroup = moves.some((move) => {
-                    const exerciseGroup = exerciseLookup?.get(move?.exerciseId);
-                    return exerciseGroup && exerciseGroup === groupFilter;
-                });
-                if (!matchesGroup) {
-                    return false;
-                }
-            }
+    const normalizeText = value => String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    A.filterRoutines = async (routines, {search = '', group = '', type = ''} = {}) => {
+        const terms = normalizeText(search).trim().split(/\s+/).filter(Boolean);
+        const exercises = group ? await db.getAll('exercises') : [];
+        const byId = new Map(exercises.map(exercise => [exercise.id, exercise]));
+        return routines.filter(routine => {
+            if (!terms.every(term => normalizeText(routine.name).includes(term))) return false;
+            if (type && A.normalizeTrainingType(routine.training_type) !== type) return false;
+            if (group && !(routine.moves || []).some(move => normalizeText(byId.get(move.exerciseId)?.muscleGroup2) === normalizeText(group))) return false;
             return true;
         });
+    };
+    A.populateRoutineGroupFilter = select => fillSelect(select, CFG.musclesG2, 'Groupe musculaire');
+    async function getFilteredRoutines() {
+        return A.filterRoutines(state.routines, {...state.filters});
     }
 
     function renderNoneCard() {
@@ -381,6 +338,7 @@
         details.textContent = [A.trainingLocationLabel(routine.location), A.trainingTypeLabel(routine.training_type), buildDetails(routine)].filter(Boolean).join(' • ');
 
         body.append(title, details);
+        start.prepend(listCard.createIcon(routine.icon || "🏋️"));
 
         if (selectable && state.autoAdd) {
             card.addEventListener('click', async () => {

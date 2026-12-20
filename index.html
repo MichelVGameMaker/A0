@@ -836,6 +836,13 @@
     <main class="content">
         <section id="planningRoutinesSection" class="planning-section" data-planning-section="routines">
             <div class="bloque">
+                <div class="bloque">
+                    <input id="planningRoutineSearch" class="input full" placeholder="Rechercher une routine…" aria-label="Rechercher une routine">
+                    <div class="row">
+                        <select id="planningRoutineGroup" class="input flex-1" aria-label="Groupe musculaire"></select>
+                        <select id="planningRoutineType" class="input flex-1" aria-label="Type d’entraînement"></select>
+                    </div>
+                </div>
                 <section id="planningRoutinesList" class="session-list" aria-label="Routines enregistrées"></section>
             </div>
         </section>
@@ -1069,11 +1076,11 @@
 
     <main class="content">
         <div class="bloque">
-            <article id="btnPreferencesRest" class="exercise-card list-card clickable" role="button" aria-label="Durée de repos">
+            <article id="btnPreferencesRest" class="exercise-card list-card clickable" role="button" aria-label="Valeurs par défaut d’une série">
                 <div class="exercise-card-row list-card__row">
                     <div class="exercise-card-left list-card__start">
                         <div class="exercise-card-text list-card__body">
-                            <div class="element">Durée de repos</div>
+                            <div class="element">Valeurs par défaut d’une série</div>
                             <div id="prefRestSummary" class="details"></div>
                         </div>
                     </div>
@@ -1090,11 +1097,11 @@
                 </div>
             </article>
 
-           <article id="btnPreferencesNewSet" class="exercise-card list-card clickable" role="button" aria-label="Valeurs pour une nouvelle série">
+           <article id="btnPreferencesNewSet" class="exercise-card list-card clickable" role="button" aria-label="Valeurs d’une nouvelle série">
                 <div class="exercise-card-row list-card__row">
                     <div class="exercise-card-left list-card__start">
                         <div class="exercise-card-text list-card__body">
-                            <div class="element">Valeurs pour une nouvelle série</div>
+                            <div class="element">Valeurs d’une nouvelle série</div>
                             <div id="prefNewSetSummary" class="details"></div>
                         </div>
                     </div>
@@ -1281,22 +1288,20 @@
 <dialog id="dlgPreferencesRest" class="modal modal-fixed modal-centered">
     <form method="dialog" class="modal-form">
         <div class="modal-header">
-            <div class="title modal-title">Durée de repos</div>
-            <button id="prefRestCancel" class="btn ghost modal-close" type="button">✕</button>
+            <div class="title modal-title">Valeurs par défaut d’une série</div>
+            <button id="prefRestCancel" class="btn ghost modal-close" type="button" aria-label="Annuler">✕</button>
         </div>
         <div class="modal-body">
-            <div class="bloque">
-                <label class="lbl" for="prefRestEnabled">Durée par défaut</label>
-                <div class="row">
-                    <input id="prefRestEnabled" class="app-check" type="checkbox" />
-                    <span class="details">Activer pour appliquer cette durée à chaque nouvelle série.</span>
-                </div>
+            <div class="exec-grid routine-set-grid pref-default-grid routine-set-head">
+                <span>Répétitions</span><span>Charge (kg)</span><span>RPE</span><span>Temps de repos</span>
             </div>
-            <div class="bloque">
-                <label class="lbl">Durée de repos par défaut</label>
-                <div class="row">
-                    <input id="prefRestMinutes" class="input" type="number" min="0" step="1" inputmode="numeric" aria-label="Minutes de repos" />
-                    <input id="prefRestSeconds" class="input" type="number" min="0" max="59" step="5" inputmode="numeric" aria-label="Secondes de repos" />
+            <div id="prefDefaultRow" class="exec-grid routine-set-grid pref-default-grid exec-row exec-set-row exec-set-planned">
+                <input id="prefDefaultReps" class="input set-edit-input exec-reps-cell" type="text" inputmode="none" readonly aria-label="Répétitions">
+                <input id="prefDefaultWeight" class="input set-edit-input exec-weight-cell" type="text" inputmode="none" readonly aria-label="Charge">
+                <input id="prefDefaultRpe" class="input set-edit-input exec-rpe-cell" type="text" inputmode="none" readonly aria-label="RPE">
+                <div class="exec-rest-cell">
+                    <input id="prefRestMinutes" class="input set-edit-input exec-rest-minute-cell" type="text" inputmode="none" readonly aria-label="Minutes de repos">
+                    <input id="prefRestSeconds" class="input set-edit-input exec-rest-second-cell" type="text" inputmode="none" readonly aria-label="Secondes de repos">
                 </div>
             </div>
         </div>
@@ -1326,22 +1331,15 @@
 <dialog id="dlgPreferencesNewSet" class="modal modal-fixed modal-centered">
     <form method="dialog" class="modal-form">
         <div class="modal-header">
-            <div class="title modal-title">Valeurs utilisées lors de la création d’une série par le bouton ajouter une série</div>
-            <button id="prefNewSetCancel" class="btn ghost modal-close" type="button">✕</button>
+            <div class="title modal-title">Valeurs d’une nouvelle série</div>
+            <button id="prefNewSetCancel" class="btn ghost modal-close" type="button" aria-label="Annuler">✕</button>
         </div>
         <div class="modal-body">
-            <div class="bloque">
-                <label class="lbl">Nouvelle série</label>
-                <div class="vstack">
-                    <label class="row" for="prefNewSetLastSet">
-                        <input id="prefNewSetLastSet" class="app-check" type="radio" name="prefNewSetSource" value="last_set" />
-                        <span class="details">Dernière série (jour même ou séance précédente).</span>
-                    </label>
-                    <label class="row" for="prefNewSetLastSession">
-                        <input id="prefNewSetLastSession" class="app-check" type="radio" name="prefNewSetSource" value="last_session" />
-                        <span class="details">Dernière séance (même position dans la séance précédente).</span>
-                    </label>
-                </div>
+            <div id="prefNewSetSources" class="vstack"></div>
+            <div class="details pref-source-definitions">
+                <p><strong>Dernière série :</strong> le même jour ou dans une séance précédente.</p>
+                <p><strong>Dernière séance :</strong> même position dans la séance précédente.</p>
+                <p><strong>Valeur par défaut :</strong> issue des préférences.</p>
             </div>
         </div>
         <div class="modal-footer">
@@ -1556,7 +1554,7 @@
         <button id="routineMoveDown" class="modal-context-action" type="button">Descendre</button>
         <button id="routineMoveSuperset" class="modal-context-action" type="button">Superset</button>
         <button id="routineMoveAnnotate" class="modal-context-action" type="button">Expliquer</button>
-        <button id="routineMoveDuplicate" class="modal-context-action" type="button">Dupliquer</button>
+        <button id="routineMoveDuplicate" class="modal-context-action" type="button">Dupliquer vers un autre exercice</button>
         <button id="routineMoveReplace" class="modal-context-action" type="button">Remplacer</button>
         <button id="routineMoveDelete" class="modal-context-action is-danger" type="button">Supprimer</button>
     </form>
@@ -1627,7 +1625,7 @@
         <button id="execMoveDown" class="modal-context-action" type="button">Descendre</button>
         <button id="execMoveSuperset" class="modal-context-action" type="button">Superset</button>
         <button id="execMoveAnnotate" class="modal-context-action" type="button">Commenter</button>
-        <button id="execMoveDuplicate" class="modal-context-action" type="button">Dupliquer</button>
+        <button id="execMoveDuplicate" class="modal-context-action" type="button">Dupliquer vers un autre exercice</button>
         <button id="execReplaceExercise" class="modal-context-action" type="button">Remplacer</button>
         <button id="execMovePrefill" class="modal-context-action" type="button">Préremplir</button>
         <button id="execDelete" class="modal-context-action is-danger" type="button">Supprimer</button>
@@ -1751,7 +1749,7 @@
 <script src="preferences.js"></script>
 <script src="components/list-card.js"></script>
 <script src="components/tag-group.js"></script>
-<script src="components/set-editor.js?v=9"></script>
+<script src="components/set-editor.js?v=10"></script>
 <script src="components/confirm-dialog.js"></script>
 <script src="ui-week-strip.js"></script>
 <script src="ui-month-calendar.js"></script>

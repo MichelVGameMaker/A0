@@ -534,7 +534,7 @@
                     ? [...new Set(superset.moveIds.map(String).filter((moveId) => moveIds.has(moveId)))]
                     : []
             };
-        }).filter((superset) => superset && superset.moveIds.length);
+        }).filter((superset) => superset && superset.moveIds.length >= 2);
     }
 
     function normalizeImportedMove(move, index) {

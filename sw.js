@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'v27';
+const CACHE_VERSION = 'v28';
 const CACHE_NAME = `a0-cache-${CACHE_VERSION}`;
 const CORE_ASSETS = [
   './',
@@ -12,7 +12,7 @@ const CORE_ASSETS = [
   './preferences.js',
   './components/list-card.js',
   './components/tag-group.js',
-  './components/set-editor.js?v=9',
+  './components/set-editor.js?v=10',
   './components/confirm-dialog.js',
   './ui-week-strip.js',
   './ui-month-calendar.js',

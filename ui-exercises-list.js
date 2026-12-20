@@ -23,6 +23,7 @@
         fromSettings: false,
         onAddCallback: null,
         selectionLimit: null,
+        excludedIds: new Set(),
         filtersInited: false,
         filters: {
             search: '',
@@ -60,6 +61,7 @@
 
         const all = await db.getAll('exercises');
         const filtered = all.filter((exercise) => {
+            if (state.excludedIds.has(exercise.id)) return false;
             if (query && !matchesSearch(String(exercise.name || ''), searchTerms)) {
                 return false;
             }
@@ -166,6 +168,7 @@
             state.selectionLimit = null;
         }
 
+        if (!preserveContext || options.excludedIds) state.excludedIds = new Set(options.excludedIds || []);
         if (!preserveContext) {
             clearFilterState();
             state.selection.clear();
@@ -390,15 +393,16 @@
         button.className = 'btn cta full';
         button.disabled = true;
         button.textContent = 'Ajouter 0 exercice(s)';
-        button.addEventListener('click', () => {
-            if (!state.selection.size) {
-                return;
-            }
-            const ids = Array.from(state.selection);
-            if (state.onAddCallback) {
-                state.onAddCallback(ids);
-            }
-            switchScreen(state.callerScreen || 'screenExercises');
+        button.addEventListener('click', async () => {
+            if (!state.selection.size || button.disabled) return;
+            const ids = Array.from(state.selection).filter(id => !state.excludedIds.has(id));
+            if (!ids.length) return;
+            button.disabled = true;
+            const caller = state.callerScreen || 'screenExercises';
+            try {
+                switchScreen(caller);
+                await state.onAddCallback?.(ids);
+            } finally { updateSelectionBar(); }
         });
 
         bar.appendChild(button);

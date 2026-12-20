@@ -745,29 +745,13 @@
         }
     }
 
-    function addSet() {
+    async function addSet() {
         const move = findMove();
         if (!move) {
             return;
         }
         const sets = normalizeMoveSets(move);
-        const previous = sets.length ? sets[sets.length - 1] : null;
-        const defaultRest = getRestForNewSet(previous?.rest);
-        const newSet = previous
-            ? {
-                  pos: sets.length + 1,
-                  reps: previous.reps ?? null,
-                  weight: previous.weight ?? null,
-                  rpe: previous.rpe ?? null,
-                  rest: defaultRest
-              }
-            : {
-                  pos: sets.length + 1,
-                  reps: 10,
-                  weight: null,
-                  rpe: null,
-                  rest: defaultRest
-              };
+        const newSet = { pos: sets.length + 1, ...await A.preferences.resolveNewSet(move.exerciseId, sets) };
         sets.push(newSet);
         move.sets = sets;
         state.pendingFocus = {
@@ -875,7 +859,7 @@
                 ...superset,
                 moveIds: (superset.moveIds || []).filter((moveId) => moveId !== removedMoveId)
             }))
-            .filter((superset) => Array.isArray(superset.moveIds) && superset.moveIds.length > 0);
+            .filter((superset) => Array.isArray(superset.moveIds) && superset.moveIds.length >= 2);
         await persistRoutine({ refresh: false });
         if (A.closeDialog) {
             A.closeDialog(refs.dlgRoutineMoveEditor);
@@ -900,9 +884,22 @@
             return;
         }
         const move = moves[index];
+        const routine = state.routine;
+        refs.dlgRoutineMoveEditor?.close();
+        A.openExercises({ mode: 'add', callerScreen: state.replaceCallerScreen || 'screenRoutineMoveEdit',
+            selectionLimit: 1, excludedIds: moves.map(item => item.exerciseId),
+            onAdd: async ([nextId]) => {
+                if (!nextId || routine !== state.routine || moves.some(item => item.exerciseId === nextId)) return;
+                const exercise = await db.get('exercises', nextId);
+                if (!exercise || moves.some(item => item.exerciseId === nextId)) return;
+                await copyMove(exercise);
+            }
+        });
+        async function copyMove(exercise) {
         const copy = {
             ...move,
             id: uid('move'),
+            exerciseId: exercise.id, exerciseName: exercise.name || exercise.id,
             pos: move.pos + 1,
             instructions_routine_exercice: typeof move.instructions_routine_exercice === 'string'
                 ? move.instructions_routine_exercice
@@ -928,10 +925,9 @@
         } else {
             refs.dlgRoutineMoveEditor?.close();
         }
-        if (!syncRoutineListOrder()) {
-            await A.refreshRoutineEdit();
-        }
+        await A.refreshRoutineEdit();
         A.ensureRoutineMoveInView?.(copy.id);
+        }
     }
 
     async function replaceMoveExercise() {
@@ -958,6 +954,7 @@
             mode: 'add',
             callerScreen: state.replaceCallerScreen || 'screenRoutineMoveEdit',
             selectionLimit: 1,
+            excludedIds: state.routine.moves.map(item => item.exerciseId),
             presetGroupFilter: defaultMuscleGroup,
             onAdd: (ids) => {
                 const [nextId] = ids;
@@ -973,7 +970,7 @@
         if (!move) {
             return;
         }
-        if (move.exerciseId === nextId) {
+        if (state.routine.moves.some(item => item.exerciseId === nextId)) {
             return;
         }
         const previousMoveId = move.id;
@@ -982,6 +979,7 @@
             alert('Exercice introuvable.');
             return;
         }
+        if (state.routine.moves.some(item => item.exerciseId === nextId)) return;
         move.exerciseId = nextId;
         move.exerciseName = nextExercise.name || nextId;
         if (isRoutineMoveEditActive()) {
@@ -1088,9 +1086,9 @@
                     id: superset.id || `ss_${index + 1}`,
                     color: typeof superset.color === 'string' ? superset.color : getSupersetPalette()[0],
                     moveIds: Array.isArray(superset.moveIds)
-                        ? superset.moveIds.map((moveId) => String(moveId))
+                        ? [...new Set(superset.moveIds.map(String))].filter(id => routine.moves?.some(move => String(move.id) === id))
                         : []
-                })).filter((superset) => superset.moveIds.length > 0)
+                })).filter((superset) => superset.moveIds.length >= 2)
                 : [],
             moves: Array.isArray(routine.moves)
                 ? routine.moves.map((move, index) => ({
@@ -1130,9 +1128,9 @@
                     .map((superset, index) => ({
                         id: superset.id || `ss_${index + 1}`,
                         color: superset.color || getSupersetPalette()[0],
-                        moveIds: Array.isArray(superset.moveIds) ? superset.moveIds.map((moveId) => String(moveId)) : []
+                        moveIds: Array.isArray(superset.moveIds) ? [...new Set(superset.moveIds.map(String))].filter(id => routine.moves?.some(move => String(move.id) === id)) : []
                     }))
-                    .filter((superset) => superset.moveIds.length > 0)
+                    .filter((superset) => superset.moveIds.length >= 2)
                 : [],
             moves: Array.isArray(routine.moves)
                 ? routine.moves.map((move, index) => ({
@@ -1237,12 +1235,15 @@
             });
             routineSupersetList.appendChild(row);
         });
-        dlgRoutineSupersetEditor.showModal();
+        if (!dlgRoutineSupersetEditor.open) dlgRoutineSupersetEditor.showModal();
+        dlgRoutineSupersetEditor.onclose = () => {
+            state.routine.supersets = ensureRoutineSupersets().filter(s => s.moveIds?.length >= 2);
+            void persistRoutine();
+        };
         dlgRoutineSupersetEditor.onclick = (event) => {
             if (event.target === dlgRoutineSupersetEditor) {
-                state.routine.supersets = ensureRoutineSupersets().filter((s) => Array.isArray(s.moveIds) && s.moveIds.length > 0);
+                state.routine.supersets = ensureRoutineSupersets().filter((s) => Array.isArray(s.moveIds) && s.moveIds.length >= 2);
                 dlgRoutineSupersetEditor.close();
-                void persistRoutine();
             }
         };
     }
@@ -1413,19 +1414,6 @@
 
     function getRestDefaultDuration() {
         return Math.max(0, safeInt(A.preferences?.getRestDefaultDuration?.(), 80));
-    }
-
-    function getRestForNewSet(previousRest) {
-        const restDefaultDuration = getRestDefaultDuration();
-        const lastRestDuration = Math.max(0, safeInt(A.preferences?.getLastRestDuration?.(), restDefaultDuration));
-        const restDefaultEnabled = A.preferences?.getRestDefaultEnabled?.() !== false;
-        if (restDefaultEnabled) {
-            return restDefaultDuration;
-        }
-        if (previousRest != null) {
-            return Math.max(0, safeInt(previousRest, lastRestDuration));
-        }
-        return lastRestDuration;
     }
 
     function updateLastRestDuration(value) {

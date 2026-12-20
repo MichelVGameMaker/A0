@@ -5,8 +5,9 @@
     const STORAGE_KEY = 'a0.preferences';
     const DEFAULTS = {
         restDefaultEnabled: true,
-        restDefaultDuration: 80,
-        lastRestDuration: 80,
+        restDefaultDuration: 90,
+        lastRestDuration: 90,
+        defaultReps: 10, defaultWeight: 20, defaultRpe: 8,
         newSetValueSource: 'last_set',
         repDurationSeconds: 4
     };
@@ -38,6 +39,11 @@
         cache.restDefaultDuration = sanitizeDuration(cache.restDefaultDuration);
         cache.lastRestDuration = sanitizeDuration(cache.lastRestDuration, cache.restDefaultDuration);
         cache.newSetValueSource = normalizeNewSetValueSource(cache.newSetValueSource);
+        const oldSources = stored.newSetSources || {};
+        cache.newSetSources = Object.fromEntries(['reps','weight','rpe','rest'].map(field => [
+            field, normalizeNewSetValueSource(oldSources[field] ?? (field === 'rest'
+                ? (stored.restDefaultEnabled === false ? 'last_set' : 'default') : cache.newSetValueSource))
+        ]));
         cache.repDurationSeconds = sanitizeRepDuration(cache.repDurationSeconds);
         return cache;
     }
@@ -155,14 +161,64 @@
     };
 
     preferences.reset = function reset() {
-        cache = { ...DEFAULTS };
+        cache = null;
+        try { localStorage.removeItem(STORAGE_KEY); } catch {}
+        ensureLoaded();
         persist();
     };
 
     function normalizeNewSetValueSource(value) {
-        return value === 'last_session' ? 'last_session' : 'last_set';
+        return ['last_session', 'default', 'last_set'].includes(value) ? value : 'last_set';
     }
 
+    preferences.getInstallationSetDefaults = () => ({ reps: 10, weight: 20, rpe: 8, rest: 90 });
+    preferences.getSetDefaults = () => {
+        const d = ensureLoaded();
+        return { reps: d.defaultReps, weight: d.defaultWeight, rpe: d.defaultRpe, rest: d.restDefaultDuration };
+    };
+    preferences.setSetDefaults = values => {
+        const d = ensureLoaded();
+        d.defaultReps = Math.max(0, Math.trunc(Number(values.reps) || 0));
+        d.defaultWeight = values.weight == null ? null : Math.max(0, Number(values.weight) || 0);
+        d.defaultRpe = values.rpe == null ? null : Math.min(10, Math.max(5, Math.round(Number(values.rpe) * 2) / 2));
+        d.restDefaultDuration = sanitizeDuration(values.rest);
+        persist();
+    };
+    preferences.getNewSetSources = () => ({ ...ensureLoaded().newSetSources });
+    preferences.setNewSetSources = sources => {
+        const d = ensureLoaded();
+        d.newSetSources = Object.fromEntries(['reps','weight','rpe','rest'].map(field => [field, normalizeNewSetValueSource(sources[field])]));
+        persist();
+    };
+    preferences.resolveNewSet = async (exerciseId, sets = [], dateKey) => {
+        const sources = preferences.getNewSetSources();
+        const defaults = preferences.getSetDefaults();
+        let historical = [], todayLast = null;
+        const last = sets[sets.length - 1];
+        const needsHistory = Object.values(sources).includes('last_session') ||
+            (!last && Object.values(sources).includes('last_set'));
+        if (exerciseId && needsHistory) {
+            const cutoff = dateKey || existing.ymd(new Date());
+            if (!dateKey && !last && Object.values(sources).includes("last_set")) {
+                const today = await db.getSession(cutoff);
+                const found = today?.exercises?.find(ex => ex.exercise_id === exerciseId && ex.sets?.length);
+                if (found) todayLast = found.sets[found.sets.length - 1];
+            }
+            const dates = (await db.listSessionDatesWithActivity()).map(entry => entry.date)
+                .filter(date => date < cutoff).sort((a,b) => b.localeCompare(a));
+            for (const date of dates) {
+                const session = await db.getSession(date);
+                const found = session?.exercises?.find(ex => ex.exercise_id === exerciseId && ex.sets?.length);
+                if (found) { historical = found.sets; break; }
+            }
+        }
+        const samePosition = historical.find((set, index) => Number(set.pos ?? index + 1) === sets.length + 1);
+        const lastSet = last || todayLast || historical[historical.length - 1];
+        return Object.fromEntries(Object.keys(defaults).map(field => {
+            const source = sources[field] === 'last_set' ? lastSet : sources[field] === 'last_session' ? samePosition : null;
+            return [field, source?.[field] ?? defaults[field]];
+        }));
+    };
     existing.preferences = preferences;
     window.App = existing;
 })();

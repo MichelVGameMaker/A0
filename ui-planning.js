@@ -35,6 +35,15 @@
         ensureRefs();
         wireButtons();
         wirePlanningTabs();
+        const search = document.getElementById('planningRoutineSearch');
+        const group = document.getElementById('planningRoutineGroup');
+        const type = document.getElementById('planningRoutineType');
+        A.populateRoutineGroupFilter(group);
+        A.populateTrainingTypeSelect(type, '', "Type d’entraînement");
+        search.addEventListener('input', () => void renderPlanningRoutinesList());
+        group.addEventListener('change', () => void renderPlanningRoutinesList());
+        type.addEventListener('change', () => void renderPlanningRoutinesList());
+        A.watchValueState?.([search,group,type]);
     });
 
     A.openPlanning = async function openPlanning(options = {}) {
@@ -229,14 +238,21 @@
         return card;
     }
 
+    let planningRoutineRequest = 0;
     async function renderPlanningRoutinesList() {
+        const request = ++planningRoutineRequest;
         const { planningRoutinesList } = ensureRefs();
         if (!planningRoutinesList) {
             return;
         }
+        const routines = await A.filterRoutines(await loadRoutines(), {
+            search: document.getElementById('planningRoutineSearch').value,
+            group: document.getElementById('planningRoutineGroup').value,
+            type: document.getElementById('planningRoutineType').value
+        });
+        if (request !== planningRoutineRequest) return;
         planningRoutinesList.innerHTML = '';
         planningRoutinesList.appendChild(renderPlanningRoutineCreateCard());
-        const routines = await loadRoutines();
         if (!routines.length) {
             const empty = document.createElement('div');
             empty.className = 'empty';
@@ -276,7 +292,8 @@
 
     function renderPlanningRoutineCard(routine) {
         const structure = listCard.createStructure({ clickable: true, role: 'button' });
-        const { card, body, end } = structure;
+        const { card, start, body, end } = structure;
+        start.prepend(listCard.createIcon(routine.icon || '🏋️'));
         const routineName = routine?.name || 'Routine';
         card.setAttribute('aria-label', `${routineName} — éditer`);
 
@@ -286,7 +303,7 @@
 
         const details = document.createElement('div');
         details.className = 'details';
-        details.textContent = buildRoutineDetails(routine);
+        details.textContent = [A.trainingLocationLabel(routine.location), A.trainingTypeLabel(routine.training_type), buildRoutineDetails(routine)].filter(Boolean).join(" • ");
 
         body.append(title, details);
         end.appendChild(listCard.createIcon('›'));
@@ -968,6 +985,10 @@
             closePlanActions();
             const plan = planEditState.plan;
             if (!plan?.id) return;
+            const confirmed = A.components?.confirmDialog?.confirm
+                ? await A.components.confirmDialog.confirm({title: 'Supprimer le plan', message: 'Supprimer ce plan ?', variant: 'danger'})
+                : confirm('Supprimer ce plan ?');
+            if (!confirmed) return;
             await db.del('plans', plan.id);
             await A.openPlanning({ section: planningState.returnSection || 'plans' });
         });

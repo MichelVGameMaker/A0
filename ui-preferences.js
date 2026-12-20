@@ -1,242 +1,127 @@
-// ui-preferences.js — préférences écran
+// Préférences des séries : mêmes cellules, clavier et steppers que l’exécution.
 (() => {
     const A = window.App;
-
-    const refs = {};
-    let refsResolved = false;
-
+    const fields = { reps: 'Répétitions', weight: 'Charge', rpe: 'RPE', rest: 'Temps de repos' };
+    const choices = { last_set: 'Dernière série', last_session: 'Dernière séance', default: 'Valeur par défaut' };
+    const $ = id => document.getElementById(id);
     document.addEventListener('DOMContentLoaded', () => {
-        ensureRefs();
-        wireEvents();
-        renderRestSummary();
-        renderRepDurationSummary();
-        renderNewSetSummary();
+        const dialog = $('dlgPreferencesRest'), row = $('prefDefaultRow');
+        const sourcesDialog = $('dlgPreferencesNewSet'), sourceHost = $('prefNewSetSources');
+        const keyboard = A.components.inlineKeyboard || A.components.createInlineKeyboard();
+        const editor = A.components.createInlineSetEditor(row);
+        const inputs = {
+            reps: $('prefDefaultReps'), weight: $('prefDefaultWeight'), rpe: $('prefDefaultRpe'),
+            minutes: $('prefRestMinutes'), seconds: $('prefRestSeconds')
+        };
+        let draft;
+        const split = rest => ({minutes: Math.floor(rest / 60), seconds: rest % 60});
+        const normalize = () => {
+            const read = field => inputs[field].value.trim().replace(',', '.');
+            const int = field => Math.max(0, Math.trunc(Number(read(field)) || 0));
+            const weight = read('weight'), rpe = read('rpe');
+            return { reps: int('reps'), weight: weight === '' ? null : Math.max(0, Number(weight) || 0),
+                rpe: rpe === '' ? null : Math.min(10, Math.max(5, Math.round((Number(rpe) || 5) * 2) / 2)),
+                rest: int('minutes') * 60 + Math.min(59, int('seconds')) };
+        };
+        const paint = values => {
+            draft = {...values};
+            const {minutes, seconds} = split(values.rest);
+            inputs.reps.value = values.reps;
+            inputs.weight.value = values.weight ?? '';
+            inputs.rpe.value = values.rpe ?? '';
+            inputs.minutes.value = minutes;
+            inputs.seconds.value = String(seconds).padStart(2, '0');
+        };
+        const refreshSummaries = () => {
+            const defaults = A.preferences.getSetDefaults();
+            const t = split(defaults.rest);
+            $('prefRestSummary').textContent = [defaults.reps + ' reps', (defaults.weight ?? '—') + ' kg',
+                'RPE ' + (defaults.rpe ?? '—'), t.minutes + ':' + String(t.seconds).padStart(2,'0')].join(' • ');
+            const sources = A.preferences.getNewSetSources();
+            $('prefNewSetSummary').textContent = Object.keys(fields).map(field => fields[field] + ' : ' + choices[sources[field]]).join(' • ');
+            $('prefRepDurationSummary').textContent = A.preferences.getRepDurationSeconds() + 's par répétition';
+        };
+        const closeKeyboard = () => {
+            if (editor.isOpen()) editor.close();
+            for (const input of Object.values(inputs)) input.classList.remove('set-edit-input--active');
+        };
+        const openField = field => {
+            const input = inputs[field]; if (!input) return;
+            if (!editor.isOpen()) editor.open(row, {
+                values: draft, getValues: () => ({...normalize(), ...split(normalize().rest)}),
+                onChange: values => paint(values), onSelectField: openField
+            });
+            for (const cell of Object.values(inputs)) cell.classList.toggle('set-edit-input--active', cell === input);
+            keyboard.attach(input, {host: dialog, revealRow: row, stepperPanel: editor.getStepperPanel(),
+                mode: 'input', layout: field === 'reps' ? 'integer' : field === 'rpe' ? 'rpe' :
+                    ['minutes','seconds'].includes(field) ? 'time' : 'default',
+                splitTimeField: ['minutes','seconds'].includes(field), timeField: field,
+                decimalSeparator: ',', onKey: key => {
+                    if (key === ':' && ['minutes','seconds'].includes(field)) {
+                        openField(field === 'minutes' ? 'seconds' : 'minutes'); return true;
+                    }
+                    return false;
+                },
+                getValue: () => input.value,
+                onChange: value => {
+                    input.value = value;
+                    if (field === 'seconds' && Number(value) > 59) input.value = '59';
+                    draft = normalize();
+                    editor.refreshSteppers();
+                },
+                actions: [
+                    {label: 'défaut', className: 'inline-keyboard-action--emphase-light', close: false,
+                        onClick: () => { paint(A.preferences.getInstallationSetDefaults()); editor.refreshSteppers(); }},
+                    {label: 'OK', className: 'inline-keyboard-action--emphase', close: false,
+                        onClick: () => { paint(normalize()); closeKeyboard(); }},
+                    {label: 'fermer\n▼', className: 'inline-keyboard-action--close', close: false, onClick: closeKeyboard}
+                ],
+                onClose: () => { paint(normalize()); closeKeyboard(); }
+            });
+        };
+        Object.entries(inputs).forEach(([field,input]) => input.addEventListener('click', () => openField(field)));
+        $('btnPreferencesRest').addEventListener('click', () => {
+            paint(A.preferences.getSetDefaults()); dialog.showModal();
+        });
+        $('prefRestSave').addEventListener('click', () => {
+            A.preferences.setSetDefaults(normalize()); closeKeyboard(); dialog.close(); refreshSummaries();
+        });
+        $('prefRestCancel').addEventListener('click', () => { closeKeyboard(); dialog.close(); });
+        dialog.addEventListener('close', closeKeyboard);
+        $('btnPreferencesNewSet').addEventListener('click', () => {
+            const prefs = A.preferences.getNewSetSources();
+            sourceHost.replaceChildren();
+            Object.entries(fields).forEach(([field,label]) => {
+                const group = document.createElement('fieldset');
+                group.className = 'pref-source-group';
+                const legend = document.createElement('legend'); legend.textContent = label;
+                group.append(legend);
+                Object.entries(choices).forEach(([value,text]) => {
+                    const option = document.createElement('label'); option.className = 'row';
+                    const radio = document.createElement('input');
+                    radio.type = 'radio'; radio.className = 'app-check'; radio.name = 'pref-source-' + field;
+                    radio.value = value; radio.checked = prefs[field] === value;
+                    const span = document.createElement('span'); span.textContent = text;
+                    option.append(radio, span); group.append(option);
+                });
+                sourceHost.append(group);
+            });
+            sourcesDialog.showModal();
+        });
+        $('prefNewSetSave').addEventListener('click', () => {
+            A.preferences.setNewSetSources(Object.fromEntries(Object.keys(fields).map(field => [field,
+                sourceHost.querySelector('input[name="pref-source-' + field + '"]:checked').value])));
+            sourcesDialog.close(); refreshSummaries();
+        });
+        $('prefNewSetCancel').addEventListener('click', () => sourcesDialog.close());
+        const repDialog = $('dlgPreferencesRepDuration');
+        $('btnPreferencesRepDuration').addEventListener('click', () => {
+            $('prefRepDurationSeconds').value = A.preferences.getRepDurationSeconds(); repDialog.showModal();
+        });
+        $('prefRepDurationSave').addEventListener('click', () => {
+            A.preferences.setRepDurationSeconds($('prefRepDurationSeconds').value); repDialog.close(); refreshSummaries();
+        });
+        $('prefRepDurationCancel').addEventListener('click', () => repDialog.close());
+        refreshSummaries();
     });
-
-    function ensureRefs() {
-        if (refsResolved) {
-            return refs;
-        }
-        refs.btnPreferencesRest = document.getElementById('btnPreferencesRest');
-        refs.prefRestSummary = document.getElementById('prefRestSummary');
-        refs.dlgPreferencesRest = document.getElementById('dlgPreferencesRest');
-        refs.prefRestEnabled = document.getElementById('prefRestEnabled');
-        refs.prefRestMinutes = document.getElementById('prefRestMinutes');
-        refs.prefRestSeconds = document.getElementById('prefRestSeconds');
-        refs.prefRestSave = document.getElementById('prefRestSave');
-        refs.prefRestCancel = document.getElementById('prefRestCancel');
-        refs.btnPreferencesNewSet = document.getElementById('btnPreferencesNewSet');
-        refs.btnPreferencesRepDuration = document.getElementById('btnPreferencesRepDuration');
-        refs.prefRepDurationSummary = document.getElementById('prefRepDurationSummary');
-        refs.dlgPreferencesRepDuration = document.getElementById('dlgPreferencesRepDuration');
-        refs.prefRepDurationSeconds = document.getElementById('prefRepDurationSeconds');
-        refs.prefRepDurationSave = document.getElementById('prefRepDurationSave');
-        refs.prefRepDurationCancel = document.getElementById('prefRepDurationCancel');
-        refs.prefNewSetSummary = document.getElementById('prefNewSetSummary');
-        refs.dlgPreferencesNewSet = document.getElementById('dlgPreferencesNewSet');
-        refs.prefNewSetLastSet = document.getElementById('prefNewSetLastSet');
-        refs.prefNewSetLastSession = document.getElementById('prefNewSetLastSession');
-        refs.prefNewSetSave = document.getElementById('prefNewSetSave');
-        refs.prefNewSetCancel = document.getElementById('prefNewSetCancel');
-        refsResolved = true;
-        return refs;
-    }
-
-    function wireEvents() {
-        const {
-            btnPreferencesRest,
-            dlgPreferencesRest,
-            prefRestSave,
-            prefRestCancel,
-            btnPreferencesRepDuration,
-            dlgPreferencesRepDuration,
-            prefRepDurationSave,
-            prefRepDurationCancel,
-            btnPreferencesNewSet,
-            dlgPreferencesNewSet,
-            prefNewSetSave,
-            prefNewSetCancel
-        } = ensureRefs();
-
-        btnPreferencesRest?.addEventListener('click', () => {
-            openRestDialog();
-        });
-
-        prefRestSave?.addEventListener('click', (event) => {
-            event.preventDefault();
-            saveRestPreferences();
-            dlgPreferencesRest?.close();
-        });
-
-        prefRestCancel?.addEventListener('click', (event) => {
-            event.preventDefault();
-            dlgPreferencesRest?.close();
-        });
-
-        dlgPreferencesRest?.addEventListener('close', () => {
-            renderRestSummary();
-        });
-        btnPreferencesRepDuration?.addEventListener('click', () => openRepDurationDialog());
-        prefRepDurationSave?.addEventListener('click', (event) => {
-            event.preventDefault();
-            saveRepDurationPreferences();
-            dlgPreferencesRepDuration?.close();
-        });
-        prefRepDurationCancel?.addEventListener('click', (event) => {
-            event.preventDefault();
-            dlgPreferencesRepDuration?.close();
-        });
-        dlgPreferencesRepDuration?.addEventListener('close', () => {
-            renderRepDurationSummary();
-        });
-
-        btnPreferencesNewSet?.addEventListener('click', () => {
-            openNewSetDialog();
-        });
-
-        prefNewSetSave?.addEventListener('click', (event) => {
-            event.preventDefault();
-            saveNewSetPreferences();
-            dlgPreferencesNewSet?.close();
-        });
-
-        prefNewSetCancel?.addEventListener('click', (event) => {
-            event.preventDefault();
-            dlgPreferencesNewSet?.close();
-        });
-
-        dlgPreferencesNewSet?.addEventListener('close', () => {
-            renderNewSetSummary();
-        });
-
-    }
-
-    function openRestDialog() {
-        const { dlgPreferencesRest, prefRestEnabled, prefRestMinutes, prefRestSeconds } = ensureRefs();
-        if (!dlgPreferencesRest || !prefRestEnabled || !prefRestMinutes || !prefRestSeconds) {
-            return;
-        }
-        const restEnabled = A.preferences?.getRestDefaultEnabled?.() !== false;
-        const restDuration = A.preferences?.getRestDefaultDuration?.() ?? 80;
-        const { minutes, seconds } = splitDuration(restDuration);
-        prefRestEnabled.checked = restEnabled;
-        prefRestMinutes.value = String(minutes);
-        prefRestSeconds.value = String(seconds).padStart(2, '0');
-        if (typeof dlgPreferencesRest.showModal === 'function') {
-            dlgPreferencesRest.showModal();
-        }
-    }
-
-    function saveRestPreferences() {
-        const { prefRestEnabled, prefRestMinutes, prefRestSeconds } = ensureRefs();
-        if (!prefRestEnabled || !prefRestMinutes || !prefRestSeconds) {
-            return;
-        }
-        const nextEnabled = prefRestEnabled.checked;
-        const duration = parseDuration(prefRestMinutes.value, prefRestSeconds.value);
-        const fallback = A.preferences?.getRestDefaultDuration?.() ?? 80;
-        const nextDuration = duration > 0 ? duration : fallback;
-        A.preferences?.setRestDefaultEnabled?.(nextEnabled);
-        A.preferences?.setRestDefaultDuration?.(nextDuration);
-    }
-
-    function renderRestSummary() {
-        const { prefRestSummary } = ensureRefs();
-        if (!prefRestSummary) {
-            return;
-        }
-        const restEnabled = A.preferences?.getRestDefaultEnabled?.() !== false;
-        const defaultDuration = A.preferences?.getRestDefaultDuration?.() ?? 80;
-        const lastDuration = A.preferences?.getLastRestDuration?.() ?? defaultDuration;
-        const activeDuration = restEnabled ? defaultDuration : lastDuration;
-        const statusLabel = restEnabled ? 'Activée' : 'Désactivée';
-        const durationLabel = formatDuration(activeDuration);
-        prefRestSummary.textContent = `${statusLabel} — ${durationLabel}`;
-    }
-
-    function openNewSetDialog() {
-        const { dlgPreferencesNewSet, prefNewSetLastSet, prefNewSetLastSession } = ensureRefs();
-        if (!dlgPreferencesNewSet || !prefNewSetLastSet || !prefNewSetLastSession) {
-            return;
-        }
-        const source = A.preferences?.getNewSetValueSource?.() ?? 'last_set';
-        prefNewSetLastSet.checked = source !== 'last_session';
-        prefNewSetLastSession.checked = source === 'last_session';
-        if (typeof dlgPreferencesNewSet.showModal === 'function') {
-            dlgPreferencesNewSet.showModal();
-        }
-    }
-
-    function openRepDurationDialog() {
-        const { dlgPreferencesRepDuration, prefRepDurationSeconds } = ensureRefs();
-        if (!dlgPreferencesRepDuration || !prefRepDurationSeconds) {
-            return;
-        }
-        prefRepDurationSeconds.value = String(A.preferences?.getRepDurationSeconds?.() ?? 4);
-        if (typeof dlgPreferencesRepDuration.showModal === 'function') {
-            dlgPreferencesRepDuration.showModal();
-        }
-    }
-
-    function saveRepDurationPreferences() {
-        const { prefRepDurationSeconds } = ensureRefs();
-        if (!prefRepDurationSeconds) {
-            return;
-        }
-        const value = Math.max(1, safeInt(prefRepDurationSeconds.value, 4));
-        A.preferences?.setRepDurationSeconds?.(value);
-    }
-
-    function renderRepDurationSummary() {
-        const { prefRepDurationSummary } = ensureRefs();
-        if (!prefRepDurationSummary) {
-            return;
-        }
-        const seconds = A.preferences?.getRepDurationSeconds?.() ?? 4;
-        prefRepDurationSummary.textContent = `${seconds}s par répétition`;
-    }
-
-    function saveNewSetPreferences() {
-        const { prefNewSetLastSet, prefNewSetLastSession } = ensureRefs();
-        if (!prefNewSetLastSet || !prefNewSetLastSession) {
-            return;
-        }
-        const next = prefNewSetLastSession.checked ? 'last_session' : 'last_set';
-        A.preferences?.setNewSetValueSource?.(next);
-    }
-
-    function renderNewSetSummary() {
-        const { prefNewSetSummary } = ensureRefs();
-        if (!prefNewSetSummary) {
-            return;
-        }
-        const source = A.preferences?.getNewSetValueSource?.() ?? 'last_set';
-        const label = source === 'last_session' ? 'Dernière séance' : 'Dernière série';
-        prefNewSetSummary.textContent = label;
-    }
-
-    function splitDuration(totalSeconds) {
-        const secondsSafe = Math.max(0, safeInt(totalSeconds, 0));
-        const minutes = Math.floor(secondsSafe / 60);
-        const seconds = secondsSafe % 60;
-        return { minutes, seconds };
-    }
-
-    function parseDuration(minutesValue, secondsValue) {
-        const minutes = Math.max(0, safeInt(minutesValue, 0));
-        const secondsRaw = Math.max(0, safeInt(secondsValue, 0));
-        const seconds = Math.min(59, secondsRaw);
-        return minutes * 60 + seconds;
-    }
-
-    function formatDuration(totalSeconds) {
-        const { minutes, seconds } = splitDuration(totalSeconds);
-        return `${minutes} min ${String(seconds).padStart(2, '0')} s`;
-    }
-
-    function safeInt(value, fallback = 0) {
-        const number = Number.parseInt(value, 10);
-        return Number.isFinite(number) ? number : fallback;
-    }
-
 })();

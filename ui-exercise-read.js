@@ -264,6 +264,7 @@
             return;
         }
         if (action === 'convert') {
+            if (!isExerciseConvertible(state.exercise)) return;
             dlgExerciseActions.close();
             await handleExerciseConversion();
             return;
@@ -286,17 +287,20 @@
             return;
         }
         if (action === 'delete') {
+            if (state.exercise?.origin === 'native') return;
+            const reset = state.exercise?.origin === 'modified';
             const confirmed = A.components?.confirmDialog?.confirm
                 ? await A.components.confirmDialog.confirm({
-                    title: 'Supprimer un exercice',
-                    message: 'Supprimer cet exercice ?',
+                    title: reset ? 'Réinitialiser un exercice' : 'Supprimer un exercice',
+                    message: reset ? 'Rétablir la version native de cet exercice ?' : 'Supprimer cet exercice ?',
                     variant: 'danger'
                 })
-                : confirm('Supprimer cet exercice ?');
+                : confirm(reset ? 'Rétablir la version native ?' : 'Supprimer cet exercice ?');
             if (!confirmed) {
                 return;
             }
             await db.del('exercises', state.currentId);
+            if (reset) { const native = await db.get('exercises', state.currentId); if (native) await A.syncExerciseNames?.(native.id, native.name); }
             dlgExerciseActions.close();
             await A.openExercises({ callerScreen: 'screenExerciseRead' });
         }
@@ -306,9 +310,15 @@
         const { exerciseActionName, exerciseActionConvert } = assertRefs();
         const name = state.exercise?.name || '—';
         exerciseActionName.textContent = name;
+        const deleteButton = refs.exerciseActionDelete;
+        if (deleteButton) {
+            deleteButton.hidden = state.exercise?.origin === 'native';
+            deleteButton.textContent = state.exercise?.origin === 'modified' ? 'Réinitialiser' : '🗑️ Supprimer';
+        }
         const isConvertible = isExerciseConvertible(state.exercise);
         if (exerciseActionConvert) {
             exerciseActionConvert.hidden = !isConvertible;
+            exerciseActionConvert.disabled = !isConvertible;
         }
     }
 

@@ -3922,3 +3922,17 @@ input[type="number"]{ -moz-appearance:textfield; }
 .coach-row { display:flex; width:100%; align-items:center; justify-content:space-between; gap:10px; min-height:44px; border:0; border-top:1px solid #e3ebe9; padding:8px 0; background:none; color:inherit; font:500 15px system-ui; text-align:left }
 .coach-row b { color:#00685f; white-space:nowrap }
 #coachBody h3 + .coach-row, #coachBody small + .coach-row { margin-top:10px }
+
+/* Réglages d'une série : mêmes proportions, sans index ni historique. */
+.exec-grid.routine-set-grid.pref-default-grid { grid-template-columns: 1.2fr 1.2fr 1fr 1fr; }
+.pref-default-grid .exec-reps-cell { grid-column: 1; }
+.pref-default-grid .exec-weight-cell { grid-column: 2; }
+.pref-default-grid .exec-rpe-cell { grid-column: 3; }
+.pref-default-grid .exec-rest-cell { grid-column: 4; }
+.pref-source-group { min-width: 0; border: 1px solid var(--panelBord); border-radius: var(--control-radius); padding: 6px 10px; }
+.pref-source-group legend { font-weight: var(--fw-strong); }
+.pref-source-group .row { min-height: 36px; align-items: center; }
+.pref-source-definitions p { margin: 4px 0; }
+#dlgPreferencesRest > .inline-keyboard { position: relative; width: 100%; box-sizing: border-box; }
+#dlgPreferencesRest:has(> .inline-keyboard:not([hidden])) { max-height: 95dvh; overflow-y: auto; }
+#exerciseActionConvert[hidden], #exerciseActionDelete[hidden], #exEditDelete[hidden] { display: none !important; }

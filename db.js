@@ -781,6 +781,10 @@ const db = (() => {
         if (Array.isArray(session.exercises)) {
             session.exercises = normalizeSessionExercises(session);
         }
+        const validIds = new Set((session.exercises || []).map(ex => ex.id));
+        if (Array.isArray(session.supersets)) session.supersets = session.supersets.map(group => ({
+            ...group, exerciseIds: [...new Set((group.exerciseIds || []).filter(id => validIds.has(id)))]
+        })).filter(group => group.exerciseIds.length >= 2);
         applySessionRoutineMeta(session);
         return session;
     }

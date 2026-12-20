@@ -1031,6 +1031,7 @@
             revealAfterLayout = false;
             document.documentElement.style.removeProperty('--inline-keyboard-h');
             keyboard.hidden = true;
+            if (keyboard.parentElement !== document.body) document.body.appendChild(keyboard);
             stepperHost.replaceChildren();
             keyboard.removeAttribute('data-visible');
             document.body?.classList.remove('inline-keyboard-visible');
@@ -1337,6 +1338,8 @@
             }
             const layout = handlers.layout || 'default';
             active = { target, ...handlers, layout, mode };
+            const host = handlers.host || document.body;
+            if (keyboard.parentElement !== host) host.appendChild(keyboard);
             renderSteppers();
             applyLayout(layout, mode);
             renderKeys(currentLayout, currentMode);
