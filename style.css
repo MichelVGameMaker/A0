@@ -81,7 +81,7 @@
   --tab-size-active: min(calc((100vw - 2 * var(--tab-gap)) / 3), 100px);
   --tab-size:  55px;
   --big-h:     66px;
-  --small-h:   33px;
+  --set-row-height: calc(var(--control-h) - var(--gap)); /* 38px visibles sur 44px */
 	
   --header-total-h: calc(var(--header-h) + 2px + env(safe-area-inset-top, 0)); /* 2px = border-bottom du header/subheader */
   --inline-keyboard-h: calc(240px + env(safe-area-inset-bottom, 0px));
@@ -1786,11 +1786,16 @@ textarea:focus{
   opacity:.7;
 }
 
+.session-card-sets, #execSets, #routineMoveSets{
+  --set-edge: calc(var(--gap) / 2);
+  padding-block: var(--set-edge);
+}
+
 .session-card-sets{
   display:flex;
   flex-direction:column;
-  gap:4px;
-  margin-top:4px;
+  gap:var(--gap);
+  margin-top:1px;
   width:100%;
   align-items:stretch;
 }
@@ -1798,7 +1803,8 @@ textarea:focus{
 .session-card-sets-row{
   --set-line-color: var(--panelBord);
   width:100%;
-  height: var(--small-h);
+  height: var(--set-row-height);
+  flex-shrink: 0;
   display:grid;
   grid-template-columns:
     minmax(0, 0.4fr)
@@ -2376,10 +2382,19 @@ textarea:focus{
 
 .routine-set-row,
 .exec-set-row{
+  --control-h: calc(var(--set-row-height) - 6px); /* bordures et padding */
+  height: var(--set-row-height);
+  grid-template-rows: minmax(0, 1fr);
+  margin-top: 0;
   border: 1px solid var(--panelBord);
   border-radius: 10px;
   padding: 2px 4px;
   background: color-mix(in srgb, var(--panelBord) 20%, transparent);
+}
+
+.exec-set-row + .exec-set-row,
+.routine-set-row + .routine-set-row{
+  margin-top: var(--gap);
 }
 
 .routine-set-row[data-rpe],
@@ -2475,12 +2490,23 @@ textarea:focus{
 .exec-meta-medals{
   display: inline-flex;
   gap: 2px;
-  flex-wrap: wrap;
+  min-width: 0;
+  flex-wrap: nowrap;
   justify-content: center;
   align-items: center;
   width: 100%;
 }
 
+.exec-meta-medals .exec-medal{
+  min-width: 0;
+  width: var(--control-h);
+  height: var(--control-h);
+}
+.exec-meta-medals .exec-medal-icon{
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
 .exec-medal{
   display: inline-flex;
   align-items: center;

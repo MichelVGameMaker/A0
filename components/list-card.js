@@ -142,8 +142,9 @@
                 // Exclude the summary, add button and space outside the series.
                 if (event.target !== wrapper) return;
                 const rows = wrapper.querySelectorAll(selector);
-                if (!rows.length || event.clientY < rows[0].getBoundingClientRect().top ||
-                    event.clientY > rows[rows.length - 1].getBoundingClientRect().bottom) return;
+                const edge = parseFloat(getComputedStyle(wrapper).paddingTop) || 0;
+                if (!rows.length || event.clientY < rows[0].getBoundingClientRect().top - edge ||
+                    event.clientY > rows[rows.length - 1].getBoundingClientRect().bottom + edge) return;
                 row = nearestBox(rows, event.clientY, 'top', 'bottom');
             }
             if (!row) return;
