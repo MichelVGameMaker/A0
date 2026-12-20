@@ -1608,6 +1608,38 @@ textarea:focus{
   --button-border: var(--red);
   color: var(--red);
 }
+/* Pastille décorative. Le libellé reste le nom accessible du bouton. */
+:is(.btn-add, #btnAddSelected, #btnAddSelectedRoutines){
+  --add-size:22px;
+  --add-disc:var(--black);
+  --add-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Cpath d='M5.5 11H16.5M11 5.5V16.5' stroke='%2302ccba' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E");
+  column-gap:8px;
+}
+.btn-add.minor{
+  --add-disc:#006f66;
+  --add-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Cpath d='M5.5 11H16.5M11 5.5V16.5' stroke='%23fff' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+:is(.btn-add, #btnAddSelected, #btnAddSelectedRoutines)::after{
+  content:"";
+  order:-1;
+  flex:0 0 var(--add-size);
+  width:var(--add-size);
+  height:var(--add-size);
+  border-radius:50%;
+  background:var(--add-disc) var(--add-icon) center / contain no-repeat;
+  pointer-events:none;
+}
+.btn-add.flex-1{padding-inline:3px}
+@media (max-width:374px){
+  .btn-add.flex-1{--add-size:18px;column-gap:4px;font-size:14px}
+}
+.inline-keyboard-action.btn-add{
+  --add-size:17px;
+  column-gap:3px;
+  padding-inline:1px;
+  font-size:clamp(11px,3.55vw,14px);
+  color:var(--black);
+}
 .btn.session-card-add-set{
   margin-top: calc(var(--control-gap) / -2);
 }
@@ -3059,10 +3091,15 @@ body.inline-keyboard-visible #screenSessions > .content{
   font-size:var(--fs-control);
   font-weight:var(--fw-light);
 }
+.set-row :is(.session-card-set-cell--reps, .session-card-set-cell--weight,
+             .session-card-set-cell--rest, .exec-reps-cell, .exec-weight-cell):not(.set-edit-input--active){
+  border-color:transparent;
+  box-shadow:none;
+}
 .set-row .exec-rest-cell{
   min-width:0;
   position:relative;
-  border:1px solid var(--panelBord);
+  border:1px solid transparent;
   border-radius:var(--set-cell-radius);
 }
 .set-row .exec-rest-cell::after{

@@ -1224,10 +1224,11 @@
 
         const buildKeyboardActions = (mode = 'input') => {
             if (mode === 'timer') {
+                const next = hasNextSet() && ensureSharedTimer().attachment;
                 return [
                     {
-                        label: hasNextSet() && ensureSharedTimer().attachment ? 'Suivant' : 'Ajouter',
-                        className: 'inline-keyboard-action--emphase',
+                        label: next ? 'Suivant' : 'Ajouter',
+                        className: next ? 'inline-keyboard-action--emphase' : 'inline-keyboard-action--emphase btn-add',
                         disabled: !ensureSharedTimer().attachment,
                         close: false,
                         onClick: () => {
@@ -3204,7 +3205,7 @@
                 return true;
             },
             actions: () => [
-                { label: 'Ajouter', className: 'inline-keyboard-action--emphase',
+                { label: 'Ajouter', className: 'inline-keyboard-action--emphase btn-add',
                     disabled: !ensureSharedTimer().attachment?.exerciseId || !ensureSharedTimer().attachment?.dateKey,
                     close: false, onClick: addTimerSet },
                 { label: 'fermer\n▼', className: 'inline-keyboard-action--close',

@@ -1,9 +1,9 @@
-const CACHE_VERSION = 'v32';
+const CACHE_VERSION = 'v33';
 const CACHE_NAME = `a0-cache-${CACHE_VERSION}`;
 const CORE_ASSETS = [
   './',
   './index.html',
-  './style.css?v=16',
+  './style.css?v=17',
   './manifest.webmanifest',
   './cfg.js',
   './data-exchange.js',
@@ -18,12 +18,12 @@ const CORE_ASSETS = [
   './components/confirm-dialog.js?v=31',
   './ui-week-strip.js',
   './ui-month-calendar.js',
-  './ui-session.js?v=31',
+  './ui-session.js?v=33',
   './ui-exercise-read.js',
   './ui-exercise-edit.js',
   './ui-exercises-list.js',
   './ui-routines-list.js',
-  './ui-routine-edit.js?v=31',
+  './ui-routine-edit.js?v=33',
   './ui-routine-execution-edit.js?v=31',
   './ui-planning.js',
   './ui-meso.js',
@@ -34,7 +34,7 @@ const CORE_ASSETS = [
   './ui-fithero-mapping.js',
   './ui-volume.js?v=31',
   './ui-stats.js?v=31',
-  './ui-session-execution-edit.js?v=31',
+  './ui-session-execution-edit.js?v=33',
   './github-sync.js?v=27',
   './ui-coach.js?v=27',
   './init.js?v=4',
