@@ -934,7 +934,7 @@
             reps: '.exec-reps-cell',
             weight: '.exec-weight-cell',
             rpe: '.exec-rpe-cell',
-            rest: '.exec-rest-cell'
+            rest: '.exec-rest-minute-cell'
         };
         const target = row.querySelector(selectors[normalizedField] || selectors.reps);
         if (target?.click) {
@@ -1131,10 +1131,7 @@
                         ? meta?.goalsByPos
                         : meta?.recordByPos;
             const info = map?.get?.(pos) || null;
-            const chip = document.createElement('div');
-            chip.className = 'exec-history-set rpe-chip exec-meta-chip';
-            chip.textContent = info?.text ?? '—';
-            applyRpeTone(chip, info?.rpe);
+            const chip = A.components.setRow.history(info, true);
             cell.appendChild(chip);
             cell.addEventListener('click', () => {
                 closeInlineInputs();
@@ -1192,14 +1189,7 @@
     }
 
     function renderSetRow(set, index, totalSets, meta) {
-        const row = document.createElement('div');
-        row.className = 'exec-grid exec-row routine-set-grid routine-set-grid--with-meta exec-set-row';
-        row.classList.add(set.done === true ? 'exec-set-executed' : 'exec-set-planned');
-        row.dataset.index = String(index);
-
-        const order = document.createElement('div');
-        order.className = 'routine-set-order';
-        order.textContent = set.pos ?? index + 1;
+        const { row, order } = A.components.setRow.editor(set, index, false);
 
         let currentIndex = index;
 
@@ -1672,10 +1662,10 @@
         const activeHistory = historySessions[state.historyCursor] || null;
         const previousSets = Array.isArray(activeHistory?.exercise?.sets) ? [...activeHistory.exercise.sets] : [];
         previousSets.sort((a, b) => safeInt(a?.pos, 0) - safeInt(b?.pos, 0));
-        const historyByPos = buildHistorySetMap(previousSets, weightUnit);
-        const goalsByPos = buildHistorySetMap(previousSets, weightUnit);
+        const historyByPos = buildHistorySetMap(previousSets);
+        const goalsByPos = buildHistorySetMap(previousSets);
         const previousAllSets = await collectPreviousExerciseSets(exerciseId, dateKey);
-        const recordByPos = buildRecordSetMap(previousAllSets, weightUnit);
+        const recordByPos = buildRecordSetMap(previousAllSets);
         const medalsByPos = await buildMedalMap(exerciseId, currentSets, dateKey, previousAllSets);
         const historyDetailsByPos = buildHistoryDetailsMap(previousAllSets, weightUnit);
         const activeHistoryLabel = activeHistory?.date ? formatDateKeyForMeta(activeHistory.date) : 'Historique';
@@ -1694,12 +1684,12 @@
         };
     }
 
-    function buildHistorySetMap(sets, weightUnit) {
+    function buildHistorySetMap(sets) {
         const map = new Map();
         (Array.isArray(sets) ? sets : []).forEach((set, index) => {
             const pos = safeInt(set?.pos, index + 1);
             map.set(pos, {
-                text: formatHistorySetLine(set, weightUnit),
+                sourceSet: set,
                 rpe: set?.rpe ?? null
             });
         });
@@ -1730,7 +1720,7 @@
         return Number.isFinite(value) ? value : null;
     }
 
-    function buildRecordSetMap(sets, weightUnit) {
+    function buildRecordSetMap(sets) {
         const bestByPos = new Map();
         (Array.isArray(sets) ? sets : []).forEach((set, index) => {
             const pos = safeInt(set?.pos, index + 1);
@@ -1746,7 +1736,7 @@
         const map = new Map();
         bestByPos.forEach((record, pos) => {
             map.set(pos, {
-                text: formatHistorySetLine(record.set, weightUnit),
+                sourceSet: record.set,
                 rpe: record.set?.rpe ?? null,
                 recordSet: record.set
             });
@@ -1979,10 +1969,6 @@
             detail += ` ${ormSummary}`;
         }
         return detail;
-    }
-
-    function formatHistorySetLine(set, weightUnit) {
-        return formatMetaSetLine(set, weightUnit, { includeRpe: true });
     }
 
     function formatHistoryDateLabel(dateKey) {

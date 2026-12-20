@@ -1052,7 +1052,7 @@
         titleRow.className = 'exercise-card-title-row';
         titleRow.appendChild(name);
         const statsLine = document.createElement('div');
-        statsLine.className = 'exercise-card-stats';
+        statsLine.className = 'exercise-card-stats routine-stats';
         renderExerciseStatsLine(statsLine, move.sets);
         const setsWrapper = document.createElement('div');
         setsWrapper.className = 'session-card-sets';
@@ -1074,9 +1074,6 @@
             : [];
         if (sets.length) {
             sets.forEach((set, index) => {
-                const line = document.createElement('div');
-                line.className = 'session-card-sets-row routine-card-sets-row';
-                const pos = set?.pos ?? index + 1;
                 const openWithFocus = (field) => {
                     setRoutineScrollTarget(move.id);
                     void A.openRoutineMoveEdit({
@@ -1085,40 +1082,12 @@
                         callerScreen: 'screenRoutineEdit',
                         initialTab: 'session',
                         focusSetIndex: index,
-                        focusField: normalizeFocusField(field)
+                        focusField: field
                     });
                 };
-                const stopAndOpen = (field) => (event) => {
-                    event.stopPropagation();
-                    openWithFocus(field);
-                };
-                line.append(
-                    createSetCell({
-                        label: formatSetIndex(pos),
-                        field: 'order',
-                        className: 'session-card-set-cell--index',
-                        onClick: stopAndOpen('reps')
-                    }),
-                    createSetCell({
-                        label: formatSetReps(set?.reps),
-                        field: 'reps',
-                        className: 'session-card-set-cell--reps',
-                        onClick: stopAndOpen('reps')
-                    }),
-                    createSetCell({
-                        label: formatSetWeight(set?.weight),
-                        field: 'weight',
-                        className: 'session-card-set-cell--weight',
-                        onClick: stopAndOpen('weight')
-                    }),
-                    createSetCell({
-                        label: formatSetRpe(set?.rpe),
-                        field: 'rpe',
-                        rpeValue: set?.rpe,
-                        onClick: stopAndOpen('rpe')
-                    })
-                );
-                setsWrapper.appendChild(line);
+                setsWrapper.appendChild(A.components.setRow.card(set, index, {
+                    routine: true, open: openWithFocus
+                }));
             });
         }
         const addSetButton = document.createElement('button');
@@ -1410,29 +1379,6 @@
         return state.routine.supersets.find((superset) => Array.isArray(superset.moveIds) && superset.moveIds.includes(moveId)) || null;
     }
 
-    function getRpeDatasetValue(value) {
-        const numeric = Number.parseFloat(value);
-        if (!Number.isFinite(numeric)) {
-            return null;
-        }
-        const bounded = Math.min(10, Math.max(5, numeric));
-        const rounded = Math.round(bounded * 2) / 2;
-        return String(rounded).replace(/\.0$/, '');
-    }
-
-    function formatSynopsisReps(value) {
-        const numeric = Number.parseInt(value, 10);
-        return Number.isFinite(numeric) ? String(numeric) : '—';
-    }
-
-    function formatSynopsisWeight(value) {
-        const numeric = Number.parseFloat(value);
-        if (!Number.isFinite(numeric)) {
-            return '—kg';
-        }
-        return `${formatSynopsisNumber(numeric)}kg`;
-    }
-
     function formatSynopsisNumber(value) {
         if (Number.isInteger(value)) {
             return String(value);
@@ -1441,14 +1387,6 @@
             .toFixed(2)
             .replace(/\.0+$/, '')
             .replace(/(\.\d*?)0+$/, '$1');
-    }
-
-    function formatSynopsisRpe(value) {
-        const numeric = Number.parseFloat(value);
-        if (!Number.isFinite(numeric)) {
-            return '—';
-        }
-        return String(numeric).replace(/\.0$/, '');
     }
 
     function formatShareNumber(value, options = {}) {
@@ -1535,29 +1473,12 @@
         return lines.join('\n');
     }
 
-    function formatSetIndex(value) {
-        const numeric = Number.parseInt(value, 10);
-        return Number.isFinite(numeric) ? `#${numeric}` : '#—';
-    }
-
-    function formatSetReps(value) {
-        return `${formatSynopsisReps(value)}x`;
-    }
-
-    function formatSetWeight(value) {
-        return formatSynopsisWeight(value);
-    }
-
-    function formatSetRpe(value) {
-        return `@${formatSynopsisRpe(value)}`;
-    }
-
-    function formatExerciseMetricSingleDecimal(value, suffix = '') {
+    function formatExerciseMetricSingleDecimal(value) {
         const numeric = Number(value);
         if (!Number.isFinite(numeric)) {
             return '—';
         }
-        return `${formatSynopsisNumber(numeric)}${suffix}`;
+        return formatSynopsisNumber(numeric);
     }
 
     function computeExerciseStatsLine(sets) {
@@ -1609,13 +1530,13 @@
     function formatExerciseStatsValues(sets) {
         const stats = computeExerciseStatsLine(sets);
         return {
-            orm: formatExerciseMetricSingleDecimal(stats.orm, 'kg'),
-            ormRpe: formatExerciseMetricSingleDecimal(stats.ormRpe, 'kg'),
+            orm: formatExerciseMetricSingleDecimal(stats.orm),
+            ormRpe: formatExerciseMetricSingleDecimal(stats.ormRpe),
             rpeAvg: formatExerciseMetricSingleDecimal(stats.rpeAvg)
         };
     }
 
-    function renderExerciseStatsLine(element, sets, historyLabel = 'Historique') {
+    function renderExerciseStatsLine(element, sets) {
         if (!element) {
             return;
         }
@@ -1632,42 +1553,8 @@
         ormRpe.textContent = values.ormRpe;
         const rpe = document.createElement('span');
         rpe.className = 'exercise-card-stats-cell';
-        rpe.textContent = `@${values.rpeAvg}`;
-        const history = document.createElement('span');
-        history.className = 'exercise-card-stats-cell exercise-card-stats-cell--history';
-        history.textContent = historyLabel || 'Historique';
-        element.append(spacer, orm, ormRpe, rpe, history);
-    }
-
-    function normalizeFocusField(field) {
-        if (field === 'weight' || field === 'rpe' || field === 'reps') {
-            return field;
-        }
-        return 'reps';
-    }
-
-    function createSetCell({ label, field, onClick, className, rpeValue }) {
-        const cell = document.createElement('button');
-        cell.type = 'button';
-        cell.className = `session-card-set-cell${className ? ` ${className}` : ''}`;
-        cell.textContent = label;
-        if (field) {
-            cell.dataset.field = field;
-        }
-        const rpeDatasetValue = getRpeDatasetValue(rpeValue);
-        if (rpeDatasetValue) {
-            cell.dataset.rpe = rpeDatasetValue;
-        }
-        if (onClick) {
-            cell.addEventListener('click', onClick);
-        }
-        return cell;
-    }
-
-    function createEmptySetCell({ className } = {}) {
-        const cell = document.createElement('div');
-        cell.className = `session-card-set-cell${className ? ` ${className}` : ''}`;
-        return cell;
+        rpe.textContent = values.rpeAvg;
+        element.append(spacer, orm, ormRpe, rpe);
     }
 
     function safeInt(value, fallback = null) {

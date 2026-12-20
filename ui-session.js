@@ -17,8 +17,6 @@
         saveTimer: null,
         initialComments: ''
     };
-    let medalPopover = null;
-    let medalPopoverCleanup = null;
     let detailsPopover = null;
     let detailsPopoverCleanup = null;
     const sessionScrollState = {
@@ -73,64 +71,6 @@
         wire(sessionTrainingType, 'training_type', A.normalizeTrainingType);
     }
 
-    function getRpeDatasetValue(value) {
-        const numeric = Number.parseFloat(value);
-        if (!Number.isFinite(numeric)) {
-            return null;
-        }
-        const bounded = Math.min(10, Math.max(5, numeric));
-        const rounded = Math.round(bounded * 2) / 2;
-        return String(rounded).replace(/\.0$/, '');
-    }
-
-    function formatSynopsisReps(value) {
-        const numeric = Number.parseInt(value, 10);
-        return Number.isFinite(numeric) ? String(numeric) : '—';
-    }
-
-    function formatSynopsisWeight(value) {
-        const numeric = Number.parseFloat(value);
-        if (!Number.isFinite(numeric)) {
-            return '—kg';
-        }
-        return `${formatSynopsisNumber(numeric)}kg`;
-    }
-
-    function formatSynopsisNumber(value) {
-        if (Number.isInteger(value)) {
-            return String(value);
-        }
-        return value
-            .toFixed(2)
-            .replace(/\.0+$/, '')
-            .replace(/(\.\d*?)0+$/, '$1');
-    }
-
-    function formatSynopsisRpe(value) {
-        const numeric = Number.parseFloat(value);
-        if (!Number.isFinite(numeric)) {
-            return '—';
-        }
-        return String(numeric).replace(/\.0$/, '');
-    }
-
-    function formatSetIndex(value) {
-        const numeric = Number.parseInt(value, 10);
-        return Number.isFinite(numeric) ? `#${numeric}` : '#—';
-    }
-
-    function formatSetReps(value) {
-        return `${formatSynopsisReps(value)}x`;
-    }
-
-    function formatSetWeight(value) {
-        return formatSynopsisWeight(value);
-    }
-
-    function formatSetRpe(value) {
-        return `@${formatSynopsisRpe(value)}`;
-    }
-
     function renderExerciseStatsLine(element, sets, historyLabel = 'Historique', weightUnit = 'kg') {
         if (!element) {
             return;
@@ -142,111 +82,17 @@
         spacer.setAttribute('aria-hidden', 'true');
         const reps = document.createElement('span');
         reps.className = 'exercise-card-stats-cell';
-        reps.textContent = values.totalReps;
+        reps.textContent = values.totalReps.replace(/x$/, '');
         const volume = document.createElement('span');
         volume.className = 'exercise-card-stats-cell';
-        volume.textContent = values.totalVolume;
+        volume.textContent = values.totalVolume.replace(/(?:kg|lb)$/, '');
         const rpe = document.createElement('span');
         rpe.className = 'exercise-card-stats-cell';
-        rpe.textContent = values.rpeAvg === '—' ? '—' : `@${values.rpeAvg}`;
+        rpe.textContent = values.rpeAvg;
         const history = document.createElement('span');
         history.className = 'exercise-card-stats-cell exercise-card-stats-cell--history';
         history.textContent = historyLabel || 'Historique';
         element.append(spacer, reps, volume, rpe, history);
-    }
-
-    function normalizeFocusField(field) {
-        if (field === 'weight' || field === 'rpe' || field === 'reps') {
-            return field;
-        }
-        return 'reps';
-    }
-
-    function getMedalIconMap() {
-        if (typeof A.getSessionMedalIconMap === 'function') {
-            return A.getSessionMedalIconMap() || {};
-        }
-        return {
-            progress: {
-                icon: 'icons/badge_progress.svg',
-                className: 'exec-medal--progress',
-                label: 'Progression sur la série'
-            },
-            reps: {
-                icon: 'icons/badge_reps.svg',
-                className: 'exec-medal--reps',
-                label: 'Record reps à ce poids'
-            },
-            orm: {
-                icon: 'icons/badge-1rm.svg',
-                className: 'exec-medal--danger',
-                label: 'Record 1RM'
-            },
-            weight: {
-                icon: 'icons/badge-kg.svg',
-                className: 'exec-medal--kg',
-                label: 'Record poids'
-            },
-            new: {
-                icon: 'icons/badge-new.svg',
-                className: 'exec-medal--new',
-                label: 'Première séance'
-            }
-        };
-    }
-
-    function clearMedalPopover() {
-        if (medalPopover) {
-            medalPopover.remove();
-            medalPopover = null;
-        }
-        if (medalPopoverCleanup) {
-            medalPopoverCleanup();
-            medalPopoverCleanup = null;
-        }
-    }
-
-    function showMedalPopover(target, label) {
-        if (!target || !label) {
-            return;
-        }
-        clearMedalPopover();
-        const popover = document.createElement('div');
-        popover.className = 'exec-medal-popover';
-        if (String(label).includes('\n')) {
-            popover.classList.add('exec-medal-popover--multiline');
-        }
-        popover.textContent = label;
-        document.body.appendChild(popover);
-        const rect = target.getBoundingClientRect();
-        const popRect = popover.getBoundingClientRect();
-        const padding = 8;
-        let left = rect.left + rect.width / 2 - popRect.width / 2;
-        left = Math.max(padding, Math.min(left, window.innerWidth - popRect.width - padding));
-        let top = rect.top - popRect.height - padding;
-        if (top < padding) {
-            top = rect.bottom + padding;
-        }
-        popover.style.left = `${left}px`;
-        popover.style.top = `${top}px`;
-        medalPopover = popover;
-        const handleClose = (event) => {
-            if (popover.contains(event.target) || target.contains(event.target)) {
-                return;
-            }
-            clearMedalPopover();
-        };
-        const cleanup = () => {
-            document.removeEventListener('click', handleClose);
-            window.removeEventListener('scroll', handleClose, true);
-            window.removeEventListener('resize', handleClose);
-        };
-        medalPopoverCleanup = cleanup;
-        window.setTimeout(() => {
-            document.addEventListener('click', handleClose);
-            window.addEventListener('scroll', handleClose, true);
-            window.addEventListener('resize', handleClose);
-        }, 0);
     }
 
     function clearDetailsPopover() {
@@ -327,80 +173,6 @@
             window.addEventListener('scroll', handleClose, true);
             window.addEventListener('resize', handleClose);
         }, 0);
-    }
-
-    function formatMedalInfo(medals = []) {
-        const iconMap = getMedalIconMap();
-        const labels = (Array.isArray(medals) ? medals : []).map((key) => iconMap[key]?.label).filter(Boolean);
-        if (!labels.length) {
-            return '';
-        }
-        const prefix = labels.length > 1 ? 'Médailles : ' : 'Médaille : ';
-        return `${prefix}${labels.join(' • ')}`;
-    }
-
-    function createSetCell({ label, field, onClick, className, rpeValue }) {
-        const cell = document.createElement('button');
-        cell.type = 'button';
-        cell.className = `session-card-set-cell${className ? ` ${className}` : ''}`;
-        cell.textContent = label;
-        if (field) {
-            cell.dataset.field = field;
-        }
-        const rpeDatasetValue = getRpeDatasetValue(rpeValue);
-        if (rpeDatasetValue) {
-            cell.dataset.rpe = rpeDatasetValue;
-        }
-        if (onClick) {
-            cell.addEventListener('click', onClick);
-        }
-        return cell;
-    }
-
-    function createSetMetaCell({ text, rpeValue }) {
-        const cell = document.createElement('div');
-        cell.className = 'session-card-set-cell';
-        cell.textContent = text;
-        const rpeDatasetValue = getRpeDatasetValue(rpeValue);
-        if (rpeDatasetValue) {
-            cell.dataset.rpe = rpeDatasetValue;
-        }
-        return cell;
-    }
-
-    function createSetMedalsCell(medals = []) {
-        const cell = document.createElement('div');
-        cell.className = 'session-card-set-cell';
-        if (!Array.isArray(medals) || medals.length === 0) {
-            return cell;
-        }
-        const iconMap = getMedalIconMap();
-        const medalKey = medals.find((key) => iconMap[key]);
-        if (!medalKey) {
-            return cell;
-        }
-        const medalConfig = iconMap[medalKey];
-        const badge = document.createElement('button');
-        badge.type = 'button';
-        badge.className = `exec-medal exec-medal-button ${medalConfig.className}`;
-        badge.setAttribute('aria-label', medalConfig.label);
-        const icon = document.createElement('img');
-        icon.src = medalConfig.icon;
-        icon.alt = medalConfig.label;
-        icon.className = 'exec-medal-icon';
-        badge.appendChild(icon);
-        badge.addEventListener('click', (event) => {
-            event.stopPropagation();
-            showMedalPopover(badge, medalConfig.label);
-        });
-        cell.appendChild(badge);
-        cell.addEventListener('click', () => {
-            const medalInfo = formatMedalInfo(medals);
-            if (medalInfo) {
-                showMedalPopover(cell, medalInfo);
-            }
-        });
-        return cell;
     }
 
     function attachSessionCardPressHandlers(card) {
@@ -732,17 +504,6 @@
                 : { goalsByPos: new Map(), medalsByPos: new Map(), activeHistorySets: [], activeHistoryLabel: 'Historique' });
         if (sets.length) {
             sets.forEach((set, index) => {
-                const line = document.createElement('div');
-                line.className = 'session-card-sets-row';
-                const isPlanned = set?.done !== true;
-                if (isPlanned) {
-                    line.classList.add('session-card-sets-row--planned');
-                } else {
-                    const rowRpe = getRpeDatasetValue(set?.rpe);
-                    if (rowRpe) {
-                        line.dataset.rpe = rowRpe;
-                    }
-                }
                 const pos = set?.pos ?? index + 1;
                 const openWithFocus = (field) => {
                     setSessionScrollTarget(exerciseInstanceId);
@@ -751,46 +512,13 @@
                         callerScreen: 'screenSessions',
                         initialTab: 'session',
                         focusSetIndex: index,
-                        focusField: normalizeFocusField(field)
+                        focusField: field
                     });
                 };
-                const stopAndOpen = (field) => (event) => {
-                    event.stopPropagation();
-                    openWithFocus(field);
-                };
-                const goalInfo = meta?.goalsByPos?.get?.(pos) || null;
-                const goalCell = createSetMetaCell({
-                    text: goalInfo?.text ?? '—',
-                    rpeValue: goalInfo?.rpe ?? null
-                });
-                line.append(
-                    createSetCell({
-                        label: formatSetIndex(pos),
-                        field: 'order',
-                        className: 'session-card-set-cell--index',
-                        onClick: stopAndOpen('reps')
-                    }),
-                    createSetCell({
-                        label: formatSetReps(set?.reps),
-                        field: 'reps',
-                        className: 'session-card-set-cell--reps',
-                        onClick: stopAndOpen('reps')
-                    }),
-                    createSetCell({
-                        label: formatSetWeight(set?.weight),
-                        field: 'weight',
-                        className: 'session-card-set-cell--weight',
-                        onClick: stopAndOpen('weight')
-                    }),
-                    createSetCell({
-                        label: formatSetRpe(set?.rpe),
-                        field: 'rpe',
-                        rpeValue: set?.rpe,
-                        onClick: stopAndOpen('rpe')
-                    }),
-                    goalCell
-                );
-                setsWrapper.appendChild(line);
+                setsWrapper.appendChild(A.components.setRow.card(set, index, {
+                    info: meta?.historyByPos?.get(pos) ?? meta?.goalsByPos?.get(pos),
+                    open: openWithFocus
+                }));
             });
         }
         const statsLine = document.createElement('div');

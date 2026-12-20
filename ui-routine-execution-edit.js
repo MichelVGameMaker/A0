@@ -344,7 +344,7 @@
             reps: '.exec-reps-cell',
             weight: '.exec-weight-cell',
             rpe: '.exec-rpe-cell',
-            rest: '.exec-rest-cell'
+            rest: '.exec-rest-minute-cell'
         };
         const target = row.querySelector(selectors[normalizedField] || selectors.reps);
         if (target?.click) {
@@ -366,13 +366,7 @@
     }
 
     function renderSetRow(set, index, totalSets) {
-        const row = document.createElement('div');
-        row.className = 'exec-grid exec-row routine-set-row routine-set-grid exec-set-planned';
-        row.dataset.idx = String(index);
-
-        const order = document.createElement('div');
-        order.className = 'routine-set-order';
-        order.textContent = index + 1;
+        const { row, order } = A.components.setRow.editor(set, index, true);
 
         let currentIndex = index;
 

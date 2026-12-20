@@ -1,0 +1,81 @@
+(() => {
+    const A = window.App;
+    const components = A.components;
+    const number = value => {
+        const n = Number.parseFloat(value);
+        return Number.isFinite(n) ? String(Number(n.toFixed(2))) : '—';
+    };
+
+    function tone(element, value) {
+        const n = Number.parseFloat(value);
+        if (Number.isFinite(n)) element.dataset.rpe = String(Math.round(Math.min(10, Math.max(5, n)) * 2) / 2);
+    }
+
+    function restLabel(value, routine) {
+        const prefs = A.preferences;
+        const fallback = prefs?.getRestDefaultDuration?.() ?? 80;
+        const defaultSeconds = !routine && prefs?.getRestDefaultEnabled?.() === false
+            ? prefs.getLastRestDuration?.() ?? fallback : fallback;
+        const parsed = Number.parseInt(value, 10);
+        const seconds = Math.max(0, Number.isFinite(parsed) ? parsed : defaultSeconds);
+        return Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0');
+    }
+
+    function history(info, editor = false) {
+        const chip = document.createElement('div');
+        chip.className = 'set-history rpe-chip ' + (editor ? 'exec-meta-chip' : 'session-card-set-cell');
+        tone(chip, info?.rpe);
+        const set = info?.sourceSet;
+        const main = document.createElement('span');
+        main.textContent = set ? number(set.reps) + ' × ' + number(set.weight) : '—';
+        chip.append(main);
+        if (info?.rpe != null && info.rpe !== '') {
+            const effort = document.createElement('span');
+            effort.textContent = 'RPE ' + number(info.rpe);
+            chip.append(effort);
+        }
+        return chip;
+    }
+
+    function create(set, index, { routine = false, editor = false } = {}) {
+        const row = document.createElement('div');
+        const done = !routine && set.done === true;
+        row.className = 'set-row ' + (editor
+            ? 'exec-grid exec-row routine-set-grid ' + (routine ? 'routine-set-row' : 'routine-set-grid--with-meta exec-set-row')
+            : 'session-card-sets-row' + (routine ? ' routine-card-sets-row' : ''));
+        row.classList.add(done ? 'exec-set-executed' : 'exec-set-planned');
+        if (!routine) row.classList.add('set-row--history');
+        if (editor) row.dataset[routine ? 'idx' : 'index'] = String(index);
+        else tone(row, set.rpe);
+        const order = document.createElement(editor ? 'div' : 'button');
+        order.className = editor ? 'routine-set-order' : 'session-card-set-cell session-card-set-cell--index';
+        order.textContent = String(routine && editor ? index + 1 : set.pos ?? index + 1);
+        return { row, order };
+    }
+
+    function card(set, index, { routine = false, info, open }) {
+        const { row, order } = create(set, index, { routine });
+        function add(field, label, name, cell = document.createElement('button')) {
+            cell.type = 'button';
+            cell.dataset.field = field;
+            if (cell !== order) cell.className = 'session-card-set-cell session-card-set-cell--' + field;
+            cell.textContent = label;
+            cell.setAttribute('aria-label', name + ' ' + label);
+            if (field === 'rpe') tone(cell, set.rpe);
+            cell.addEventListener('click', event => {
+                event.stopPropagation();
+                open(field === 'order' ? 'reps' : field);
+            });
+            row.append(cell);
+        }
+        add('order', order.textContent, 'Série', order);
+        add('reps', number(set.reps), 'Répétitions');
+        add('weight', number(set.weight), 'Charge');
+        add('rpe', number(set.rpe), 'RPE');
+        add('rest', restLabel(set.rest, routine), 'Repos');
+        if (!routine) row.append(history(info));
+        return row;
+    }
+
+    components.setRow = { card, history, editor: (set, index, routine) => create(set, index, { routine, editor: true }) };
+})();
