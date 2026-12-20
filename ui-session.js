@@ -799,11 +799,11 @@
         setsWrapper.appendChild(statsLine);
         const addSetButton = document.createElement('button');
         addSetButton.type = 'button';
-        addSetButton.className = 'btn full session-card-add-set';
+        addSetButton.className = 'btn minor full session-card-add-set';
         const addSetPlus = document.createElement('span');
         addSetPlus.className = 'text-emphase';
         addSetPlus.textContent = '+';
-        addSetButton.append(addSetPlus, document.createTextNode(' Ajouter série'));
+        addSetButton.append(addSetPlus, document.createTextNode(' Ajouter une série'));
         addSetButton.addEventListener('click', (event) => {
             event.stopPropagation();
             void addSetToSessionExercise(exerciseInstanceId);

@@ -504,7 +504,7 @@
                 const variant = definition.variant || 'primary';
                 const classes = ['btn'];
                 if (variant) {
-                    classes.push(variant);
+                    classes.push(variant === 'primary' ? 'major' : variant === 'ghost' ? 'minor' : variant);
                 }
                 if (definition.full) {
                     classes.push('full');

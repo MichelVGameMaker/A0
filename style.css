@@ -68,7 +68,9 @@
   --fs-big:    19px;        /* icones */
   --fs-base:   16px;        /* base */
   --fs-small:  13px;        /* petits textes (ex: cellules série) */
-  --fs-set: 15px;
+  --fs-control: 15px;
+  --fs-set: var(--fs-control);
+  --control-radius: 10px;
   --fs-set-meta: 14px;
   --fw-light:  500;
   --fw-base:   600;
@@ -82,7 +84,8 @@
   --tab-size-active: min(calc((100vw - 2 * var(--tab-gap)) / 3), 100px);
   --tab-size:  55px;
   --big-h:     66px;
-  --set-row-height: calc(var(--control-h) - var(--gap)); /* 38px visibles sur 44px */
+  --control-visible-h: calc(var(--control-h) - var(--gap));
+  --set-row-height: var(--control-visible-h); /* 38px visibles sur 44px */
 	
   --header-total-h: calc(var(--header-h) + 2px + env(safe-area-inset-top, 0)); /* 2px = border-bottom du header/subheader */
   --inline-keyboard-h: calc(240px + env(safe-area-inset-bottom, 0px));
@@ -1551,7 +1554,7 @@ textarea:focus{
     font-size:var(--fs-small);
     padding:0 8px;
 }
-.btn:active{ transform: scale(.9); }
+.btn:active:not(:disabled){ filter: brightness(.9); }
 /* En-tête RETOUR */
 .btn.ghost{
     border-color: var(--black);
@@ -1564,16 +1567,45 @@ textarea:focus{
    color: var(--emphase);
 }
 
-.btn.cta{
-  background:   var(--emphase);
-  border-color: var(--emphase);
-  color:        var(--white);
+/* La surface native inclut les deux marges tactiles de 3 px. */
+.btn:is(.minor, .major, .danger, .cta, .full, .flex-1){
+  --button-bg: var(--clickableBack);
+  --button-border: var(--clickableBord);
+  position: relative;
+  isolation: isolate;
+  min-height: var(--control-h);
+  padding-block: calc(var(--gap) / 2);
+  background: transparent;
+  border: 0;
+  border-radius: var(--control-radius);
+  color: var(--black);
+  font: var(--fw-base) var(--fs-control)/1.2 var(--font);
 }
-
-/* Supprimer */
+.btn:is(.minor, .major, .danger, .cta, .full, .flex-1)::before{
+  content: "";
+  position: absolute;
+  inset: calc((var(--control-h) - var(--control-visible-h)) / 2) 0;
+  border-radius: inherit;
+  background: var(--button-bg);
+  border: 1px solid var(--button-border);
+  pointer-events: none;
+  z-index: -1;
+}
+.btn.major, .btn.cta{
+  --button-bg: var(--emphase);
+  --button-border: var(--emphase);
+}
 .btn.danger{
-  border-color: var(--red);
+  --button-bg: color-mix(in srgb, var(--red) 7%, white);
+  --button-border: var(--red);
   color: var(--red);
+}
+.btn.session-card-add-set{
+  margin-top: calc(var(--gap) / -2);
+}
+.btn:focus-visible{
+  outline: 2px solid var(--focusedBord);
+  outline-offset: 1px;
 }
 
 /* Image cliquable (ex: preview) */
@@ -1819,7 +1851,7 @@ textarea:focus{
   box-sizing:border-box;
   padding:0px 0px;
   border:1px solid var(--panelBord);
-  border-radius:10px;
+  border-radius: var(--control-radius);
   background: color-mix(in srgb, var(--panelBord) 20%, transparent);
 }
 .routine-card-sets-row{
@@ -2324,11 +2356,7 @@ textarea:focus{
     gap: var(--gap);
 }
 
-/* Boutons Réglages/Application alignés sur la hauteur des cartes Préférences */
-#screenSettings .row > .btn,
-#screenApplication .row > .btn{
-    min-height: 68px;
-}
+
 
 
 
@@ -2385,7 +2413,7 @@ textarea:focus{
   grid-template-rows: minmax(0, 1fr);
   margin-top: 0;
   border: 1px solid var(--panelBord);
-  border-radius: 10px;
+  border-radius: var(--control-radius);
   padding: 2px 4px;
   background: color-mix(in srgb, var(--panelBord) 20%, transparent);
 }
@@ -3089,7 +3117,7 @@ body.inline-keyboard-visible #screenSessions > .content{
 }
 
 .add-actions{
-  margin-top: calc(16px + var(--gap));
+  margin-top: 0;
 }
 
 .set-editor-form{
@@ -3629,9 +3657,7 @@ input[type="number"]{ -moz-appearance:textfield; }
     margin-top: 6px;
 }
 
-.mapping-card__actions .btn {
-    min-height: 32px;
-}
+
 
 .volume-gauge {
     position: relative;
@@ -3863,7 +3889,7 @@ input[type="number"]{ -moz-appearance:textfield; }
 }
 #a0Sync input[type=checkbox] { width:20px; height:20px; vertical-align:middle }
 #a0Sync button { min-height:44px; height:auto; white-space:normal }
-#syncEnable, #syncNow { background:#12604d; color:white }
+
 #syncInfo { font-size:14px; font-weight:600 }
 #a0Sync .syncBody { font-weight:400; font-size:15px }
 

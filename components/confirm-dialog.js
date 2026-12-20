@@ -79,17 +79,19 @@
 
     function updateLabels({ confirmLabel, cancelLabel }) {
         if (refs.confirmButton) {
-            const fallback = currentMode === 'confirm-only' ? 'ok' : 'confirmer';
+            const fallback = currentMode === 'confirm-only' ? 'OK' : 'Confirmer';
             refs.confirmButton.textContent = confirmLabel || fallback;
         }
         if (refs.cancelButton) {
-            refs.cancelButton.textContent = cancelLabel || 'annuler';
+            refs.cancelButton.textContent = cancelLabel || 'Annuler';
         }
     }
 
     function updateVariant(variant) {
         const allowed = ['info', 'danger', 'error'];
         const safeVariant = allowed.includes(variant) ? variant : 'info';
+        refs.confirmButton?.classList.toggle('danger', safeVariant === 'danger');
+        refs.confirmButton?.classList.toggle('major', safeVariant !== 'danger');
         refs.dialog?.classList.remove('confirm-dialog--info', 'confirm-dialog--danger', 'confirm-dialog--error');
         refs.dialog?.classList.add(`confirm-dialog--${safeVariant}`);
         if (!refs.status) {

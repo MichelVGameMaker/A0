@@ -707,7 +707,7 @@
             ? await A.components.confirmDialog.confirm({
                 title: 'Update',
                 message: 'Recharger l’application sans effacer vos données ?',
-                variant: 'danger'
+                variant: 'info'
             })
             : window.confirm('Recharger l’application sans effacer vos données ?');
         if (!confirmed) {
