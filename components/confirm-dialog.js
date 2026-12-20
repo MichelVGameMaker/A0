@@ -28,37 +28,9 @@
         refs.confirmActions = refs.dialog.querySelector('[data-role="confirm-actions"]');
         refs.confirmButton = refs.confirmActions?.querySelector('[data-action="confirm"]');
         refs.cancelButton = refs.confirmActions?.querySelector('[data-action="cancel"]');
-        refs.dialog.addEventListener('cancel', (event) => {
-            event.preventDefault();
-            closeWith('cancel');
-        });
-        refs.dialog.addEventListener('keydown', (event) => {
-            if (event.key === 'Escape') {
-                event.preventDefault();
-                closeWith('cancel');
-            }
-        });
-        refs.dialog.addEventListener('click', (event) => {
-            const action = event.target?.dataset?.action;
-            if (!action) {
-                return;
-            }
-            event.preventDefault();
-            closeWith(action);
-        });
+        components.modalDialog.bind(refs.dialog);
         refsResolved = true;
         return refs;
-    }
-
-    function closeWith(action) {
-        if (!refs.dialog?.open) {
-            return;
-        }
-        if (action === 'confirm') {
-            refs.dialog.close('confirm');
-            return;
-        }
-        refs.dialog.close('cancel');
     }
 
     function setMode(mode) {
@@ -106,7 +78,7 @@
         }
     }
 
-    function openDialog(options = {}) {
+    async function openDialog(options = {}) {
         ensureRefs();
         const {
             title,
@@ -117,7 +89,10 @@
             variant
         } = options;
         if (refs.dialog.open) {
-            refs.dialog.close('cancel');
+            await new Promise(resolve => {
+                refs.dialog.addEventListener('close', resolve, { once: true });
+                refs.dialog.close('cancel');
+            });
         }
         setMode(mode);
         updateContent({ title, message });
@@ -129,7 +104,7 @@
                 resolve(refs.dialog.returnValue || 'cancel');
             };
             refs.dialog.addEventListener('close', onClose);
-            refs.dialog.showModal();
+            components.modalDialog.open(refs.dialog);
         });
     }
 

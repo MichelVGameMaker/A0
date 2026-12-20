@@ -1,0 +1,91 @@
+// Comportement commun des dialogues d’édition et de confirmation.
+(() => {
+    const A = window.App = window.App || {};
+    const components = A.components = A.components || {};
+    const bindings = new WeakMap();
+
+    function bind(dialog, { onConfirm, onClose } = {}) {
+        if (!dialog) return;
+        if (bindings.has(dialog)) return bindings.get(dialog);
+        const form = dialog.querySelector('.modal-form');
+        const cancel = dialog.querySelector('[data-action="cancel"]');
+        const confirm = dialog.querySelector('[data-action="confirm"]');
+        if (!form || !cancel || !confirm) throw new Error('Structure de dialogue standard incomplète : ' + dialog.id);
+        let busy = false;
+        const viewport = window.visualViewport;
+        function fitViewport() {
+            if (!viewport || !dialog.open) return;
+            dialog.style.setProperty('--modal-visible-height', Math.min(viewport.height * 0.85, 640) + 'px');
+            dialog.style.setProperty('--modal-visible-center', viewport.offsetTop + viewport.height / 2 + 'px');
+        }
+
+
+        function dismiss() {
+            if (dialog.open && !busy) dialog.close('cancel');
+        }
+
+        async function accept() {
+            if (!dialog.open || busy || !form.reportValidity()) return;
+            busy = true;
+            cancel.disabled = confirm.disabled = true;
+            try {
+                const result = await onConfirm?.();
+                if (result !== false && dialog.open) dialog.close('confirm');
+            } catch (error) {
+                console.error('Erreur de validation du dialogue ' + dialog.id, error);
+                alert('La modification n’a pas été enregistrée. Réessayez ou annulez.');
+            } finally {
+                busy = false;
+                cancel.disabled = confirm.disabled = false;
+            }
+        }
+
+        cancel.addEventListener('click', dismiss);
+        confirm.addEventListener('click', accept);
+        form.addEventListener('submit', event => {
+            event.preventDefault();
+            void accept();
+        });
+        dialog.addEventListener('cancel', event => {
+            event.preventDefault();
+            dismiss();
+        });
+        dialog.addEventListener('click', event => {
+            if (event.target !== dialog) return;
+            const rect = dialog.getBoundingClientRect();
+            if (event.clientX < rect.left || event.clientX > rect.right ||
+                event.clientY < rect.top || event.clientY > rect.bottom) dismiss();
+        });
+        dialog.addEventListener('close', () => {
+            viewport?.removeEventListener('resize', fitViewport);
+            viewport?.removeEventListener('scroll', fitViewport);
+            dialog.style.removeProperty('--modal-visible-height');
+            dialog.style.removeProperty('--modal-visible-center');
+            onClose?.(dialog.returnValue);
+        });
+
+        const controller = {
+            open() {
+                if (dialog.open) return;
+                dialog.returnValue = '';
+                dialog.showModal();
+                fitViewport();
+                viewport?.addEventListener('resize', fitViewport);
+                viewport?.addEventListener('scroll', fitViewport);
+                const body = dialog.querySelector('.modal-body');
+                if (body) body.scrollTop = 0;
+            },
+            cancel: dismiss
+        };
+        bindings.set(dialog, controller);
+        return controller;
+    }
+
+    function open(dialog) {
+        const controller = bindings.get(dialog);
+        if (!controller) throw new Error('Dialogue standard non initialisé : ' + dialog?.id);
+        controller.open();
+    }
+
+    components.modalDialog = { bind, open };
+})();

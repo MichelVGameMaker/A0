@@ -21,8 +21,7 @@
         replaceCallerScreen: 'screenExecEdit'
     };
     const commentsState = {
-        exercise: null,
-        saving: false
+        exercise: null
     };
     let medalPopover = null;
     let medalPopoverCleanup = null;
@@ -498,27 +497,12 @@
                 : '';
             showDetailsPopover(btnExecDetails, instructions, comments);
         });
-        execDetailsClose?.addEventListener('click', () => {
-            void closeExecDetailsDialog({ revert: false });
-        });
-        execDetailsCancel?.addEventListener('click', () => {
-            void closeExecDetailsDialog({ revert: true });
-        });
-        dlgExecDetails.addEventListener('click', (event) => {
-            if (event.target === dlgExecDetails) {
-                void closeExecDetailsDialog({ revert: true });
+        A.components.modalDialog.bind(dlgExecDetails, {
+            onConfirm: saveExecDetailsDialog,
+            onClose: action => {
+                commentsState.exercise = null;
+                if (action === 'confirm' && isSessionScreenActive()) void refreshSessionViews();
             }
-        });
-        dlgExecDetails.addEventListener('cancel', (event) => {
-            event.preventDefault();
-            void closeExecDetailsDialog({ revert: true });
-        });
-        dlgExecDetails.querySelector('form')?.addEventListener('submit', (event) => {
-            event.preventDefault();
-            void closeExecDetailsDialog({ revert: false });
-        });
-        dlgExecDetails.addEventListener('close', () => {
-            commentsState.exercise = null;
         });
     }
 
@@ -728,33 +712,19 @@
         const exercise = getExercise();
         if (!dlgExecDetails || !execDetailsInput || !execAsymmetric || !exercise || dlgExecDetails.open) return;
         commentsState.exercise = exercise;
-        commentsState.saving = false;
         execDetailsInput.value = exercise.comments_session_exercice || '';
         execAsymmetric.checked = exercise.is_asymmetric === true;
         A.populateStopReasonSelect(execStopReason, exercise.stop_reason);
         const defaultType = A.trainingTypeLabel(state.session?.training_type);
         A.populateTrainingTypeSelect(execTrainingType, exercise.training_type,
             defaultType ? 'Hérité : ' + defaultType : 'Non renseigné');
-        dlgExecDetails.showModal();
-        // Do not automatically summon the iOS keyboard: both dismissal buttons stay accessible.
-        execDetailsInput.blur();
+        A.components.modalDialog.open(dlgExecDetails);
     }
 
-    async function closeExecDetailsDialog({ revert }) {
-        const { dlgExecDetails, execDetailsInput, execAsymmetric, execStopReason, execTrainingType, execDetailsClose, execDetailsCancel } = ensureRefs();
-        if (!dlgExecDetails?.open || commentsState.saving) return;
-        if (revert) {
-            dlgExecDetails.close();
-            return;
-        }
+    async function saveExecDetailsDialog() {
+        const { execDetailsInput, execAsymmetric, execStopReason, execTrainingType } = ensureRefs();
         const exercise = getExercise();
-        if (!exercise || !state.session || exercise.id !== commentsState.exercise?.id) {
-            dlgExecDetails.close();
-            return;
-        }
-        commentsState.saving = true;
-        execDetailsClose.disabled = true;
-        execDetailsCancel.disabled = true;
+        if (!exercise || !state.session || exercise.id !== commentsState.exercise?.id) return false;
         const previousComments = exercise.comments_session_exercice;
         const previousSymmetry = exercise.is_asymmetric;
         const previousStopReason = exercise.stop_reason;
@@ -769,8 +739,6 @@
             await db.saveSession(state.session);
             state.draft = false;
             updateExecDetailsPreview(getExercise());
-            if (document.activeElement === execDetailsInput) execDetailsInput.blur();
-            dlgExecDetails.close();
         } catch (error) {
             const current = getExercise();
             if (current) {
@@ -779,14 +747,8 @@
                 current.stop_reason = previousStopReason;
                 current.training_type = previousType;
             }
-            console.error('Impossible de sauvegarder les commentaires exercice.', error);
-            alert('Le commentaire n’a pas été enregistré. Réessayez ou fermez avec ✕.');
-        } finally {
-            commentsState.saving = false;
-            execDetailsClose.disabled = false;
-            execDetailsCancel.disabled = false;
+            throw error;
         }
-        if (!dlgExecDetails.open && isSessionScreenActive()) await refreshSessionViews();
     }
 
     function updateExecDetailsPreview(exercise) {

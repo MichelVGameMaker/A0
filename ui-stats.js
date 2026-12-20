@@ -584,20 +584,13 @@
             return;
         }
         goalDialog.wired = true;
-        if (statsGoalCancel) {
-            statsGoalCancel.addEventListener('click', () => {
-                dlgStatsGoal.close();
-            });
-        }
-        dlgStatsGoal.addEventListener('close', () => {
-            fillGoalDialog(state.activeExercise);
-            renderExerciseDetail();
+        A.components.modalDialog.bind(dlgStatsGoal, {
+            onConfirm: saveGoalDialog,
+            onClose: () => {
+                fillGoalDialog(state.activeExercise);
+                renderExerciseDetail();
+            }
         });
-        if (statsGoalSave) {
-            statsGoalSave.addEventListener('click', () => {
-                void saveGoalDialog();
-            });
-        }
         if (statsGoalOrmStartPick) {
             statsGoalOrmStartPick.addEventListener('click', () => {
                 openGoalDatePicker(refs.statsGoalOrmStart, A.today(), (date) => {
@@ -653,7 +646,7 @@
             return;
         }
         fillGoalDialog(exercise);
-        dlgStatsGoal.showModal();
+        A.components.modalDialog.open(dlgStatsGoal);
     }
 
     function fillGoalDialog(exercise) {
@@ -707,8 +700,6 @@
         if (index >= 0) {
             state.exercises[index] = updated;
         }
-        dlgStatsGoal.close();
-        renderExerciseDetail();
     }
 
     function openGoalDatePicker(input, fallbackDate, onSelect) {

@@ -14,6 +14,7 @@
             reps: $('prefDefaultReps'), weight: $('prefDefaultWeight'), rpe: $('prefDefaultRpe'),
             minutes: $('prefRestMinutes'), seconds: $('prefRestSeconds')
         };
+        const modals = A.components.modalDialog;
         let draft;
         const split = rest => ({minutes: Math.floor(rest / 60), seconds: rest % 60});
         const normalize = () => {
@@ -91,16 +92,11 @@
             });
         });
         $('btnPreferencesRest').addEventListener('click', () => {
-            paint(A.preferences.getSetDefaults()); dialog.showModal();
+            paint(A.preferences.getSetDefaults()); modals.open(dialog);
         });
-        $('prefRestSave').addEventListener('click', () => {
-            A.preferences.setSetDefaults(normalize()); closeKeyboard(); dialog.close(); refreshSummaries();
-        });
-        $('prefRestCancel').addEventListener('click', () => { closeKeyboard(); dialog.close(); });
-        dialog.addEventListener('close', closeKeyboard);
-        dialog.querySelector('form').addEventListener('submit', event => {
-            event.preventDefault();
-            $('prefRestSave').click();
+        modals.bind(dialog, {
+            onConfirm: () => { A.preferences.setSetDefaults(normalize()); refreshSummaries(); },
+            onClose: closeKeyboard
         });
         $('btnPreferencesNewSet').addEventListener('click', () => {
             const prefs = A.preferences.getNewSetSources();
@@ -120,28 +116,21 @@
                 });
                 sourceHost.append(group);
             });
-            sourcesDialog.showModal();
+            modals.open(sourcesDialog);
         });
-        $('prefNewSetSave').addEventListener('click', () => {
+        modals.bind(sourcesDialog, { onConfirm: () => {
             A.preferences.setNewSetSources(Object.fromEntries(Object.keys(fields).map(field => [field,
                 sourceHost.querySelector('input[name="pref-source-' + field + '"]:checked').value])));
-            sourcesDialog.close(); refreshSummaries();
-        });
-        $('prefNewSetCancel').addEventListener('click', () => sourcesDialog.close());
+            refreshSummaries();
+        } });
         const repDialog = $('dlgPreferencesRepDuration');
         $('btnPreferencesRepDuration').addEventListener('click', () => {
-            $('prefRepDurationSeconds').value = A.preferences.getRepDurationSeconds(); repDialog.showModal();
+            $('prefRepDurationSeconds').value = A.preferences.getRepDurationSeconds(); modals.open(repDialog);
         });
-        $('prefRepDurationSave').addEventListener('click', () => {
-            const field = $('prefRepDurationSeconds');
-            if (!field.reportValidity()) return;
-            A.preferences.setRepDurationSeconds(field.value); repDialog.close(); refreshSummaries();
-        });
-        $('prefRepDurationCancel').addEventListener('click', () => repDialog.close());
-        repDialog.querySelector('form').addEventListener('submit', event => {
-            event.preventDefault();
-            $('prefRepDurationSave').click();
-        });
+        modals.bind(repDialog, { onConfirm: () => {
+            A.preferences.setRepDurationSeconds($('prefRepDurationSeconds').value);
+            refreshSummaries();
+        } });
         refreshSummaries();
     });
 })();

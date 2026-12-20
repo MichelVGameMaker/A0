@@ -11,7 +11,6 @@
     const refs = {};
     let refsResolved = false;
     let routineEditorSnapshot = null;
-    let routineDetailsSnapshot = null;
     const state = {
         routineId: 'routine-test',
         callerScreen: 'screenSettings',
@@ -808,51 +807,27 @@
     }
 
     function wireRoutineDetails() {
-        const {
-            btnRoutineDetails,
-            dlgRoutineDetails,
-            routineDetailsInput,
-            routineDetailsClose,
-            routineDetailsCancel
-        } = ensureRefs();
-        if (!btnRoutineDetails || !dlgRoutineDetails || !routineDetailsInput) {
-            return;
-        }
-        const closeRoutineDetailsDialog = () => {
-            if (A.closeDialog) {
-                A.closeDialog(dlgRoutineDetails);
-            } else {
-                dlgRoutineDetails.close();
+        const { btnRoutineDetails, dlgRoutineDetails, routineDetailsInput } = ensureRefs();
+        if (!btnRoutineDetails || !dlgRoutineDetails || !routineDetailsInput) return;
+        const modal = A.components.modalDialog.bind(dlgRoutineDetails, {
+            onConfirm: async () => {
+                const routine = state.routine;
+                if (!routine) return false;
+                const previous = routine.instructions_routine_global;
+                routine.instructions_routine_global = routineDetailsInput.value;
+                try {
+                    await persistRoutine();
+                } catch (error) {
+                    routine.instructions_routine_global = previous;
+                    throw error;
+                }
+                updateRoutineDetailsPreview(routine);
             }
-        };
+        });
         btnRoutineDetails.addEventListener('click', () => {
-            if (!state.routine) {
-                return;
-            }
-            routineDetailsSnapshot = state.routine.instructions_routine_global || '';
-            routineDetailsInput.value = routineDetailsSnapshot;
-            dlgRoutineDetails.showModal();
-        });
-        routineDetailsClose?.addEventListener('click', () => {
-            if (!state.routine) {
-                closeRoutineDetailsDialog();
-                routineDetailsSnapshot = null;
-                return;
-            }
-            state.routine.instructions_routine_global = routineDetailsInput.value;
-            updateRoutineDetailsPreview(state.routine);
-            void persistRoutine();
-            closeRoutineDetailsDialog();
-            routineDetailsSnapshot = null;
-        });
-        routineDetailsCancel?.addEventListener('click', () => {
-            if (routineDetailsSnapshot == null || !state.routine) {
-                closeRoutineDetailsDialog();
-                return;
-            }
-            routineDetailsInput.value = routineDetailsSnapshot;
-            closeRoutineDetailsDialog();
-            routineDetailsSnapshot = null;
+            if (!state.routine) return;
+            routineDetailsInput.value = state.routine.instructions_routine_global || '';
+            modal.open();
         });
     }
 

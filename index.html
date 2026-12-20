@@ -31,7 +31,7 @@
 
   <!-- Manifest + CSS -->
   <link rel="manifest" href="./manifest.webmanifest" />
-  <link rel="stylesheet" href="style.css?v=14" />
+  <link rel="stylesheet" href="style.css?v=15" />
 </head>
 
 <body>
@@ -1285,10 +1285,10 @@
  <!-- ==================== -->
  
 <!-- ========== Volume : modale édition ========== -->
-<dialog id="dlgPreferencesRest" class="modal modal-fixed modal-centered">
-    <form method="dialog" class="modal-form modal-form--compact">
+<dialog id="dlgPreferencesRest" class="modal modal-fixed modal-centered modal-standard" aria-labelledby="dlgPreferencesRestTitle">
+    <form method="dialog" class="modal-form">
         <div class="modal-header">
-            <div class="title modal-title">Valeurs par défaut d’une série</div>
+            <div class="title modal-title" id="dlgPreferencesRestTitle">Valeurs par défaut d’une série</div>
         </div>
         <div class="modal-body">
             <div class="exec-grid routine-set-grid pref-default-grid routine-set-head">
@@ -1303,20 +1303,20 @@
                     <input id="prefRestSeconds" class="input set-edit-input exec-rest-second-cell" type="text" inputmode="none" readonly aria-label="Secondes de repos">
                 </div>
             </div>
+            <div id="prefDefaultKeyboardHost" class="modal-keyboard-host"></div>
         </div>
-        <div id="prefDefaultKeyboardHost" class="modal-keyboard-host"></div>
         <div class="modal-footer">
             <div class="modal-actions">
-                <button id="prefRestCancel" class="btn minor" type="button">Annuler</button>
-                <button id="prefRestSave" class="btn major" type="button">OK</button>
+                <button id="prefRestCancel" class="btn minor" type="button" data-action="cancel" autofocus>Annuler</button>
+                <button id="prefRestSave" class="btn major" type="button" data-action="confirm">Confirmer</button>
             </div>
         </div>
     </form>
 </dialog>
-<dialog id="dlgPreferencesRepDuration" class="modal modal-fixed modal-centered">
-    <form method="dialog" class="modal-form modal-form--compact">
+<dialog id="dlgPreferencesRepDuration" class="modal modal-fixed modal-centered modal-standard" aria-labelledby="dlgPreferencesRepDurationTitle">
+    <form method="dialog" class="modal-form">
         <div class="modal-header">
-            <div class="title modal-title">Durée d'une répétition</div>
+            <div class="title modal-title" id="dlgPreferencesRepDurationTitle">Durée d'une répétition</div>
         </div>
         <div class="modal-body">
             <div class="bloque">
@@ -1326,18 +1326,17 @@
         </div>
         <div class="modal-footer">
             <div class="modal-actions">
-                <button id="prefRepDurationCancel" class="btn minor" type="button">Annuler</button>
-                <button id="prefRepDurationSave" class="btn major" type="button">OK</button>
+                <button id="prefRepDurationCancel" class="btn minor" type="button" data-action="cancel" autofocus>Annuler</button>
+                <button id="prefRepDurationSave" class="btn major" type="button" data-action="confirm">Confirmer</button>
             </div>
         </div>
     </form>
 </dialog>
 
-<dialog id="dlgPreferencesNewSet" class="modal modal-fixed modal-centered">
+<dialog id="dlgPreferencesNewSet" class="modal modal-fixed modal-centered modal-standard" aria-labelledby="dlgPreferencesNewSetTitle">
     <form method="dialog" class="modal-form">
         <div class="modal-header">
-            <div class="title modal-title">Valeurs d’une nouvelle série</div>
-            <button id="prefNewSetCancel" class="btn ghost modal-close" type="button" aria-label="Annuler">✕</button>
+            <div class="title modal-title" id="dlgPreferencesNewSetTitle">Valeurs d’une nouvelle série</div>
         </div>
         <div class="modal-body">
             <div id="prefNewSetSources" class="vstack"></div>
@@ -1348,17 +1347,19 @@
             </div>
         </div>
         <div class="modal-footer">
-            <button id="prefNewSetSave" class="btn major full" type="button">OK</button>
+            <div class="modal-actions">
+                <button id="prefNewSetCancel" class="btn minor" type="button" data-action="cancel" autofocus>Annuler</button>
+                <button id="prefNewSetSave" class="btn major" type="button" data-action="confirm">Confirmer</button>
+            </div>
         </div>
     </form>
 </dialog>
 
 <!-- ========== Volume : modale édition ========== -->
-<dialog id="dlgVolumeEdit" class="modal modal-fixed modal-centered">
+<dialog id="dlgVolumeEdit" class="modal modal-fixed modal-centered modal-standard" aria-labelledby="dlgVolumeEditTitle">
     <form method="dialog" class="modal-form">
         <div class="modal-header">
-            <div class="title modal-title">Éditer</div>
-            <button id="volumeEditCancel" class="btn ghost modal-close" type="button">✕</button>
+            <div class="title modal-title" id="dlgVolumeEditTitle">Objectif</div>
         </div>
         <div class="modal-body">
             <div class="bloque">
@@ -1371,7 +1372,10 @@
             </div>
         </div>
         <div class="modal-footer">
-            <button id="volumeEditSave" class="btn major full" type="button">OK</button>
+            <div class="modal-actions">
+                <button id="volumeEditCancel" class="btn minor" type="button" data-action="cancel" autofocus>Annuler</button>
+                <button id="volumeEditSave" class="btn major" type="button" data-action="confirm">Confirmer</button>
+            </div>
         </div>
     </form>
 </dialog>
@@ -1397,11 +1401,10 @@
 </dialog>
 
 <!-- ========== Statistiques : objectifs ========== -->
-<dialog id="dlgStatsGoal" class="modal modal-fixed modal-centered">
+<dialog id="dlgStatsGoal" class="modal modal-fixed modal-centered modal-standard" aria-labelledby="dlgStatsGoalTitle">
     <form method="dialog" class="modal-form">
         <div class="modal-header">
-            <div class="title modal-title">Éditer</div>
-            <button id="statsGoalCancel" class="btn ghost modal-close" type="button">✕</button>
+            <div class="title modal-title" id="dlgStatsGoalTitle">Objectif</div>
         </div>
         <div class="modal-body">
             <div class="bloque">
@@ -1454,7 +1457,10 @@
             </div>
         </div>
         <div class="modal-footer">
-            <button id="statsGoalSave" class="btn major full" type="button">OK</button>
+            <div class="modal-actions">
+                <button id="statsGoalCancel" class="btn minor" type="button" data-action="cancel" autofocus>Annuler</button>
+                <button id="statsGoalSave" class="btn major" type="button" data-action="confirm">Confirmer</button>
+            </div>
         </div>
     </form>
 </dialog>
@@ -1500,11 +1506,10 @@
 <!-- ==================== -->
 
 <!-- ========== Routine : détails ========== -->
-<dialog id="dlgRoutineDetails" class="modal modal-fixed modal-centered modal-top">
+<dialog id="dlgRoutineDetails" class="modal modal-fixed modal-centered modal-standard" aria-labelledby="dlgRoutineDetailsTitle">
     <form method="dialog" class="modal-form">
         <div class="modal-header">
-            <div class="title modal-title">Instructions de routine</div>
-            <button id="routineDetailsCancel" class="btn ghost modal-close" type="button">✕</button>
+            <div class="title modal-title" id="dlgRoutineDetailsTitle">Instructions de routine</div>
         </div>
         <div class="modal-body">
             <div class="bloque">
@@ -1515,7 +1520,10 @@
             </div>
         </div>
         <div class="modal-footer">
-            <button id="routineDetailsClose" class="btn major full" type="button">OK</button>
+            <div class="modal-actions">
+                <button id="routineDetailsCancel" class="btn minor" type="button" data-action="cancel" autofocus>Annuler</button>
+                <button id="routineDetailsClose" class="btn major" type="button" data-action="confirm">Confirmer</button>
+            </div>
         </div>
     </form>
 </dialog>
@@ -1569,10 +1577,10 @@
 </dialog>
 <!-- ==================== -->
 
-<dialog id="dlgConfirm" class="modal modal-fixed modal-centered confirm-dialog">
+<dialog id="dlgConfirm" class="modal modal-fixed modal-centered modal-standard confirm-dialog" aria-labelledby="dlgConfirmTitle">
     <form method="dialog" class="modal-form">
         <div class="modal-header">
-            <div class="title modal-title" data-role="confirm-title">Confirmation</div>
+            <div class="title modal-title" id="dlgConfirmTitle" data-role="confirm-title">Confirmation</div>
         </div>
         <div class="modal-body">
             <p class="details confirm-status" data-role="confirm-status" hidden></p>
@@ -1580,7 +1588,7 @@
         </div>
         <div class="modal-footer">
             <div class="modal-actions" data-role="confirm-actions">
-                <button class="btn minor" type="button" data-action="cancel">Annuler</button>
+                <button class="btn minor" type="button" data-action="cancel" autofocus>Annuler</button>
                 <button class="btn major" type="button" data-action="confirm">Confirmer</button>
             </div>
         </div>
@@ -1652,11 +1660,10 @@
 <!-- ==================== -->
 
 <!-- ========== Séance : commentaires ========== -->
-<dialog id="dlgSessionComment" class="modal modal-fixed modal-centered modal-top">
+<dialog id="dlgSessionComment" class="modal modal-fixed modal-centered modal-standard" aria-labelledby="dlgSessionCommentTitle">
     <form method="dialog" class="modal-form">
         <div class="modal-header">
-            <div class="title modal-title">Commentaire de séance</div>
-            <button id="sessionCommentCancel" class="btn ghost modal-close" type="button">✕</button>
+            <div class="title modal-title" id="dlgSessionCommentTitle">Commentaire de séance</div>
         </div>
         <div class="modal-body">
             <div class="bloque">
@@ -1671,18 +1678,20 @@
             </div>
         </div>
         <div class="modal-footer">
-            <button id="sessionCommentClose" class="btn major full" type="button">OK</button>
+            <div class="modal-actions">
+                <button id="sessionCommentCancel" class="btn minor" type="button" data-action="cancel" autofocus>Annuler</button>
+                <button id="sessionCommentClose" class="btn major" type="button" data-action="confirm">Confirmer</button>
+            </div>
         </div>
     </form>
 </dialog>
 <!-- ==================== -->
 
 <!-- ========== Séance : détails exécution ========== -->
-<dialog id="dlgExecDetails" class="modal modal-fixed modal-centered modal-top">
+<dialog id="dlgExecDetails" class="modal modal-fixed modal-centered modal-standard" aria-labelledby="dlgExecDetailsTitle">
     <form method="dialog" class="modal-form">
         <div class="modal-header">
-            <div class="title modal-title">Instructions et commentaire d’exercice</div>
-            <button id="execDetailsCancel" class="btn ghost modal-close" type="button" aria-label="Annuler les modifications" autofocus>✕</button>
+            <div class="title modal-title" id="dlgExecDetailsTitle">Instructions et commentaire d’exercice</div>
         </div>
         <div class="modal-body">
             <div class="bloque">
@@ -1702,18 +1711,20 @@
             </div>
         </div>
         <div class="modal-footer">
-            <button id="execDetailsClose" class="btn major full" type="button">OK</button>
+            <div class="modal-actions">
+                <button id="execDetailsCancel" class="btn minor" type="button" data-action="cancel" autofocus>Annuler</button>
+                <button id="execDetailsClose" class="btn major" type="button" data-action="confirm">Confirmer</button>
+            </div>
         </div>
     </form>
 </dialog>
 <!-- ==================== -->
 
 <!-- ========== Routine : détails exercice ========== -->
-<dialog id="dlgRoutineMoveDetails" class="modal modal-fixed modal-centered modal-top">
+<dialog id="dlgRoutineMoveDetails" class="modal modal-fixed modal-centered modal-standard" aria-labelledby="dlgRoutineMoveDetailsTitle">
     <form method="dialog" class="modal-form">
         <div class="modal-header">
-            <div class="title modal-title">Instructions d’exercice</div>
-            <button id="routineMoveDetailsCancel" class="btn ghost modal-close" type="button">✕</button>
+            <div class="title modal-title" id="dlgRoutineMoveDetailsTitle">Instructions d’exercice</div>
         </div>
         <div class="modal-body">
             <div class="bloque">
@@ -1724,7 +1735,10 @@
             </div>
         </div>
         <div class="modal-footer">
-            <button id="routineMoveDetailsClose" class="btn major full" type="button">OK</button>
+            <div class="modal-actions">
+                <button id="routineMoveDetailsCancel" class="btn minor" type="button" data-action="cancel" autofocus>Annuler</button>
+                <button id="routineMoveDetailsClose" class="btn major" type="button" data-action="confirm">Confirmer</button>
+            </div>
         </div>
     </form>
 </dialog>
@@ -1756,26 +1770,27 @@
 <script src="components/set-row.js"></script>
 <script src="components/tag-group.js"></script>
 <script src="components/set-editor.js?v=10"></script>
-<script src="components/confirm-dialog.js"></script>
+<script src="components/modal-dialog.js?v=31"></script>
+<script src="components/confirm-dialog.js?v=31"></script>
 <script src="ui-week-strip.js"></script>
 <script src="ui-month-calendar.js"></script>
-<script src="ui-session.js?v=30"></script>
+<script src="ui-session.js?v=31"></script>
 <script src="ui-exercise-read.js"></script>
 <script src="ui-exercise-edit.js"></script>
 <script src="ui-exercises-list.js"></script>
 <script src="ui-routines-list.js"></script>
-<script src="ui-routine-edit.js?v=30"></script>
-<script src="ui-routine-execution-edit.js?v=30"></script>
+<script src="ui-routine-edit.js?v=31"></script>
+<script src="ui-routine-execution-edit.js?v=31"></script>
 <script src="ui-planning.js"></script>
 <script src="ui-meso.js"></script>
 <script src="ui-progression.js"></script>
-<script src="ui-preferences.js?v=29"></script>
+<script src="ui-preferences.js?v=31"></script>
 <script src="ui-settings.js?v=20"></script>
 <script src="ui-admin.js"></script>
 <script src="ui-fithero-mapping.js"></script>
-<script src="ui-volume.js?v=20"></script>
-<script src="ui-stats.js"></script>
-<script src="ui-session-execution-edit.js?v=30"></script>
+<script src="ui-volume.js?v=31"></script>
+<script src="ui-stats.js?v=31"></script>
+<script src="ui-session-execution-edit.js?v=31"></script>
 <script src="github-sync.js?v=27"></script>
 <script src="ui-coach.js?v=27"></script>
 <script src="init.js?v=4"></script>

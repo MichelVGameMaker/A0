@@ -102,7 +102,7 @@
     }
 
     function wireEvents() {
-        const { btnVolumeEdit, btnVolumeMuscleBack, volumeEditSave, volumeEditCancel } = ensureRefs();
+        const { btnVolumeEdit, btnVolumeMuscleBack, dlgVolumeEdit } = ensureRefs();
 
         btnVolumeEdit?.addEventListener('click', () => {
             openEditDialog();
@@ -112,14 +112,7 @@
             A.openVolume();
         });
 
-        volumeEditSave?.addEventListener('click', () => {
-            saveEditDialog();
-        });
-
-        volumeEditCancel?.addEventListener('click', () => {
-            const { dlgVolumeEdit } = ensureRefs();
-            dlgVolumeEdit?.close();
-        });
+        A.components.modalDialog.bind(dlgVolumeEdit, { onConfirm: saveEditDialog });
     }
 
     function ensureRangeTags() {
@@ -705,7 +698,7 @@
             volumeEditList.appendChild(row);
         });
 
-        dlgVolumeEdit.showModal();
+        A.components.modalDialog.open(dlgVolumeEdit);
     }
 
     function saveEditDialog() {
@@ -738,7 +731,6 @@
         });
 
         saveSettings(nextSettings);
-        dlgVolumeEdit.close();
         void renderVolumeTable();
     }
 

@@ -14,8 +14,7 @@
     };
     const sessionCommentState = {
         session: null,
-        saveTimer: null,
-        initialComments: ''
+        isNew: false
     };
     let detailsPopover = null;
     let detailsPopoverCleanup = null;
@@ -1728,33 +1727,13 @@
     }
 
     function wireSessionComments() {
-        const {
-            btnSessionComments,
-            dlgSessionComment,
-            sessionCommentInput,
-            sessionCommentClose,
-            sessionCommentCancel
-        } = ensureRefs();
-        if (!btnSessionComments || !dlgSessionComment) {
-            return;
-        }
-
-        btnSessionComments.addEventListener('click', () => {
-            void openSessionCommentDialog();
+        const { btnSessionComments, dlgSessionComment } = ensureRefs();
+        if (!btnSessionComments || !dlgSessionComment) return;
+        btnSessionComments.addEventListener('click', () => void openSessionCommentDialog());
+        A.components.modalDialog.bind(dlgSessionComment, {
+            onConfirm: saveSessionCommentDialog,
+            onClose: () => { sessionCommentState.session = null; sessionCommentState.isNew = false; }
         });
-
-        sessionCommentClose?.addEventListener('click', () => {
-            void closeSessionCommentDialog({ revert: false });
-        });
-
-        sessionCommentCancel?.addEventListener('click', () => {
-            void closeSessionCommentDialog({ revert: true });
-        });
-
-        dlgSessionComment.addEventListener('close', () => {
-            void flushSessionCommentSave();
-        });
-
     }
 
     async function updateSessionNavigation() {
@@ -1887,47 +1866,28 @@
         if (!dlgSessionComment || !sessionCommentInput || !sessionCommentInstructions) {
             return;
         }
-        const session = await ensureSessionForDate(A.activeDate);
+        if (dlgSessionComment.open) return;
+        const date = A.activeDate;
+        const existing = await db.getSession(A.ymd(date));
+        const session = existing || createSession(date);
         sessionCommentState.session = session;
+        sessionCommentState.isNew = !existing;
         sessionCommentInput.value = session.comments_session_global || '';
-        sessionCommentState.initialComments = sessionCommentInput.value;
         const instructions = await resolveSessionInstructionsText(session);
         updateSessionInstructionsPreview(instructions);
-        dlgSessionComment.showModal();
-        focusTextareaAtEnd(sessionCommentInput);
+        A.components.modalDialog.open(dlgSessionComment);
     }
 
-    async function closeSessionCommentDialog({ revert }) {
-        const { dlgSessionComment, sessionCommentInput } = ensureRefs();
-        if (!dlgSessionComment || !sessionCommentInput) {
-            return;
-        }
-        if (!sessionCommentState.session) {
-            return;
-        }
-        if (revert) {
-            sessionCommentInput.value = sessionCommentState.initialComments || '';
-        } else {
-            sessionCommentState.session.comments_session_global = sessionCommentInput.value;
-            updateSessionCommentsPreview(sessionCommentState.session);
-            await flushSessionCommentSave();
-        }
-        if (A.closeDialog) {
-            A.closeDialog(dlgSessionComment);
-        } else {
-            dlgSessionComment.close();
-        }
-    }
-
-    async function flushSessionCommentSave() {
-        if (sessionCommentState.saveTimer) {
-            clearTimeout(sessionCommentState.saveTimer);
-            sessionCommentState.saveTimer = null;
-        }
-        if (!sessionCommentState.session) {
-            return;
-        }
-        await db.saveSession(sessionCommentState.session);
+    async function saveSessionCommentDialog() {
+        const { sessionCommentInput } = ensureRefs();
+        const session = sessionCommentState.session;
+        if (!session) return false;
+        const updated = { ...session, comments_session_global: sessionCommentInput.value };
+        // Opening or cancelling a comment on an empty day must not create a session.
+        if (sessionCommentState.isNew && !updated.comments_session_global.trim()) return;
+        await db.saveSession(updated);
+        updateSessionCommentsPreview(updated);
+        if (sessionCommentState.isNew && typeof A.renderWeek === 'function') void A.renderWeek();
     }
 
     function updateSessionCommentsPreview(session) {
@@ -2028,23 +1988,6 @@
             sessionCommentInstructionsPreview.textContent = instructions;
             sessionCommentInstructionsPreview.dataset.empty = instructions ? 'false' : 'true';
         }
-    }
-
-    function focusTextareaAtEnd(textarea) {
-        if (!textarea) {
-            return;
-        }
-        const focusInput = () => {
-            textarea.focus();
-            const length = textarea.value.length;
-            textarea.setSelectionRange(length, length);
-        };
-        requestAnimationFrame(() => {
-            focusInput();
-            if (document.activeElement !== textarea) {
-                setTimeout(focusInput, 0);
-            }
-        });
     }
 
     async function createRoutineFromSession() {

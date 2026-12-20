@@ -2,6 +2,10 @@
 
 Ce document formalise les règles modifiées après la relecture de la spécification initiale. Il remplace les passages de celle-ci portant les identifiants cités ci-dessous. Les autres règles de la spécification initiale restent inchangées. Base de code relue : `main` au commit `ce3e9e7080388d125abc9e88f8356a68068ee482`.
 
+## Boîtes de dialogue standard
+
+Les dialogues « Valeurs par défaut d’une série », « Durée d’une répétition », « Valeurs d’une nouvelle série », « Update », « Commentaire de séance », « Instructions de routine », « Instructions et commentaire d’exercice » (séance et routine) et « Objectif » (exercice et volume) utilisent le même composant technique et le même style : boîte centrée, largeur 92 % de l’écran (maximum 520 px), hauteur 85 % de la zone visible (maximum 640 px), en-tête et pied fixes, contenu défilant. Aucun bouton de fermeture dans l’en-tête. Le pied comporte deux boutons de même largeur : Annuler à gauche, Confirmer à droite. Annuler, Échap et clic extérieur ferment sans enregistrer. La validation enregistre seulement après contrôle des champs ; une erreur de sauvegarde laisse la boîte ouverte. Le clavier custom reste intégré au contenu défilant. Les alertes à action unique et les confirmations destructives peuvent conserver leur libellé spécifique ; les menus contextuels, calendriers et minuteries ne sont pas concernés.
+
 ## Dialogue Commentaires de séance
 
 - Les instructions globales affichées sont celles des routines effectivement ajoutées à la séance (identifiants des routines associés aux exercices présents).
@@ -31,7 +35,7 @@ Afficher les trois définitions une seule fois sous les blocs. Lorsqu'une source
 
 **EXS-21 — Valeurs par défaut d'une série.** Ce réglage remplace « Durée de repos ». Une ligne reprend les proportions, tailles et styles des cellules de l'éditeur de séries de séance, sans numéro initial ni historique final. Elle affiche répétitions, charge, RPE et repos (deux champs minutes et secondes). Valeurs à l'installation : 10 répétitions, 20 kg, RPE 8, 1 min 30 s.
 
-La saisie réutilise le clavier custom avec les steppers et les validations habituelles (répétitions entières non négatives, charge décimale non négative, RPE entre 5 et 10 par pas de 0,5, minutes non négatives et secondes 0–59). Les cellules ouvrent le mode de saisie ; aucun bouton de changement de mode. « Défaut » remet les quatre champs aux valeurs d'installation. « OK » sur le clavier confirme les valeurs saisies et ferme le clavier ; « fermer » ferme le clavier sans fermer la fenêtre. Le clavier est affiché intégralement à l’intérieur de la boîte de dialogue, sous la ligne de série. Les deux boutons en pied de fenêtre utilisent la présentation standard du dialogue Update : Annuler (secondaire, à gauche) ferme sans enregistrer et OK (principal, à droite) valide les préférences. Le réglage « Durée d’une répétition » utilise également ce pied de dialogue.
+La saisie réutilise le clavier custom avec les steppers et les validations habituelles (répétitions entières non négatives, charge décimale non négative, RPE entre 5 et 10 par pas de 0,5, minutes non négatives et secondes 0–59). Les cellules ouvrent le mode de saisie ; aucun bouton de changement de mode. « Défaut » remet les quatre champs aux valeurs d'installation. « OK » sur le clavier confirme les valeurs saisies et ferme le clavier ; « fermer » ferme le clavier sans fermer la fenêtre. Le clavier est affiché à l’intérieur du contenu défilant de la boîte de dialogue, sous la ligne de série. Les boutons Annuler et Confirmer du pied standard annulent ou enregistrent les préférences ; le bouton OK du clavier ne ferme que le clavier. Le réglage « Durée d’une répétition » utilise également ce composant standard.
 
 **EXS-22 — Application.** Toutes les créations manuelles de séries (carte de séance, écran d'exécution de séance, carte de routine et écran d'édition d'un mouvement de routine) utilisent les quatre préférences indépendantes. Les séries explicitement importées d'une routine et les séries copiées d'un autre exercice conservent leurs données source, conformément à leurs modes de création. Les séries déjà enregistrées ne sont pas modifiées par un changement des préférences.
 
@@ -41,7 +45,7 @@ La saisie réutilise le clavier custom avec les steppers et les validations habi
 
 ## ECOM — Commentaires d'exercice
 
-**ECOM-04 — Annulation.** La croix ferme le dialogue sans enregistrer et restaure le contenu initial lors de sa réouverture, y compris les commentaires, la symétrie, le motif d'arrêt et le type d'exercice. OK est l'action de validation ; le clic extérieur et Échap annulent également.
+**ECOM-04 — Annulation.** Annuler ferme le dialogue sans enregistrer et restaure le contenu initial lors de sa réouverture, y compris les commentaires, la symétrie, le motif d'arrêt et le type d'exercice. Confirmer est l'action de validation ; le clic extérieur et Échap annulent également.
 
 ## Supersets
 

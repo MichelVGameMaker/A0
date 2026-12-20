@@ -3718,8 +3718,6 @@ input[type="number"]{ -moz-appearance:textfield; }
 }
 #dlgExecDetails .session-comment-textarea { min-height: 80px; }
 #dlgExecDetails .modal-body { min-height: 0; overflow-y: auto; }
-#dlgExecDetails.modal-top { max-height: 80dvh; }
-#dlgExecDetails .modal-form { max-height: 80dvh; }
 .exec-symmetry-field {
     display: flex;
     align-items: center;
@@ -3825,23 +3823,28 @@ input[type="number"]{ -moz-appearance:textfield; }
 .pref-source-group legend { font-weight: var(--fw-strong); }
 .pref-source-group .row { min-height: 36px; align-items: center; }
 .pref-source-definitions p { margin: 4px 0; }
-/* Compact settings dialogs reuse the confirmation-dialog footer.
-   The keypad lives IN the form: a sibling of the fields and footer, not below
-   a form that is already 100% of the dialog height. */
-.modal-fixed .modal-form.modal-form--compact {
-  height: auto;
-  max-height: min(80vh, 80dvh);
+/* Shared editing/confirmation dialog: fixed header and footer, scrollable content.
+   All standard dialogs share the same dimensions, regardless of content. */
+.modal.modal-standard {
+    box-sizing: border-box;
+    width: 92vw;
+    max-width: 520px;
+    height: min(85vh, 640px);
+    height: var(--modal-visible-height, min(85dvh, 640px));
+    top: var(--modal-visible-center, 50%);
+    max-height: min(85vh, 640px);
+    max-height: min(85dvh, 640px);
+    min-height: 0;
+    overflow: hidden;
+    border: 0;
 }
-.modal-form--compact .modal-body { flex: 0 1 auto; min-height: 0; }
-.modal-form--compact .modal-title { white-space: normal; }
-#dlgPreferencesRest:has(.modal-keyboard-host > .inline-keyboard:not([hidden])) {
-  max-height: 95vh;
-  max-height: 95dvh;
-}
-#dlgPreferencesRest:has(.modal-keyboard-host > .inline-keyboard:not([hidden])) .modal-form--compact {
-  max-height: 95vh;
-  max-height: 95dvh;
-}
+.modal-standard.confirm-dialog--error { border: 2px solid var(--red); }
+.modal-standard > .modal-form { min-height: 0; max-height: none; }
+.modal-standard .modal-title { white-space: normal; }
+.modal-standard .modal-header { min-height: var(--header-h); height: auto; }
+.modal-standard .modal-body { min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.modal-standard .modal-footer { flex: 0 0 auto; }
+.modal-standard .modal-actions .btn[hidden] { display: none; }
 .modal-keyboard-host:empty { display: none; }
 .modal-keyboard-host { flex: 0 0 auto; min-width: 0; }
 .modal-keyboard-host > .inline-keyboard {

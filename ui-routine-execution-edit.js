@@ -16,8 +16,7 @@
         activeTab: 'routine'
     };
     const instructionsState = {
-        move: null,
-        initialDetails: ''
+        move: null
     };
     let inlineEditor = null;
     const inlineKeyboard = A.components?.inlineKeyboard || A.components?.createInlineKeyboard?.();
@@ -233,27 +232,22 @@
     }
 
     function wireDetailsDialog() {
-        const {
-            dlgRoutineMoveDetails,
-            routineMoveDetailsInput,
-            routineMoveDetailsClose,
-            routineMoveDetailsCancel
-        } = assertRefs();
-        routineMoveDetailsClose.addEventListener('click', () => {
-            void closeRoutineMoveDetailsDialog({ revert: false });
-        });
-        routineMoveDetailsCancel.addEventListener('click', () => {
-            void closeRoutineMoveDetailsDialog({ revert: true });
-        });
-        dlgRoutineMoveDetails.addEventListener('close', () => {
-            void flushRoutineMoveDetailsSave();
-        });
-        routineMoveDetailsInput.addEventListener('input', () => {
-            if (!instructionsState.move) {
-                return;
-            }
-            instructionsState.move.instructions_routine_exercice = routineMoveDetailsInput.value;
-            scheduleSave();
+        const { dlgRoutineMoveDetails, routineMoveDetailsInput } = assertRefs();
+        A.components.modalDialog.bind(dlgRoutineMoveDetails, {
+            onConfirm: async () => {
+                const move = instructionsState.move;
+                if (!move || !state.routine) return false;
+                const previous = move.instructions_routine_exercice;
+                move.instructions_routine_exercice = routineMoveDetailsInput.value;
+                try {
+                    await persistRoutine({ refresh: false });
+                } catch (error) {
+                    move.instructions_routine_exercice = previous;
+                    throw error;
+                }
+                void A.refreshRoutineEdit();
+            },
+            onClose: () => { instructionsState.move = null; }
         });
     }
 
@@ -294,32 +288,7 @@
         routineMoveDetailsInput.value = typeof move.instructions_routine_exercice === 'string'
             ? move.instructions_routine_exercice
             : '';
-        instructionsState.initialDetails = routineMoveDetailsInput.value;
-        dlgRoutineMoveDetails.showModal();
-    }
-
-    async function closeRoutineMoveDetailsDialog({ revert }) {
-        const { dlgRoutineMoveDetails, routineMoveDetailsInput } = assertRefs();
-        if (instructionsState.move) {
-            const nextDetails = revert ? instructionsState.initialDetails || '' : routineMoveDetailsInput.value;
-            instructionsState.move.instructions_routine_exercice = nextDetails;
-            routineMoveDetailsInput.value = nextDetails;
-        }
-        await flushRoutineMoveDetailsSave({ refresh: !revert });
-        if (A.closeDialog) {
-            A.closeDialog(dlgRoutineMoveDetails);
-        } else {
-            dlgRoutineMoveDetails.close();
-        }
-        instructionsState.move = null;
-    }
-
-    async function flushRoutineMoveDetailsSave(options = {}) {
-        const { refresh = false } = options;
-        if (!instructionsState.move || !state.routine) {
-            return;
-        }
-        await persistRoutine({ refresh });
+        A.components.modalDialog.open(dlgRoutineMoveDetails);
     }
 
     function normalizeFocusField(field) {
