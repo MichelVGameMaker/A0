@@ -1,9 +1,9 @@
-const CACHE_VERSION = 'v28';
+const CACHE_VERSION = 'v29';
 const CACHE_NAME = `a0-cache-${CACHE_VERSION}`;
 const CORE_ASSETS = [
   './',
   './index.html',
-  './style.css?v=12',
+  './style.css?v=13',
   './manifest.webmanifest',
   './cfg.js',
   './data-exchange.js',
@@ -26,7 +26,7 @@ const CORE_ASSETS = [
   './ui-planning.js',
   './ui-meso.js',
   './ui-progression.js',
-  './ui-preferences.js',
+  './ui-preferences.js?v=29',
   './ui-settings.js?v=20',
   './ui-admin.js',
   './ui-fithero-mapping.js',

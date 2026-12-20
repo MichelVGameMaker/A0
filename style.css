@@ -3933,6 +3933,28 @@ input[type="number"]{ -moz-appearance:textfield; }
 .pref-source-group legend { font-weight: var(--fw-strong); }
 .pref-source-group .row { min-height: 36px; align-items: center; }
 .pref-source-definitions p { margin: 4px 0; }
-#dlgPreferencesRest > .inline-keyboard { position: relative; width: 100%; box-sizing: border-box; }
-#dlgPreferencesRest:has(> .inline-keyboard:not([hidden])) { max-height: 95dvh; overflow-y: auto; }
+/* Compact settings dialogs reuse the confirmation-dialog footer.
+   The keypad lives IN the form: a sibling of the fields and footer, not below
+   a form that is already 100% of the dialog height. */
+.modal-fixed .modal-form.modal-form--compact {
+  height: auto;
+  max-height: min(80vh, 80dvh);
+}
+.modal-form--compact .modal-body { flex: 0 1 auto; min-height: 0; }
+.modal-form--compact .modal-title { white-space: normal; }
+#dlgPreferencesRest:has(.modal-keyboard-host > .inline-keyboard:not([hidden])) {
+  max-height: 95vh;
+  max-height: 95dvh;
+}
+#dlgPreferencesRest:has(.modal-keyboard-host > .inline-keyboard:not([hidden])) .modal-form--compact {
+  max-height: 95vh;
+  max-height: 95dvh;
+}
+.modal-keyboard-host:empty { display: none; }
+.modal-keyboard-host { flex: 0 0 auto; min-width: 0; }
+.modal-keyboard-host > .inline-keyboard {
+  position: relative; width: 100%; box-sizing: border-box;
+  padding-bottom: 11px;
+}
+#prefDefaultRow .set-edit-input { cursor: pointer; touch-action: manipulation; }
 #exerciseActionConvert[hidden], #exerciseActionDelete[hidden], #exEditDelete[hidden] { display: none !important; }

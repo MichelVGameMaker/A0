@@ -6,6 +6,7 @@
     const $ = id => document.getElementById(id);
     document.addEventListener('DOMContentLoaded', () => {
         const dialog = $('dlgPreferencesRest'), row = $('prefDefaultRow');
+        const keyboardHost = $('prefDefaultKeyboardHost');
         const sourcesDialog = $('dlgPreferencesNewSet'), sourceHost = $('prefNewSetSources');
         const keyboard = A.components.inlineKeyboard || A.components.createInlineKeyboard();
         const editor = A.components.createInlineSetEditor(row);
@@ -52,7 +53,8 @@
                 onChange: values => paint(values), onSelectField: openField
             });
             for (const cell of Object.values(inputs)) cell.classList.toggle('set-edit-input--active', cell === input);
-            keyboard.attach(input, {host: dialog, revealRow: row, stepperPanel: editor.getStepperPanel(),
+            keyboard.attach(input, {host: keyboardHost, revealRow: row, stepperPanel: editor.getStepperPanel(),
+                closeOnOutside: false,
                 mode: 'input', layout: field === 'reps' ? 'integer' : field === 'rpe' ? 'rpe' :
                     ['minutes','seconds'].includes(field) ? 'time' : 'default',
                 splitTimeField: ['minutes','seconds'].includes(field), timeField: field,
@@ -79,7 +81,15 @@
                 onClose: () => { paint(normalize()); closeKeyboard(); }
             });
         };
-        Object.entries(inputs).forEach(([field,input]) => input.addEventListener('click', () => openField(field)));
+        Object.entries(inputs).forEach(([field,input]) => {
+            input.addEventListener('click', () => openField(field));
+            input.addEventListener('keydown', event => {
+                if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault();
+                    openField(field);
+                }
+            });
+        });
         $('btnPreferencesRest').addEventListener('click', () => {
             paint(A.preferences.getSetDefaults()); dialog.showModal();
         });
@@ -88,6 +98,10 @@
         });
         $('prefRestCancel').addEventListener('click', () => { closeKeyboard(); dialog.close(); });
         dialog.addEventListener('close', closeKeyboard);
+        dialog.querySelector('form').addEventListener('submit', event => {
+            event.preventDefault();
+            $('prefRestSave').click();
+        });
         $('btnPreferencesNewSet').addEventListener('click', () => {
             const prefs = A.preferences.getNewSetSources();
             sourceHost.replaceChildren();
@@ -119,9 +133,15 @@
             $('prefRepDurationSeconds').value = A.preferences.getRepDurationSeconds(); repDialog.showModal();
         });
         $('prefRepDurationSave').addEventListener('click', () => {
-            A.preferences.setRepDurationSeconds($('prefRepDurationSeconds').value); repDialog.close(); refreshSummaries();
+            const field = $('prefRepDurationSeconds');
+            if (!field.reportValidity()) return;
+            A.preferences.setRepDurationSeconds(field.value); repDialog.close(); refreshSummaries();
         });
         $('prefRepDurationCancel').addEventListener('click', () => repDialog.close());
+        repDialog.querySelector('form').addEventListener('submit', event => {
+            event.preventDefault();
+            $('prefRepDurationSave').click();
+        });
         refreshSummaries();
     });
 })();

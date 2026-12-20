@@ -31,7 +31,7 @@
 
   <!-- Manifest + CSS -->
   <link rel="manifest" href="./manifest.webmanifest" />
-  <link rel="stylesheet" href="style.css?v=12" />
+  <link rel="stylesheet" href="style.css?v=13" />
 </head>
 
 <body>
@@ -1286,10 +1286,9 @@
  
 <!-- ========== Volume : modale édition ========== -->
 <dialog id="dlgPreferencesRest" class="modal modal-fixed modal-centered">
-    <form method="dialog" class="modal-form">
+    <form method="dialog" class="modal-form modal-form--compact">
         <div class="modal-header">
             <div class="title modal-title">Valeurs par défaut d’une série</div>
-            <button id="prefRestCancel" class="btn ghost modal-close" type="button" aria-label="Annuler">✕</button>
         </div>
         <div class="modal-body">
             <div class="exec-grid routine-set-grid pref-default-grid routine-set-head">
@@ -1305,16 +1304,19 @@
                 </div>
             </div>
         </div>
+        <div id="prefDefaultKeyboardHost" class="modal-keyboard-host"></div>
         <div class="modal-footer">
-            <button id="prefRestSave" class="btn major full" type="button">OK</button>
+            <div class="modal-actions">
+                <button id="prefRestCancel" class="btn minor" type="button">Annuler</button>
+                <button id="prefRestSave" class="btn major" type="button">OK</button>
+            </div>
         </div>
     </form>
 </dialog>
 <dialog id="dlgPreferencesRepDuration" class="modal modal-fixed modal-centered">
-    <form method="dialog" class="modal-form">
+    <form method="dialog" class="modal-form modal-form--compact">
         <div class="modal-header">
             <div class="title modal-title">Durée d'une répétition</div>
-            <button id="prefRepDurationCancel" class="btn ghost modal-close" type="button">✕</button>
         </div>
         <div class="modal-body">
             <div class="bloque">
@@ -1323,7 +1325,10 @@
             </div>
         </div>
         <div class="modal-footer">
-            <button id="prefRepDurationSave" class="btn major full" type="button">OK</button>
+            <div class="modal-actions">
+                <button id="prefRepDurationCancel" class="btn minor" type="button">Annuler</button>
+                <button id="prefRepDurationSave" class="btn major" type="button">OK</button>
+            </div>
         </div>
     </form>
 </dialog>
@@ -1763,7 +1768,7 @@
 <script src="ui-planning.js"></script>
 <script src="ui-meso.js"></script>
 <script src="ui-progression.js"></script>
-<script src="ui-preferences.js"></script>
+<script src="ui-preferences.js?v=29"></script>
 <script src="ui-settings.js?v=20"></script>
 <script src="ui-admin.js"></script>
 <script src="ui-fithero-mapping.js"></script>
