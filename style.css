@@ -68,7 +68,8 @@
   --fs-big:    19px;        /* icones */
   --fs-base:   16px;        /* base */
   --fs-small:  13px;        /* petits textes (ex: cellules série) */
-  --fs-rpe:    13px;        /* taille spécifique RPE dans série */
+  --fs-set: 15px;
+  --fs-set-meta: 14px;
   --fw-light:  500;
   --fw-base:   600;
   --fw-strong: 700;
@@ -1841,7 +1842,6 @@ textarea:focus{
 }
 .session-card-sets-row--planned .session-card-set-cell{
   color: inherit;
-  font-weight: inherit;
 }
 .session-card-sets-row--planned .session-card-set-cell--index,
 .session-card-sets-row--planned .session-card-set-cell--goal{
@@ -1881,7 +1881,6 @@ textarea:focus{
   color:inherit;  
   border:1px solid transparent;
   background:transparent;
-  font-size:var(--fs-small);
 }
 .session-card-set-cell--reps,
 .session-card-set-cell--weight{
@@ -1889,7 +1888,6 @@ textarea:focus{
   border-radius:6px;
 }
 .session-card-sets-row .session-card-set-cell{
-  font-weight: var(--fw-base);
   color: var(--black);
 }
 .session-card-sets-row .session-card-set-cell--index,
@@ -2935,12 +2933,31 @@ body.inline-keyboard-visible #screenSessions > .content{
   transition: background-color 120ms ease, border-color 120ms ease, filter 80ms ease, transform 80ms ease;
 }
 
-/* Match the typography of the series entry cells, not the numeric keypad. */
+/* Typographie commune aux séries et aux commandes de réglage. */
+.session-card-set-cell,
+.exec-row .set-edit-input,
 .inline-keyboard-key.inline-keyboard-stepper,
 .inline-keyboard-key[data-timer-role="adjust"]{
   font-family: var(--font);
-  font-size: var(--fs-base);
+  font-size: var(--fs-set);
   font-weight: var(--fw-base);
+  font-variant-numeric: tabular-nums;
+}
+
+.session-card-sets-row--planned .session-card-set-cell,
+.routine-card-sets-row .session-card-set-cell,
+.exec-set-planned .set-edit-input{
+  font-weight: var(--fw-light);
+}
+
+.session-card-set-cell--index,
+.session-card-set-cell:not([data-field]),
+.routine-set-order,
+.exec-row .exec-meta-chip{
+  font-family: var(--font);
+  font-size: var(--fs-set-meta);
+  font-weight: var(--fw-light);
+  font-variant-numeric: tabular-nums;
 }
 
 .inline-keyboard-key.inline-keyboard-stepper{
