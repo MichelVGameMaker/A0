@@ -65,12 +65,13 @@
         } finally { clearTimeout(timeout); }
     }
 
-    // Read-only access restricted to published Coach reports.
-    A.readCoach = async (date) => {
+    // Read-only access restricted to dated Coach documents.
+    A.readCoach = async (date, folder = 'reports') => {
+        if (!['reports','checkins'].includes(folder)) throw new Error();
         if (date && !/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new Error();
         const cfg = await config();
         if (!cfg) return undefined;
-        const path = '/contents/reports' + (date ? '/' + date + '.json' : '');
+        const path = '/contents/' + folder + (date ? '/' + date + '.json' : '');
         const result = await api(cfg.token, new AbortController(), path + '?ref=main');
         if (!result || !date) return result;
         const bytes = Uint8Array.from(atob(result.content), c => c.charCodeAt(0));

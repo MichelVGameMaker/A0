@@ -3913,3 +3913,12 @@ input[type="number"]{ -moz-appearance:textfield; }
 #coachBody p+p { border-top:1px solid #e3ebe9; padding-top:12px }
 #coachStatus { color:#526662; font-size:13px; text-align:center }
 #coachRefresh { font-size:24px }
+.coach-tabs button { min-width:0; flex:1 1 auto; padding:0 3px; min-height:44px; font-size:clamp(12px,3.55vw,15px) }
+.coach-choice, #coachBody small { display:block; font-size:13px; line-height:1.45; margin-top:10px }
+.coach-choice select { display:block; min-height:44px; margin-top:4px; padding:8px; border-radius:10px; background:#edf5f3; color:#103d39 }
+.coach-bars { display:flex; margin-top:12px; gap:2px; font-size:clamp(10px,2.9vw,13px); font-variant-numeric:tabular-nums }
+.coach-bars div { flex:1; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; gap:4px }
+.coach-bars i { width:55%; max-width:32px; border-radius:5px 5px 0 0; background:#149889 }
+.coach-row { display:flex; width:100%; align-items:center; justify-content:space-between; gap:10px; min-height:44px; border:0; border-top:1px solid #e3ebe9; padding:8px 0; background:none; color:inherit; font:500 15px system-ui; text-align:left }
+.coach-row b { color:#00685f; white-space:nowrap }
+#coachBody h3 + .coach-row, #coachBody small + .coach-row { margin-top:10px }

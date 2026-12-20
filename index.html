@@ -31,7 +31,7 @@
 
   <!-- Manifest + CSS -->
   <link rel="manifest" href="./manifest.webmanifest" />
-  <link rel="stylesheet" href="style.css?v=11" />
+  <link rel="stylesheet" href="style.css?v=12" />
 </head>
 
 <body>
@@ -1204,15 +1204,16 @@
     <header class="header">
         <div class="header-left"><button class="btn" id="coachBack" title="Retour" aria-label="Retour aux séances">←</button></div>
         <div class="header-center">Coach</div>
-        <div class="header-right"><button class="btn" id="coachRefresh" aria-label="Actualiser le bilan">↻</button></div>
+        <div class="header-right"><button class="btn" id="coachRefresh" aria-label="Actualiser Coach">↻</button></div>
     </header>
     <main class="content">
         <div class="coach-wrap">
             <select id="coachDate" aria-label="Date du bilan" hidden></select>
             <div class="coach-tabs" role="group" aria-label="Rubriques Coach">
                 <button aria-pressed="true" data-view="summary">Bilan</button>
+                <button aria-pressed="false" data-view="progress">Progression</button>
+                <button aria-pressed="false" data-view="health">Santé</button>
                 <button aria-pressed="false" data-view="actions">Actions</button>
-                <button aria-pressed="false" data-view="context">Suivi</button>
             </div>
             <div id="coachBody"></div>
             <p id="coachStatus" role="status"></p>
@@ -1771,8 +1772,8 @@
 <script src="ui-volume.js?v=20"></script>
 <script src="ui-stats.js"></script>
 <script src="ui-session-execution-edit.js"></script>
-<script src="github-sync.js?v=21"></script>
-<script src="ui-coach.js"></script>
+<script src="github-sync.js?v=27"></script>
+<script src="ui-coach.js?v=27"></script>
 <script src="init.js?v=4"></script>
 <script>
   if ('serviceWorker' in navigator) {
