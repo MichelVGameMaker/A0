@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'v43';
+const CACHE_VERSION = 'v44';
 const CACHE_NAME = `a0-cache-${CACHE_VERSION}`;
 const CORE_ASSETS = [
   './',
@@ -16,7 +16,7 @@ const CORE_ASSETS = [
   './components/controls.js?v=39',
   './components/list-card.js?v=34',
   './components/set-row.js',
-  './components/tag-group.js',
+  './components/tag-group.js?v=44',
   './components/set-editor.js?v=41',
   './components/modal-dialog.js?v=31',
   './components/confirm-dialog.js?v=38',
@@ -37,7 +37,7 @@ const CORE_ASSETS = [
   './ui-admin.js',
   './ui-fithero-mapping.js?v=39',
   './ui-volume.js?v=31',
-  './ui-stats.js?v=43',
+  './ui-stats.js?v=44',
   './ui-session-execution-edit.js?v=41',
   './github-sync.js?v=27',
   './ui-coach.js?v=34',

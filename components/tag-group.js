@@ -4,7 +4,7 @@
     class TagGroup {
         /**
          * @param {HTMLElement} container
-         * @param {{ mode?: 'mono'|'multi', columns?: number, items?: string[]|Iterable<string>, onChange?: (values: string[]) => void }} [options]
+         * @param {{ mode?: 'mono'|'multi', columns?: number, items?: Iterable<string|{value: string, label?: string, ariaLabel?: string}>, onChange?: (values: string[]) => void }} [options]
          */
         constructor(container, options = {}) {
             if (!container) {
@@ -15,6 +15,7 @@
             this.columns = Math.max(1, Number.parseInt(options.columns ?? 1, 10) || 1);
             this.onChange = typeof options.onChange === 'function' ? options.onChange : null;
             this.items = [];
+            this.itemDetails = new Map();
             this.tagElements = new Map();
             this.selection = new Set();
 
@@ -31,10 +32,16 @@
 
         /**
          * Définit les éléments du groupe.
-         * @param {Iterable<string>} items
+         * @param {Iterable<string|{value: string, label?: string, ariaLabel?: string}>} items
          */
         setItems(items) {
-            this.items = Array.from(items || []).map((value) => String(value));
+            this.itemDetails.clear();
+            this.items = Array.from(items || []).map((item) => {
+                const detail = item && typeof item === 'object' && 'value' in item ? item : { value: item };
+                const key = String(detail.value);
+                this.itemDetails.set(key, detail);
+                return key;
+            });
             this.render();
         }
 
@@ -108,8 +115,13 @@
                 const tag = document.createElement('button');
                 tag.type = 'button';
                 tag.className = 'tag';
-                tag.textContent = key;
-                tag.title = key;
+                const detail = this.itemDetails.get(key);
+                const label = String(detail?.label ?? key);
+                tag.textContent = label;
+                tag.title = label;
+                if (detail?.ariaLabel != null) {
+                    tag.setAttribute('aria-label', String(detail.ariaLabel));
+                }
                 tag.dataset.value = key;
                 tag.setAttribute('aria-pressed', this.selection.has(key) ? 'true' : 'false');
                 this.container.appendChild(tag);

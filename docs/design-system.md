@@ -12,7 +12,7 @@ Choisir selon le geste attendu. Reprendre ensemble la présentation, la sémanti
 | Icône seule, retour, détails | `.btn.icon-action`, `A0Icons.icon` et nom accessible | `#execBack` |
 | Valeur ouvrant une liste | `controls.metricControl` avec libellé, valeurs, format et sélection fournis par l’écran | `ui-meso.js`, `ui-progression.js` |
 | Déplier une carte | `controls.disclosure` sur l’en-tête entier. L’écran pilote l’ouverture du panneau et actualise l’état. | `ui-meso.js` |
-| Choix de matériel ou de muscles | `App.TagGroup` en mode `mono` ou `multi` | `ui-exercise-edit.js` |
+| Choix de matériel, de muscles, d’indicateur ou de période | `App.TagGroup` en mode `mono` ou `multi` | `ui-exercise-edit.js`, `ui-stats.js` (y compris vue intégrée) |
 | Carte, titre, cibles des séries | `listCard.createStructure`, `exerciseTitle`, `bindSetAreaFallback` selon le rôle | `ui-exercises-list.js`, `ui-session.js` |
 | Ligne et historique | `setRow.card`, `setRow.editor`, `setRow.history`. Le rendu éditeur fournit la structure, puis l’écran raccorde les champs. | `ui-session.js`, `ui-session-execution-edit.js` |
 | Saisie et ajustements | `createInlineSetEditor`, clavier partagé via `createInlineKeyboard`, `controls.editKey` | Les deux fichiers `ui-*-execution-edit.js` |
@@ -158,3 +158,5 @@ Vérifier le rendu après une mise à jour et une relance hors ligne. Parcourir 
 ## Statistiques — v43
 
 Les indicateurs et périodes réutilisent les Tags mono et leurs états CSS communs, sans surcharge de couleur locale. Le résumé utilise l’accent foncé, les messages sans données le texte secondaire et le focus l’accent foncé. Le SVG utilise la largeur disponible et conserve ses proportions ; les couleurs et épaisseurs métier du graphique restent inchangées.
+
+`App.TagGroup` accepte des chaînes ou des objets `{ value, label, ariaLabel }`. Le composant gère la sélection, les classes, `aria-pressed` et les clics ; l’écran fournit les valeurs et le callback `onChange`. `setSelection` synchronise sans déclencher le callback. Dans les statistiques, les deux groupes conservent quatre colonnes et sont instanciés également dans la vue intégrée.

@@ -2,6 +2,10 @@
 
 Historique synthétique à partir de la refonte récente. Pour chaque livraison, ajouter en tête le changement visible, les parcours touchés et les protections importantes. La version désigne le cache applicatif.
 
+## v44
+
+Mutualisation fonctionnelle des tags indicateurs et périodes via `App.TagGroup`, y compris dans les statistiques intégrées. Libellés distincts et accessibles, compatibilité des tags existants, quatre colonnes conservées. Cache synchronisé. Validation mobile et tests automatisés à réaliser.
+
 ## v43
 
 Corrections P1 des statistiques : proportions SVG adaptées à la largeur disponible, couleurs de texte et focus conformes, suppression des surcharges de couleur des Tags. Cache synchronisé. Tests automatisés non exécutés sur autorisation explicite ; validation mobile à réaliser.

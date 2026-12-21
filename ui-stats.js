@@ -9,6 +9,7 @@
     /* STATE */
     const refs = {};
     let refsResolved = false;
+    let statsTagGroups;
     const state = {
         activeMetric: 'orm',
         activeRange: '3M',
@@ -243,34 +244,7 @@
                 openGoalDialog();
             });
         }
-        if (statsMetricTags) {
-            statsMetricTags.addEventListener('click', (event) => {
-                const target = event.target.closest('[data-metric]');
-                if (!target) {
-                    return;
-                }
-                const next = target.getAttribute('data-metric');
-                if (!next || next === state.activeMetric || !METRIC_MAP[next]) {
-                    return;
-                }
-                state.activeMetric = next;
-                renderExerciseDetail();
-            });
-        }
-        if (statsRangeTags) {
-            statsRangeTags.addEventListener('click', (event) => {
-                const target = event.target.closest('[data-range]');
-                if (!target) {
-                    return;
-                }
-                const next = target.getAttribute('data-range');
-                if (!next || next === state.activeRange || !RANGE_MAP[next]) {
-                    return;
-                }
-                state.activeRange = next;
-                renderExerciseDetail();
-            });
-        }
+        statsTagGroups = createStatsTagGroups(statsMetricTags, statsRangeTags, renderExerciseDetail);
         document.addEventListener('keydown', (event) => {
             const summary = event.target.closest?.('[data-stats-summary-link]');
             if (!summary || (event.key !== 'Enter' && event.key !== ' ')) {
@@ -458,6 +432,16 @@
         appendClonedParent(container, statsMetricTags.closest('.stats-tags-group'));
         appendClonedParent(container, statsChart.closest('.stats-chart-card'));
         appendClonedParent(container, statsRangeTags.closest('.stats-tags-group'));
+        createStatsTagGroups(
+            container.querySelector('[aria-label="Choisir la statistique"]'),
+            container.querySelector('[aria-label="Choisir la période"]'),
+            () => {
+                void A.renderExerciseStatsEmbedded(container.dataset.statsExerciseId || exerciseId, {
+                    container,
+                    selectedDateKey: container.dataset.statsSelectedDateKey || null
+                });
+            }
+        );
         const goalButton = document.createElement('button');
         goalButton.type = 'button';
         goalButton.className = 'btn major full';
@@ -485,41 +469,14 @@
 
         if (!container.dataset.statsEmbeddedWired) {
             container.addEventListener('click', (event) => {
-                const metricButton = event.target.closest('[data-metric]');
-                if (metricButton) {
-                    const nextMetric = metricButton.getAttribute('data-metric');
-                    if (nextMetric && METRIC_MAP[nextMetric]) {
-                        state.activeMetric = nextMetric;
-                        const targetExerciseId = container.dataset.statsExerciseId || exerciseId;
-                        void A.renderExerciseStatsEmbedded(targetExerciseId, {
-                            container,
-                            selectedDateKey: container.dataset.statsSelectedDateKey || null
-                        });
-                    }
+                const summaryButton = event.target.closest('[data-stats-summary-link]');
+                if (summaryButton) {
+                    event.stopPropagation();
+                    void openHistoryForSummary(summaryButton.dataset.selectedDateKey || container.dataset.statsSelectedDateKey || null);
                     return;
                 }
-                const rangeButton = event.target.closest('[data-range]');
-                if (!rangeButton) {
-                    const summaryButton = event.target.closest('[data-stats-summary-link]');
-                    if (summaryButton) {
-                        event.stopPropagation();
-                        void openHistoryForSummary(summaryButton.dataset.selectedDateKey || container.dataset.statsSelectedDateKey || null);
-                        return;
-                    }
-                    const goalButtonTarget = event.target.closest('[data-stats-goal]');
-                    if (goalButtonTarget) {
-                        openGoalDialog();
-                    }
-                    return;
-                }
-                const nextRange = rangeButton.getAttribute('data-range');
-                if (nextRange && RANGE_MAP[nextRange]) {
-                    state.activeRange = nextRange;
-                    const targetExerciseId = container.dataset.statsExerciseId || exerciseId;
-                    void A.renderExerciseStatsEmbedded(targetExerciseId, {
-                        container,
-                        selectedDateKey: container.dataset.statsSelectedDateKey || null
-                    });
+                if (event.target.closest('[data-stats-goal]')) {
+                    openGoalDialog();
                 }
             });
             container.dataset.statsEmbeddedWired = 'true';
@@ -879,41 +836,45 @@
         return base;
     }
 
-    function renderMetricTags() {
-        const { statsMetricTags } = assertStatsRefs();
-        if (!statsMetricTags) {
-            return;
-        }
-        statsMetricTags.querySelectorAll('[data-metric]').forEach((button) => {
-            const key = button.getAttribute('data-metric');
-            const definition = key ? METRIC_MAP[key] : null;
-            if (definition) {
-                button.textContent = definition.tagLabel;
-                button.setAttribute('aria-label', definition.label);
+    function createStatsTagGroups(metricContainer, rangeContainer, onChange) {
+        const metricOrder = ['orm', 'tenrm', 'tenrmReal', 'weight', 'avgRpe', 'setsWeek', 'volume', 'reps'];
+        const metric = new A.TagGroup(metricContainer, {
+            mode: 'mono',
+            columns: 4,
+            items: metricOrder.map((key) => ({
+                value: key,
+                label: METRIC_MAP[key].tagLabel,
+                ariaLabel: METRIC_MAP[key].label
+            })),
+            onChange: ([key]) => {
+                state.activeMetric = key;
+                onChange();
             }
-            const isActive = key === state.activeMetric;
-            button.classList.toggle('selected', isActive);
-            button.setAttribute('aria-pressed', isActive ? 'true' : 'false');
         });
+        const range = new A.TagGroup(rangeContainer, {
+            mode: 'mono',
+            columns: 4,
+            items: RANGE_OPTIONS.map(({ key, label, days }) => ({
+                value: key,
+                label,
+                ariaLabel: `Afficher les ${days} derniers jours`
+            })),
+            onChange: ([key]) => {
+                state.activeRange = key;
+                onChange();
+            }
+        });
+        metric.setSelection(state.activeMetric);
+        range.setSelection(state.activeRange);
+        return { metric, range };
+    }
+
+    function renderMetricTags() {
+        statsTagGroups?.metric.setSelection(state.activeMetric);
     }
 
     function renderRangeTags() {
-        const { statsRangeTags } = assertStatsRefs();
-        if (!statsRangeTags) {
-            return;
-        }
-        statsRangeTags.querySelectorAll('[data-range]').forEach((button) => {
-            const key = button.getAttribute('data-range');
-            const definition = key ? RANGE_MAP[key] : null;
-            if (definition) {
-                button.textContent = definition.label;
-                const { days } = definition;
-                button.setAttribute('aria-label', `Afficher les ${days} derniers jours`);
-            }
-            const isActive = key === state.activeRange;
-            button.classList.toggle('selected', isActive);
-            button.setAttribute('aria-pressed', isActive ? 'true' : 'false');
-        });
+        statsTagGroups?.range.setSelection(state.activeRange);
     }
 
     function updateExerciseSummary(element) {

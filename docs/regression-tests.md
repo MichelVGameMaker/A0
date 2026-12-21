@@ -31,7 +31,7 @@ Choisir les lignes concernées et vérifier au moins un écran déjà utilisateu
 | Chronomètre | Rouvrir, ajouter, délier et fermer au-dessus de la barre | Sélection après ajout, fermeture sur deux lignes sans lien, aucun clic transmis |
 | Modales | Saisir plusieurs lignes, annuler, confirmer et rouvrir | Annulation sans écriture, texte confirmé intact, focus et actions accessibles |
 | Planification | Déplier, modifier une valeur, fermer le menu par Échap | Valeur actualisée, dialogue parent conservé |
-| Statistiques | Ouvrir les statistiques dans la fiche et en séance, changer indicateur et période, sélectionner un point | Texte et points non déformés, sélection Tag standard, résumé et focus lisibles ; vérifier aux largeurs 320, 375, 390 et 430 px |
+| Statistiques | Ouvrir les statistiques dans la fiche et en séance, changer indicateur et période, sélectionner un point | Texte et points non déformés, un seul tag sélectionné par groupe, `aria-pressed` cohérent, clic répété sans changement, période initiale 3M, sélection Tag standard, résumé et focus lisibles ; vérifier aux largeurs 320, 375, 390 et 430 px |
 | Calendrier | Comparer les vues, franchir décembre, choisir le 29 février 2028, fermer sans choisir | Dimensions stables, année correcte, seule la validation d’un jour change la date |
 
 ## Vérifications physiques et bilan
