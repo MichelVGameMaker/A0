@@ -1,0 +1,28 @@
+name: A0 Design System
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  design:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Vérifier les styles et le cache
+        run: python3 scripts/check_design.py
+      - name: Vérifier la syntaxe JavaScript
+        run: |
+          for f in *.js components/*.js; do node --check "$f"; done
+      - name: Tester les interactions mobiles
+        run: |
+          python3 -m venv "$RUNNER_TEMP/a0-design"
+          source "$RUNNER_TEMP/a0-design/bin/activate"
+          python -m pip install playwright==1.51.0
+          python -m playwright install chromium
+          python scripts/check_mobile.py

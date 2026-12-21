@@ -293,7 +293,7 @@
                 ? await A.components.confirmDialog.confirm({
                     title: reset ? 'Réinitialiser un exercice' : 'Supprimer un exercice',
                     message: reset ? 'Rétablir la version native de cet exercice ?' : 'Supprimer cet exercice ?',
-                    variant: 'danger'
+                    confirmLabel: reset ? 'Réinitialiser' : 'Supprimer', variant: 'danger'
                 })
                 : confirm(reset ? 'Rétablir la version native ?' : 'Supprimer cet exercice ?');
             if (!confirmed) {

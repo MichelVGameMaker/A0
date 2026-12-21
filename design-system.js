@@ -2,18 +2,22 @@
 (() => {
   const icons = window.A0Icons;
   const {listCard, setRow} = window.App.components;
+  // La galerie affiche les valeurs effectives de la feuille applicative.
+  const tokens = getComputedStyle(document.documentElement);
+  const token = key => tokens.getPropertyValue('--'+key).trim();
   const palette = [
-    ['Page','#F4F4F4'],['Carte','#FFFFFF'],['Bord de carte','#E2E2E2'],
-    ['Contrôle','#E8E8E8'],['Bord de contrôle','#D4D4D4'],['Sélection','#E6FAF8'],
-    ['Accent','#02CCBA'],['Accent foncé','#006F66'],['Danger','#8B0000'],['Alerte','#F5A623'],
-    ['Principal','#000000'],['Secondaire','#515151'],['Indication','#686868'],['Désactivé','#999999']
-  ];
+    ['Page','bodyBack'],['Carte','surface-card'],['Bord de carte','edge-card'],
+    ['Contrôle','clickableBack'],['Bord de contrôle','clickableBord'],['Sélection','surface-selected'],
+    ['Accent','emphase'],['Accent foncé','accent-dark'],['Danger','red'],['Alerte','alert'],
+    ['Principal','black'],['Secondaire','ink-secondary'],['Indication','ink-indication'],['Désactivé','ink-disabled']
+  ].map(([label,key])=>[label,token(key).toUpperCase()]);
   const type = [
-    ['Titre d’écran',19,700],['Titre de modale',18,700],['Titre de carte',17,600],
-    ['Onglet actif · bouton · stepper',15,600],['Onglet · repos · tag',15,500],
-    ['Série réalisée',16,600],['Série prévue · saisie',16,500],['Numéro réalisé',14,600],
-    ['Historique · libellé',13,500],['Indicateur',13,600],['Texte secondaire',13,400],['Clavier numérique',20,700]
-  ];
+    ['Titre d’écran','heading','bold'],['Titre de modale','dialog','bold'],['Titre de carte','card','semibold'],
+    ['Onglet actif · bouton · stepper','control','semibold'],['Onglet · repos · tag','control','medium'],
+    ['Série réalisée','set','semibold'],['Série prévue','set','medium'],['Saisie','base','medium'],
+    ['Numéro réalisé','set-meta','semibold'],['Historique','set-history','medium'],['Libellé','small','medium'],
+    ['Indicateur','small','semibold'],['Texte secondaire','small','regular'],['Clavier numérique','key','bold']
+  ].map(([label,size,weight])=>[label,parseFloat(token('fs-'+size)),token('weight-'+weight)]);
   const names = ['Séance et RPE','Boutons et saisie','Sélection et navigation','Cartes et modale','Clavier','Couleurs et typographie','Icônes et dimensions','Icônes et menus','Cases et options','Cartes dépliables et valeurs'];
   const root = document.createElement('dialog');
   root.id = 'a0Design';
@@ -276,28 +280,17 @@
       head.className='dsFoldHead';
       const body=document.createElement('div');
       body.id='dsPanel'+i;
-      head.setAttribute('aria-controls',body.id);
       function expand(on){
-        head.setAttribute('aria-expanded',String(on));
-        head.replaceChildren(title,icons.icon(on?'ChevronUp':'ChevronDown'));
+        window.App.components.controls.disclosure(head,body.id,on,title);
         body.hidden=!on;
       }
       head.onclick=()=>expand(body.hidden);
       expand(!i);
       for(const [name,step,unit] of [['Répétitions',1,''],['Charge',5,' %'],['RPE',0.5,''],['Repos',10,' s']]){
-        const label=document.createElement('label');
-        label.className='dsMetric';
-        const select=document.createElement('select');
-        select.setAttribute('aria-label',title+' · '+name);
-        for(const n of [-2,-1,0,1,2]){
-          select.add(new Option((n>0?'+':'')+String(n*step).replace('.',',')+unit,String(n)));
-        }
-        select.value='0';
-        select.onchange=()=>label.classList.toggle('dsChanged',select.value!=='0');
-        const caption=document.createElement('span');
-        caption.textContent=name;
-        label.append(caption,select);
-        body.append(label);
+        body.append(window.App.components.controls.metricControl({
+          label:name, value:0, options:[-2,-1,0,1,2],
+          format:n=>(n>0?'+':'')+String(n*step).replace('.',',')+unit
+        }));
       }
       panel.append(head,body);
       find('#dsFold').append(panel);

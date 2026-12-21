@@ -1,6 +1,6 @@
 # A0 · Design System v1.1
 
-**Statut — déploiement des composants partagés, cache v38.** Le catalogue est accessible dans Réglages → Développement → Design System. Les exemples sont locaux, fictifs et réinitialisés à chaque ouverture.
+**Statut — déploiement des composants partagés, cache v39.** Le catalogue est accessible dans Réglages → Développement → Design System. Les exemples sont locaux, fictifs et réinitialisés à chaque ouverture.
 
 ## Objectif
 
@@ -103,3 +103,17 @@ Les rôles CSS sont définis dans style.css. Les cartes, champs, boutons, onglet
 Le module components/controls.js centralise les pastilles de confirmation, la géométrie des touches d’édition, les sélecteurs composés et les repères de superset. La galerie et les deux éditeurs utilisent la même palette. Un exercice hors groupe conserve un espace transparent de 6 px. La couleur désigne le groupe propriétaire et la coche indique l’appartenance au groupe en cours.
 
 Contrôler sur iPhone les en-têtes longs, les zones tactiles et l’ouverture des menus au bas des cartes. Les couleurs métier du Coach, du chronomètre, du RPE et des supersets restent spécifiques.
+
+## Maintenance v39
+
+Les variables de typographie et les couleurs présentées dans la galerie proviennent des styles calculés de la page. Les rôles spécifiques au chronomètre, aux graphiques, au Coach et aux petites légendes sont déclarés dans la racine CSS. Les sélecteurs de valeurs de Mésocycle, Progression, Ajout de routine et de la galerie utilisent la même fonction metricControl. Les écrans conservent leurs listes de valeurs et leurs calculs. La touche Échap referme le menu en conservant la modale parente.
+
+### Contrôles reproductibles
+
+- `python3 scripts/check_design.py` lit les ressources déclarées par la page et vérifie leur présence dans le cache initial. Il contrôle les rôles des boutons HTML, les anciennes variantes, plusieurs dimensions de référence, les variables absentes et les valeurs brutes de typographie et de couleur. Cette analyse textuelle ne résout pas la cascade CSS et ne détecte pas toutes les classes assemblées dynamiquement.
+- `python3 scripts/check_mobile.py` charge les fichiers locaux dans Chromium avec une base éphémère. Le test bloque les requêtes externes et désactive le service worker. Il contrôle notamment les en-têtes dépliables, la fermeture d’un sélecteur au clavier, les débordements horizontaux dans la galerie, les touches doubles, les marqueurs de groupe, les confirmations et le partage du pied de modale.
+- Pour préparer les tests mobiles dans un environnement Python isolé, installer Playwright avec `python3 -m pip install playwright`, puis `python3 -m playwright install chromium`. La variable A0_CHROMIUM peut désigner un exécutable déjà installé.
+
+### Points à contrôler sur iPhone
+
+Vérifier le rendu après une mise à jour et une relance hors ligne. Parcourir une séance longue, un superset, les deux éditeurs de séries et les paramètres de routine. Tester les contacts entre lignes, la fermeture du clavier au-dessus du chronomètre et la visibilité du dernier choix dans un menu en bas d’écran. Vérifier également les libellés longs, le zoom et les réglages de taille du texte. Les tests de dimensions Chromium ne reproduisent pas les gestes et le rendu de Safari.

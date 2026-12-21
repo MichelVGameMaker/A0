@@ -1,85 +1,85 @@
 #dsDevelopment {line-height:var(--control-h);cursor:pointer}
 /* Styles expérimentaux strictement limités au catalogue. */
 #a0Design {
-  --ds-active:#e6faf8;
-  --ds-edge:#e2e2e2;
-  --ds-ink:#515151;
+  --ds-active:var(--surface-selected);
+  --ds-edge:var(--edge-card);
+  --ds-ink:var(--ink-secondary);
   position:fixed; inset:0; margin:0 auto; border:0;
   width:100%; max-width:100%; height:100dvh; max-height:100dvh;
   padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
   box-sizing:border-box; background:var(--bodyBack); color:black;
-  font:500 15px/1.35 var(--font); overflow:hidden;
+  font:var(--weight-medium) var(--fs-control)/1.35 var(--font); overflow:hidden;
 }
 #a0Design[open] {display:flex;flex-direction:column}
 #a0Design [hidden]{display:none!important}
 #a0Design .dsHead {display:grid;grid-template-columns:44px 1fr 44px;align-items:center;text-align:center;background:white}
-#a0Design h1 {font:700 19px var(--font);margin:0}
-#a0Design h2 {font:600 17px var(--font);margin:16px 0 6px}
-#a0Design :is(p,small,label) {font:500 13px/1.45 var(--font);color:var(--ds-ink)}
+#a0Design h1 {font:var(--type-title);margin:0}
+#a0Design h2 {font:var(--weight-semibold) var(--fs-card) var(--font);margin:16px 0 6px}
+#a0Design :is(p,small,label) {font:var(--weight-medium) var(--fs-small)/1.45 var(--font);color:var(--ds-ink)}
 #a0Design p {margin:8px 0}
 #a0Design .dsScroll {overflow:auto;overscroll-behavior:contain;padding:0 6px 24px;flex:1}
 #a0Design :is(.dsScroll,#dsPages){width:100%;max-width:560px;margin-inline:auto;box-sizing:border-box}
-#a0Design .dsHead button,#a0Design .dsTitleRow button {width:44px;height:44px;background:transparent;border:0;color:#343434;display:grid;place-items:center}
-#a0Design .list-card {background:white;border:1px solid var(--ds-edge);border-radius:12px;padding:8px 10px;box-shadow:0 2px 6px #00000014;margin-bottom:8px}
+#a0Design .dsHead button,#a0Design .dsTitleRow button {width:44px;height:44px;background:transparent;border:0;color:var(--ink-icon);display:grid;place-items:center}
+#a0Design .list-card {background:white;border:1px solid var(--ds-edge);border-radius:12px;padding:8px 10px;box-shadow:var(--shadow-card);margin-bottom:8px}
 #a0Design article:not(.exercise-card){box-shadow:none;padding:12px}
 #a0Design .dsTitleRow {min-height:44px;align-items:center;margin-bottom:4px}
 #a0Design .list-card__start {display:block}
-#a0Design .list-card__body {font:600 17px/1.2 var(--font);overflow:hidden}
+#a0Design .list-card__body {font:var(--type-card);overflow:hidden}
 #a0Design .set-history {color:var(--ds-ink)}
 #a0Design .dsActiveCell {background:white;box-shadow:inset 0 0 0 2px var(--emphase)}
 #a0Design :where(.dsPair,.dsGroup,.dsKeys,#dsIcons) {display:grid;grid-auto-columns:minmax(0,1fr);grid-auto-flow:column;gap:6px;margin-block:6px}
 #a0Design :is(input,select,.dsGroup button) {
   height:44px;min-width:0;width:100%;box-sizing:border-box;appearance:none;
   border:1px solid var(--clickableBord);border-radius:10px;
-  background-color:var(--clickableBack);color:var(--ds-ink);font:500 15px var(--font);
+  background-color:var(--clickableBack);color:var(--ds-ink);font:var(--weight-medium) var(--fs-control) var(--font);
   padding:0 4px;mask:linear-gradient(black,black) center / 100% calc(100% - 2px) no-repeat;
   border-block:2px solid var(--clickableBord);
 }
-#a0Design :is(input,select) {font-size:16px;color:black;padding-inline:10px;display:block;margin-bottom:6px}
+#a0Design :is(input,select) {font-size:var(--fs-base);color:black;padding-inline:10px;display:block;margin-bottom:6px}
 #a0Design select#dsPages,#a0Design label select {appearance:none;padding-right:32px;background-image:var(--ds-arrow);background-repeat:no-repeat;background-position:right 8px center}
 #a0Design #dsPages {margin-block:6px;max-width:min(548px, 96%);flex:none}
 #a0Design .dsPills button {border-radius:99px}
 #a0Design .dsDays {gap:clamp(0px,calc((100vw - 320px)/6),2px);overflow-x:auto;grid-auto-columns:minmax(44px,1fr)}
-#a0Design .dsDays button {font-size:13px;line-height:14px;height:54px}
+#a0Design .dsDays button {font-size:var(--fs-small);line-height:14px;height:54px}
 #a0Design .dsDays span {display:block;height:12px}
 #a0Design .dsNav button {background:white;border-radius:50%;width:60px;height:60px;mask:none;justify-self:center}
 #a0Design :is(.dsActive,.dsGroup button[aria-pressed=true],input:focus,select:focus) {
   background-color:var(--ds-active);color:black;border-color:var(--emphase);
-  box-shadow:inset 0 0 0 1px var(--emphase);font-weight:600;
+  box-shadow:inset 0 0 0 1px var(--emphase);font-weight:var(--weight-semibold);
 }
-#a0Design :is(input,select):focus {background-color:white;font-weight:500}
+#a0Design :is(input,select):focus {background-color:white;font-weight:var(--weight-medium)}
 #a0Design .dsNav button[aria-pressed=true] {border:4px solid var(--emphase);background:white;box-shadow:none}
-#a0Design input[aria-invalid=true] {background:#fff3f3;border-color:var(--red);box-shadow:inset 0 0 0 1px var(--red);color:var(--red)}
+#a0Design input[aria-invalid=true] {background:var(--surface-danger);border-color:var(--red);box-shadow:inset 0 0 0 1px var(--red);color:var(--red)}
 #a0Design #dsError {color:var(--red)}
-#a0Design button:disabled {--button-bg:var(--bodyBack);--button-border:var(--panelBord);color:#999;opacity:1}
+#a0Design button:disabled {--button-bg:var(--bodyBack);--button-border:var(--panelBord);color:var(--ink-disabled);opacity:1}
 #a0Design button:enabled:active {filter:brightness(.91)}
-#a0Design :focus-visible {outline:2px solid #006f66;outline-offset:-4px}
+#a0Design :focus-visible {outline:2px solid var(--accent-dark);outline-offset:-4px}
 #a0Design .dsLine {display:flex;gap:8px;align-items:center;min-height:42px;border-bottom:1px solid var(--ds-edge)}
-#a0Design .dsLine i {width:28px;height:28px;border:1px solid #0002;border-radius:6px}
+#a0Design .dsLine i {width:28px;height:28px;border:1px solid var(--edge-card);border-radius:6px}
 #a0Design .dsLine b {height:20px;background:var(--emphase)}
-#a0Design code {margin-left:auto;font-size:13px;white-space:nowrap;color:var(--ds-ink)}
+#a0Design code {margin-left:auto;font-size:var(--fs-small);white-space:nowrap;color:var(--ds-ink)}
 #a0Design :where(.dsKeys,#dsIcons) {grid-auto-flow:row;grid-template-columns:repeat(4,minmax(0,1fr));text-align:center}
 #a0Design .dsKeys > * {min-width:0}
-#a0Design #dsIcons span {display:grid;justify-items:center;gap:6px;font-size:12px;overflow-wrap:anywhere;padding-block:6px}
-#a0Design output {display:block;text-align:center;font:600 18px var(--font);background:white;padding:12px;border-radius:12px}
+#a0Design #dsIcons span {display:grid;justify-items:center;gap:6px;font-size:var(--fs-caption);overflow-wrap:anywhere;padding-block:6px}
+#a0Design output {display:block;text-align:center;font:var(--weight-semibold) var(--fs-dialog) var(--font);background:white;padding:12px;border-radius:12px}
 #a0Design .modal-standard {border-radius:16px}
-#a0Design .modal-title {font:700 18px var(--font)}
+#a0Design .modal-title {font:var(--type-dialog)}
 
 
 #a0Design .modal-actions {width:100%}
 #a0Design .modal-actions .btn {min-width:0;flex:1 1 0;padding-inline:4px}
 #a0Design .dsTools {display:flex;flex-wrap:wrap;justify-content:space-between;margin-bottom:8px}
-#a0Design .dsTools button {width:44px;height:44px;border:0;background:transparent;color:#343434;border-radius:10px}
+#a0Design .dsTools button {width:44px;height:44px;border:0;background:transparent;color:var(--ink-icon);border-radius:10px}
 #a0Design :is(.dsTools,.dsTitleRow,.dsHead) button:active {background:var(--clickableBack)}
 #a0Design .dsMenu {margin:auto;padding:12px;width:min(94%,420px);box-sizing:border-box;max-height:85dvh;border:0;border-radius:16px;background:white}
-#a0Design .dsMenu h2 {margin-top:0;font:700 18px var(--font)}
+#a0Design .dsMenu h2 {margin-top:0;font:var(--type-dialog)}
 #a0Design :is(#dsMenuTitle,#dsModalTitle):focus {outline:0}
-#a0Design .dsMenu .modal-context-action {min-height:48px;gap:10px;font:500 16px var(--font);border-bottom:1px solid var(--panelBord);border-radius:0}
+#a0Design .dsMenu .modal-context-action {min-height:48px;gap:10px;font:var(--weight-medium) var(--fs-base) var(--font);border-bottom:1px solid var(--panelBord);border-radius:0}
 #a0Design .dsMenu .is-danger {border-top:2px solid var(--panelBord);color:var(--red)}
 #a0Design .dsMenu button:active {background:var(--clickableBack)}
-#a0Design .dsMenu .is-danger:active {background:#fff3f3}
+#a0Design .dsMenu .is-danger:active {background:var(--surface-danger)}
 #a0Design .dsMenu .modal-actions {margin-top:12px}
-#a0Design .dsOption {display:flex;align-items:center;gap:10px;min-height:44px;font:500 15px var(--font);color:black}
+#a0Design .dsOption {display:flex;align-items:center;gap:10px;min-height:44px;font:var(--weight-medium) var(--fs-control) var(--font);color:black}
 #a0Design .dsOption input {appearance:none;mask:none;box-shadow:none;width:22px;height:22px;flex:none;margin:0;padding:0;border:1px solid var(--clickableBord);border-radius:5px;background:var(--clickableBack)}
 #a0Design .dsOption input:checked {background:var(--emphase);border-color:var(--emphase)}
 #a0Design .dsOption [type=radio] {border-radius:50%}
@@ -87,11 +87,7 @@
 #a0Design .dsOption [role=switch] {border-radius:20px;width:44px;height:26px}
 #a0Design [role=switch]::after {content:"";display:block;width:20px;height:20px;margin:2px;background:white;border-radius:50%}
 #a0Design [role=switch]:checked::after {transform:translateX(18px)}
-#a0Design .dsFoldHead {display:flex;align-items:center;justify-content:space-between;min-height:44px;width:100%;background:none;border:0;font:600 17px var(--font);color:black}
-#a0Design .dsMetric {position:relative;display:block}
-#a0Design .dsMetric span {position:absolute;left:10px;top:50%;transform:translateY(-50%);pointer-events:none;font-size:14px;z-index:1}
-#a0Design .dsMetric select {text-align:right;text-align-last:right;font-weight:600}
-#a0Design .dsChanged select:not(:focus) {background-color:var(--ds-active)}
+#a0Design .dsFoldHead {display:flex;align-items:center;justify-content:space-between;min-height:44px;width:100%;background:none;border:0;font:var(--weight-semibold) var(--fs-card) var(--font);color:black}
 #a0Design .dsPad button {min-width:0;padding:0 2px}
 #a0Design .dsPad button:disabled {opacity:.4}
 

@@ -734,7 +734,7 @@
             ? await A.components.confirmDialog.confirm({
                 title: 'Reset',
                 message: 'Cette action supprime toutes les données locales et le cache !',
-                variant: 'danger'
+                confirmLabel: 'Réinitialiser', variant: 'danger'
             })
             : window.confirm('Cette action supprime toutes les données locales et le cache !');
         if (!confirmed) {
@@ -1022,7 +1022,7 @@
                 + 'Les séances, routines et plans ne seront pas modifiés.'
                 + (Array.isArray(payload) ? '\nAncien export : origine déduite des identifiants ; détails non exportés non récupérables.' : '');
             const confirmed = A.components?.confirmDialog?.confirm
-                ? await A.components.confirmDialog.confirm({ title: 'Import de la bibliothèque', message, variant: 'danger' })
+                ? await A.components.confirmDialog.confirm({ title: 'Import de la bibliothèque', message, confirmLabel: 'Importer', variant: 'danger' })
                 : window.confirm(message);
             if (!confirmed) return;
             await db.replaceExerciseLibrary(data);
@@ -1080,7 +1080,7 @@
                 ? await A.components.confirmDialog.confirm({
                     title: 'Import des séances',
                     message: confirmMessage,
-                    variant: 'danger'
+                    confirmLabel: 'Importer', variant: 'danger'
                 })
                 : window.confirm(confirmMessage);
             if (!confirmed) {

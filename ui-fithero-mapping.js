@@ -151,7 +151,7 @@
             ? await A.components.confirmDialog.confirm({
                 title: 'Appliquer mapping FitHero',
                 message,
-                variant: 'danger'
+                confirmLabel: 'Remplacer', variant: 'danger'
             })
             : confirm(message);
         if (!confirmed) {

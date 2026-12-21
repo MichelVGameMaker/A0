@@ -881,51 +881,12 @@
     }
 
     function createRoutineAddModeMetricControl({ label, metric, type, value, onSelect }) {
-        const wrapper = document.createElement('div');
-        wrapper.className = 'metric-control';
-
-        const button = document.createElement('button');
-        button.type = 'button';
-        button.className = 'metric-control-button';
-
-        const updateButtonText = (nextValue) => {
-            window.App.components.controls.metric(button, label, formatRoutineAddModifierDisplay(metric, nextValue), nextValue);
-        };
-        updateButtonText(value);
-
-        const menu = document.createElement('div');
-        menu.className = 'metric-control-menu';
-
-        const options = type === 'percent' ? ROUTINE_ADD_PERCENT_VALUES : ROUTINE_ADD_ABSOLUTE_VALUES;
-        options.forEach((optionValue) => {
-            const option = document.createElement('button');
-            option.type = 'button';
-            option.className = 'metric-control-option';
-            option.textContent = formatRoutineAddModifierDisplay(metric, optionValue);
-            option.addEventListener('click', () => {
-                menu.classList.remove('is-open');
-                const normalized = normalizeRoutineAddModifierValue(metric, optionValue);
-                updateButtonText(normalized);
-                if (typeof onSelect === 'function') {
-                    onSelect(normalized);
-                }
-            });
-            menu.appendChild(option);
+        return A.components.controls.metricControl({
+            label, value, onSelect,
+            options: type === 'percent' ? ROUTINE_ADD_PERCENT_VALUES : ROUTINE_ADD_ABSOLUTE_VALUES,
+            normalize: n => normalizeRoutineAddModifierValue(metric, n),
+            format: n => formatRoutineAddModifierDisplay(metric, n)
         });
-
-        button.addEventListener('click', (event) => {
-            event.stopPropagation();
-            const shouldOpen = !menu.classList.contains('is-open');
-            wrapper.parentElement?.querySelectorAll('.metric-control-menu').forEach((item) => {
-                item.classList.remove('is-open');
-            });
-            if (shouldOpen) {
-                menu.classList.add('is-open');
-            }
-        });
-
-        wrapper.append(button, menu);
-        return wrapper;
     }
 
     function formatRoutineAddModifierDisplay(metric, value) {
@@ -2023,7 +1984,7 @@
             ? await A.components.confirmDialog.confirm({
                 title: 'Supprimer la séance',
                 message: 'Supprimer la séance ?',
-                variant: 'danger'
+                confirmLabel: 'Supprimer', variant: 'danger'
             })
             : confirm('Supprimer la séance ?');
         if (!confirmed) {

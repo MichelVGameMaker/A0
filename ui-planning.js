@@ -990,7 +990,7 @@
             const plan = planEditState.plan;
             if (!plan?.id) return;
             const confirmed = A.components?.confirmDialog?.confirm
-                ? await A.components.confirmDialog.confirm({title: 'Supprimer le plan', message: 'Supprimer ce plan ?', variant: 'danger'})
+                ? await A.components.confirmDialog.confirm({title: 'Supprimer le plan', message: 'Supprimer ce plan ?', confirmLabel: 'Supprimer', variant: 'danger'})
                 : confirm('Supprimer ce plan ?');
             if (!confirmed) return;
             await db.del('plans', plan.id);

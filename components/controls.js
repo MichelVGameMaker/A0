@@ -27,6 +27,88 @@
     button.replaceChildren(title,amount,window.A0Icons.icon('ChevronDown',16));
     button.classList.toggle('is-modified',Boolean(Number(value)));
   }
-  (window.App.components ||= {}).controls={palette,superset,editKey,confirmBadge,metric};
+  let nextMenuId = 0;
+  let closeOpenMenu;
+  document.addEventListener('pointerdown', event => closeOpenMenu?.(event.target), true);
+
+  function metricControl({label, value, options, format, onSelect, normalize = n => n}) {
+    const wrapper = document.createElement('div');
+    wrapper.className = 'metric-control';
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'metric-control-button';
+    const menu = document.createElement('div');
+    menu.className = 'metric-control-menu';
+    menu.id = 'metric-options-' + (++nextMenuId);
+    menu.setAttribute('role','group');
+    menu.setAttribute('aria-label',label);
+    button.setAttribute('aria-controls',menu.id);
+    button.setAttribute('aria-expanded','false');
+    wrapper.append(button,menu);
+
+    function close(target) {
+      if (target && wrapper.contains(target)) return;
+      menu.classList.remove('is-open','opens-up');
+      button.setAttribute('aria-expanded','false');
+      if (closeOpenMenu === close) closeOpenMenu = null;
+    }
+    function render() {
+      metric(button,label,format(value),value);
+      options.forEach((n,i) => menu.children[i].setAttribute('aria-pressed',String(n === Number(value))));
+    }
+    for (const n of options) {
+      const option = document.createElement('button');
+      option.type = 'button';
+      option.className = 'metric-control-option';
+      option.textContent = format(n);
+      option.onclick = () => {
+        value = normalize(n);
+        render();
+        close();
+        button.focus({preventScroll:true});
+        onSelect?.(value);
+      };
+      menu.append(option);
+    }
+    button.onclick = event => {
+      event.stopPropagation();
+      if (menu.classList.contains('is-open')) return close();
+      closeOpenMenu?.();
+      closeOpenMenu = close;
+      menu.classList.add('is-open');
+      button.setAttribute('aria-expanded','true');
+      const rect = button.getBoundingClientRect();
+      const bounds = wrapper.closest('.modal-body,.dsScroll,.content')?.getBoundingClientRect();
+      const below = (bounds?.bottom ?? innerHeight) - rect.bottom;
+      const above = rect.top - (bounds?.top ?? 0);
+      const up = below < 220 && above > below;
+      menu.classList.toggle('opens-up',up);
+      menu.style.maxHeight = Math.max(66,Math.min(210,(up ? above : below)-8)) + 'px';
+      const current = menu.querySelector('[aria-pressed=true]');
+      menu.scrollTop = current ? current.offsetTop - menu.clientHeight / 2 + current.offsetHeight / 2 : 0;
+    };
+    wrapper.onkeydown = event => {
+      if (event.key === 'Escape' && menu.classList.contains('is-open')) {
+        event.preventDefault();
+        event.stopPropagation();
+        close();
+        button.focus({preventScroll:true});
+      }
+    };
+    wrapper.onfocusout = event => {
+      if (event.relatedTarget) close(event.relatedTarget);
+    };
+    render();
+    return wrapper;
+  }
+
+  function disclosure(header, panelId, expanded, content) {
+    header.type = 'button';
+    header.classList.add('meso-card__header');
+    header.setAttribute('aria-controls',panelId);
+    header.setAttribute('aria-expanded',String(expanded));
+    header.replaceChildren(content, window.A0Icons.icon(expanded ? 'ChevronUp' : 'ChevronDown'));
+  }
+  (window.App.components ||= {}).controls={palette,superset,editKey,confirmBadge,metricControl,disclosure};
   document.querySelectorAll('button.btn').forEach(confirmBadge);
 })();

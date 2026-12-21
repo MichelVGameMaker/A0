@@ -187,9 +187,6 @@
         title.className = 'element meso-card__title';
         title.textContent = buildDayRoutineLabel(dayIndex, routine);
 
-        const chevron = window.A0Icons.icon(isExpanded ? 'ChevronUp' : 'ChevronDown');
-        header.setAttribute('aria-expanded', String(isExpanded));
-        header.setAttribute('aria-controls', detailsId);
         header.addEventListener('click', () => {
             state.expandedDayIndex = isExpanded ? null : dayIndex;
             void renderMeso();
@@ -202,7 +199,7 @@
         summary.textContent = buildModifierSummary(dayIndex);
 
         content.append(headline, summary);
-        header.append(content, chevron);
+        A.components.controls.disclosure(header, detailsId, isExpanded, content);
 
         const detailsWrapper = document.createElement('div');
         detailsWrapper.className = 'meso-card__details';
@@ -254,45 +251,11 @@
     }
 
     function createMetricControl({ label, metric, type, value, onSelect }) {
-        const wrapper = document.createElement('div');
-        wrapper.className = 'metric-control';
-
-        const button = document.createElement('button');
-        button.type = 'button';
-        button.className = 'metric-control-button';
-        window.App.components.controls.metric(button, label, formatModifierDisplay(metric, value), value);
-
-        const menu = document.createElement('div');
-        menu.className = 'metric-control-menu';
-
-        const options = type === 'percent' ? PERCENT_VALUES : ABSOLUTE_VALUES;
-        options.forEach((optionValue) => {
-            const option = document.createElement('button');
-            option.type = 'button';
-            option.className = 'metric-control-option';
-            option.textContent = formatModifierDisplay(metric, optionValue);
-            option.addEventListener('click', async () => {
-                menu.classList.remove('is-open');
-                if (typeof onSelect === 'function') {
-                    await onSelect(optionValue);
-                }
-            });
-            menu.appendChild(option);
+        return A.components.controls.metricControl({
+            label, value, onSelect,
+            options: type === 'percent' ? PERCENT_VALUES : ABSOLUTE_VALUES,
+            format: n => formatModifierDisplay(metric, n)
         });
-
-        button.addEventListener('click', (event) => {
-            event.stopPropagation();
-            const shouldOpen = !menu.classList.contains('is-open');
-            wrapper.parentElement?.querySelectorAll('.metric-control-menu').forEach((item) => {
-                item.classList.remove('is-open');
-            });
-            if (shouldOpen) {
-                menu.classList.add('is-open');
-            }
-        });
-
-        wrapper.append(button, menu);
-        return wrapper;
     }
 
     function getDayModifiers(dayIndex) {

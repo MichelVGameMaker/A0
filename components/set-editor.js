@@ -501,10 +501,10 @@
                 }
                 const id = definition.id || 'submit';
                 const label = definition.label ?? '';
-                const variant = definition.variant || 'primary';
+                const variant = definition.variant || 'major';
                 const classes = ['btn'];
                 if (variant) {
-                    classes.push(variant === 'primary' ? 'major' : variant === 'ghost' ? 'minor' : variant);
+                    classes.push(variant);
                 }
                 if (definition.full) {
                     classes.push('full');
@@ -535,8 +535,8 @@
 
         static #defaultActions() {
             return [
-                { id: 'close', label: 'Fermer', variant: 'ghost' },
-                { id: 'submit', label: 'Valider', variant: 'primary' }
+                { id: 'close', label: 'Fermer', variant: 'minor' },
+                { id: 'submit', label: 'Valider', variant: 'major' }
             ];
         }
 

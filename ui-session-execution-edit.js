@@ -1339,8 +1339,8 @@
                     return { order: { position: currentIndex + 1 } };
                 },
                 actions: [
-                    { id: 'plan', label: 'Planifier', variant: 'ghost', full: true },
-                    { id: 'save', label: 'Enregistrer', variant: 'primary', full: true },
+                    { id: 'plan', label: 'Planifier', variant: 'minor', full: true },
+                    { id: 'save', label: 'Enregistrer', variant: 'major', full: true },
                     { id: 'delete', label: 'Supprimer', variant: 'danger', full: true }
                 ],
                 onApply: async (actionId, payload) => {
@@ -2371,7 +2371,7 @@
             ? await A.components.confirmDialog.confirm({
                 title: 'Supprimer un exercice',
                 message: 'Supprimer cet exercice de la séance ?',
-                variant: 'danger'
+                confirmLabel: 'Supprimer', variant: 'danger'
             })
             : confirm('Supprimer cet exercice de la séance ?');
         if (!confirmed) {
