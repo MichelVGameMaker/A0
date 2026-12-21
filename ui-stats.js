@@ -460,7 +460,7 @@
         appendClonedParent(container, statsRangeTags.closest('.stats-tags-group'));
         const goalButton = document.createElement('button');
         goalButton.type = 'button';
-        goalButton.className = 'btn primary full';
+        goalButton.className = 'btn major full';
         goalButton.setAttribute('data-stats-goal', 'true');
         goalButton.title = 'Objectif';
         goalButton.textContent = 'Objectif';

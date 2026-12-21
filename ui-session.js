@@ -886,10 +886,10 @@
 
         const button = document.createElement('button');
         button.type = 'button';
-        button.className = 'btn small metric-control-button';
+        button.className = 'metric-control-button';
 
         const updateButtonText = (nextValue) => {
-            button.textContent = `${label} ${formatRoutineAddModifierDisplay(metric, nextValue)}`;
+            window.App.components.controls.metric(button, label, formatRoutineAddModifierDisplay(metric, nextValue), nextValue);
         };
         updateButtonText(value);
 

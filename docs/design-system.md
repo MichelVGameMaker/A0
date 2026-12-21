@@ -1,6 +1,6 @@
 # A0 · Design System v1.1
 
-**Statut — proposition en validation sur téléphone.** Les écrans existants conservent leurs styles jusqu’à validation. Le catalogue est accessible dans Réglages → Développement → Design System. Les exemples sont locaux, fictifs et réinitialisés à chaque ouverture.
+**Statut — déploiement des composants partagés, cache v38.** Le catalogue est accessible dans Réglages → Développement → Design System. Les exemples sont locaux, fictifs et réinitialisés à chaque ouverture.
 
 ## Objectif
 
@@ -94,4 +94,12 @@ Les quatre vues de séries conservent le repos et masquent les unités. Historiq
 
 1. Mettre à jour cette charte et la galerie ensemble. Garder les propositions dans design-system.css sous #a0Design. Réutiliser les composants de production dans design-system.js lorsque possible. Les spécimens de navigation et de clavier simulent les interactions sans accéder aux commandes réelles.
 2. Tester les largeurs 320, 375, 390 et 430 px, les titres longs, les décimales, le zoom, le focus et les états désactivés. Vérifier sur iPhone en PWA les zones sûres, le clavier, les gestes et le mode hors ligne.
-3. Après validation, organiser les variables en valeurs de base, rôles graphiques puis composants. Migrer les contrôles puis les cartes et la typographie, écran par écran. Documenter les exceptions et retirer les variantes obsolètes après vérification de leurs usages.
+3. Continuer à organiser les variables en valeurs de base, rôles graphiques puis composants. Migrer les contrôles puis les cartes et la typographie, écran par écran. Documenter les exceptions et retirer les variantes obsolètes après vérification de leurs usages.
+
+## Implémentation v38
+
+Les rôles CSS sont définis dans style.css. Les cartes, champs, boutons, onglets et sélecteurs y partagent leurs états. Les classes de largeur sont indépendantes des variantes d’action. Les écrans Mésocycle et Progression emploient un en-tête dépliable et des sélecteurs de valeurs.
+
+Le module components/controls.js centralise les pastilles de confirmation, la géométrie des touches d’édition, les sélecteurs composés et les repères de superset. La galerie et les deux éditeurs utilisent la même palette. Un exercice hors groupe conserve un espace transparent de 6 px. La couleur désigne le groupe propriétaire et la coche indique l’appartenance au groupe en cours.
+
+Contrôler sur iPhone les en-têtes longs, les zones tactiles et l’ouverture des menus au bas des cartes. Les couleurs métier du Coach, du chronomètre, du RPE et des supersets restent spécifiques.

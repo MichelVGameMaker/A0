@@ -105,7 +105,8 @@
         const isExpanded = state.expandedDayIndex === dayIndex;
         const detailsId = `progression-day-details-${dayIndex}`;
 
-        const header = document.createElement('div');
+        const header = document.createElement('button');
+        header.type = 'button';
         header.className = 'meso-card__header progression-card__header';
 
         const content = document.createElement('div');
@@ -128,25 +129,22 @@
         summary.className = 'details meso-card__summary progression-card__summary';
         summary.textContent = buildProgressionSummary(routine);
 
-        const toggle = document.createElement('button');
-        toggle.type = 'button';
-        toggle.className = 'btn tiny meso-card__toggle progression-card__toggle';
-        toggle.textContent = isExpanded ? 'Réduire' : 'Détails';
-        toggle.setAttribute('aria-expanded', String(isExpanded));
-        toggle.setAttribute('aria-controls', detailsId);
-        toggle.addEventListener('click', () => {
+        const chevron = window.A0Icons.icon(isExpanded ? 'ChevronUp' : 'ChevronDown');
+        header.setAttribute('aria-expanded', String(isExpanded));
+        header.setAttribute('aria-controls', detailsId);
+        header.addEventListener('click', () => {
             state.expandedDayIndex = isExpanded ? null : dayIndex;
             void renderProgression();
         });
 
-        headline.append(title, toggle);
+        headline.append(title);
 
         const meta = document.createElement('div');
         meta.className = 'progression-card__meta';
         meta.append(routineProgression, summary);
 
         content.append(headline, meta);
-        header.appendChild(content);
+        header.append(content, chevron);
 
         const detailsWrapper = document.createElement('div');
         detailsWrapper.className = 'meso-card__details progression-card__details';
@@ -276,8 +274,8 @@
 
         const button = document.createElement('button');
         button.type = 'button';
-        button.className = 'btn small metric-control-button';
-        button.textContent = `${label} ${formatMetricDisplay(metric, value)}`;
+        button.className = 'metric-control-button';
+        window.App.components.controls.metric(button, label, formatMetricDisplay(metric, value), value);
 
         const menu = document.createElement('div');
         menu.className = 'metric-control-menu';

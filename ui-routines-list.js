@@ -490,7 +490,7 @@
 
         const button = document.createElement('button');
         button.id = 'btnAddSelectedRoutines';
-        button.className = 'btn cta full';
+        button.className = 'btn major full';
         button.type = 'button';
         button.disabled = true;
         button.textContent = 'Ajouter 0 routine(s)';

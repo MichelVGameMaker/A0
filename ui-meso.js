@@ -88,7 +88,7 @@
             return;
         }
         const cycleCount = getCycleCount();
-        mesoCycleTags.style.setProperty('--tag-columns', String(cycleCount));
+        mesoCycleTags.style.setProperty('--tag-columns', String(Math.min(4, cycleCount)));
         mesoCycleTags.innerHTML = '';
         for (let index = 1; index <= cycleCount; index += 1) {
             const tag = document.createElement('button');
@@ -119,6 +119,7 @@
             mesoCycleCountButton.dataset.wired = 'true';
         }
         const cycleCount = getCycleCount();
+        mesoCycleCountButton.replaceChildren('Cycles · ' + cycleCount, window.A0Icons.icon('ChevronDown', 16));
         mesoCycleCountMenu.innerHTML = '';
         for (let index = 1; index <= MAX_MESO_CYCLE_COUNT; index += 1) {
             const option = document.createElement('button');
@@ -172,7 +173,8 @@
         card.classList.toggle('is-expanded', isExpanded);
         card.classList.toggle('is-collapsed', !isExpanded);
 
-        const header = document.createElement('div');
+        const header = document.createElement('button');
+        header.type = 'button';
         header.className = 'meso-card__header';
 
         const content = document.createElement('div');
@@ -185,25 +187,22 @@
         title.className = 'element meso-card__title';
         title.textContent = buildDayRoutineLabel(dayIndex, routine);
 
-        const toggle = document.createElement('button');
-        toggle.type = 'button';
-        toggle.className = 'btn tiny meso-card__toggle';
-        toggle.textContent = isExpanded ? 'Réduire' : 'Détails';
-        toggle.setAttribute('aria-expanded', String(isExpanded));
-        toggle.setAttribute('aria-controls', detailsId);
-        toggle.addEventListener('click', () => {
+        const chevron = window.A0Icons.icon(isExpanded ? 'ChevronUp' : 'ChevronDown');
+        header.setAttribute('aria-expanded', String(isExpanded));
+        header.setAttribute('aria-controls', detailsId);
+        header.addEventListener('click', () => {
             state.expandedDayIndex = isExpanded ? null : dayIndex;
             void renderMeso();
         });
 
-        headline.append(title, toggle);
+        headline.append(title);
 
         const summary = document.createElement('div');
         summary.className = 'details meso-card__summary';
         summary.textContent = buildModifierSummary(dayIndex);
 
         content.append(headline, summary);
-        header.append(content);
+        header.append(content, chevron);
 
         const detailsWrapper = document.createElement('div');
         detailsWrapper.className = 'meso-card__details';
@@ -260,8 +259,8 @@
 
         const button = document.createElement('button');
         button.type = 'button';
-        button.className = 'btn small metric-control-button';
-        button.textContent = `${label} ${formatModifierDisplay(metric, value)}`;
+        button.className = 'metric-control-button';
+        window.App.components.controls.metric(button, label, formatModifierDisplay(metric, value), value);
 
         const menu = document.createElement('div');
         menu.className = 'metric-control-menu';

@@ -122,6 +122,7 @@
             const button = document.createElement('button');
             button.type = 'button';
             button.className = 'day-cell';
+            if (key === A.ymd(A.today())) button.setAttribute('aria-current', 'date');
             button.innerHTML = `<span class="day-weekday">${weekdayLabel}</span><br><span class="day-number">${dayLabel}</span>`;
 
             if (hasSession) {

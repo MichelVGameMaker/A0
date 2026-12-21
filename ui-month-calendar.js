@@ -166,6 +166,7 @@
 
             const cell = document.createElement('button');
             cell.className = 'day-cell';
+            if (key === A.ymd(A.today())) cell.setAttribute('aria-current', 'date');
             cell.textContent = String(day);
 
             if (hasSession) {

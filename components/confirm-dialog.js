@@ -53,6 +53,7 @@
         if (refs.confirmButton) {
             const fallback = currentMode === 'confirm-only' ? 'OK' : 'Confirmer';
             refs.confirmButton.textContent = confirmLabel || fallback;
+            components.controls.confirmBadge(refs.confirmButton);
         }
         if (refs.cancelButton) {
             refs.cancelButton.textContent = cancelLabel || 'Annuler';

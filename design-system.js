@@ -68,7 +68,7 @@
           <p>Utilise les steppers ou saisis la charge au clavier.</p>
           <p id="dsState" role="status">Série 1 sur 3</p>
           <div class="dsKeys"></div>
-          <div class="dsPad">
+          <div class="dsPad inline-keyboard-content">
             <div class="inline-keyboard-grid"></div>
             <div class="inline-keyboard-actions"></div>
           </div>
@@ -209,12 +209,7 @@
       find('#dsIcons').append(item);
     }
     find('.dsDays button:nth-child(4)').setAttribute('aria-current','date');
-    const badge = b => {
-      const disc = document.createElement('span');
-      disc.className = 'dsCheck';
-      disc.append(icons.icon('Check',16));
-      b.prepend(disc);
-    };
+    const badge = window.App.components.controls.confirmBadge;
     root.querySelectorAll('.btn').forEach(b=>{if(b.textContent==='Confirmer') badge(b);});
     const toolNames = {ChevronLeft:'Retour',X:'Fermer',Ellipsis:'Plus d’actions',Info:'Détails de l’exercice',Settings:'Réglages',Pencil:'Modifier'};
     for(const [name,label] of Object.entries(toolNames)){
@@ -239,9 +234,13 @@
         const item=document.createElement('button');
         item.className='modal-context-action'+(action==='Supprimer'?' is-danger':'');
         if(selection){
-          item.append(action,icons.icon('Check'));
-          item.setAttribute('aria-pressed',String(i===0));
-          item.onclick=()=>item.setAttribute('aria-pressed',String(item.getAttribute('aria-pressed')!=='true'));
+          item.append(action);
+          const {palette,superset}=window.App.components.controls;
+          superset(item,i===1?null:palette[i===0?0:1],i===0);
+          item.onclick=()=>{
+            const selected=item.getAttribute('aria-pressed')!=='true';
+            superset(item,selected?palette[0]:null,selected);
+          };
         } else {
           item.append(icons.icon(symbols[i]),action);
           item.onclick=()=>{
@@ -356,6 +355,7 @@
       const b=document.createElement('button');
       b.className='inline-keyboard-key';
       b.dataset.key=name;
+      window.App.components.controls.editKey(b,name);
       b.setAttribute('aria-label',['Supprimer','Remonter','Descendre'][i]);
       b.append(icons.icon(['Trash2','ArrowUp','ArrowDown'][i]));
       b.onclick=()=>{

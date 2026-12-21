@@ -18,6 +18,25 @@
   --darker_grey:   #bbb;
   --black:         #000000;  
   --alert:         #f5a623;
+  /* Design System A0 — rôles de surface, d’état et de typographie */
+  --surface-card:#fff;
+  --edge-card:#e2e2e2;
+  --shadow-card:0 2px 6px rgb(0 0 0 / 8%);
+  --surface-selected:#e6faf8;
+  --ink-secondary:#515151;
+  --ink-disabled:#999;
+  --ink-icon:#343434;
+  --accent-dark:#006f66;
+  --weight-medium:500;
+  --weight-semibold:600;
+  --weight-bold:700;
+  --type-title:var(--weight-bold) 19px/1.2 var(--font);
+  --type-dialog:var(--weight-bold) 18px/1.2 var(--font);
+  --type-card:var(--weight-semibold) 17px/1.2 var(--font);
+  --type-field:var(--weight-medium) var(--fs-base)/1.2 var(--font);
+  --type-control:var(--weight-semibold) var(--fs-control)/1.2 var(--font);
+  --selection-ring:inset 0 0 0 1px var(--emphase);
+  --disc-size:20px;
   /* --- Styles --- */
   --bodyBack:      var(--greyer_white);
   --contentBack:   rgba(0, 0, 0, 0);
@@ -27,13 +46,13 @@
   --priorityBord:  var(--light_grey);
   
   --emptyColor:    var(--dark_grey);
-  --labelColor:    rgba(0, 0, 0, 0.6);
+  --labelColor: var(--ink-secondary);
   --filledColor:   var(--black);
   --selectedColor: var(--black);
-  --selectedBack:  var(--grey);
+  --selectedBack: var(--surface-selected);
   --selectedBord:  var(--emphase);
   --focusedColor:  var(--black);
-  --focusedBack:   var(--grey);
+  --focusedBack: var(--surface-card);
   --focusedBord:   var(--emphase);
   --clickableBack: var(--light_grey);
   --clickableBord: var(--grey); 
@@ -78,9 +97,9 @@
   --set-columns: 22px minmax(0,1.05fr) minmax(0,1.3fr) minmax(0,1fr) minmax(0,1.25fr);
   --control-radius: 10px;
   --fs-set-meta: 14px;
-  --fw-light:  500;
-  --fw-base:   600;
-  --fw-strong: 700;
+  --fw-light: var(--weight-medium);
+  --fw-base: var(--weight-semibold);
+  --fw-strong: var(--weight-bold);
 
 /* Hauteurs “réelles” en tenant compte des bordures */
   --header-h:  44px;       /* hauteur du header */
@@ -932,27 +951,6 @@ textarea{
     border-color: var(--emphase);
     color: var(--emphase);
 }
-/* Focus/actif -> fond gris + bordure strong */
-.input:focus,
-select:focus,
-textarea:focus{
-    /* Focusé */
-    background: var(--focusedBack);
-    font-weight: var(--fw-strong);
-    color: var(--emphase);
-}
-.tag:focus{
-    /* Focusé */
-    background: var(--focusedBack);
-    font-weight: var(--fw-strong);
-    color: var(--emphase);
-}
-
-.tag.selected{
-    background:   var(--selectedBack);
-    border-color: var(--selectedBord);
-}
-
 .stats-toggle{
     display:flex;
     gap:6px;
@@ -1029,7 +1027,7 @@ textarea:focus{
     --tag-columns: 2;
     --tag-gap: 6px;
     margin-bottom:12px;
-    flex-wrap:nowrap;
+    flex-wrap:wrap;
     overflow-x:auto;
     scrollbar-width: thin;
     gap:6px;
@@ -1116,10 +1114,7 @@ textarea:focus{
     overflow:hidden;
     text-overflow:ellipsis;
 }
-.meso-card__toggle{
-    white-space:nowrap;
-    flex-shrink:0;
-}
+
 .meso-card.is-collapsed .meso-card__header{
     min-height:66px;
 }
@@ -1147,7 +1142,7 @@ textarea:focus{
 }
 .metric-control-row{
     display:grid;
-    grid-template-columns:repeat(4, minmax(0, 1fr));
+    grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr));
     gap:8px;
     margin-top:4px;
     align-items:start;
@@ -1553,31 +1548,9 @@ textarea:focus{
     color: var(--black);
     font-weight: var(--fw-strong);
 }
-.btn.small{
-    min-height:32px;
-    font-size:var(--fs-small);
-    padding:0 10px;
-}
-.btn.tiny{
-    min-height:28px;
-    font-size:var(--fs-small);
-    padding:0 8px;
-}
-.btn:active:not(:disabled){ filter: brightness(.9); }
-/* En-tête RETOUR */
-.btn.ghost{
-    border-color: var(--black);
-}
-
-/* CTA */
-.btn.primary{
-   background: transparent;
-   border-color: var(--emphase);
-   color: var(--emphase);
-}
-
+.btn:active:not(:disabled){filter:brightness(.9)}
 /* La surface native inclut les deux marges tactiles de 1 px. */
-.btn:is(.minor, .major, .danger, .cta, .full, .flex-1){
+.btn:is(.minor, .major, .danger){
   --button-bg: var(--clickableBack);
   --button-border: var(--clickableBord);
   position: relative;
@@ -1588,9 +1561,9 @@ textarea:focus{
   border: 0;
   border-radius: var(--control-radius);
   color: var(--black);
-  font: var(--fw-base) var(--fs-control)/1.2 var(--font);
+  font: var(--type-control);
 }
-.btn:is(.minor, .major, .danger, .cta, .full, .flex-1)::before{
+.btn:is(.minor, .major, .danger)::before{
   content: "";
   position: absolute;
   inset: calc((var(--control-h) - var(--control-visible-h)) / 2) 0;
@@ -1600,7 +1573,7 @@ textarea:focus{
   pointer-events: none;
   z-index: -1;
 }
-.btn.major, .btn.cta{
+.btn.major{
   --button-bg: var(--emphase);
   --button-border: var(--emphase);
 }
@@ -1611,7 +1584,7 @@ textarea:focus{
 }
 /* Pastille décorative. Le libellé reste le nom accessible du bouton. */
 :is(.btn-add, :where(#btnAddSelected, #btnAddSelectedRoutines)){
-  --add-size:20px;
+  --add-size:var(--disc-size);
   --add-disc:var(--black);
   --add-icon:var(--lucide-add);
   column-gap:8px;
@@ -1632,7 +1605,7 @@ textarea:focus{
 }
 .btn-add.flex-1{padding-inline:3px}
 @media (max-width:374px){
-  .btn-add.flex-1{column-gap:4px;font-size:14px}
+  .btn-add.flex-1{column-gap:4px}
 }
 .inline-keyboard-action.btn-add{
   column-gap:3px;
@@ -1671,17 +1644,17 @@ textarea:focus{
 
 .exercise-card,
 .list-card{
-  background: var(--panelBack);
-  border: 1px solid var(--panelBord);
+  background: var(--surface-card);
+  border: 1px solid var(--edge-card);
   border-radius: var(--radius);
   padding: var(--pad-y) var(--pad-x);
-  box-shadow: 1px 1px 5px 2px rgba(0 0 0 / 0.25);
+  box-shadow: var(--shadow-card);
 }
 .exercise-card.is-context-open{
   border-color: var(--emphase);
   box-shadow:
     0 0 0 2px color-mix(in srgb, var(--emphase) 45%, transparent),
-    1px 1px 5px 2px rgba(0 0 0 / 0.25);
+    var(--shadow-card);
 }
 .exercise-card-row,
 .list-card__row{ display:flex; align-items:stretch; gap:var(--gap); min-height:68px; }
@@ -1765,7 +1738,8 @@ textarea:focus{
   white-space:normal;
 }
 .exercise-card-stats{
-  font-size: 12px;
+  font-size: var(--fs-small);
+  font-weight:var(--weight-semibold);
   line-height: 1.35;
   color: var(--muted);
   margin: -2px 0 4px;
@@ -1982,7 +1956,7 @@ textarea:focus{
     background: var(--selectedBack);
     color: var(--selectedColor);
 }
-.exercise-card.clickable{ cursor:pointer; border: var(--black);}
+.exercise-card.clickable{cursor:pointer}
 
 .exercise-card-thumb.clickable{
   cursor: pointer;
@@ -2170,23 +2144,6 @@ textarea:focus{
     }
     
 /* ========= Etats ========= */
-    .day-cell.planned{
-        background:   var(--clickableBack);
-        color:        var(--selectedColor);
-        border-color: var(--selectedBord);
-    }
-    .day-cell.has-session{
-        background:   var(--selectedBack);
-        color:        var(--selectedColor);
-        border-color: var(--selectedBord);
-    }
-    .day-cell.selected{
-        background:   var(--focusedBack);
-        font-weight:  var(--fw-strong);
-        color:        var(--emphase);
-        border-color: var(--selectedBord);
-    }
-
 /* =========================================================
    8) Liste de série (séance & routine)
    ========================================================= */
@@ -2304,7 +2261,7 @@ textarea:focus{
 
 /* État “vide” */
 .empty{
-  color: var(--selectedBord);
+  color: var(--ink-secondary);
   border:1px dashed var(--panelBord);
   border-radius: var(--radius);
   padding: 12px; text-align:center;
@@ -3892,3 +3849,84 @@ select.has-lucide{
 
 /* Le titre reçoit le focus initial des dialogues. Les actions gardent :focus-visible. */
 .modal-title[autofocus][tabindex="-1"]:focus { outline:none; }
+
+/* A0 · composants partagés */
+header .header-center .title {font:var(--type-title)}
+.modal-standard .modal-title {font:var(--type-dialog)}
+.modal-standard {border-radius:16px}
+.modal-actions .btn {min-width:0;padding-inline:4px}
+.btn.icon-action, .exercise-card-menu-button, .exercise-card-eye {
+  background:transparent;border:0;color:var(--ink-icon);border-radius:var(--control-radius);
+  min-width:var(--control-h);min-height:var(--control-h);padding:0;
+}
+:is(.icon-action,.exercise-card-menu-button,.exercise-card-eye):enabled:active {background:var(--clickableBack)}
+.btn:has(.confirm-disc) {gap:6px;padding-inline:4px}
+.confirm-disc {display:grid;place-items:center;flex:none;width:var(--disc-size);height:var(--disc-size);border-radius:50%;background:black;color:var(--emphase)}
+.minor .confirm-disc {background:var(--emphase);color:white}
+.btn:disabled {--button-bg:var(--bodyBack);--button-border:var(--panelBord);color:var(--ink-disabled);opacity:1}
+.btn:disabled .confirm-disc,.btn-add:disabled::after {background-color:var(--darker_grey);color:var(--bodyBack)}
+.btn-add:disabled {--add-icon:var(--lucide-add-minor)}
+.btn:focus-visible, .meso-card__header:focus-visible {outline:2px solid var(--accent-dark);outline-offset:-3px}
+.modal-context-action {min-height:48px;font:var(--type-field);border-radius:0;border-bottom:1px solid var(--panelBord);gap:10px}
+.modal-context-action.is-danger {border-top:2px solid var(--panelBord)}
+.modal-context-action:active {background:var(--clickableBack)}
+.modal-context-action.is-danger:active {background:#fff3f3}
+.modal-context-action.superset-item {border-left:6px solid var(--group-color);justify-content:space-between}
+.superset-item[aria-pressed=true] {background:var(--surface-selected)}
+.superset-item[aria-pressed=true]::after {content:"";flex:none;width:20px;height:20px;border-radius:50%;background:var(--accent-dark) var(--lucide-check) center/16px no-repeat}
+
+/* Champs et sélection. La marge peinte reste dans la cible tactile. */
+:is(.input,select,textarea):not(.set-edit-input) {font:var(--type-field);border-radius:var(--control-radius);min-width:0}
+:where(.screen,.modal) :is(.input,select,.tag,.value-selector,.metric-control-button):not(.set-edit-input) {
+  box-sizing:border-box;min-height:var(--control-h);border-block:2px solid var(--clickableBord);
+  mask:linear-gradient(black,black) center / 100% calc(100% - 2px) no-repeat;
+}
+.tag,.tags.mono .tag,header .stats-toggle-btn,.stats-toggle-btn {font:var(--weight-medium) var(--fs-control)/1.2 var(--font);color:var(--ink-secondary)}
+.tag {border-radius:var(--control-radius)}
+:is(.input,select,textarea):not(.set-edit-input):focus {background-color:white;color:var(--black);border-color:var(--emphase);box-shadow:var(--selection-ring)}
+:is(.tag.selected,.tag.is-active,.day-cell.selected,.stats-toggle-btn.is-active,header .stats-toggle-btn.is-active,.library-filter:has(option:checked:not([value=""])),.value-selector[aria-expanded=true],.metric-control:has(.is-open) .metric-control-button,.exercise-history-session.is-selected) {
+  color:var(--black);background-color:var(--surface-selected);border-color:var(--emphase);
+  box-shadow:var(--selection-ring);font-weight:var(--weight-semibold);
+}
+.tabbar .tab.active {background-color:white;border:4px solid var(--emphase)}
+.day-cell {position:relative;border-radius:var(--control-radius);font:500 13px/1.1 var(--font);padding:2px 0 9px}
+.day-cell:is(.planned,.has-session)::after,.day-cell[aria-current=date]::before {
+  content:"";position:absolute;bottom:3px;left:50%;transform:translateX(-50%);width:6px;height:6px;
+  border:1px solid var(--accent-dark);border-radius:50%;box-sizing:border-box;
+}
+.day-cell.has-session::after {background:var(--accent-dark)}
+.day-cell[aria-current=date]::before {border:0;border-radius:0;width:8px;background:var(--black);clip-path:polygon(50% 0,100% 100%,0 100%)}
+.day-cell[aria-current=date]:is(.planned,.has-session)::before {margin-left:-5px}
+.day-cell[aria-current=date]::after {margin-left:5px}
+.app-check {width:22px;height:22px;flex-shrink:0}
+.app-check[type=radio] {border-radius:50%}
+.app-check[type=radio]:checked {border:2px solid var(--emphase);box-shadow:inset 0 0 0 3px white}
+.app-check[type=radio]::after {content:none}
+.routine-add-mode-option {min-height:var(--control-h);align-items:center;font:500 var(--fs-control)/1.3 var(--font);cursor:pointer}
+.exec-symmetry-toggle:checked {background:var(--emphase)}
+.value-selector,.metric-control-button {
+  display:flex;align-items:center;gap:4px;min-width:0;min-height:var(--control-h);
+  padding:0 6px;border-radius:var(--control-radius);background:var(--clickableBack);
+  border:1px solid var(--clickableBord);font:var(--type-field);color:black;cursor:pointer;
+}
+.metric-control-button span {font:500 14px/1.1 var(--font);color:var(--ink-secondary);overflow-wrap:anywhere}
+.metric-control-button strong {margin-left:auto;font-weight:600;white-space:nowrap}
+.metric-control-button.is-modified {background:var(--surface-selected)}
+.metric-control-menu {max-height:210px;overflow:auto}
+.metric-control-option,.meso-cycle-count-option {min-height:var(--control-h);font:var(--type-field)}
+.list-card .element,.exercise-card-name,.meso-card__title {font:var(--type-card)}
+.exercise-list-section {color:var(--accent-dark)}
+.list-card.clickable:active {background:var(--bodyBack)}
+.meso-card__header {width:100%;text-align:left;min-height:44px;background:transparent;padding:0;border:none;color:inherit;font:inherit;cursor:pointer}
+.meso-card__header > svg {flex:none;color:var(--ink-icon)}
+.exercise-history-session,.stats-chart-card,#a0Sync,#coachBody article:not(.coach-hero) {background:var(--surface-card);border:1px solid var(--edge-card);border-radius:var(--radius)}
+#coachBody article:not(.coach-hero) {color:var(--black)}
+.coach-tabs button[aria-pressed=true] {background:var(--surface-selected);color:black;box-shadow:inset 0 0 0 2px var(--emphase)}
+.coach-choice select {background:var(--clickableBack);border:1px solid var(--clickableBord);color:black}
+.inline-keyboard-action--emphase,.inline-keyboard-action--emphase-light {color:black}
+
+.meso-cycle-tags .tag {padding-inline:2px}
+.value-selector {width:100%;justify-content:space-between}
+.inline-keyboard-action:disabled {color:var(--ink-secondary)}
+.modal-context-action > .a0-icon {flex:none}
+.set-row .set-history.rpe-chip {color:var(--ink-secondary)}

@@ -895,10 +895,7 @@
                     button.textContent = labelMap[key] || key;
                 }
                 button.dataset.key = key;
-                if (key === 'up' || key === 'down') {
-                    button.dataset.wide = 'true';
-                    button.dataset.tall = 'true';
-                }
+                window.App.components.controls.editKey(button, key);
                 if (key === 'timerDisplay') {
                     button.dataset.wide = 'true';
                     button.dataset.tall = 'true';
@@ -911,10 +908,6 @@
                 if (key === '-10' || key === '+10' || key === 'timerToggle') {
                     if (key !== 'timerToggle') button.dataset.tall = 'true';
                     button.dataset.timerRole = key === 'timerToggle' ? 'toggle' : 'adjust';
-                }
-                if (key === 'trash') {
-                    button.dataset.tall = 'true';
-                    button.classList.add('inline-keyboard-key--danger');
                 }
                 if (key === 'done') {
                     button.classList.add('inline-keyboard-action--emphase');

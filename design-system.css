@@ -68,10 +68,6 @@
 
 #a0Design .modal-actions {width:100%}
 #a0Design .modal-actions .btn {min-width:0;flex:1 1 0;padding-inline:4px}
-#a0Design .btn:has(.dsCheck) {display:inline-flex;align-items:center;justify-content:center;gap:6px;padding-inline:4px}
-#a0Design .dsCheck {display:grid;place-items:center;width:20px;height:20px;flex:none;border-radius:50%;background:black;color:var(--emphase)}
-#a0Design .minor .dsCheck {background:var(--emphase);color:white}
-#a0Design .btn:disabled .dsCheck {background:#bbb;color:var(--bodyBack)}
 #a0Design .dsTools {display:flex;flex-wrap:wrap;justify-content:space-between;margin-bottom:8px}
 #a0Design .dsTools button {width:44px;height:44px;border:0;background:transparent;color:#343434;border-radius:10px}
 #a0Design :is(.dsTools,.dsTitleRow,.dsHead) button:active {background:var(--clickableBack)}
@@ -82,9 +78,6 @@
 #a0Design .dsMenu .is-danger {border-top:2px solid var(--panelBord);color:var(--red)}
 #a0Design .dsMenu button:active {background:var(--clickableBack)}
 #a0Design .dsMenu .is-danger:active {background:#fff3f3}
-#a0Design .dsMenu [aria-pressed] {justify-content:space-between;border-left:4px solid #7558ac}
-#a0Design .dsMenu [aria-pressed=false] svg {visibility:hidden}
-#a0Design .dsMenu [aria-pressed=true] {background:var(--ds-active)}
 #a0Design .dsMenu .modal-actions {margin-top:12px}
 #a0Design .dsOption {display:flex;align-items:center;gap:10px;min-height:44px;font:500 15px var(--font);color:black}
 #a0Design .dsOption input {appearance:none;mask:none;box-shadow:none;width:22px;height:22px;flex:none;margin:0;padding:0;border:1px solid var(--clickableBord);border-radius:5px;background:var(--clickableBack)}
@@ -99,10 +92,7 @@
 #a0Design .dsMetric span {position:absolute;left:10px;top:50%;transform:translateY(-50%);pointer-events:none;font-size:14px;z-index:1}
 #a0Design .dsMetric select {text-align:right;text-align-last:right;font-weight:600}
 #a0Design .dsChanged select:not(:focus) {background-color:var(--ds-active)}
-#a0Design .dsPad {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
-#a0Design .dsPad > div {gap:6px;min-width:0}
 #a0Design .dsPad button {min-width:0;padding:0 2px}
-#a0Design .dsPad .inline-keyboard-action {font-size:clamp(14px,4vw,16px);color:black}
 #a0Design .dsPad button:disabled {opacity:.4}
 
 #a0Design .dsScroll label select {padding-inline:10px 36px}

@@ -86,7 +86,7 @@
             actionRow.className = 'mapping-card__actions';
             const editButton = document.createElement('button');
             editButton.type = 'button';
-            editButton.className = 'btn';
+            editButton.className = 'btn minor';
             editButton.textContent = 'Modifier';
             editButton.addEventListener('click', () => {
                 openExercisePicker(slug);

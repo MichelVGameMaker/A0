@@ -1035,7 +1035,7 @@
         actions.className = 'exec-details-popover__actions';
         const editButton = document.createElement('button');
         editButton.type = 'button';
-        editButton.className = 'btn ghost';
+        editButton.className = 'btn minor';
         editButton.textContent = 'Éditer';
         editButton.addEventListener('click', (event) => {
             event.stopPropagation();
@@ -2632,7 +2632,7 @@
     }
 
     function getSupersetPalette() {
-        return ['#0f62fe', '#ff7d00', '#8a3ffc', '#198038', '#d12771', '#005d5d', '#a56eff'];
+        return window.App.components.controls.palette;
     }
 
     function ensureSessionSupersets() {
@@ -2678,8 +2678,7 @@
             row.className = 'modal-context-action';
             row.textContent = (exercise.exercise_name || 'Exercice').trim();
             const existing = getSupersetForExercise(exercise.id);
-            if (existing?.color) row.style.borderLeft = `6px solid ${existing.color}`;
-            if (target.exerciseIds.includes(exercise.id)) row.classList.add('selected');
+            window.App.components.controls.superset(row, existing?.color, target.exerciseIds.includes(exercise.id));
             row.addEventListener('click', () => {
                 if (target.exerciseIds.includes(exercise.id)) {
                     target.exerciseIds = target.exerciseIds.filter((id) => id !== exercise.id);

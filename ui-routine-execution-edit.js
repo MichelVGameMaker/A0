@@ -1144,7 +1144,7 @@
     }
 
     function getSupersetPalette() {
-        return ['#0f62fe', '#ff7d00', '#8a3ffc', '#198038', '#d12771', '#005d5d', '#a56eff'];
+        return window.App.components.controls.palette;
     }
 
     function ensureRoutineSupersets() {
@@ -1184,8 +1184,7 @@
             row.className = 'modal-context-action';
             row.textContent = (move.exerciseName || 'Exercice').trim();
             const existing = getSupersetForMove(move.id);
-            if (existing?.color) row.style.borderLeft = `6px solid ${existing.color}`;
-            if (target.moveIds.includes(move.id)) row.classList.add('selected');
+            window.App.components.controls.superset(row, existing?.color, target.moveIds.includes(move.id));
             row.addEventListener('click', () => {
                 if (target.moveIds.includes(move.id)) {
                     target.moveIds = target.moveIds.filter((id) => id !== move.id);
