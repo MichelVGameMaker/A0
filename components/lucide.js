@@ -163,7 +163,7 @@ SOFTWARE.
         selectIcon(plan);
     }
     for (const [key,name,color,size] of [
-        ['add','Plus','#02ccba',22], ['add-minor','Plus','#fff',22],
+        ['add','Plus','#02ccba',20], ['add-minor','Plus','#fff',20],
         ['check','Check','#fff',16], ['pause','Pause','#ddd',40], ['play','Play','#ddd',40]
     ]) document.documentElement.style.setProperty('--lucide-' + key, image(name,color,size));
 })();

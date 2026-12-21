@@ -1611,13 +1611,13 @@ textarea:focus{
 }
 /* Pastille décorative. Le libellé reste le nom accessible du bouton. */
 :is(.btn-add, :where(#btnAddSelected, #btnAddSelectedRoutines)){
-  --add-size:22px;
+  --add-size:20px;
   --add-disc:var(--black);
   --add-icon:var(--lucide-add);
   column-gap:8px;
 }
 .btn-add.minor{
-  --add-disc:#006f66;
+  --add-disc:var(--emphase);
   --add-icon:var(--lucide-add-minor);
 }
 :is(.btn-add, #btnAddSelected, #btnAddSelectedRoutines)::after{
@@ -1632,10 +1632,9 @@ textarea:focus{
 }
 .btn-add.flex-1{padding-inline:3px}
 @media (max-width:374px){
-  .btn-add.flex-1{--add-size:18px;column-gap:4px;font-size:14px}
+  .btn-add.flex-1{column-gap:4px;font-size:14px}
 }
 .inline-keyboard-action.btn-add{
-  --add-size:17px;
   column-gap:3px;
   padding-inline:1px;
   font-size:clamp(11px,3.55vw,14px);
@@ -1845,14 +1844,13 @@ textarea:focus{
   grid-template-rows:minmax(0,1fr);
   align-items:stretch;
   padding:var(--set-padding-y) var(--set-padding-x);
-  border:1px solid var(--panelBord);
+  border:1px solid transparent;
   border-radius:var(--control-radius);
   background:var(--panelBack);
 }
 .set-row > *{min-width:0}
 .set-row.exec-set-executed[data-rpe]{
-  background:color-mix(in srgb, var(--rpe-bg) 35%, transparent);
-  border-color:color-mix(in srgb, var(--rpe-border) 50%, var(--panelBord));
+  background:color-mix(in srgb, var(--rpe-bg) 26.25%, transparent);
 }
 .session-card-sets:empty{ display:none; }
 
@@ -3122,7 +3120,7 @@ body.inline-keyboard-visible #screenSessions > .content{
   color:var(--black);
   border:1px solid var(--rpe-border,var(--panelBord));
   border-radius:var(--set-cell-radius);
-  background:var(--rpe-bg,var(--panelBack));
+  background:color-mix(in srgb, var(--rpe-bg,var(--panelBack)) 70%, var(--panelBack));
   overflow:hidden;
 }
 .set-history > span{

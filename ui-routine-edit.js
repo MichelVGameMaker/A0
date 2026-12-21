@@ -1082,7 +1082,8 @@
         const addSetButton = document.createElement('button');
         addSetButton.type = 'button';
         addSetButton.className = 'btn minor btn-add full session-card-add-set';
-        addSetButton.textContent = 'Ajouter une série';
+        addSetButton.textContent = 'Série';
+        addSetButton.setAttribute('aria-label', 'Ajouter une série');
         addSetButton.addEventListener('click', (event) => {
             event.stopPropagation();
             void addSetToMove(move.id);

@@ -1,11 +1,11 @@
-const CACHE_VERSION = 'v34';
+const CACHE_VERSION = 'v35';
 const CACHE_NAME = `a0-cache-${CACHE_VERSION}`;
 const CORE_ASSETS = [
   './',
   './index.html',
-  './style.css?v=34',
+  './style.css?v=35',
   './manifest.webmanifest',
-  './components/lucide.js',
+  './components/lucide.js?v=35',
   './cfg.js',
   './data-exchange.js',
   './db.js?v=20',
@@ -19,12 +19,12 @@ const CORE_ASSETS = [
   './components/confirm-dialog.js?v=31',
   './ui-week-strip.js',
   './ui-month-calendar.js',
-  './ui-session.js?v=34',
+  './ui-session.js?v=35',
   './ui-exercise-read.js?v=34',
   './ui-exercise-edit.js?v=34',
   './ui-exercises-list.js?v=34',
   './ui-routines-list.js?v=34',
-  './ui-routine-edit.js?v=34',
+  './ui-routine-edit.js?v=35',
   './ui-routine-execution-edit.js?v=34',
   './ui-planning.js?v=34',
   './ui-meso.js',

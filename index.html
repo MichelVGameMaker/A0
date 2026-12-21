@@ -31,7 +31,7 @@
 
   <!-- Manifest + CSS -->
   <link rel="manifest" href="./manifest.webmanifest" />
-  <link rel="stylesheet" href="style.css?v=34" />
+  <link rel="stylesheet" href="style.css?v=35" />
 </head>
 
 <body>
@@ -90,8 +90,8 @@
         <!-- Boutons d'ajout (1 ligne) -->
         <div class="bloque">
             <div class="row">
-                <button id="btnAddExercises" class="btn major btn-add flex-1">Ajouter exercice/s</button>
-                <button id="btnAddRoutines" class="btn major btn-add flex-1">Ajouter routine/s</button>
+                <button id="btnAddExercises" class="btn major btn-add flex-1" aria-label="Ajouter des exercices">Exercice</button>
+                <button id="btnAddRoutines" class="btn major btn-add flex-1" aria-label="Ajouter des routines">Routine</button>
             </div>
         </div>
     </main>
@@ -140,7 +140,7 @@
                 </div>
             </div>
             <div class="add-actions">
-                <button id="execAddSet" class="btn major btn-add full">Ajouter une série</button>
+                <button id="execAddSet" class="btn major btn-add full" aria-label="Ajouter une série">Série</button>
             </div>
             </div>
             <div id="routineMoveTabRoutine" hidden>
@@ -155,7 +155,7 @@
             <div id="routineMoveSets"></div>
 
             <div class="add-actions">
-                <button id="routineMoveAddSet" class="btn major btn-add full">Ajouter une série</button>
+                <button id="routineMoveAddSet" class="btn major btn-add full" aria-label="Ajouter une série">Série</button>
             </div>
         </div>
             <div class="keyboard-spacer" aria-hidden="true"></div>
@@ -649,7 +649,7 @@
 
         <div class="bloque">
             <div class="row">
-                <button id="btnRoutineAddExercises" class="btn major btn-add full">Ajouter exercice/s</button>
+                <button id="btnRoutineAddExercises" class="btn major btn-add full" aria-label="Ajouter des exercices">Exercice</button>
             </div>
         </div>
     </main>
@@ -1761,7 +1761,7 @@
 <!-- ==================== -->
 
 <!-- JS (ordre important) -->
-<script src="components/lucide.js"></script>
+<script src="components/lucide.js?v=35"></script>
 <script src="cfg.js"></script>
 <script src="data-exchange.js"></script>
 <script src="db.js?v=20"></script>
@@ -1775,12 +1775,12 @@
 <script src="components/confirm-dialog.js?v=31"></script>
 <script src="ui-week-strip.js"></script>
 <script src="ui-month-calendar.js"></script>
-<script src="ui-session.js?v=34"></script>
+<script src="ui-session.js?v=35"></script>
 <script src="ui-exercise-read.js?v=34"></script>
 <script src="ui-exercise-edit.js?v=34"></script>
 <script src="ui-exercises-list.js?v=34"></script>
 <script src="ui-routines-list.js?v=34"></script>
-<script src="ui-routine-edit.js?v=34"></script>
+<script src="ui-routine-edit.js?v=35"></script>
 <script src="ui-routine-execution-edit.js?v=34"></script>
 <script src="ui-planning.js?v=34"></script>
 <script src="ui-meso.js"></script>
