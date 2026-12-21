@@ -1008,7 +1008,7 @@
         const maxValue = Math.max(...data.map((item) => item.value), ...goalValues, 0);
         const yTicks = computeYAxisTicks(maxValue);
         const chartMax = yTicks[yTicks.length - 1] || maxValue || 1;
-        const width = Math.max(statsChart.clientWidth || 0, 640);
+        const width = Math.max(1, statsChart.clientWidth || statsChart.parentElement?.clientWidth || 320);
         const height = 240;
         const padding = { top: 16, right: 16, bottom: 40, left: 56 };
         const innerWidth = Math.max(1, width - padding.left - padding.right);
@@ -1029,7 +1029,7 @@
 
         const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
         svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
-        svg.setAttribute('preserveAspectRatio', 'none');
+        svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
         svg.setAttribute('role', 'presentation');
         svg.classList.add('stats-chart-svg');
 

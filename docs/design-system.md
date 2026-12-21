@@ -1,6 +1,6 @@
 # A0 · Design System v1.1
 
-**Statut — déploiement des composants partagés, cache v42.** Le catalogue est accessible dans Réglages → Développement → Design System. Les exemples sont locaux, fictifs et réinitialisés à chaque ouverture.
+**Statut — déploiement des composants partagés, cache v43.** Le catalogue est accessible dans Réglages → Développement → Design System. Les exemples sont locaux, fictifs et réinitialisés à chaque ouverture.
 
 ## Répertoire de composants
 
@@ -154,3 +154,7 @@ Les variables de typographie et les couleurs présentées dans la galerie provie
 ### Points à contrôler sur iPhone
 
 Vérifier le rendu après une mise à jour et une relance hors ligne. Parcourir une séance longue, un superset, les deux éditeurs de séries et les paramètres de routine. Tester les contacts entre lignes, la fermeture du clavier au-dessus du chronomètre et la visibilité du dernier choix dans un menu en bas d’écran. Vérifier également les libellés longs, le zoom et les réglages de taille du texte. Les tests de dimensions Chromium ne reproduisent pas les gestes et le rendu de Safari.
+
+## Statistiques — v43
+
+Les indicateurs et périodes réutilisent les Tags mono et leurs états CSS communs, sans surcharge de couleur locale. Le résumé utilise l’accent foncé, les messages sans données le texte secondaire et le focus l’accent foncé. Le SVG utilise la largeur disponible et conserve ses proportions ; les couleurs et épaisseurs métier du graphique restent inchangées.

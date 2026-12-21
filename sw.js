@@ -1,9 +1,9 @@
-const CACHE_VERSION = 'v42';
+const CACHE_VERSION = 'v43';
 const CACHE_NAME = `a0-cache-${CACHE_VERSION}`;
 const CORE_ASSETS = [
   './',
   './index.html',
-  './style.css?v=42',
+  './style.css?v=43',
   './design-system.css?v=40',
   './design-system.js?v=41',
   './manifest.webmanifest',
@@ -37,7 +37,7 @@ const CORE_ASSETS = [
   './ui-admin.js',
   './ui-fithero-mapping.js?v=39',
   './ui-volume.js?v=31',
-  './ui-stats.js?v=38',
+  './ui-stats.js?v=43',
   './ui-session-execution-edit.js?v=41',
   './github-sync.js?v=27',
   './ui-coach.js?v=34',
@@ -49,7 +49,7 @@ const CORE_ASSETS = [
 const ASSETS = [
   './',
   './index.html',
-  './style.css?v=42',
+  './style.css?v=43',
   './data/exercices.json',
   './data/media/01qpYSe.gif',
   './data/media/03lzqwk.gif',

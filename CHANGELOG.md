@@ -2,6 +2,10 @@
 
 Historique synthétique à partir de la refonte récente. Pour chaque livraison, ajouter en tête le changement visible, les parcours touchés et les protections importantes. La version désigne le cache applicatif.
 
+## v43
+
+Corrections P1 des statistiques : proportions SVG adaptées à la largeur disponible, couleurs de texte et focus conformes, suppression des surcharges de couleur des Tags. Cache synchronisé. Tests automatisés non exécutés sur autorisation explicite ; validation mobile à réaliser.
+
 ## Documentation de reprise
 
 [Consignes](AGENTS.md), [charte et composants](docs/design-system.md), [architecture](docs/architecture.md), [parcours](docs/ux-rules.md), [décisions](docs/decisions.md) et [tests](docs/regression-tests.md). Le cache reste en v42 pour cette mise à jour documentaire.

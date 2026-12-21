@@ -3159,7 +3159,7 @@ input[type="number"]{ -moz-appearance:textfield; }
 }
 
 .stats-subtitle {
-    color: var(--selectedBord);
+    color: var(--accent-dark);
     text-align: center;
 }
 
@@ -3171,9 +3171,9 @@ input[type="number"]{ -moz-appearance:textfield; }
 }
 
 .stats-subtitle[data-stats-summary-link]:focus-visible {
-    outline: 2px solid var(--emphase);
+    outline: 2px solid var(--accent-dark);
     outline-offset: 4px;
-    border-radius: 8px;
+    border-radius: var(--control-radius);
 }
 
 .stats-chart-card {
@@ -3189,13 +3189,11 @@ input[type="number"]{ -moz-appearance:textfield; }
 }
 
 .stats-tags-group {
-    gap: 6px;
+    gap: var(--gap);
 }
 
 #exEquip .tag,
 #exSecMuscles .tag,
-#statsMetricTags .tag,
-#statsRangeTags .tag,
 #volumeRangeTags .tag,
 #volumeMuscleRangeTags .tag {
     color: var(--labelColor);
@@ -3203,8 +3201,6 @@ input[type="number"]{ -moz-appearance:textfield; }
 
 #exEquip .tag.selected,
 #exSecMuscles .tag.selected,
-#statsMetricTags .tag.selected,
-#statsRangeTags .tag.selected,
 #volumeRangeTags .tag.selected,
 #volumeMuscleRangeTags .tag.selected {
     color: var(--selectedColor);
@@ -3373,7 +3369,7 @@ input[type="number"]{ -moz-appearance:textfield; }
 .stats-chart-empty {
     padding: 24px 0;
     text-align: center;
-    color: var(--selectedBord);
+    color: var(--ink-secondary);
 }
 
 .stats-section-title {
@@ -3411,7 +3407,7 @@ input[type="number"]{ -moz-appearance:textfield; }
 }
 
 .stats-timeline-middle {
-    color: var(--selectedBord);
+    color: var(--accent-dark);
     font-weight: var(--fw-strong);
     white-space: nowrap;
     text-align: center;
@@ -3427,7 +3423,7 @@ input[type="number"]{ -moz-appearance:textfield; }
 .stats-timeline-empty {
     padding: 16px;
     text-align: center;
-    color: var(--selectedBord);
+    color: var(--ink-secondary);
     background: transparent;
 }
 
