@@ -32,6 +32,7 @@
   <!-- Manifest + CSS -->
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="stylesheet" href="style.css?v=35" />
+<link rel="stylesheet" href="design-system.css?v=36">
 </head>
 
 <body>
@@ -788,6 +789,10 @@
             <div class="row">
                 <button id="btnSettingsApplication" class="btn minor full"><i data-lucide="Smartphone" data-size="20"></i> Application</button>
             </div>
+            <details>
+                <summary id="dsDevelopment">Développement</summary>
+                <button id="openDesign" class="btn minor full" type="button"><i data-lucide="Compass" data-size="20"></i> Design System</button>
+            </details>
         </div>
     </main>
 
@@ -1794,6 +1799,7 @@
 <script src="ui-session-execution-edit.js?v=34"></script>
 <script src="github-sync.js?v=27"></script>
 <script src="ui-coach.js?v=34"></script>
+<script src="design-system.js?v=36"></script>
 <script src="init.js?v=34"></script>
 <script>
   if ('serviceWorker' in navigator) {

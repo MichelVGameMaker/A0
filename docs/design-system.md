@@ -1,0 +1,80 @@
+# A0 · Design System v1
+
+**Statut — proposition en validation sur téléphone.** Les écrans existants conservent leurs styles jusqu’à validation. Le catalogue est accessible dans Réglages → Développement → Design System. Les exemples sont locaux, fictifs et réinitialisés à chaque ouverture.
+
+## Objectif
+
+Pendant une séance, identifier l’exercice, lire les valeurs et agir d’une main. Mettre les répétitions, la charge et le RPE au premier plan. Garder l’historique lisible et les actions secondaires discrètes. Préserver les noms et données métier.
+
+## Couleurs
+
+| Rôle | Valeur |
+|---|---|
+| Page / carte / bord de carte | #F4F4F4 / #FFFFFF / #E2E2E2 |
+| Contrôle / bord de contrôle | #E8E8E8 / #D4D4D4 |
+| Accent / accent foncé / sélection | #02CCBA / #006F66 / #E6FAF8 |
+| Texte principal / secondaire | #000000 / #515151 |
+| Indication / désactivé | #686868 / #999999 |
+| Danger / alerte | #8B0000 / #F5A623 |
+
+Texte noir sur turquoise ou fond sélectionné. Réserver le turquoise clair aux surfaces et contours. Sur fond clair, utiliser l’accent foncé pour un texte coloré et le focus clavier. Doubler les indices de couleur par une forme, une graisse, une coche ou un libellé. Les palettes RPE et supersets restent indépendantes.
+
+## Typographie
+
+Police système de l’appareil. Chiffres tabulaires dans les séries, indicateurs, chronomètre et steppers. Les valeurs sont exprimées en pixels CSS.
+
+| Rôle | Taille | Graisse | Encre |
+|---|---:|---:|---|
+| Titre d’écran | 19 | 700 | principale |
+| Titre de modale | 18 | 700 | principale |
+| Titre de carte | 17 | 600 | principale |
+| Onglet actif / inactif | 15 | 600 / 500 | principale / secondaire |
+| Série réalisée / prévue | 16 | 600 / 500 | principale / secondaire |
+| Repos | 15 | 500 | principale |
+| Numéro réalisé / prévu | 14 | 600 / 500 | secondaire |
+| Historique, libellé | 13 | 500 | secondaire |
+| Indicateur de synthèse | 13 | 600 | secondaire |
+| Bouton, stepper | 15 | 600 | principale ou danger |
+| Filtre, saisie | 16 | 500 | principale |
+| Tag actif / inactif | 15 | 600 / 500 | principale / secondaire |
+| Texte complémentaire | 13 | 400 | secondaire |
+| Clavier numérique | 20 | 700 | principale |
+
+## Géométrie
+
+- Hauteur tactile standard 44 px, surface visible 42 px bordure comprise. Réserver 1 px en haut et en bas dans la cible tactile. Entre séries, chaque moitié des 2 px d’espace appartient à la ligne voisine.
+- Icône seule dans une cible minimale de 44 × 44 px. Lucide embarqué, 20 px, trait constant 2 px. Pastille Ajouter 20 px, plus blanc sur turquoise dans un bouton mineur, turquoise sur noir dans un majeur.
+- Rayons de 6 px pour les cellules, 10 pour les contrôles, 12 pour les cartes et 16 pour les modales. Onglets ovales et navigation basse circulaire.
+- Échelle d’espacement de 2, 4, 6, 8, 12, 16 et 24 px. Employer 6 entre contrôles, 12 dans les cartes, 16 entre sections et 24 entre grands ensembles. Les grilles de séries peuvent conserver leurs marges compactes.
+- Bordure normale 1 px. Sélection 2 px vers l’intérieur sans déplacement. Ombre de carte interactive ou navigable décalée de 2 px vers le bas, flou 6 px, noir à 8 %.
+
+## Composants et états
+
+| Composant | Règle |
+|---|---|
+| Majeur | Action prioritaire, fond et bord turquoise, texte noir. Exemples — Confirmer, Exercice, Routine. |
+| Mineur | Fond et bord de contrôle. Annuler, fermer, ajouter une série dans une carte. |
+| Danger | Supprimer ou réinitialiser uniquement. Fond rouge à 7 % sur blanc, bord et texte rouge foncé. |
+| Filtre | Base mineure avec chevron. Le choix restrictif garde le fond sélectionné et le contour après fermeture. Retour à « Tout » pour neutraliser. |
+| Saisie | Base mineure. En édition, blanc et contour turquoise. Au repos, retour au gris même si renseignée. Erreur avec texte explicite et contour rouge. |
+| Tag | Base mineure. Choix simple ou multiple annoncé. Fond sélectionné, contour turquoise et texte noir 600. |
+| Onglets et jours | Même sélection que les tags. Aujourd’hui souligné, séance réalisée avec point plein, prévue avec point creux. Les états se cumulent. |
+| Navigation basse | Cercle blanc, icône noire, anneau actif turquoise 4 px. |
+| Modale | Titre, contenu défilant, Annuler à gauche et Confirmer à droite. Pas de croix. Pour une destruction, nommer l’action et employer Danger. |
+| Clavier | Pavé numérique et ajustements rapides distincts. Préserver les quatre groupes de steppers du clavier. |
+
+L’importance, le contenu (texte, icône ou les deux) et la largeur sont indépendants. Une classe de largeur ne doit jamais changer la couleur ou la police. Prévoir un retour immédiat à l’appui, un focus clavier visible et une désactivation fonctionnelle avec texte atténué. Une action momentanée ne conserve pas le style sélectionné.
+
+## Cartes et séries
+
+- **Contenu** — graphique ou résumé, blanc, bord discret, sans ombre ni fausse action.
+- **Navigation** — objet à ouvrir, par exemple routine ou plan. Cible sur toute la carte avec chevron, activation clavier et retour d’appui. Éviter les contrôles imbriqués dans cette cible.
+- **Interaction par zone** — exercice en séance ou routine. Séparer les cibles de l’en-tête, des informations, des séries et du bouton Série. Première lettre en majuscule à l’affichage uniquement. Titre sur une ou deux lignes, centré verticalement avec l’icône Info gris foncé.
+
+Les quatre vues de séries conservent le repos et masquent les unités. Historique sur deux lignes en Séance et Saisie Exercice uniquement. Clavier direct réservé aux deux écrans de saisie. Préserver les couleurs RPE de 5 à 10 par demi-point, le fond de ligne réalisée à 26,25 % et l’historique à 70 % de la teinte sur le fond du panneau. Bord extérieur invisible. Répétitions, charge et repos sans bord individuel hors édition. Conserver la couleur métier pendant la sélection de ligne. Cellule en édition blanche avec contour turquoise.
+
+## Maintenance et validation
+
+1. Mettre à jour cette charte et la galerie ensemble. Garder les propositions dans design-system.css sous #a0Design. Réutiliser les composants de production dans design-system.js lorsque possible. Les spécimens de navigation et de clavier simulent les interactions sans accéder aux commandes réelles.
+2. Tester les largeurs 320, 375, 390 et 430 px, les titres longs, les décimales, le zoom, le focus et les états désactivés. Vérifier sur iPhone en PWA les zones sûres, le clavier, les gestes et le mode hors ligne.
+3. Après validation, organiser les variables en valeurs de base, rôles graphiques puis composants. Migrer les contrôles puis les cartes et la typographie, écran par écran. Documenter les exceptions et retirer les variantes obsolètes après vérification de leurs usages.
