@@ -3192,6 +3192,10 @@ input[type="number"]{ -moz-appearance:textfield; }
     gap: var(--gap);
 }
 
+.stats-chart-periods {
+    padding: 0 12px 12px;
+}
+
 #exEquip .tag,
 #exSecMuscles .tag,
 #volumeRangeTags .tag,

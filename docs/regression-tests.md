@@ -39,3 +39,5 @@ Choisir les lignes concernées et vérifier au moins un écran déjà utilisateu
 Sur iPhone en PWA, contrôler la zone sûre, les gestes rapides, le dernier élément d’une longue liste, les champs multilignes avec le clavier système et le retour après installation d’une mise à jour. Relancer hors ligne après chargement complet. Utiliser un profil de test. Ne jamais effacer les données personnelles pour tester le cache.
 
 Dans le bilan, distinguer les tests réussis, les échecs et les cas non exécutés. Préciser le navigateur, les largeurs réellement exercées et les limites iOS. Les contrôles automatisés ne certifient pas l’ensemble des écrans.
+
+Pour la carte graphique v45, vérifier dans la fiche et la vue intégrée que les quatre périodes sont dans la carte, sans doublon, y compris sans données. Changer de période et vérifier le graphique, puis comparer avec la rubrique Graphiques de la galerie.

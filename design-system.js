@@ -18,7 +18,7 @@
     ['Numéro réalisé','set-meta','semibold'],['Historique','set-history','medium'],['Libellé','small','medium'],
     ['Indicateur','small','semibold'],['Texte secondaire','small','regular'],['Clavier numérique','key','bold']
   ].map(([label,size,weight])=>[label,parseFloat(token('fs-'+size)),token('weight-'+weight)]);
-  const names = ['Séance et RPE','Boutons et saisie','Sélection et navigation','Cartes et modale','Clavier','Couleurs et typographie','Icônes et dimensions','Icônes et menus','Cases et options','Cartes dépliables et valeurs'];
+  const names = ['Séance et RPE','Boutons et saisie','Sélection et navigation','Cartes et modale','Clavier','Couleurs et typographie','Icônes et dimensions','Icônes et menus','Cases et options','Cartes dépliables et valeurs','Graphiques'];
   const root = document.createElement('dialog');
   root.id = 'a0Design';
   root.setAttribute('aria-labelledby','dsTitle');
@@ -117,6 +117,14 @@
           <p>Touche l’en-tête pour déplier la carte. Les valeurs modifiées restent sur fond clair.</p>
           <div id="dsFold"></div>
         </section>
+        <section>
+          <h2>Graphique et périodes</h2>
+          <div class="stats-chart-card">
+            <div class="stats-chart" role="img" aria-label="Évolution fictive"><svg class="stats-chart-svg" viewBox="0 0 300 240" preserveAspectRatio="xMidYMid meet"><path class="stats-grid-line" d="M32 50H284 M32 100H284 M32 150H284"/><path class="stats-axis-line" d="M32 190H284"/><path class="stats-chart-line" id="dsChartLine" d="M32 150L95 120L158 135L221 75L284 60"/><text class="stats-axis-tick" x="32" y="210">Nov.</text><text class="stats-axis-tick" x="250" y="210">Déc.</text></svg></div>
+            <div class="stats-tags-group stats-chart-periods"><div id="dsChartPeriods" class="tags mono" role="group" aria-label="Choisir la période"></div></div>
+          </div>
+          <p>Les périodes font partie de la carte. Données fictives.</p>
+        </section>
       </div>
       <dialog class="modal modal-fixed modal-centered modal-standard" aria-labelledby="dsModalTitle">
         <form method="dialog" class="modal-form">
@@ -133,6 +141,11 @@
       find('.dsScroll').scrollTop = 0;
     };
     pages.onchange();
+    const periods = new window.App.TagGroup(find('#dsChartPeriods'), {mode:'mono', columns:4, items:['1 m.','3 m.','6 m.','12 m.'], onChange:([value])=>{
+      const paths = {'1 m.':'M32 150L158 135L284 60','3 m.':'M32 150L95 120L158 135L221 75L284 60','6 m.':'M32 170L95 145L158 100L221 115L284 60','12 m.':'M32 180L95 160L158 120L221 85L284 60'};
+      find('#dsChartLine').setAttribute('d',paths[value]);
+    }});
+    periods.setSelection('3 m.');
     const modal = () => find('dialog').showModal();
     find('[data-modal]').onclick = modal;
     const filter = find('label select');

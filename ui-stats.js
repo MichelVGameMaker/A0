@@ -431,7 +431,6 @@
 
         appendClonedParent(container, statsMetricTags.closest('.stats-tags-group'));
         appendClonedParent(container, statsChart.closest('.stats-chart-card'));
-        appendClonedParent(container, statsRangeTags.closest('.stats-tags-group'));
         createStatsTagGroups(
             container.querySelector('[aria-label="Choisir la statistique"]'),
             container.querySelector('[aria-label="Choisir la période"]'),

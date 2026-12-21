@@ -2,6 +2,10 @@
 
 Historique synthétique à partir de la refonte récente. Pour chaque livraison, ajouter en tête le changement visible, les parcours touchés et les protections importantes. La version désigne le cache applicatif.
 
+## v45
+
+Périodes intégrées dans la carte graphique, dans la fiche exercice et la vue intégrée. Galerie Graphiques et documentation actualisées. Validation automatisée et iOS à réaliser.
+
 ## v44
 
 Mutualisation fonctionnelle des tags indicateurs et périodes via `App.TagGroup`, y compris dans les statistiques intégrées. Libellés distincts et accessibles, compatibilité des tags existants, quatre colonnes conservées. Cache synchronisé. Validation mobile et tests automatisés à réaliser.

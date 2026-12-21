@@ -1,6 +1,6 @@
 # A0 · Design System v1.1
 
-**Statut — déploiement des composants partagés, cache v43.** Le catalogue est accessible dans Réglages → Développement → Design System. Les exemples sont locaux, fictifs et réinitialisés à chaque ouverture.
+**Statut — déploiement des composants partagés, cache v45.** Le catalogue est accessible dans Réglages → Développement → Design System. Les exemples sont locaux, fictifs et réinitialisés à chaque ouverture.
 
 ## Répertoire de composants
 
@@ -160,3 +160,7 @@ Vérifier le rendu après une mise à jour et une relance hors ligne. Parcourir 
 Les indicateurs et périodes réutilisent les Tags mono et leurs états CSS communs, sans surcharge de couleur locale. Le résumé utilise l’accent foncé, les messages sans données le texte secondaire et le focus l’accent foncé. Le SVG utilise la largeur disponible et conserve ses proportions ; les couleurs et épaisseurs métier du graphique restent inchangées.
 
 `App.TagGroup` accepte des chaînes ou des objets `{ value, label, ariaLabel }`. Le composant gère la sélection, les classes, `aria-pressed` et les clics ; l’écran fournit les valeurs et le callback `onChange`. `setSelection` synchronise sans déclencher le callback. Dans les statistiques, les deux groupes conservent quatre colonnes et sont instanciés également dans la vue intégrée.
+
+## Carte graphique — v45
+
+Les quatre périodes sont intégrées sous le graphique, dans la même carte de contenu, avec un retrait latéral et inférieur de 12 px. Réutiliser `App.TagGroup` en mode mono à quatre colonnes et les classes `stats-chart-card` et `stats-chart-periods`. La vue intégrée clone la carte entière une seule fois. La rubrique Graphiques de la galerie illustre cette composition sur données fictives.
