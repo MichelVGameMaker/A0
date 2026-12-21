@@ -202,6 +202,55 @@ def series_keyboard(page):
             selected(count-1)
     expect(keyboard).to_be_hidden()
 
+def calendar(page):
+    page.goto("https://a0.invalid/")
+    expect(page.locator("#screenSessions .day-cell.selected").first).to_be_visible()
+    page.evaluate("""()=>{
+        App.today=()=>new Date(2026,11,21)
+        App.activeDate=App.today()
+        App.calendarMonth=new Date(2026,11,1)
+        db.getActivePlan=async()=>null
+        db.listSessionDates=async()=>[{date:App.ymd(new Date(2026,11,1))}]
+        db.listSessionDatesWithActivity=async()=>[{date:App.ymd(new Date(2026,11,24))}]
+    }""")
+    title=page.locator("#calTitle")
+    dialog=page.locator("#dlgCalendar")
+    close=dialog.locator(".modal-footer .btn.minor")
+    for width in WIDTHS:
+        page.set_viewport_size({"width":width,"height":568})
+        page.locator("#btnDateNav").tap()
+        expect(title).to_have_text("décembre 2026")
+        size=dialog.bounding_box()
+        footer=close.bounding_box()
+        assert abs(footer["x"]-width/2)<1
+        title.tap()
+        expect(title).to_have_text("2026")
+        months=dialog.locator(".year-grid button")
+        expect(months).to_have_count(12)
+        assert dialog.bounding_box()==size and close.bounding_box()==footer
+        assert months.evaluate_all("""buttons=>new Set(buttons.map(b=>b.offsetLeft)).size===2 &&
+            new Set(buttons.map(b=>b.offsetTop)).size===6""")
+        expect(dialog.locator(".selected[aria-current=date].has-session.planned")).to_have_text("décembre")
+        page.locator("#calPrev").tap()
+        expect(title).to_have_text("2025")
+        expect(dialog.locator(".selected")).to_have_count(0)
+        page.locator("#calNext").tap()
+        expect(title).to_have_text("2026")
+        close.tap()
+        expect(dialog).to_be_hidden()
+    page.evaluate("""App.openCalendarPicker({selectedDate:new Date(2026,11,1),resetMonth:true,
+        onSelect:d=>window.chosen=d.getDate()})""")
+    title.tap()
+    page.locator("#calNext").tap()
+    page.locator("#calNext").tap()
+    dialog.get_by_text("février",exact=True).tap()
+    expect(title).to_have_text("février 2028")
+    assert page.evaluate("window.chosen===undefined")
+    dialog.get_by_text("29",exact=True).tap()
+    expect(dialog).to_be_hidden()
+    assert page.evaluate("window.chosen===29")
+    page.set_viewport_size({"width":390,"height":844})
+
 def main():
     errors = []
     with sync_playwright() as pw:
@@ -227,6 +276,7 @@ def main():
         expect(page.locator("#dlgConfirm .danger")).to_have_text("Supprimer")
         expect(page.locator("#dlgConfirm .confirm-disc")).to_have_count(0)
         expect(page.locator("#dlgConfirm .minor")).to_have_text("Annuler")
+        calendar(page)
         series_keyboard(page)
         assert not errors, errors
         browser.close()

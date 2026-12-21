@@ -1,6 +1,6 @@
 # A0 · Design System v1.1
 
-**Statut — déploiement des composants partagés, cache v41.** Le catalogue est accessible dans Réglages → Développement → Design System. Les exemples sont locaux, fictifs et réinitialisés à chaque ouverture.
+**Statut — déploiement des composants partagés, cache v42.** Le catalogue est accessible dans Réglages → Développement → Design System. Les exemples sont locaux, fictifs et réinitialisés à chaque ouverture.
 
 ## Séance et routine
 
@@ -9,6 +9,10 @@
 - La durée de séance est une information statique. Le commentaire est limité à deux lignes dans l’aperçu. Les champs de commentaire et d’instructions respectent les sauts de ligne et leur nombre de lignes visible.
 - « Fait » actualise le statut dans la grille. « Suivant » et « Ajouter » sélectionnent les répétitions de la série cible. Sans série liée, « Fermer » occupe les deux lignes du chronomètre.
 - Après suppression en mode édition, reprendre la saisie au même rang ou au dernier rang disponible. Fermer le clavier si la liste est vide.
+
+## Calendrier
+
+Le titre du mois ouvre une grille de douze mois sur deux colonnes. Les deux vues ont six rangées et le même pied avec « Fermer » en bouton mineur sur la moitié droite. Les flèches et le balayage suivent la période affichée. Seul le choix du jour valide la date. La sélection et le triangle du jour courant sont indépendants. Les ronds plein et vide peuvent coexister dans un mois qui contient des séances réalisées et prévues.
 
 ## Objectif
 

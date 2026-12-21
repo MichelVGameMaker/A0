@@ -31,7 +31,7 @@
 
   <!-- Manifest + CSS -->
   <link rel="manifest" href="./manifest.webmanifest" />
-  <link rel="stylesheet" href="style.css?v=41" />
+  <link rel="stylesheet" href="style.css?v=42" />
 <link rel="stylesheet" href="design-system.css?v=40">
 </head>
 
@@ -1756,16 +1756,16 @@
 <!-- ==================== -->
 
 <!-- ==========  Modale calendrier ========== -->
-<dialog id="dlgCalendar" class="modal">
+<dialog id="dlgCalendar" autofocus class="modal" aria-labelledby="calTitle">
     <div class="modal-header">
         <button id="calPrev" class="btn icon-action" aria-label="Mois précédent"><i data-lucide="ChevronLeft" data-size="20"></i></button>
-        <div id="calTitle" class = "lbl">Calendrier</div>
-        <div style="display:flex; gap:8px;">
-            <button id="calNext"  class="btn icon-action" aria-label="Mois suivant"><i data-lucide="ChevronRight" data-size="20"></i></button>
-            <button id="dlgClose" class="btn minor">Fermer</button>
-        </div>
+        <button id="calTitle" class="lbl" type="button" aria-live="polite" aria-controls="bigCalendar">Calendrier</button>
+        <button id="calNext" class="btn icon-action" aria-label="Mois suivant"><i data-lucide="ChevronRight" data-size="20"></i></button>
     </div>
     <div id="bigCalendar" class="big-calendar"></div>
+    <div class="modal-footer">
+        <button id="dlgClose" class="btn minor" type="button">Fermer</button>
+    </div>
 </dialog>
 <!-- ==================== -->
 
@@ -1786,7 +1786,7 @@
 <script src="components/modal-dialog.js?v=31"></script>
 <script src="components/confirm-dialog.js?v=38"></script>
 <script src="ui-week-strip.js?v=38"></script>
-<script src="ui-month-calendar.js?v=38"></script>
+<script src="ui-month-calendar.js?v=42"></script>
 <script src="ui-session.js?v=41"></script>
 <script src="ui-exercise-read.js?v=39"></script>
 <script src="ui-exercise-edit.js?v=39"></script>

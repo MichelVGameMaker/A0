@@ -2071,11 +2071,33 @@ textarea.input {
    ========================================================= */
      
 /* ========= Selecteur Mois - Contenant ========= */
-    .month-grid{ 
-		display:grid; grid-template-columns: repeat(7,1fr); 
-		gap:var(--gap); 
-	}
-   
+#calTitle {
+    background:transparent;border:0;min-height:var(--control-h);font:var(--type-field);
+    color:var(--labelColor);cursor:pointer;
+}
+#calTitle:disabled {opacity:1;cursor:default}
+#dlgCalendar .modal-footer {display:flex;justify-content:flex-end}
+#dlgClose {width:50%}
+.big-calendar {padding-block:var(--gap);touch-action:pan-y}
+.month-grid {
+    display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:var(--gap);
+    grid-template-rows:1.2em repeat(6,var(--control-h));
+}
+.month-grid.year-grid {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    grid-template-rows:repeat(6,1fr);
+    height:calc(6 * var(--control-h) + 6 * var(--gap) + 1.2em);
+}
+.year-grid .day-cell {height:auto}
+.year-grid .day-cell.has-session.planned::after {margin-left:-5px}
+.year-grid .day-cell.has-session.planned[aria-current=date]::before {margin-left:-10px}
+.year-grid .day-cell.has-session.planned[aria-current=date]::after {margin-left:0}
+.year-grid .planned-dot {
+    position:absolute;bottom:3px;left:calc(50% + 2px);width:6px;height:6px;
+    border-radius:50%;border:1px solid var(--accent-dark);box-sizing:border-box;
+}
+.year-grid [aria-current=date] .planned-dot {margin-left:5px}
+
 /* ========= Selecteur Semaine - Contenant ========= */
     .week-strip-wrapper{
       display:flex; 
