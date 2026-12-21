@@ -3889,3 +3889,6 @@ select.has-lucide{
   background-size:18px 18px;
   padding-left:31px;
 }
+
+/* Le titre reçoit le focus initial des dialogues. Les actions gardent :focus-visible. */
+.modal-title[autofocus][tabindex="-1"]:focus { outline:none; }

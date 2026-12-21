@@ -14,7 +14,7 @@
     ['Série réalisée',16,600],['Série prévue · saisie',16,500],['Numéro réalisé',14,600],
     ['Historique · libellé',13,500],['Indicateur',13,600],['Texte secondaire',13,400],['Clavier numérique',20,700]
   ];
-  const names = ['Séance et RPE','Boutons et saisie','Sélection et navigation','Cartes et modale','Clavier','Couleurs et typographie','Icônes et dimensions'];
+  const names = ['Séance et RPE','Boutons et saisie','Sélection et navigation','Cartes et modale','Clavier','Couleurs et typographie','Icônes et dimensions','Icônes et menus','Cases et options','Cartes dépliables et valeurs'];
   const root = document.createElement('dialog');
   root.id = 'a0Design';
   root.setAttribute('aria-labelledby','dsTitle');
@@ -25,7 +25,7 @@
   function open() {
     root.innerHTML = `
       <div class="dsHead"><button aria-label="Retour aux réglages" data-back></button>
-        <h1 id="dsTitle">Design System</h1><small>v1</small></div>
+        <h1 id="dsTitle">Design System</h1><small>v1.1</small></div>
       <select aria-label="Rubrique" id="dsPages">${names.map(n=>'<option>'+n+'</option>').join('')}</select>
       <div class="dsScroll">
         <p>Maquette interactive · Données fictives</p>
@@ -37,10 +37,10 @@
         </section>
         <section>
           <h2>Actions</h2>
-          ${[['major','Confirmer'],['minor','Annuler'],['danger','Supprimer']].map(([role,label])=>
+          ${[['major','Confirmer'],['minor','Confirmer'],['minor','Annuler'],['danger','Supprimer']].map(([role,label])=>
             '<div class="dsPair"><button class="btn '+role+'">'+label+'</button><button disabled class="btn '+role+'">'+label+'</button></div>').join('')}
           <div class="dsPair"><button class="btn major btn-add">Exercice</button><button class="btn minor btn-add">Série</button></div>
-          <p>À droite, les trois actions désactivées. Maintiens un bouton pour tester l’appui.</p>
+          <p>À droite, les quatre actions désactivées. Maintiens un bouton pour tester l’appui.</p>
           <h2>Filtre et saisie</h2>
           <label>Matériel<select><option>Tout le matériel</option><option>Haltères</option><option>Barre</option></select></label>
           <label>Nom<input class="input" placeholder="Nom de l’exercice"></label>
@@ -53,8 +53,8 @@
           <h2>Onglets</h2>
           <div class="dsGroup dsPills"><button aria-pressed="true">Séance</button><button aria-pressed="false">Exécution</button><button aria-pressed="false">Histo</button></div>
           <h2>Calendrier</h2>
-          <div class="dsGroup dsDays">${['L','M','M','J','V','S','D'].map((d,i)=>'<button aria-pressed="'+(i===3)+'">'+d+'<br>'+(17+i)+'<span>'+(i===1?'●':i===5?'○':i===3?'—':'')+'</span></button>').join('')}</div>
-          <p>● Réalisée　○ Prévue　— Aujourd’hui</p>
+          <div class="dsGroup dsDays">${['L','M','M','J','V','S','D'].map((d,i)=>'<button aria-pressed="'+(i===3)+'">'+d+'<br>'+(17+i)+'<span>'+(i===1?'●':i===5?'○':i===3?'▲':'')+'</span></button>').join('')}</div>
+          <p>● Réalisée　○ Prévue　▲ Aujourd’hui</p>
           <h2>Navigation basse</h2><div class="dsGroup dsNav"></div>
         </section>
         <section>
@@ -66,7 +66,13 @@
         <section>
           <h2>Série en cours</h2><output id="dsValues"></output>
           <p>Utilise les steppers ou saisis la charge au clavier.</p>
+          <p id="dsState" role="status">Série 1 sur 3</p>
           <div class="dsKeys"></div>
+          <div class="dsPad">
+            <div class="inline-keyboard-grid"></div>
+            <div class="inline-keyboard-actions"></div>
+          </div>
+          <button hidden class="btn minor full" id="dsReopen">Ouvrir le clavier</button>
         </section>
         <section>
           <h2>Palette</h2>
@@ -81,12 +87,37 @@
           <p>Contrôle 44 px · visible 42 px · pastille 20 px</p>
           <p>Rayons en pixels · cellule 6 · contrôle 10 · carte 12 · modale 16</p>
         </section>
+        <section>
+          <h2>Actions compactes</h2>
+          <div class="dsTools"></div><output id="dsTool" aria-live="polite">Choisis une icône</output>
+          <h2>Menus contextuels</h2>
+          <button class="btn minor full" data-list>Actions de l’exercice</button>
+          <button class="btn minor full" data-super>Composer un superset</button>
+          <p id="dsFeedback" role="status"></p>
+        </section>
+        <section>
+          <h2>Exercices · choix multiples</h2>
+          <label class="dsOption"><input type="checkbox" class="app-check" checked>Développé couché</label>
+          <label class="dsOption"><input type="checkbox" class="app-check">Élévations latérales</label>
+          <h2>Ajouter une routine · choix unique</h2>
+          <label class="dsOption"><input name="dsSource" type="radio" checked>Template</label>
+          <label class="dsOption"><input name="dsSource" type="radio">RPE / 1RM</label>
+          <label class="dsOption"><input name="dsSource" type="radio">Séance précédente</label>
+          <h2>Exécution</h2>
+          <label class="dsOption"><input type="checkbox" role="switch" checked>Symétrique</label>
+        </section>
+        <section>
+          <h2>Paramètres</h2>
+          <label>Nombre de cycles<select id="dsCycles"><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option></select></label>
+          <p>Touche l’en-tête pour déplier la carte. Les valeurs modifiées restent sur fond clair.</p>
+          <div id="dsFold"></div>
+        </section>
       </div>
       <dialog class="modal modal-fixed modal-centered modal-standard" aria-labelledby="dsModalTitle">
         <form method="dialog" class="modal-form">
-          <div class="modal-header"><div id="dsModalTitle" class="title modal-title">Aperçu de la routine</div></div>
+          <div class="modal-header"><div id="dsModalTitle" tabindex="-1" autofocus class="title modal-title">Aperçu de la routine</div></div>
           <div class="modal-body">Haut du corps · 4 exercices<p>Cette démonstration ne modifie aucune séance.</p></div>
-          <div class="modal-footer"><button class="btn minor" value="cancel">Annuler</button><button class="btn major" value="ok">Confirmer</button></div>
+          <div class="modal-footer"><div class="modal-actions"><button class="btn minor" value="cancel">Annuler</button><button class="btn major" value="ok">Confirmer</button></div></div>
         </form>
       </dialog>`;
     find('[data-back]').append(icons.icon('ChevronLeft'));
@@ -177,6 +208,101 @@
       item.append(icons.icon(name),name);
       find('#dsIcons').append(item);
     }
+    find('.dsDays button:nth-child(4)').setAttribute('aria-current','date');
+    const badge = b => {
+      const disc = document.createElement('span');
+      disc.className = 'dsCheck';
+      disc.append(icons.icon('Check',16));
+      b.prepend(disc);
+    };
+    root.querySelectorAll('.btn').forEach(b=>{if(b.textContent==='Confirmer') badge(b);});
+    const toolNames = {ChevronLeft:'Retour',X:'Fermer',Ellipsis:'Plus d’actions',Info:'Détails de l’exercice',Settings:'Réglages',Pencil:'Modifier'};
+    for(const [name,label] of Object.entries(toolNames)){
+      const b = document.createElement('button');
+      b.setAttribute('aria-label',label);
+      b.append(icons.icon(name));
+      b.onclick = ()=>find('#dsTool').textContent=label;
+      find('.dsTools').append(b);
+    }
+    function menu(selection) {
+      const dlg=document.createElement('dialog');
+      dlg.className='dsMenu';
+      dlg.setAttribute('aria-labelledby','dsMenuTitle');
+      dlg.innerHTML='<h2 id="dsMenuTitle" tabindex="-1" autofocus>'+(selection?'Superset':'Actions de l’exercice')+'</h2>';
+      const finish = message=>{
+        find('#dsFeedback').textContent=message;
+        dlg.close();
+      };
+      const actions=selection?['Développé couché','Rowing','Curl']:['Remonter','Descendre','Superset','Commenter','Dupliquer','Remplacer','Préremplir','Supprimer'];
+      const symbols=['ArrowUp','ArrowDown','Link2Off','Pencil','Plus','Repeat2','ClipboardList','Trash2'];
+      actions.forEach((action,i)=>{
+        const item=document.createElement('button');
+        item.className='modal-context-action'+(action==='Supprimer'?' is-danger':'');
+        if(selection){
+          item.append(action,icons.icon('Check'));
+          item.setAttribute('aria-pressed',String(i===0));
+          item.onclick=()=>item.setAttribute('aria-pressed',String(item.getAttribute('aria-pressed')!=='true'));
+        } else {
+          item.append(icons.icon(symbols[i]),action);
+          item.onclick=()=>{
+            finish('Simulation · '+action);
+            if(action==='Superset') menu(true);
+          };
+        }
+        dlg.append(item);
+      });
+      const footer=document.createElement('div');
+      footer.className='modal-actions';
+      footer.innerHTML='<button class="btn minor">Annuler</button>';
+      footer.firstChild.onclick=()=>finish('');
+      if(selection){
+        const confirm=document.createElement('button');
+        confirm.className='btn major';
+        confirm.textContent='Confirmer';
+        badge(confirm);
+        confirm.onclick=()=>finish('Superset · '+([...dlg.querySelectorAll('[aria-pressed=true]')].map(x=>x.textContent).join(', ')||'Aucun exercice'));
+        footer.append(confirm);
+      }
+      dlg.append(footer);
+      dlg.onclose=()=>dlg.remove();
+      root.append(dlg);
+      dlg.showModal();
+    }
+    find('[data-list]').onclick=()=>menu(false);
+    find('[data-super]').onclick=()=>menu(true);
+    ['Mésocycle','Progression'].forEach((title,i)=>{
+      const panel=document.createElement('article');
+      panel.className='list-card';
+      const head=document.createElement('button');
+      head.className='dsFoldHead';
+      const body=document.createElement('div');
+      body.id='dsPanel'+i;
+      head.setAttribute('aria-controls',body.id);
+      function expand(on){
+        head.setAttribute('aria-expanded',String(on));
+        head.replaceChildren(title,icons.icon(on?'ChevronUp':'ChevronDown'));
+        body.hidden=!on;
+      }
+      head.onclick=()=>expand(body.hidden);
+      expand(!i);
+      for(const [name,step,unit] of [['Répétitions',1,''],['Charge',5,' %'],['RPE',0.5,''],['Repos',10,' s']]){
+        const label=document.createElement('label');
+        label.className='dsMetric';
+        const select=document.createElement('select');
+        select.setAttribute('aria-label',title+' · '+name);
+        for(const n of [-2,-1,0,1,2]){
+          select.add(new Option((n>0?'+':'')+String(n*step).replace('.',',')+unit,String(n)));
+        }
+        select.value='0';
+        select.onchange=()=>label.classList.toggle('dsChanged',select.value!=='0');
+        const caption=document.createElement('span');
+        caption.textContent=name;
+        label.append(caption,select);
+        body.append(label);
+      }
+      panel.append(head,body);
+      find('#dsFold').append(panel);
+    });
     const values = [12,50,8,80];
     let entry = '';
     function render() {
@@ -194,7 +320,7 @@
       b.className = 'inline-keyboard-key'+(step?' inline-keyboard-stepper':'');
       b.textContent = text;
       b.onclick = ()=>{action();render();};
-      grid.append(b);
+      (step?grid:find('.inline-keyboard-grid')).append(b);
       return b;
     }
     for(const sign of [1,-1]) [1,2.5,0.5,10].forEach((amount,i)=>{
@@ -209,9 +335,56 @@
       else if(entry.length<6 && !(digit==='.' && entry.includes('.'))) entry+=digit;
       values[1]=Number(entry)||0;
     });
-    const erase = grid.lastElementChild;
+    const numbers=find('.inline-keyboard-grid');
+    const erase = numbers.lastElementChild;
     erase.replaceChildren(icons.icon('Delete'));
     erase.setAttribute('aria-label','Effacer le dernier chiffre');
+    const editor=document.createElement('div');
+    editor.className='inline-keyboard-grid';
+    editor.dataset.layout='edit';
+    editor.hidden=true;
+    numbers.after(editor);
+    const status=find('#dsState');
+    let position=1,total=3;
+    function updateOrder(){
+      status.textContent='Série '+position+' sur '+total;
+      editor.children[0].disabled=total===1;
+      editor.children[1].disabled=position===1;
+      editor.children[2].disabled=position===total;
+    }
+    ['trash','up','down'].forEach((name,i)=>{
+      const b=document.createElement('button');
+      b.className='inline-keyboard-key';
+      b.dataset.key=name;
+      b.setAttribute('aria-label',['Supprimer','Remonter','Descendre'][i]);
+      b.append(icons.icon(['Trash2','ArrowUp','ArrowDown'][i]));
+      b.onclick=()=>{
+        if(i===0) position=Math.min(position,--total);
+        else position+=i===1?-1:1;
+        updateOrder();
+      };
+      editor.append(b);
+    });
+    updateOrder();
+    function showKeys(on){
+      grid.hidden=find('.dsPad').hidden=!on;
+      find('#dsReopen').hidden=on;
+    }
+    find('#dsReopen').onclick=()=>showKeys(true);
+    ['Mode édition','Prévu','Fait','Fermer'].forEach((label,i)=>{
+      const action=document.createElement('button');
+      action.className='inline-keyboard-action '+['','inline-keyboard-action--emphase-light','inline-keyboard-action--emphase','inline-keyboard-action--close'][i];
+      action.textContent=label;
+      action.onclick=()=>{
+        if(!i){
+          numbers.hidden=!numbers.hidden;
+          editor.hidden=!numbers.hidden;
+          action.textContent=editor.hidden?label:'Mode saisie';
+        } else if(i===3) showKeys(false);
+        else status.textContent='Série '+position+(i===1?' prévue':' réalisée');
+      };
+      find('.inline-keyboard-actions').append(action);
+    });
     render();
     root.showModal();
   }

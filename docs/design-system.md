@@ -1,4 +1,4 @@
-# A0 · Design System v1
+# A0 · Design System v1.1
 
 **Statut — proposition en validation sur téléphone.** Les écrans existants conservent leurs styles jusqu’à validation. Le catalogue est accessible dans Réglages → Développement → Design System. Les exemples sont locaux, fictifs et réinitialisés à chaque ouverture.
 
@@ -58,7 +58,7 @@ Police système de l’appareil. Chiffres tabulaires dans les séries, indicateu
 | Filtre | Base mineure avec chevron. Le choix restrictif garde le fond sélectionné et le contour après fermeture. Retour à « Tout » pour neutraliser. |
 | Saisie | Base mineure. En édition, blanc et contour turquoise. Au repos, retour au gris même si renseignée. Erreur avec texte explicite et contour rouge. |
 | Tag | Base mineure. Choix simple ou multiple annoncé. Fond sélectionné, contour turquoise et texte noir 600. |
-| Onglets et jours | Même sélection que les tags. Aujourd’hui souligné, séance réalisée avec point plein, prévue avec point creux. Les états se cumulent. |
+| Onglets et jours | Même sélection que les tags. Aujourd’hui marqué par un triangle ▲ pointant vers le haut, séance réalisée avec point plein, prévue avec point creux. Les états se cumulent. |
 | Navigation basse | Cercle blanc, icône noire, anneau actif turquoise 4 px. |
 | Modale | Titre, contenu défilant, Annuler à gauche et Confirmer à droite. Pas de croix. Pour une destruction, nommer l’action et employer Danger. |
 | Clavier | Pavé numérique et ajustements rapides distincts. Préserver les quatre groupes de steppers du clavier. |
@@ -72,6 +72,23 @@ L’importance, le contenu (texte, icône ou les deux) et la largeur sont indép
 - **Interaction par zone** — exercice en séance ou routine. Séparer les cibles de l’en-tête, des informations, des séries et du bouton Série. Première lettre en majuscule à l’affichage uniquement. Titre sur une ou deux lignes, centré verticalement avec l’icône Info gris foncé.
 
 Les quatre vues de séries conservent le repos et masquent les unités. Historique sur deux lignes en Séance et Saisie Exercice uniquement. Clavier direct réservé aux deux écrans de saisie. Préserver les couleurs RPE de 5 à 10 par demi-point, le fond de ligne réalisée à 26,25 % et l’historique à 70 % de la teinte sur le fond du panneau. Bord extérieur invisible. Répétitions, charge et repos sans bord individuel hors édition. Conserver la couleur métier pendant la sélection de ligne. Cellule en édition blanche avec contour turquoise.
+
+## Compléments v1.1
+
+### Actions et dialogues
+
+- **Confirmer** porte une pastille de 20 px, comme Ajouter. Coche Lucide turquoise sur disque noir en majeur, blanche sur turquoise en mineur. Désactivé, le disque devient gris et la coche reste visible. Désactiver aussi le bouton en HTML.
+- **Bouton icône** — Retour, Fermer, Plus, Détails, Réglages, Modifier. Cible 44 × 44 px, fond transparent, icône gris #343434 de 20 px. Fond gris à l’appui, rayon 10 px, nom accessible obligatoire.
+- **Dialogue de saisie** — le pied utilise le conteneur modal-actions. Deux actions occupent chacune la moitié de la largeur utile après déduction de l’espace central. Une action unique prend toute la largeur. Dans les dialogues avec Annuler, placer le focus initial sur le titre, sans contour décoratif. Préserver le focus visible au clavier sur les commandes.
+- **Menu contextuel** — séance, routine, plan, exercice de séance ou de routine. Lignes de 48 px minimum, icône et texte 16 px / 500 alignés à gauche, fond transparent, retour gris à l’appui. Supprimer en rouge après séparation, en dernier. Annuler reste mineur.
+- **Superset en séance ou routine** — liste de sélection avec coche, fond sélectionné et repère de couleur du groupe. Pied Annuler / Confirmer.
+
+### Choix et valeurs
+
+- **Case** pour plusieurs choix indépendants, carré arrondi de 22 px. **Radio** pour un choix exclusif, cercle de 22 px. Les trois sources de série d’une routine forment un seul groupe radio. **Interrupteur** pour un état binaire comme la symétrie. Toute la ligne libellée est activable, hauteur minimale 44 px.
+- **Sélecteur de valeur** — partager la base des filtres. En version simple, afficher un libellé externe et la valeur, par exemple le nombre de cycles. En version composée, libellé 14 px / 500 à gauche, valeur 16 px / 600 à droite avant le chevron. Contour actif pendant l’édition. Fond teinté pour les modificateurs non neutres de routine, mésocycle et progression.
+- **Carte dépliable** — en-tête entier activable, 44 px minimum, titre 17 px / 600 et chevron Lucide haut ou bas. Relier le bouton à son contenu avec aria-expanded et aria-controls. Déplier sans appliquer la couleur de sélection.
+- **Clavier de séance** — quatre groupes de steppers. Trois colonnes de chiffres ou de commandes d’édition, puis une colonne Mode, Prévu, Fait, Fermer. Adapter les actions au contexte. La galerie simule les deux modes sans modifier de séance.
 
 ## Maintenance et validation
 
