@@ -2,6 +2,10 @@
 
 Historique synthétique à partir de la refonte récente. Pour chaque livraison, ajouter en tête le changement visible, les parcours touchés et les protections importantes. La version désigne le cache applicatif.
 
+## v46
+
+Démarrage et Update conservent la version disponible pendant le téléchargement. Une installation incomplète ne remplace plus le cache actif. En cas d’échec de chargement CSS ou JavaScript, la page se recharge après la prise de contrôle du nouveau service worker. Aucun changement de schéma ni effacement des séances.
+
 ## v45
 
 Périodes intégrées dans la carte graphique, dans la fiche exercice et la vue intégrée. Galerie Graphiques et documentation actualisées. Validation automatisée et iOS à réaliser.

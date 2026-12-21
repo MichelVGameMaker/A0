@@ -720,7 +720,24 @@
 
         try {
             localStorage.setItem('ormRecalcPending', '1');
-            await clearAppCache();
+            // Keep the working offline shell until its replacement is active.
+            const registration = await navigator.serviceWorker?.getRegistration('./');
+            if (registration) {
+                await registration.update();
+                const worker = registration.installing || registration.waiting;
+                if (worker) {
+                    await new Promise(resolve => {
+                        const done = () => {
+                            if (worker.state === 'activated' || worker.state === 'redundant') {
+                                worker.removeEventListener('statechange', done);
+                                resolve();
+                            }
+                        };
+                        worker.addEventListener('statechange', done);
+                        done();
+                    });
+                }
+            }
         } catch (error) {
             console.warn('Update échoué :', error);
         } finally {

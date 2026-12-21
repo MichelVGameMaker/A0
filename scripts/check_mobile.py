@@ -279,6 +279,8 @@ def main():
         calendar(page)
         series_keyboard(page)
         assert not errors, errors
+        from check_update import check_update
+        check_update(browser)
         browser.close()
     print("A0 · interactions et dimensions vérifiées", WIDTHS)
 

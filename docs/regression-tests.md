@@ -41,3 +41,5 @@ Sur iPhone en PWA, contrôler la zone sûre, les gestes rapides, le dernier él�
 Dans le bilan, distinguer les tests réussis, les échecs et les cas non exécutés. Préciser le navigateur, les largeurs réellement exercées et les limites iOS. Les contrôles automatisés ne certifient pas l’ensemble des écrans.
 
 Pour la carte graphique v45, vérifier dans la fiche et la vue intégrée que les quatre périodes sont dans la carte, sans doublon, y compris sans données. Changer de période et vérifier le graphique, puis comparer avec la rubrique Graphiques de la galerie.
+
+Le contrôle mobile lance aussi scripts/check_update.py avec un vrai service worker sur une origine locale isolée à 390 px. Vérifier le refus d’une installation interrompue, la reprise après corruption du CSS et du script de démarrage, puis la lecture hors ligne d’une séance fictive et du stockage local.

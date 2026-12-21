@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'v45';
+const CACHE_VERSION = 'v46';
 const CACHE_NAME = `a0-cache-${CACHE_VERSION}`;
 const CORE_ASSETS = [
   './',
@@ -33,7 +33,7 @@ const CORE_ASSETS = [
   './ui-meso.js?v=39',
   './ui-progression.js?v=39',
   './ui-preferences.js?v=34',
-  './ui-settings.js?v=39',
+  './ui-settings.js?v=46',
   './ui-admin.js',
   './ui-fithero-mapping.js?v=39',
   './ui-volume.js?v=31',
@@ -1553,66 +1553,63 @@ const ASSETS = [
   './data/media/ztAa1RK.gif',
 ];
 
-self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => Promise.allSettled(
-      CORE_ASSETS.map((asset) => cache.add(asset))
-    ))
-  );
-  self.skipWaiting();
-});
+const indexURL = new URL('./index.html', self.location.href);
+const rootURL = new URL('./', self.location.href);
+const coreURLs = new Set(CORE_ASSETS.map(path => new URL(path, rootURL).href));
 
-self.addEventListener('activate', (event) => {
-  event.waitUntil(
-    caches.keys().then((keys) => Promise.all(
-      keys.map((key) => (key === CACHE_NAME ? null : caches.delete(key)))
-    ))
-  );
-  self.clients.claim();
-});
-
-self.addEventListener('fetch', (event) => {
-  if (event.request.method !== 'GET') {
-    return;
+async function installShell() {
+  const cache = await caches.open(CACHE_NAME);
+  // One canonical document for both launch URLs. Never promote a partial release.
+  const files = CORE_ASSETS.filter(path => path !== './');
+  await cache.addAll(files.map(path => new Request(new URL(path, rootURL), { cache: 'reload' })));
+  const html = await (await cache.match(indexURL.href)).text();
+  for (const [, path] of html.matchAll(/(?:src|href)="([^"]+\.(?:css|js)(?:\?[^"]*)?)"/g)) {
+    if (!coreURLs.has(new URL(path, rootURL).href)) throw Error('Version incohérente : ' + path);
   }
+  await Promise.all(files.map(async path => {
+    const url = new URL(path, rootURL);
+    if (!/\.(css|js)$/.test(url.pathname)) return;
+    const response = await cache.match(url.href);
+    const type = response.headers.get('content-type') || '';
+    const expected = url.pathname.endsWith('.css') ? /^text\/css\b/i : /(?:java|ecma)script\b/i;
+    if (!expected.test(type) || !(await response.text()).trim()) throw Error('Ressource invalide : ' + path);
+  }));
+  if (!html.includes('id="appSplash"') || !html.includes('</html>')) throw Error('Document incomplet');
+  await self.skipWaiting();
+}
+
+self.addEventListener('install', event => event.waitUntil(installShell()));
+
+self.addEventListener('activate', event => {
+  event.waitUntil((async () => {
+    await self.clients.claim();
+    const keys = await caches.keys();
+    await Promise.all(keys.filter(key => /^a0-cache-v\d+$/.test(key) && key !== CACHE_NAME)
+      .map(key => caches.delete(key)));
+  })());
+});
+
+async function serve(request, url) {
+  const cache = await caches.open(CACHE_NAME);
+  const launch = url.pathname === rootURL.pathname || url.pathname === indexURL.pathname;
+  const key = launch ? indexURL.href : request;
+  const cached = await cache.match(key);
+  if (cached) return cached;
+  const response = await fetch(request, { cache: 'reload' });
+  if (response.ok && response.status === 200 && !response.redirected &&
+      (launch || coreURLs.has(url.href) || url.href.startsWith(rootURL.href + 'data/media/'))) {
+    try {
+      await cache.put(key, response.clone());
+    } catch (error) {
+      console.warn('Cache A0 indisponible', error);
+    }
+  }
+  return response;
+}
+
+self.addEventListener('fetch', event => {
   const url = new URL(event.request.url);
-  if (url.origin !== self.location.origin) {
-    return;
+  if (event.request.method === 'GET' && url.href.startsWith(rootURL.href)) {
+    event.respondWith(serve(event.request, url));
   }
-  const acceptHeader = event.request.headers.get('accept') || '';
-  const isHtmlRequest = event.request.mode === 'navigate' || acceptHeader.includes('text/html');
-  if (isHtmlRequest) {
-    event.respondWith(
-      fetch(event.request)
-        .then((response) => {
-          const responseClone = response.clone();
-          caches.open(CACHE_NAME).then((cache) => {
-            cache.put(event.request, responseClone);
-          });
-          return response;
-        })
-        .catch(() => caches.match(event.request).then((cached) => cached || caches.match('./index.html')))
-    );
-    return;
-  }
-  event.respondWith(
-    caches.match(event.request).then((cached) => {
-      if (cached) {
-        return cached;
-      }
-      return fetch(event.request)
-        .then((response) => {
-          if (!response || response.status !== 200 || response.type === 'opaque') {
-            return response;
-          }
-          const responseClone = response.clone();
-          caches.open(CACHE_NAME).then((cache) => {
-            cache.put(event.request, responseClone);
-          });
-          return response;
-        })
-        .catch(() => cached);
-    })
-  );
 });
-

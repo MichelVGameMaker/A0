@@ -29,6 +29,34 @@
     }
   </script>
 
+  <!-- Recovery must run even when the external scripts fail. -->
+  <script>
+    if ('serviceWorker' in navigator) {
+      let failed = false;
+      let changed = false;
+      const recover = () => {
+        if (failed && changed) {
+          failed = false;
+          location.reload();
+        }
+      };
+      window.addEventListener('error', event => {
+        if (event.target.matches?.('script[src], link[rel="stylesheet"]')) {
+          failed = true;
+          recover();
+        }
+      }, true);
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        changed = true;
+        recover();
+      }, { once: true });
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' })
+          .then(reg => reg.active && !reg.installing ? reg.update() : undefined)
+          .catch(error => console.warn('Mise à jour A0 indisponible', error));
+      });
+    }
+  </script>
   <!-- Manifest + CSS -->
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="stylesheet" href="style.css?v=45" />
@@ -1785,7 +1813,7 @@
 <script src="ui-meso.js?v=39"></script>
 <script src="ui-progression.js?v=39"></script>
 <script src="ui-preferences.js?v=34"></script>
-<script src="ui-settings.js?v=39"></script>
+<script src="ui-settings.js?v=46"></script>
 <script src="ui-admin.js"></script>
 <script src="ui-fithero-mapping.js?v=39"></script>
 <script src="ui-volume.js?v=31"></script>
@@ -1795,13 +1823,7 @@
 <script src="ui-coach.js?v=34"></script>
 <script src="design-system.js?v=45"></script>
 <script src="init.js?v=34"></script>
-<script>
-  if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js');
-    });
-  }
-</script>
+
 <!-- ==================== -->
   
 </body>
