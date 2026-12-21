@@ -26,7 +26,7 @@
     existing.populateTrainingLocationSelect = (select, value) => {
         if (!select) return;
         if (!select.options.length) {
-            select.add(new Option('Non renseigné', ''));
+            select.add(new Option('Lieu', ''));
             for (const [key, label] of Object.entries(locations)) select.add(new Option(label.slice(label.indexOf(' ') + 1), key));
             select.addEventListener('change', () => showLocationIcon(select));
         }
@@ -57,7 +57,7 @@
     };
     existing.normalizeTrainingType = value => enumValue(trainingTypes, value);
     existing.trainingTypeLabel = value => trainingTypes[existing.normalizeTrainingType(value)] || '';
-    existing.populateTrainingTypeSelect = (select, value, emptyLabel = 'Type non renseigné') =>
+    existing.populateTrainingTypeSelect = (select, value, emptyLabel = 'Type de séance') =>
         populateSelect(select, trainingTypes, value, emptyLabel);
     existing.normalizeStopReason = value => enumValue(stopReasons, value);
     existing.stopReasonLabel = value => stopReasons[existing.normalizeStopReason(value)] || '';

@@ -19,6 +19,38 @@ def local_only(route):
     else:
         route.fulfill(status=404)
 
+def navigation(page):
+    expect(page.locator("#execAddSet.minor, #routineMoveAddSet.minor")).to_have_count(2)
+    expect(page.locator("#sessionLocation option").first).to_have_text("Lieu")
+    expect(page.locator("#sessionTrainingType option").first).to_have_text("Type de séance")
+    for width in WIDTHS:
+        page.set_viewport_size({"width":width,"height":700})
+        page.evaluate("""safe=>{
+            document.documentElement.style.setProperty('--nav-safe',safe+'px')
+            const bar=document.querySelector('.tabbar'), rect=bar.getBoundingClientRect()
+            const bottom=document.querySelector('#screenSessions .content').getBoundingClientRect().bottom
+            if (rect.height!==64+safe || rect.bottom!==innerHeight || Math.abs(bottom-rect.top)>1)
+                throw Error([bottom,rect.top,rect.height])
+            for(const [i,id] of ['navMenu','navBack','navTimer'].entries()){
+                const disc=getComputedStyle(document.getElementById(id),'::before')
+                if(disc.width!=='52px'||disc.height!=='52px') throw Error(id)
+                for(const x of [i*innerWidth/3+1,(i+1)*innerWidth/3-1])
+                    for(const y of [rect.top+1,rect.bottom-1])
+                        if(document.elementFromPoint(x,y)?.closest('button')?.id!==id) throw Error(id)
+            }
+        }""",34 if width==390 else 0)
+        toggle=page.locator("#sessionInfoToggle")
+        toggle.tap()
+        expect(page.locator("#sessionInfo")).to_have_css("height","0px")
+        toggle.tap()
+        expect(page.locator("#sessionInfo")).to_be_visible()
+        page.touchscreen.tap(2,650)
+        expect(page.locator("#mainNavMenu")).to_be_visible()
+        page.locator("#navMenu").tap()
+        expect(page.locator("#mainNavMenu")).to_be_hidden()
+    page.evaluate("document.documentElement.style.removeProperty('--nav-safe')")
+    page.set_viewport_size({"width":390,"height":844})
+
 def planning(page):
     page.evaluate("""async () => {
         await db.put('routines',{id:'demo',name:'Séance jambes et abdominaux',moves:[]});
@@ -104,6 +136,7 @@ def main():
         page.set_default_timeout(5000)
         page.goto("https://a0.invalid/")
         expect(page.locator("#screenSessions .day-cell.selected").first).to_be_visible()
+        navigation(page)
         planning(page)
         gallery(page)
         page.evaluate("()=>{App.components.confirmDialog.confirm({title:'Update',message:'Test'})}")

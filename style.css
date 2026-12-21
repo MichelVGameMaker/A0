@@ -134,11 +134,10 @@
 
 /* Hauteurs “réelles” en tenant compte des bordures */
   --header-h:  44px;       /* hauteur du header */
-  --tab-h:     60px;       /* hauteur de la tab bar */
-  --tabbar-h: calc(var(--tab-h) + 12px);
-  --tab-gap:   5px;
-  --tab-size-active: min(calc((100vw - 2 * var(--tab-gap)) / 3), 100px);
-  --tab-size:  55px;
+  --nav-circle-size:52px;
+  --tabbar-h:calc(var(--nav-circle-size) + 2 * var(--gap));
+  --nav-safe:env(safe-area-inset-bottom, 0px);
+  --nav-total:calc(var(--tabbar-h) + var(--nav-safe));
   --control-gap: 2px;
   --control-visible-h: calc(var(--control-h) - var(--control-gap));
   --set-row-height: var(--control-visible-h);
@@ -222,7 +221,7 @@ body{
     display: flex;
     flex-direction: column;
     position: relative;
-    height: var(--app-height);
+    height: calc(var(--app-height) - var(--nav-total));
 }
 .screen[hidden] { display: none !important; }
 .screen-sheet-overlay{
@@ -280,7 +279,7 @@ body{
     background: var(--contentBack);
     padding:  2px;
     padding-top: var(--header-total-h);
-    padding-bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom, 0));
+    padding-bottom: var(--gap);
     min-height: 0;
     overflow-y: auto;
 }
@@ -289,90 +288,86 @@ body{
 /* =========================================================
    2) Tab bar (bas)
    ========================================================= */
-.tabbar{
-	 z-index: var(--z-tab-bar);
-    position: absolute; bottom:0; left:0; right:0; 
-    height: calc(var(--tabbar-h) + env(safe-area-inset-bottom, 0px));
+/* Trois cibles rectangulaires jointives. Le disque est purement visuel. */
+.nav-strip {
     display:grid;
-    grid-template-columns: var(--tab-size-active) var(--tab-size-active) var(--tab-size-active);
-    align-items:center;
-    justify-content: center;
-    column-gap: var(--tab-gap);
-    padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
-    background: transparent;
-    border-top: none;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    height:var(--tabbar-h);
+    background:var(--surface-card);
+    box-shadow:inset 0 1px var(--panelBord);
 }
-
-.tab{
-    width:  var(--tab-size);
-    height: var(--tab-size);
-    justify-self: center;            /* centre dans la colonne */
-    align-self: center;
-    box-sizing: border-box;
+.tabbar {
+    position:fixed;
+    inset:auto 0 0;
+    height:var(--nav-total);
+    z-index:var(--z-tab-bar);
+}
+.nav-section-switcher {position:relative;min-width:0}
+.nav-strip .tab {
+    position:relative;
+    isolation:isolate;
     display:flex;
     align-items:center;
     justify-content:center;
-    font-size: var(--fs-nav);
-    padding: 0;
-    background-color: rgba( var(--priorityBack) / 0.75); 
-    border: 2px solid var(--surface-card);
-    border-radius: 999px;
-
-    box-shadow: 2px 2px 10px 4px var(--shade-25);
-    
-    transition: width 220ms cubic-bezier(.25,.8,.25,1),
-      transform 160ms ease,
-      background-color 180ms ease
-      border-color 180ms ease,
-      box-shadow 180ms ease;
-
+    padding:0 0 var(--nav-safe);
+    border:0;
+    width:100%;
+    height:100%;
+    color:var(--ink-icon);
+    background:transparent;
     cursor:pointer;
+    touch-action:manipulation;
 }
-
-.tab.active{
-    width:  var(--tab-size-active);
-    border: 4px solid  var(--emphase);
-    transform: scale(1.1);
+.nav-strip .tab::before {
+    content:"";
+    position:absolute;
+    z-index:-1;
+    pointer-events:none;
+    box-sizing:border-box;
+    left:50%;
+    top:calc((100% - var(--nav-safe)) / 2);
+    transform:translate(-50%,-50%);
+    width:var(--nav-circle-size);
+    height:var(--nav-circle-size);
+    background:var(--surface-card);
+    border:1px solid var(--edge-card);
+    border-radius:50%;
 }
-.tab--session-timer{
-    position: relative;
+.nav-strip .tab:is([aria-pressed=true],#navMenu,#navTimer)::before {border:2px solid var(--emphase)}
+#navMenu, .nav-strip .tab[aria-pressed=true] {color:var(--accent-dark)}
+.nav-strip .tab:enabled:active::before, #navMenu[aria-expanded=true]::before {background:var(--surface-selected)}
+.nav-strip .tab:focus-visible {outline:2px solid var(--accent-dark);outline-offset:-3px}
+#navBack:disabled {color:var(--ink-disabled);cursor:default}
+#navBack:disabled::before {background:var(--bodyBack)}
+#navTimer {
+    flex-direction:column;
+    font-size:var(--fs-control);
+    font-weight:var(--weight-semibold);
+    font-variant-numeric:tabular-nums;
+    line-height:1;
 }
-
-#tabSessions.tab--session-timer{
+#navTimer.long-time {font-size:var(--fs-caption)}
+#navTimer .tab-session-arrow {display:flex;color:var(--ink-icon)}
+#navTimer .tab-session-time {white-space:nowrap;letter-spacing:-.3px}
+#navTimer.tab--warning {color:var(--alert)}
+#navTimer.tab--negative {color:var(--red)}
+.main-nav-menu {
+    --nav-safe:0px;
+    position:absolute;
+    bottom:calc(100% + var(--gap));
+    left:50%;
+    transform:translateX(-50%);
     display:flex;
     flex-direction:column;
-    align-items:center;
-    justify-content:center;
-    gap:2px;
-    font-size: var(--fs-key);
-    font-variant-numeric: tabular-nums;
-    letter-spacing: 0.5px;
-    color: var(--black);
-    line-height:1;
+    gap:var(--gap);
+    max-height:calc(var(--app-height) - var(--nav-total) - env(safe-area-inset-top,0px) - 12px);
+    overflow-y:auto;
 }
-#tabSessions.tab--session-date{
-    font-size: var(--fs-dialog);
-    font-variant-numeric: tabular-nums;
-    letter-spacing: 0.3px;
-    color: var(--black);
-}
-#tabSessions .tab-session-arrow{
-    font-size: var(--fs-base);
-    line-height:1;
-}
-#tabSessions .tab-session-time{
-    line-height:1;
-}
-#tabSessions .tab-session-close{
-    font-size: var(--fs-dialog);
-    line-height:1;
-}
-#tabSessions.tab--warning{
-    color: var(--alert);
-}
-#tabSessions.tab--negative{
-    color: var(--red);
-}
+.main-nav-menu[hidden], .main-nav-menu .tab[hidden] {display:none}
+.main-nav-menu .tab {width:var(--nav-circle-size);flex:0 0 var(--nav-circle-size)}
+/* Le clavier est déjà réservé par son espaceur mesuré. */
+body.inline-keyboard-visible > .screen {height:var(--app-height)}
+body.inline-keyboard-visible > .tabbar {visibility:hidden}
 
 /* =========================================================
    3) Header principal (haut)
@@ -715,7 +710,7 @@ header .header-left .btn{
     position:fixed;
     left:0;
     right:0;
-    bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom, 0));
+    bottom: var(--nav-total);
     display:flex;
     flex-direction:column;
     justify-content:flex-end;
@@ -730,7 +725,7 @@ header .header-left .btn{
     position:fixed;
     left: auto;
     right: auto;
-    bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom, 0));
+    bottom: var(--nav-total);
     height: auto;
     display:flex;
     flex-direction:column;
@@ -1729,7 +1724,7 @@ textarea{
   font-weight:var(--weight-semibold);
   line-height: 1.35;
   color: var(--ink-secondary);
-  margin: -2px 0 4px;
+  margin: 0 0 4px;
   width:100%;
   column-gap:6px;
   align-items:center;
@@ -2059,7 +2054,7 @@ textarea{
 }
 .sticky-actions{
   position: sticky;
-  bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom, 0));
+  bottom: 0;
   background: var(--panelBord);
   padding-top: var(--gap);
   margin-top: var(--gap);
@@ -3600,61 +3595,9 @@ input[type="number"]{ -moz-appearance:textfield; }
 }
 
 
-/* Navigation principale : trois boutons circulaires et sélecteur vertical. */
-.tabbar {
-    --nav-circle-size: var(--tab-h);
-}
-.tabbar > .tab, .nav-section-switcher .tab {
-    width: var(--nav-circle-size);
-    height: var(--nav-circle-size);
-    border-radius: 50%;
-    transform: none;
-    flex-shrink: 0;
-}
-#navBack:disabled {
-    opacity: .35;
-    cursor: default;
-}
-#navTimer {
-    border: 4px solid var(--emphase);
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    font-size: var(--fs-card);
-    font-variant-numeric: tabular-nums;
-    line-height: 1;
-    color: var(--black);
-}
-#navTimer .tab-session-arrow { font-size: var(--fs-caption); }
-#navTimer .tab-session-time { white-space: nowrap; letter-spacing: -.3px; }
-#navTimer.tab--warning { color: var(--alert); }
-#navTimer.tab--negative { color: var(--red); }
-.nav-section-switcher {
-    position: relative;
-    width: var(--nav-circle-size);
-    height: var(--nav-circle-size);
-    justify-self: center;
-    align-self: center;
-}
-#navMenu {
-    border: 4px solid var(--emphase);
-}
-.main-nav-menu {
-    position: absolute;
-    bottom: calc(100% + 10px);
-    left: 0;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 10px;
-}
-.main-nav-menu[hidden], .main-nav-menu .tab[hidden] { display: none; }
-.main-nav-menu .tab {
-    background-color: rgba(var(--priorityBack) / 1);
-}
 /* Non-modal : le panneau n'intercepte plus les clics sur le reste de l'écran. */
 #dlgExecTimer.modal-centered {
-    inset: auto auto calc(var(--tabbar-h) + env(safe-area-inset-bottom, 0px)) 50%;
+    inset: auto auto var(--nav-total) 50%;
     transform: translateX(-50%);
     margin: 0;
     height: auto;
@@ -3685,6 +3628,9 @@ input[type="number"]{ -moz-appearance:textfield; }
     min-width: 0;
     min-height: 40px;
     box-sizing: border-box;
+}
+@media (max-width:360px) {
+    .training-location-row {grid-template-columns:minmax(0, 1fr) minmax(0, 1.15fr)}
 }
 #dlgExecDetails .session-comment-textarea { min-height: 80px; }
 #dlgExecDetails .modal-body { min-height: 0; overflow-y: auto; }
@@ -3875,7 +3821,7 @@ header .header-center .title {font:var(--type-title)}
   color:var(--black);background-color:var(--surface-selected);border-color:var(--emphase);
   box-shadow:var(--selection-ring);font-weight:var(--weight-semibold);
 }
-.tabbar .tab.active {background-color:white;border:4px solid var(--emphase)}
+
 .day-cell {position:relative;border-radius:var(--control-radius);font:var(--weight-medium) var(--fs-small)/1.1 var(--font);padding:2px 0 9px}
 .day-cell:is(.planned,.has-session)::after,.day-cell[aria-current=date]::before {
   content:"";position:absolute;bottom:3px;left:50%;transform:translateX(-50%);width:6px;height:6px;
@@ -3923,3 +3869,12 @@ header .header-center .title {font:var(--type-title)}
 .set-row .set-history.rpe-chip {color:var(--ink-secondary)}
 
 .input::placeholder, textarea::placeholder {color:var(--ink-indication);opacity:1}
+
+/* Garder la largeur du calendrier virtuel même une fois replié. */
+#sessionInfo {display:flow-root}
+#sessionInfo[inert] {height:0;overflow:hidden;visibility:hidden}
+#screenSessions > header {--header-side-w:var(--control-h);padding-inline:var(--gap)}
+#sessionInfoToggle {justify-content:center}
+#screenSessions > .content {overflow-anchor:none}
+#btnDateNav {white-space:nowrap;padding-inline:var(--gap)}
+#btnDateNav .header-date-arrow {min-width:20px}

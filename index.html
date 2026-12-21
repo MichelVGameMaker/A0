@@ -31,8 +31,8 @@
 
   <!-- Manifest + CSS -->
   <link rel="manifest" href="./manifest.webmanifest" />
-  <link rel="stylesheet" href="style.css?v=39" />
-<link rel="stylesheet" href="design-system.css?v=39">
+  <link rel="stylesheet" href="style.css?v=40" />
+<link rel="stylesheet" href="design-system.css?v=40">
 </head>
 
 <body>
@@ -45,7 +45,10 @@
     <!-- En-tête -->
     <header class="header">
         <div class="header-left">
-
+            <button type="button" class="btn icon-action" id="sessionInfoToggle" aria-expanded="true"
+                    aria-controls="sessionInfo" aria-label="Replier les informations de séance">
+                <i data-lucide="ChevronUp" data-size="20"></i>
+            </button>
         </div>
 
         <div class="header-center">
@@ -67,6 +70,7 @@
     <!-- Corps de l'écran -->
     <main class="content">
 
+        <div id="sessionInfo">
         <!-- Calendrier 1 semaine défilable -->
         <div class="week-strip-wrapper">
             <section id="weekStrip" class="week-strip"  aria-label="Calendrier 1 semaine"></section>
@@ -83,6 +87,8 @@
         <div class="training-location-row">
             <select id="sessionLocation" class="input training-location-select" aria-label="Lieu de la séance"></select>
             <select id="sessionTrainingType" class="input training-type-select" aria-label="Type de la séance"></select>
+        </div>
+
         </div>
 
         <!-- Liste des exercices de la séance -->
@@ -141,7 +147,7 @@
                 </div>
             </div>
             <div class="add-actions">
-                <button id="execAddSet" class="btn major btn-add full" aria-label="Ajouter une série">Série</button>
+                <button id="execAddSet" class="btn minor btn-add full" aria-label="Ajouter une série">Série</button>
             </div>
             </div>
             <div id="routineMoveTabRoutine" hidden>
@@ -156,7 +162,7 @@
             <div id="routineMoveSets"></div>
 
             <div class="add-actions">
-                <button id="routineMoveAddSet" class="btn major btn-add full" aria-label="Ajouter une série">Série</button>
+                <button id="routineMoveAddSet" class="btn minor btn-add full" aria-label="Ajouter une série">Série</button>
             </div>
         </div>
             <div class="keyboard-spacer" aria-hidden="true"></div>
@@ -1233,7 +1239,7 @@
     </main>
 </section>
 <!-- Barre d’onglets fixe pour la navigation principale(Tab Bar) -->
-<nav class="tabbar safe-bottom" aria-label="Navigation principale">
+<nav class="tabbar nav-strip" aria-label="Navigation principale">
     <div class="nav-section-switcher">
         <button id="navMenu" class="tab" type="button" title="Séance — changer de section" aria-label="Séance — changer de section" aria-controls="mainNavMenu" aria-expanded="false"><i data-lucide="Dumbbell" data-size="26"></i></button>
         <div id="mainNavMenu" class="main-nav-menu" role="group" aria-label="Autres sections" hidden>
@@ -1770,7 +1776,7 @@
 <script src="cfg.js"></script>
 <script src="data-exchange.js"></script>
 <script src="db.js?v=20"></script>
-<script src="state.js?v=34"></script>
+<script src="state.js?v=40"></script>
 <script src="preferences.js"></script>
 <script src="components/controls.js?v=39"></script>
 <script src="components/list-card.js?v=34"></script>
@@ -1781,7 +1787,7 @@
 <script src="components/confirm-dialog.js?v=38"></script>
 <script src="ui-week-strip.js?v=38"></script>
 <script src="ui-month-calendar.js?v=38"></script>
-<script src="ui-session.js?v=39"></script>
+<script src="ui-session.js?v=40"></script>
 <script src="ui-exercise-read.js?v=39"></script>
 <script src="ui-exercise-edit.js?v=39"></script>
 <script src="ui-exercises-list.js?v=38"></script>
@@ -1797,10 +1803,10 @@
 <script src="ui-fithero-mapping.js?v=39"></script>
 <script src="ui-volume.js?v=31"></script>
 <script src="ui-stats.js?v=38"></script>
-<script src="ui-session-execution-edit.js?v=39"></script>
+<script src="ui-session-execution-edit.js?v=40"></script>
 <script src="github-sync.js?v=27"></script>
 <script src="ui-coach.js?v=34"></script>
-<script src="design-system.js?v=39"></script>
+<script src="design-system.js?v=40"></script>
 <script src="init.js?v=34"></script>
 <script>
   if ('serviceWorker' in navigator) {

@@ -59,7 +59,7 @@
           <h2>Calendrier</h2>
           <div class="dsGroup dsDays">${['L','M','M','J','V','S','D'].map((d,i)=>'<button aria-pressed="'+(i===3)+'">'+d+'<br>'+(17+i)+'<span>'+(i===1?'●':i===5?'○':i===3?'▲':'')+'</span></button>').join('')}</div>
           <p>● Réalisée　○ Prévue　▲ Aujourd’hui</p>
-          <h2>Navigation basse</h2><div class="dsGroup dsNav"></div>
+          <h2>Navigation basse</h2><div class="nav-strip dsNav"></div>
         </section>
         <section>
           <h2>Contenu</h2><article class="list-card">Volume de la séance<p>12 séries · 4 exercices</p></article>
@@ -145,6 +145,7 @@
     };
     ['Dumbbell','CalendarDays','ChartLine'].forEach((name,i)=>{
       const b = document.createElement('button');
+      b.className='tab';
       b.setAttribute('aria-label',['Séance','Plan','Statistiques'][i]);
       b.setAttribute('aria-pressed',String(i===0));
       b.append(icons.icon(name,24));
@@ -164,7 +165,7 @@
       find('#dsScale').replaceChildren(...Array.from({length:11},(_,i)=>series(5+i/2,i,done)));
     }
     scale(true);
-    root.querySelectorAll('.dsGroup').forEach(group=>{
+    root.querySelectorAll('.dsGroup, .dsNav').forEach(group=>{
       group.onclick = e=>{
         const b = e.target.closest('button');
         if(!b) return;

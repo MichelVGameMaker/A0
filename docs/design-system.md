@@ -1,6 +1,11 @@
 # A0 · Design System v1.1
 
-**Statut — déploiement des composants partagés, cache v39.** Le catalogue est accessible dans Réglages → Développement → Design System. Les exemples sont locaux, fictifs et réinitialisés à chaque ouverture.
+**Statut — déploiement des composants partagés, cache v40.** Le catalogue est accessible dans Réglages → Développement → Design System. Les exemples sont locaux, fictifs et réinitialisés à chaque ouverture.
+
+## Séance et routine
+
+- Le chevron de date replie le calendrier et les informations de séance ensemble. La date reste visible. Les sélecteurs vides indiquent « Lieu » et « Type de séance ».
+- « + Série » reste mineur dans les cartes et les deux éditeurs. Les indicateurs sous les séries gagnent 2 px avec la suppression de leur marge supérieure négative.
 
 ## Objectif
 
@@ -59,7 +64,7 @@ Police système de l’appareil. Chiffres tabulaires dans les séries, indicateu
 | Saisie | Base mineure. En édition, blanc et contour turquoise. Au repos, retour au gris même si renseignée. Erreur avec texte explicite et contour rouge. |
 | Tag | Base mineure. Choix simple ou multiple annoncé. Fond sélectionné, contour turquoise et texte noir 600. |
 | Onglets et jours | Même sélection que les tags. Aujourd’hui marqué par un triangle ▲ pointant vers le haut, séance réalisée avec point plein, prévue avec point creux. Les états se cumulent. |
-| Navigation basse | Cercle blanc, icône noire, anneau actif turquoise 4 px. |
+| Navigation basse | Barre blanche fixe de 64 px + marge de sécurité, filet supérieur de 1 px. Trois cibles jointives de même largeur, disques opaques de 52 px, icônes gris foncé ou turquoise sombre, anneau actif turquoise de 2 px. Le contenu défile au-dessus. |
 | Modale | Titre, contenu défilant, Annuler à gauche et Confirmer à droite. Pas de croix. Pour une destruction, nommer l’action et employer Danger. |
 | Clavier | Pavé numérique et ajustements rapides distincts. Préserver les quatre groupes de steppers du clavier. |
 

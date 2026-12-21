@@ -45,9 +45,27 @@
         wireSessionEditor();
         wireSessionComments();
         wireSessionMetadata();
+        wireSessionInfo();
         wireSessionContextDialog();
         wireSessionScrollRestore();
     });
+
+    // Conserver l'état pendant la navigation sans le stocker dans les séances.
+    function wireSessionInfo() {
+        const toggle = document.getElementById('sessionInfoToggle');
+        const info = document.getElementById('sessionInfo');
+        const scroller = refs.sessionContent;
+        toggle.addEventListener('click', () => {
+            const expand = info.inert;
+            const y = scroller.scrollTop;
+            const height = info.offsetHeight;
+            info.inert = !expand;
+            toggle.setAttribute('aria-expanded', String(expand));
+            toggle.setAttribute('aria-label', (expand ? 'Replier' : 'Afficher') + ' les informations de séance');
+            toggle.replaceChildren(A0Icons.icon(expand ? 'ChevronUp' : 'ChevronDown'));
+            scroller.scrollTop = expand ? 0 : Math.max(0, y - height);
+        });
+    }
 
     function wireSessionMetadata() {
         const { sessionLocation, sessionTrainingType } = ensureRefs();

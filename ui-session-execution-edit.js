@@ -3429,6 +3429,7 @@
         const seconds = abs % 60;
         const isNegative = remaining <= 0;
         const isWarning = remaining > 0 && remaining <= 10;
+        navTimer.classList.toggle('long-time', sign.length + String(minutes).length > 2);
         navTimer.classList.toggle('tab--warning', isWarning);
         navTimer.classList.toggle('tab--negative', isNegative);
         navTimer.innerHTML = `<span class="tab-session-arrow" aria-hidden="true"></span><span class="tab-session-time">${sign}${minutes}:${String(seconds).padStart(2, '0')}</span>`;
