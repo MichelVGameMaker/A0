@@ -8,8 +8,6 @@
     const CLASS_BODY = 'list-card__body';
     const CLASS_END = 'list-card__end';
     const CLASS_HANDLE = 'list-card__handle';
-    const CLASS_GRIP = 'list-card__grip';
-    const CLASS_GRIP_DOT = 'list-card__grip-dot';
     const CLASS_ICON = 'list-card__icon';
 
     function applyClassList(element, classes) {
@@ -91,14 +89,7 @@
             element.setAttribute('aria-hidden', 'true');
         }
 
-        const grip = document.createElement('span');
-        grip.className = CLASS_GRIP;
-        for (let index = 0; index < 3; index += 1) {
-            const dot = document.createElement('span');
-            dot.className = CLASS_GRIP_DOT;
-            grip.appendChild(dot);
-        }
-        element.appendChild(grip);
+        element.append(A0Icons.icon('GripVertical'));
         return element;
     }
 
@@ -110,7 +101,7 @@
         if (ariaHidden) {
             icon.setAttribute('aria-hidden', 'true');
         }
-        icon.textContent = symbol;
+        icon.append(A0Icons.symbol(symbol));
         return icon;
     }
 
@@ -164,7 +155,13 @@
     // Both persistent editors are present before this script loads.
     document.querySelectorAll('#execSets, #routineMoveSets').forEach(bindSetAreaFallback);
 
+    // Capitalisation d'affichage uniquement, y compris après un chiffre ou une parenthèse.
+    function exerciseTitle(value) {
+        return String(value ?? '').replace(/\p{L}/u, letter => letter.toLocaleUpperCase('fr-FR'));
+    }
+
     components.listCard = {
+        exerciseTitle,
         bindSetAreaFallback,
         createStructure,
         createHandle,

@@ -29,27 +29,27 @@
     let detailsPopoverCleanup = null;
     const medalIconMap = {
         progress: {
-            icon: 'icons/badge_progress.svg',
+            icon: 'ChartNoAxesCombined',
             className: 'exec-medal--progress',
             label: 'Progression sur la série'
         },
         reps: {
-            icon: 'icons/badge_reps.svg',
+            icon: 'Medal',
             className: 'exec-medal--reps',
             label: 'Record reps à ce poids'
         },
         orm: {
-            icon: 'icons/badge-1rm.svg',
+            icon: 'Trophy',
             className: 'exec-medal--danger',
             label: 'Record 1RM'
         },
         weight: {
-            icon: 'icons/badge-kg.svg',
+            icon: 'Weight',
             className: 'exec-medal--kg',
             label: 'Record poids'
         },
         new: {
-            icon: 'icons/badge-new.svg',
+            icon: 'Sparkles',
             className: 'exec-medal--new',
             label: 'Première séance'
         }
@@ -1127,10 +1127,8 @@
             badge.type = 'button';
             badge.className = `exec-medal exec-medal-button ${medalConfig.className}`;
             badge.setAttribute('aria-label', medalConfig.label);
-            const icon = document.createElement('img');
-            icon.src = medalConfig.icon;
-            icon.alt = medalConfig.label;
-            icon.className = 'exec-medal-icon';
+            const icon = A0Icons.icon(medalConfig.icon, 24);
+            icon.classList.add('exec-medal-icon');
             badge.appendChild(icon);
             badge.addEventListener('click', (event) => {
                 event.stopPropagation();
@@ -1236,7 +1234,7 @@
                         }
                     },
                     {
-                        label: 'fermer\n▼',
+                        label: 'fermer',
                         className: 'inline-keyboard-action--close',
                         close: false,
                         onClick: () => A.closeExerciseSetKeyboard()
@@ -1280,7 +1278,7 @@
                     }
                 },
                 {
-                    label: 'fermer\n▼',
+                    label: 'fermer',
                     className: 'inline-keyboard-action--close',
                     close: false,
                     onClick: () => A.closeExerciseSetKeyboard()
@@ -2791,7 +2789,7 @@
         const titleRow = card.querySelector('.exercise-card-title-row');
         const name = document.createElement('div');
         name.className = 'element exercise-card-name';
-        name.textContent = nextName;
+        name.textContent = A.components.listCard.exerciseTitle(nextName);
         name.addEventListener('click', (event) => {
             event.stopPropagation();
             if (!exercise.exercise_id) {
@@ -3208,7 +3206,7 @@
                 { label: 'Ajouter', className: 'inline-keyboard-action--emphase btn-add',
                     disabled: !ensureSharedTimer().attachment?.exerciseId || !ensureSharedTimer().attachment?.dateKey,
                     close: false, onClick: addTimerSet },
-                { label: 'fermer\n▼', className: 'inline-keyboard-action--close',
+                { label: 'fermer', className: 'inline-keyboard-action--close',
                     close: false, onClick: () => inlineKeyboard.detach() }
             ],
             onClose: () => updateSessionTabDisplay()
@@ -3434,7 +3432,8 @@
         const isWarning = remaining > 0 && remaining <= 10;
         navTimer.classList.toggle('tab--warning', isWarning);
         navTimer.classList.toggle('tab--negative', isNegative);
-        navTimer.innerHTML = `<span class="tab-session-arrow" aria-hidden="true">${expanded ? '⌄' : '⌃'}</span><span class="tab-session-time">${sign}${minutes}:${String(seconds).padStart(2, '0')}</span>`;
+        navTimer.innerHTML = `<span class="tab-session-arrow" aria-hidden="true"></span><span class="tab-session-time">${sign}${minutes}:${String(seconds).padStart(2, '0')}</span>`;
+        navTimer.firstElementChild.append(A0Icons.icon(expanded ? 'ChevronDown' : 'ChevronUp', 14));
     }
     A.updateSessionTabDisplay = () => updateSessionTabDisplay();
     A.updateTimerUI = () => updateTimerUI();

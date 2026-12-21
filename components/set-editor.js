@@ -646,7 +646,7 @@
         timerUnlink.className = 'inline-keyboard-timer-unlink';
         timerUnlink.title = 'Déconnecter le timer de la série';
         timerUnlink.setAttribute('aria-label', timerUnlink.title);
-        timerUnlink.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 7H7a5 5 0 0 0 0 10h2M15 7h2a5 5 0 0 1 0 10h-2M8 12h2m4 0h2M3 3l18 18"/></svg>';
+        timerUnlink.append(A0Icons.icon('Link2Off'));
         timerUnlink.addEventListener('click', (event) => {
             event.preventDefault();
             event.stopPropagation();
@@ -871,21 +871,22 @@
                     return;
                 }
                 const labelMap = {
-                    del: '⌫',
-                    up: '⬆️',
-                    down: '⬇️',
-                    trash: '🗑️',
                     done: 'fait',
-                    close: 'fermer\n▼',
                     timerDisplay: '0:00',
                     timerReset: 'Réinit'
                 };
                 const isSplitTimeToggle = key === ':' && layout === 'time' && active?.splitTimeField;
                 const isTimerDisplay = key === 'timerDisplay' && active?.mode === 'timer';
                 const isTimerToggle = key === 'timerToggle' && active?.mode === 'timer';
-                if (isSplitTimeToggle) {
+                const keyIcon = {del:'Delete', up:'ArrowUp', down:'ArrowDown', trash:'Trash2', close:'ChevronDown'}[key];
+                if (keyIcon) {
+                    button.setAttribute('aria-label', {del:'Effacer', up:'Monter', down:'Descendre', trash:'Supprimer', close:'Fermer'}[key]);
+                    button.append(A0Icons.icon(keyIcon, 23));
+                } else if (isSplitTimeToggle) {
                     const side = active?.timeField;
-                    button.textContent = side === 'minutes' ? '▸:' : side === 'seconds' ? ':◂' : ':';
+                    button.textContent = ':';
+                    if (side === 'minutes') button.prepend(A0Icons.icon('ChevronRight', 14));
+                    if (side === 'seconds') button.append(A0Icons.icon('ChevronLeft', 14));
                 } else if (isTimerDisplay) {
                     button.textContent = active?.getTimerDisplay?.() || labelMap[key];
                 } else if (isTimerToggle) {
@@ -968,10 +969,12 @@
                 const className = ['inline-keyboard-action', action?.className].filter(Boolean).join(' ');
                 button.className = className;
                 button.disabled = Boolean(action?.disabled);
-                if (action?.label) {
+                if (button.classList.contains('inline-keyboard-action--close')) {
+                    button.append(action.label || 'Fermer', A0Icons.icon('ChevronDown', 15));
+                } else if (action?.label) {
                     button.textContent = action.label;
                 } else if (action?.icon) {
-                    button.textContent = action.icon;
+                    button.append(A0Icons.symbol(action.icon));
                 }
                 if (action?.ariaLabel) {
                     button.setAttribute('aria-label', action.ariaLabel);

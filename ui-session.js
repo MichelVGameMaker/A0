@@ -418,10 +418,9 @@
 
         for (const exercise of session.exercises) {
             const structure = listCard.createStructure({
-                endClass: 'exercise-card-end--top',
                 cardClass: 'exercise-card--full-sets'
             });
-            const { card, start, body, end } = structure;
+            const { card, start, body } = structure;
             const exerciseInstanceId = exercise.id || exercise.exercise_id;
             card.dataset.exerciseId = exerciseInstanceId;
             const superset = Array.isArray(session.supersets)
@@ -436,7 +435,7 @@
 
             const name = document.createElement('div');
             name.className = 'element exercise-card-name';
-            name.textContent = exerciseName;
+            name.textContent = A.components.listCard.exerciseTitle(exerciseName);
             name.addEventListener('click', (event) => {
                 event.stopPropagation();
                 if (!exercise.exercise_id) {
@@ -461,7 +460,7 @@
             const detailsButton = document.createElement('button');
             detailsButton.type = 'button';
             detailsButton.className = 'exercise-card-menu-button';
-            detailsButton.textContent = 'ⓘ';
+            detailsButton.append(A0Icons.icon('Info', 21));
             detailsButton.setAttribute('aria-label', "Afficher les instructions et commentaires de l'exercice");
             detailsButton.addEventListener('click', (event) => {
                 event.stopPropagation();
@@ -474,7 +473,7 @@
                 showDetailsPopover(detailsButton, instructions, comments, exercise.is_asymmetric,
                     A.effectiveTrainingType({ training_type: refs.sessionTrainingType?.value ?? session.training_type }, exercise), exercise.stop_reason);
             });
-            end.appendChild(detailsButton);
+            titleRow.append(detailsButton);
             const setsWrapper = document.createElement('div');
             setsWrapper.className = 'session-card-sets';
             await renderSessionCardSets({ exercise, setsWrapper, dateKey: key, meta });

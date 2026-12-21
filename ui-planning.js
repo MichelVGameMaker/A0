@@ -135,7 +135,7 @@
 
         const title = document.createElement('div');
         title.className = 'element';
-        title.textContent = '➕ Nouveau plan';
+        title.append(A0Icons.icon('Plus'), ' Nouveau plan');
 
         const details = document.createElement('div');
         details.className = 'details';
@@ -273,7 +273,7 @@
 
         const title = document.createElement('div');
         title.className = 'element';
-        title.textContent = '+ Créer routine';
+        title.append(A0Icons.icon('Plus'), ' Créer routine');
 
         const details = document.createElement('div');
         details.className = 'details';
@@ -303,7 +303,7 @@
 
         const details = document.createElement('div');
         details.className = 'details';
-        details.textContent = [A.trainingLocationLabel(routine.location), A.trainingTypeLabel(routine.training_type), buildRoutineDetails(routine)].filter(Boolean).join(" • ");
+        details.textContent = [A.locationText(routine.location), A.trainingTypeLabel(routine.training_type), buildRoutineDetails(routine)].filter(Boolean).join(" • ");
 
         body.append(title, details);
         end.appendChild(listCard.createIcon('›'));
@@ -445,7 +445,7 @@
         }
         if (planEditTitle) {
             const icon = plan?.icon || '📋';
-            planEditTitle.textContent = `${icon} ${plan?.name || 'Plan'}`;
+            planEditTitle.replaceChildren(A0Icons.symbol(icon), ' ' + (plan?.name || 'Plan'));
         }
         planEditName.value = plan?.name || '';
         planEditComment.value = plan?.comment || '';
@@ -925,6 +925,7 @@
             planEditName.value = planMetaSnapshot.name;
             if (planEditIcon) {
                 planEditIcon.value = planMetaSnapshot.icon;
+                A0Icons.selectIcon(planEditIcon);
             }
             dlgPlanEditor?.showModal();
         });
@@ -942,7 +943,10 @@
         planEditorCancel?.addEventListener('click', () => {
             if (planMetaSnapshot && planEditName) {
                 planEditName.value = planMetaSnapshot.name;
-                if (planEditIcon) planEditIcon.value = planMetaSnapshot.icon;
+                if (planEditIcon) {
+                    planEditIcon.value = planMetaSnapshot.icon;
+                    A0Icons.selectIcon(planEditIcon);
+                }
             }
             dlgPlanEditor?.close();
             planMetaSnapshot = null;

@@ -743,7 +743,8 @@ header .header-left .btn{
     -webkit-tap-highlight-color: transparent;
 }
 .tmr-display::before{
-    content: "⏸";
+    content: "";
+    background:var(--lucide-pause) center / 40% no-repeat;
     position: absolute;
     inset: 0;
     display: flex;
@@ -755,7 +756,7 @@ header .header-left .btn{
     pointer-events: none;
 }
 .tmr-display--running::before{
-    content: "⏵";
+    background-image:var(--lucide-play);
     color: var(--light_grey);
     opacity: 0.7;
 }
@@ -1609,15 +1610,15 @@ textarea:focus{
   color: var(--red);
 }
 /* Pastille décorative. Le libellé reste le nom accessible du bouton. */
-:is(.btn-add, #btnAddSelected, #btnAddSelectedRoutines){
+:is(.btn-add, :where(#btnAddSelected, #btnAddSelectedRoutines)){
   --add-size:22px;
   --add-disc:var(--black);
-  --add-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Cpath d='M5.5 11H16.5M11 5.5V16.5' stroke='%2302ccba' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E");
+  --add-icon:var(--lucide-add);
   column-gap:8px;
 }
 .btn-add.minor{
   --add-disc:#006f66;
-  --add-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Cpath d='M5.5 11H16.5M11 5.5V16.5' stroke='%23fff' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E");
+  --add-icon:var(--lucide-add-minor);
 }
 :is(.btn-add, #btnAddSelected, #btnAddSelectedRoutines)::after{
   content:"";
@@ -1736,48 +1737,34 @@ textarea:focus{
   -webkit-box-orient:vertical;
   -webkit-line-clamp:2;
   white-space:normal;
-  overflow:visible;
+  overflow:hidden;
   text-overflow:unset;
   padding: 8px 0;
   
 }
 .exercise-card-title-row{
-  min-height: 44px;
+  min-height:44px;
   display:flex;
-  align-items:flex-start;
+  align-items:center;
+  gap:8px;
   min-width:0;
 }
-.exercise-card--full-sets .list-card__row{
-  position: relative;
+.exercise-card-title-row .exercise-card-name{
+  min-width:0;
+  flex:1;
+  overflow:hidden;
+  overflow-wrap:anywhere;
+  cursor:pointer;
 }
-.exercise-card--full-sets .list-card__start{
-  width: 100%;
-}
-.exercise-card--full-sets .list-card__end{
-  position: absolute;
-  top: 0;
-  right: 0;
-}
-.exercise-card--full-sets{
-
-}
+.exercise-card--full-sets .list-card__row{gap:0}
+.exercise-card--full-sets .list-card__start{width:100%}
+.exercise-card--full-sets .list-card__end:empty{display:none}
 .exercise-card--full-sets .exercise-card-text{
   display:flex;
   -webkit-line-clamp:unset;
   -webkit-box-orient:initial;
   white-space:normal;
 }
-.exercise-card--full-sets .exercise-card-title-row{
-  padding-right: 52px;
-}
-
-.exercise-card--no-context .exercise-card-title-row{
-  padding-right: 0;
-}
-.exercise-card--no-context .list-card__end{
-  display:none;
-}
-
 .exercise-card-stats{
   font-size: 12px;
   line-height: 1.35;
@@ -1803,12 +1790,7 @@ textarea:focus{
 .exercise-card--full-sets .exercise-card-name{
   padding: 0;
 }
-.exercise-card--full-sets .list-card__end{
-  height: 44px;
-  width: 44px;
-  align-items: center;
-  justify-content: center;
-}
+
 .list-card__handle{
   border:none;
   background:none;
@@ -1828,20 +1810,7 @@ textarea:focus{
 .list-card__handle:active{
   cursor:grabbing;
 }
-.list-card__grip{
-  display:flex;
-  flex-direction:column;
-  gap:2px;
-  align-items:center;
-  justify-content:center;
-}
-.list-card__grip-dot{
-  width:4px;
-  height:4px;
-  border-radius:50%;
-  background:currentColor;
-  opacity:.7;
-}
+
 
 .session-card-sets, #execSets, #routineMoveSets{
   --set-edge: calc(var(--control-gap) / 2);
@@ -2038,7 +2007,10 @@ textarea:focus{
   touch-action: manipulation;       /* coupe le geste double-tap=zoom */
 }
 .app-check::after{
-  content:"✓";
+  content:"";
+  width:16px;
+  height:16px;
+  background:var(--lucide-check) center / contain no-repeat;
   color:var(--white);
   font-size:14px;
   line-height:1;
@@ -2056,11 +2028,23 @@ textarea:focus{
   outline:2px solid var(--emphase);
   outline-offset:2px;
 }
-/* Eye icon */
+/* Informations de la carte */
+.exercise-card-title-row .exercise-card-menu-button,
+.exercise-card-eye{
+  flex:0 0 44px;
+  width:44px;
+  height:44px;
+  min-width:44px;
+  min-height:44px;
+  color:#42474d;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+}
 .exercise-card-eye{
   border:none;
   background:none;
-  color:inherit;
+  color:#42474d;
   font-size:14px;
   line-height:1;
   cursor:pointer;
@@ -2826,6 +2810,7 @@ body.inline-keyboard-visible #screenSessions > .content{
 
 
 .inline-keyboard-action--close{
+  flex-direction:column;
   touch-action: manipulation;
   white-space: pre-line;
   line-height: 1.1;
@@ -3896,3 +3881,13 @@ input[type="number"]{ -moz-appearance:textfield; }
 }
 #prefDefaultRow .set-edit-input { cursor: pointer; touch-action: manipulation; }
 #exerciseActionConvert[hidden], #exerciseActionDelete[hidden], #exEditDelete[hidden] { display: none !important; }
+
+/* Lucide : le contrôle parent reste la cible des événements. */
+.a0-icon{display:inline-block;vertical-align:middle;flex-shrink:0;pointer-events:none}
+.btn:has(> .a0-icon){gap:6px}
+select.has-lucide{
+  background-position:8px center;
+  background-repeat:no-repeat;
+  background-size:18px 18px;
+  padding-left:31px;
+}

@@ -32,7 +32,7 @@
             const panel = add(body,'div');
             const renderLive = view === 'health' ? health : progress;
             renderLive(panel).catch(() => {
-                panel.textContent = 'Lecture impossible. Réessaie avec ↻.';
+                panel.textContent = 'Lecture impossible. Utilise le bouton Actualiser.';
             });
             return;
         }
@@ -118,7 +118,7 @@
             if (id !== generation) return;
             if (report) date.value = report.date;
             status.textContent = (navigator.onLine ? 'Lecture impossible.' : 'Hors ligne.') +
-                (report ? ' Bilan conservé du ' + label(report.date) + '.' : ' Réessaie avec ↻.');
+                (report ? ' Bilan conservé du ' + label(report.date) + '.' : ' Utilise le bouton Actualiser.');
         }
     }
     A.clearCoach = () => {
@@ -235,7 +235,7 @@
                     for (const [id,n] of [...counts].sort((a,b)=>b[1]-a[1])) {
                         const link = add(list,'button',null,'coach-row');
                         add(link,'span',exercises.get(id));
-                        add(link,'b',n+' ›');
+                        add(link,'b',String(n)).append(A0Icons.icon('ChevronRight', 16));
                         link.onclick = () => { exercise.value=id; exercise.onchange(); detail.scrollIntoView({block:'nearest'}); };
                     }
                     return;
@@ -263,7 +263,7 @@
                 for (const r of data.slice(0,6)) {
                     const mode = r.ex.is_asymmetric == null ? '' : r.ex.is_asymmetric ? 'Unilatéral' : 'Simultané';
                     const line = add(list,'p');
-                    add(line,'strong',[label(r.key),A.trainingLocationLabel(r.place),mode,A.trainingTypeLabel(r.type)].filter(Boolean).join(' · '));
+                    add(line,'strong',[label(r.key),A.locationText(r.place),mode,A.trainingTypeLabel(r.type)].filter(Boolean).join(' · '));
                     const series = r.sets.map(s=>[s.weight!=null ? s.weight+' '+(r.ex.weight_unit||'kg') : '', s.reps!=null ? s.reps+' rép.' : '',s.time ? s.time+' s' : '',s.distance ? s.distance+' '+(r.ex.distance_unit||'') : '',s.rpe ? 'RPE '+number(s.rpe) : ''].filter(Boolean).join(' · '));
                     add(line,'span','\n'+series.join('\n'));
                 }
@@ -346,6 +346,6 @@
             show();
             info.textContent = values.length ? '' : 'En attente du premier questionnaire.';
             try { localStorage.setItem(cache,JSON.stringify(values)); } catch {}
-        } catch { info.textContent = values.length ? 'Actualisation impossible · Dernières notes en mémoire.' : 'Questionnaires indisponibles. Réessaie avec ↻.'; }
+        } catch { info.textContent = values.length ? 'Actualisation impossible · Dernières notes en mémoire.' : 'Questionnaires indisponibles. Utilise le bouton Actualiser.'; }
     }
 })();

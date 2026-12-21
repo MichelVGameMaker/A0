@@ -411,7 +411,7 @@
                     }
                 },
                 {
-                    label: 'fermer\n▼',
+                    label: 'fermer',
                     className: 'inline-keyboard-action--close',
                     close: false,
                     onClick: () => A.closeExerciseSetKeyboard()
@@ -1277,7 +1277,7 @@
         const titleRow = card.querySelector('.exercise-card-title-row');
         const name = document.createElement('div');
         name.className = 'element exercise-card-name';
-        name.textContent = nextName;
+        name.textContent = A.components.listCard.exerciseTitle(nextName);
         name.addEventListener('click', (event) => {
             event.stopPropagation();
             if (!move.exerciseId) {

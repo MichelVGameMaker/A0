@@ -447,7 +447,7 @@
 
         const name = document.createElement('div');
         name.className = 'element exercise-card-name';
-        name.textContent = exercise.name || '—';
+        name.textContent = A.components.listCard.exerciseTitle(exercise.name || '—');
         const details = document.createElement('div');
         details.className = 'details';
         const equipmentDetails = (exercise.equipmentGroup2 || exercise.equipment || '-').toString().trim();
@@ -524,7 +524,7 @@
             eyeButton.type = 'button';
             eyeButton.className = 'exercise-card-eye';
             eyeButton.setAttribute('aria-label', 'Voir l\'exercice');
-            eyeButton.textContent = '👁';
+            eyeButton.append(A0Icons.icon('Info', 21));
             eyeButton.addEventListener('click', (event) => {
                 event.stopPropagation();
                 A.openExerciseRead({ currentId: exercise.id, callerScreen: 'screenExercises' });
@@ -587,7 +587,7 @@
 
     function configureHeaderButtons() {
         const { exOkList, exBackList } = assertRefs();
-        exOkList.textContent = '＋';
+        exOkList.replaceChildren(A0Icons.icon('Plus'));
         exOkList.title = 'Créer un exercice';
         exOkList.onclick = () => {
             A.openExerciseEdit({ callerScreen: 'screenExercises' });

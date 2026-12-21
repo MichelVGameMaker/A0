@@ -335,7 +335,7 @@
 
         const details = document.createElement('div');
         details.className = 'details';
-        details.textContent = [A.trainingLocationLabel(routine.location), A.trainingTypeLabel(routine.training_type), buildDetails(routine)].filter(Boolean).join(' • ');
+        details.textContent = [A.locationText(routine.location), A.trainingTypeLabel(routine.training_type), buildDetails(routine)].filter(Boolean).join(' • ');
 
         body.append(title, details);
         start.prepend(listCard.createIcon(routine.icon || "🏋️"));

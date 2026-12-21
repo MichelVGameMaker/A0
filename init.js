@@ -193,7 +193,7 @@
                 button.hidden = isCurrent;
                 button.classList.toggle('active', isCurrent);
             });
-            navMenu.textContent = currentButton.textContent.trim();
+            navMenu.replaceChildren(currentButton.querySelector("svg").cloneNode(true));
             const label = currentButton.getAttribute('aria-label') + ' — changer de section';
             navMenu.title = label;
             navMenu.setAttribute('aria-label', label);

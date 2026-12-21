@@ -18,13 +18,20 @@
     });
     existing.normalizeTrainingLocation = value => Object.prototype.hasOwnProperty.call(locations, value) ? value : null;
     existing.trainingLocationLabel = value => locations[existing.normalizeTrainingLocation(value)] || '';
+    existing.locationText = value => existing.trainingLocationLabel(value).replace(/^\S+\s+/, '');
+    function showLocationIcon(select) {
+        const icons = { gym:'Dumbbell', home:'House', work:'BriefcaseBusiness', stadium:'Goal', forest:'Trees', pool:'Waves' };
+        A0Icons.selectIcon(select, icons[select.value] || 'MapPin');
+    }
     existing.populateTrainingLocationSelect = (select, value) => {
         if (!select) return;
         if (!select.options.length) {
-            select.add(new Option('📍 Non renseigné', ''));
-            for (const [key, label] of Object.entries(locations)) select.add(new Option(label, key));
+            select.add(new Option('Non renseigné', ''));
+            for (const [key, label] of Object.entries(locations)) select.add(new Option(label.slice(label.indexOf(' ') + 1), key));
+            select.addEventListener('change', () => showLocationIcon(select));
         }
         select.value = existing.normalizeTrainingLocation(value) || '';
+        showLocationIcon(select);
     };
     const trainingTypes = Object.freeze({
         strength: 'Force', hypertrophy: 'Hypertrophie', endurance: 'Endurance',

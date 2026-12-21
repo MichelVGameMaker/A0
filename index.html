@@ -31,7 +31,7 @@
 
   <!-- Manifest + CSS -->
   <link rel="manifest" href="./manifest.webmanifest" />
-  <link rel="stylesheet" href="style.css?v=17" />
+  <link rel="stylesheet" href="style.css?v=34" />
 </head>
 
 <body>
@@ -48,17 +48,17 @@
         </div>
 
         <div class="header-center">
-            <button id="btnSessionPrev" class="btn ghost" type="button" aria-label="Séance précédente">◀︎</button>
+            <button id="btnSessionPrev" class="btn ghost" type="button" aria-label="Séance précédente"><i data-lucide="ChevronLeft" data-size="20"></i></button>
             <button id="btnDateNav" class="header-date-btn" type="button" aria-label="Ouvrir le calendrier">
                 <span id="todayLabel">—</span>
-                <span class="header-date-arrow" aria-hidden="true">▼</span>
+                <span class="header-date-arrow" aria-hidden="true"><i data-lucide="ChevronDown" data-size="14"></i></span>
             </button>
-            <button id="btnSessionNext" class="btn ghost" type="button" aria-label="Séance suivante">▶︎</button>
+            <button id="btnSessionNext" class="btn ghost" type="button" aria-label="Séance suivante"><i data-lucide="ChevronRight" data-size="20"></i></button>
         </div>
 
         <div class="header-right">
 
-            <button id="btnSessionSettings" class="btn ghost header-nav-btn" type="button" aria-label="Ouvrir les réglages">⚙️</button>
+            <button id="btnSessionSettings" class="btn ghost header-nav-btn" type="button" aria-label="Ouvrir les réglages"><i data-lucide="Settings" data-size="20"></i></button>
         </div>
 
     </header>
@@ -76,7 +76,7 @@
             <button id="btnSessionComments" class="session-comments-content" type="button" aria-label="Ajouter un commentaire de séance">
                 <span id="sessionCommentsPreview" class="session-comments-text details" data-empty="true" data-placeholder="commentaires"></span>
             </button>
-            <button id="btnSessionEditFull" class="btn ghost session-comments-more" type="button" aria-label="Éditer la séance">...</button>
+            <button id="btnSessionEditFull" class="btn ghost session-comments-more" type="button" aria-label="Éditer la séance"><i data-lucide="Ellipsis" data-size="20"></i></button>
         </div>
   
         <div class="training-location-row">
@@ -104,7 +104,7 @@
 
     <header class="header">
         <div class="header-left">
-            <button id="execBack" class="btn ghost" title="Retour">◀︎</button>
+            <button id="execBack" class="btn ghost" title="Retour" aria-label="Retour"><i data-lucide="ChevronLeft" data-size="20"></i></button>
         </div>
 
         <div class="header-center">
@@ -186,7 +186,7 @@
 
     <header class="header">
         <div class="header-left">
-            <button id="btnFitHeroMappingBack" class="btn" title="Retour">◀︎</button>
+            <button id="btnFitHeroMappingBack" class="btn" title="Retour" aria-label="Retour"><i data-lucide="ChevronLeft" data-size="20"></i></button>
         </div>
         <div class="header-center">
             <div class="title">Mapping FitHero</div>
@@ -213,7 +213,7 @@
 
     <header class="header">
         <div class="header-left">
-            <button id="btnApplicationBack" class="btn" title="Retour">◀︎</button>
+            <button id="btnApplicationBack" class="btn" title="Retour" aria-label="Retour"><i data-lucide="ChevronLeft" data-size="20"></i></button>
         </div>
         <div class="header-center">
             <div class="title">Application</div>
@@ -225,13 +225,13 @@
     <main class="content">
         <div class="bloque">
             <div class="row">
-                <button id="btnSettingsUpdate" class="btn minor full">🧹 Update</button>
+                <button id="btnSettingsUpdate" class="btn minor full"><i data-lucide="RefreshCw" data-size="20"></i> Update</button>
             </div>
             <div class="row">
-                <button id="btnSettingsReset" class="btn full danger">🗑️ Reset</button>
+                <button id="btnSettingsReset" class="btn full danger"><i data-lucide="Trash2" data-size="20"></i> Reset</button>
             </div>
             <div class="row">
-                <button id="btnSettingsAdmin" class="btn minor full">🛠️ Admin</button>
+                <button id="btnSettingsAdmin" class="btn minor full"><i data-lucide="Wrench" data-size="20"></i> Admin</button>
             </div>
         </div>
     </main>
@@ -244,7 +244,7 @@
 
     <header class="header">
         <div class="header-left">
-            <button id="btnAdminBack" class="btn" title="Retour">◀︎</button>
+            <button id="btnAdminBack" class="btn" title="Retour" aria-label="Retour"><i data-lucide="ChevronLeft" data-size="20"></i></button>
         </div>
         <div class="header-center">
             <div class="title">Admin</div>
@@ -379,13 +379,13 @@
     <!-- En-tête de l'écran Bibliothèque d'exercices -->
     <header class="header">
         <div class="header-left">
-            <button class="btn" id="exBackList">◀︎</button>
+            <button class="btn" id="exBackList" aria-label="Retour"><i data-lucide="ChevronLeft" data-size="20"></i></button>
         </div>
         <div class="header-center">
             <div class="title" id="exListTitle">Exercices</div>
         </div>
         <div class="header-right">
-            <button class="btn primary" id="exOkList" title="Créer un exercice">＋</button>
+            <button class="btn primary" id="exOkList" title="Créer un exercice" aria-label="Créer un exercice"><i data-lucide="Plus" data-size="20"></i></button>
         </div>
     </header>
 
@@ -423,7 +423,7 @@
     <!-- En-tête -->
     <header class="header">
         <div class="header-left">
-            <button class="btn" id="exReadBack">◀︎</button>
+            <button class="btn" id="exReadBack" aria-label="Retour"><i data-lucide="ChevronLeft" data-size="20"></i></button>
         </div>
         <div class="header-center">
             <div class="title" id="exReadTitle">Exercice</div>
@@ -524,10 +524,10 @@
     <!-- En-tête -->
     <header class="header">
         <div class="header-left">
-            <button class="btn" id="exEditBack">◀︎</button>
+            <button class="btn" id="exEditBack" aria-label="Retour"><i data-lucide="ChevronLeft" data-size="20"></i></button>
         </div>
         <div class="header-center">
-            <div class="title" id="exEditTitle">+ Ajouter</div>
+            <div class="title" id="exEditTitle">Ajouter</div>
         </div>
         <div class="header-right">
             <button class="btn major" id="exEditOk">OK</button>
@@ -540,7 +540,7 @@
 		<!-- Cartouche haut -->
 		<div class="bloque">   		
 			<div class="row">
-				<button id="exEditDelete" class="btn danger full">🗑️ Supprimer</button>
+				<button id="exEditDelete" class="btn danger full"><i data-lucide="Trash2" data-size="20"></i> Supprimer</button>
 			</div>
 		</div>
 		
@@ -582,7 +582,7 @@
 
     <header class="header">
         <div class="header-left">
-            <button id="routineListBack" class="btn" title="Retour">◀︎</button>
+            <button id="routineListBack" class="btn" title="Retour" aria-label="Retour"><i data-lucide="ChevronLeft" data-size="20"></i></button>
         </div>
 
         <div class="header-center">
@@ -590,7 +590,7 @@
         </div>
 
         <div class="header-right">
-            <button id="btnRoutineCreate" class="btn primary" title="Créer une routine">＋</button>
+            <button id="btnRoutineCreate" class="btn primary" title="Créer une routine" aria-label="Créer une routine"><i data-lucide="Plus" data-size="20"></i></button>
          </div>
     </header>
 
@@ -621,13 +621,13 @@
 
     <header class="header">
         <div class="header-left">
-            <button id="routineEditBack" class="btn ghost" title="Retour">◀︎</button>
+            <button id="routineEditBack" class="btn ghost" title="Retour" aria-label="Retour"><i data-lucide="ChevronLeft" data-size="20"></i></button>
         </div>
         <div class="header-center">
             <div class="title" id="routineEditTitle">Routine</div>
         </div>
         <div class="header-right">
-            <button id="routineEditEdit" class="btn primary" title="Éditer" aria-label="Éditer">✎</button>
+            <button id="routineEditEdit" class="btn primary" title="Éditer" aria-label="Éditer"><i data-lucide="Pencil" data-size="20"></i></button>
         </div>
     </header>
 
@@ -637,7 +637,7 @@
             <button id="btnRoutineDetails" class="session-comments-content" type="button" aria-label="Ajouter des instructions de routine">
                 <span id="routineDetailsPreview" class="session-comments-text details" data-empty="true" data-placeholder="Instructions de routine"></span>
             </button>
-            <button id="routineEditMenu" class="btn ghost session-comments-more" type="button" aria-label="Actions de routine">...</button>
+            <button id="routineEditMenu" class="btn ghost session-comments-more" type="button" aria-label="Actions de routine"><i data-lucide="Ellipsis" data-size="20"></i></button>
         </div>
 
         <div class="training-location-row">
@@ -718,7 +718,7 @@
                 </thead>
                 <tbody id="volumeTableBody"></tbody>
             </table>
-            <button id="btnVolumeEdit" class="btn minor full" type="button" title="Objectif" aria-label="Objectif">🎯 Objectif</button>
+            <button id="btnVolumeEdit" class="btn minor full" type="button" title="Objectif" aria-label="Objectif"><i data-lucide="Target" data-size="20"></i> Objectif</button>
         </div>
     </main>
 
@@ -730,7 +730,7 @@
 
     <header class="header header">
         <div class="header-left">
-            <button id="btnVolumeMuscleBack" class="btn" title="Retour">◀︎</button>
+            <button id="btnVolumeMuscleBack" class="btn" title="Retour" aria-label="Retour"><i data-lucide="ChevronLeft" data-size="20"></i></button>
         </div>
         <div class="header-center">
             <div id="volumeMuscleTitle" class="title">Volume</div>
@@ -777,16 +777,16 @@
     <main class="content">
         <div class="bloque">
             <div class="row">
-                <button id="btnSettingsExercises" class="btn minor full">📚 Exercices</button>
+                <button id="btnSettingsExercises" class="btn minor full"><i data-lucide="Library" data-size="20"></i> Exercices</button>
             </div>
             <div class="row">
-                <button id="btnSettingsPreferences" class="btn minor full">⚙️ Préférences</button>
+                <button id="btnSettingsPreferences" class="btn minor full"><i data-lucide="Settings" data-size="20"></i> Préférences</button>
             </div>
             <div class="row">
-                <button id="btnSettingsData" class="btn minor full">💾 Données</button>
+                <button id="btnSettingsData" class="btn minor full"><i data-lucide="Database" data-size="20"></i> Données</button>
             </div>
             <div class="row">
-                <button id="btnSettingsApplication" class="btn minor full">📱 Application</button>
+                <button id="btnSettingsApplication" class="btn minor full"><i data-lucide="Smartphone" data-size="20"></i> Application</button>
             </div>
         </div>
     </main>
@@ -856,13 +856,13 @@
 
     <header class="header">
         <div class="header-left">
-            <button id="btnPlanEditBack" class="btn" title="Retour">◀︎</button>
+            <button id="btnPlanEditBack" class="btn" title="Retour" aria-label="Retour"><i data-lucide="ChevronLeft" data-size="20"></i></button>
         </div>
         <div class="header-center">
             <div id="planEditTitle" class="title">Plan</div>
         </div>
         <div class="header-right">
-            <button id="planEditEdit" class="btn primary" type="button" title="Éditer le plan" aria-label="Éditer le plan">✎</button>
+            <button id="planEditEdit" class="btn primary" type="button" title="Éditer le plan" aria-label="Éditer le plan"><i data-lucide="Pencil" data-size="20"></i></button>
         </div>
     </header>
 
@@ -873,7 +873,7 @@
                     <button id="btnPlanComment" class="session-comments-content" type="button" aria-label="Ajouter un commentaire de plan">
                         <span id="planCommentPreview" class="session-comments-text details" data-empty="true" data-placeholder="Ajouter un commentaire de plan"></span>
                     </button>
-                    <button id="planEditMenu" class="btn ghost session-comments-more" type="button" aria-label="Actions du plan">...</button>
+                    <button id="planEditMenu" class="btn ghost session-comments-more" type="button" aria-label="Actions du plan"><i data-lucide="Ellipsis" data-size="20"></i></button>
                 </div>
             </div>
             <div class="planning-plan-actions">
@@ -881,11 +881,11 @@
                     <div class="exercise-card-row list-card__row">
                         <div class="exercise-card-left list-card__start list-card__start--solo"></div>
                         <div class="exercise-card-text list-card__body">
-                            <div class="element">🗓️ Cycle</div>
+                            <div class="element"><i data-lucide="CalendarDays" data-size="20"></i> Cycle</div>
                             <div class="details" id="planEditCycleDetails"></div>
                         </div>
                         <div class="exercise-card-right list-card__end">
-                            <span class="list-card__icon">›</span>
+                            <span class="list-card__icon"><i data-lucide="ChevronRight" data-size="20"></i></span>
                         </div>
                     </div>
                 </button>
@@ -893,11 +893,11 @@
                     <div class="exercise-card-row list-card__row">
                         <div class="exercise-card-left list-card__start list-card__start--solo"></div>
                         <div class="exercise-card-text list-card__body">
-                            <div class="element">♻️ Méso-cycle</div>
+                            <div class="element"><i data-lucide="Repeat2" data-size="20"></i> Méso-cycle</div>
                             <div class="details" id="planEditMesoDetails"></div>
                         </div>
                         <div class="exercise-card-right list-card__end">
-                            <span class="list-card__icon">›</span>
+                            <span class="list-card__icon"><i data-lucide="ChevronRight" data-size="20"></i></span>
                         </div>
                     </div>
                 </button>
@@ -905,11 +905,11 @@
                     <div class="exercise-card-row list-card__row">
                         <div class="exercise-card-left list-card__start list-card__start--solo"></div>
                         <div class="exercise-card-text list-card__body">
-                            <div class="element">📈 Progression</div>
+                            <div class="element"><i data-lucide="ChartLine" data-size="20"></i> Progression</div>
                             <div class="details" id="planEditProgressionDetails"></div>
                         </div>
                         <div class="exercise-card-right list-card__end">
-                            <span class="list-card__icon">›</span>
+                            <span class="list-card__icon"><i data-lucide="ChevronRight" data-size="20"></i></span>
                         </div>
                     </div>
                 </button>
@@ -925,7 +925,7 @@
     <form method="dialog" class="modal-form">
         <div class="modal-header">
             <div class="title modal-title">Éditer</div>
-            <button id="planEditorCancel" class="btn ghost modal-close" type="button">✕</button>
+            <button id="planEditorCancel" class="btn ghost modal-close" type="button" aria-label="Fermer"><i data-lucide="X" data-size="20"></i></button>
         </div>
         <div class="modal-body">
             <div class="bloque">
@@ -966,7 +966,7 @@
     <form method="dialog" class="modal-form">
         <div class="modal-header">
             <div class="title modal-title">Commentaire de plan</div>
-            <button id="planCommentCancel" class="btn ghost modal-close" type="button">✕</button>
+            <button id="planCommentCancel" class="btn ghost modal-close" type="button" aria-label="Fermer"><i data-lucide="X" data-size="20"></i></button>
         </div>
         <div class="modal-body">
             <div class="bloque">
@@ -988,7 +988,7 @@
 
     <header class="header">
         <div class="header-left">
-            <button id="btnPlanCycleBack" class="btn" title="Retour">◀︎</button>
+            <button id="btnPlanCycleBack" class="btn" title="Retour" aria-label="Retour"><i data-lucide="ChevronLeft" data-size="20"></i></button>
         </div>
         <div class="header-center">
             <div class="title">Cycle</div>
@@ -999,7 +999,7 @@
     <main class="content">
         <div class="bloque">
             <div class="row">
-                <button id="btnPlanningEditDays" class="btn minor full" type="button">✎ Modifier la durée</button>
+                <button id="btnPlanningEditDays" class="btn minor full" type="button"><i data-lucide="Pencil" data-size="20"></i> Modifier la durée</button>
             </div>
             <div id="planningDaysList"></div>
         </div>
@@ -1013,7 +1013,7 @@
 
     <header class="header">
         <div class="header-left">
-            <button id="btnMesoBack" class="btn" title="Retour">◀︎</button>
+            <button id="btnMesoBack" class="btn" title="Retour" aria-label="Retour"><i data-lucide="ChevronLeft" data-size="20"></i></button>
         </div>
         <div class="header-center">
             <div class="title">Méso-cycle</div>
@@ -1042,7 +1042,7 @@
 
     <header class="header">
         <div class="header-left">
-            <button id="btnProgressionBack" class="btn" title="Retour">◀︎</button>
+            <button id="btnProgressionBack" class="btn" title="Retour" aria-label="Retour"><i data-lucide="ChevronLeft" data-size="20"></i></button>
         </div>
         <div class="header-center">
             <div class="title">Progression</div>
@@ -1065,7 +1065,7 @@
 
     <header class="header">
         <div class="header-left">
-            <button id="btnPreferencesBack" class="btn" title="Retour">◀︎</button>
+            <button id="btnPreferencesBack" class="btn" title="Retour" aria-label="Retour"><i data-lucide="ChevronLeft" data-size="20"></i></button>
         </div>
         <div class="header-center">
             <div class="title">Préférences</div>
@@ -1118,7 +1118,7 @@
 
     <header class="header">
         <div class="header-left">
-            <button id="btnDataBack" class="btn" title="Retour">◀︎</button>
+            <button id="btnDataBack" class="btn" title="Retour" aria-label="Retour"><i data-lucide="ChevronLeft" data-size="20"></i></button>
         </div>
         <div class="header-center">
             <div class="title">Données</div>
@@ -1209,9 +1209,9 @@
  
 <section class="screen" hidden id="screenCoach" data-screen="coach">
     <header class="header">
-        <div class="header-left"><button class="btn" id="coachBack" title="Retour" aria-label="Retour aux séances">←</button></div>
+        <div class="header-left"><button class="btn" id="coachBack" title="Retour" aria-label="Retour aux séances"><i data-lucide="ArrowLeft" data-size="20"></i></button></div>
         <div class="header-center">Coach</div>
-        <div class="header-right"><button class="btn" id="coachRefresh" aria-label="Actualiser Coach">↻</button></div>
+        <div class="header-right"><button class="btn" id="coachRefresh" aria-label="Actualiser Coach"><i data-lucide="RefreshCw" data-size="20"></i></button></div>
     </header>
     <main class="content">
         <div class="coach-wrap">
@@ -1230,16 +1230,16 @@
 <!-- Barre d’onglets fixe pour la navigation principale(Tab Bar) -->
 <nav class="tabbar safe-bottom" aria-label="Navigation principale">
     <div class="nav-section-switcher">
-        <button id="navMenu" class="tab" type="button" title="Séance — changer de section" aria-label="Séance — changer de section" aria-controls="mainNavMenu" aria-expanded="false">🏋️</button>
+        <button id="navMenu" class="tab" type="button" title="Séance — changer de section" aria-label="Séance — changer de section" aria-controls="mainNavMenu" aria-expanded="false"><i data-lucide="Dumbbell" data-size="26"></i></button>
         <div id="mainNavMenu" class="main-nav-menu" role="group" aria-label="Autres sections" hidden>
-            <button id="navSettings" class="tab" type="button" title="Réglages" aria-label="Réglages">⚙️</button>
-            <button id="tabPlanning" class="tab" type="button" title="Plan" aria-label="Plan">🗓️</button>
-            <button id="tabCoach" class="tab" type="button" title="Coach" aria-label="Coach">🧭</button>
-            <button id="tabStats" class="tab" type="button" title="Statistiques" aria-label="Statistiques">📈</button>
-            <button id="tabSessions" class="tab active" type="button" title="Séance" aria-label="Séance" hidden>🏋️</button>
+            <button id="navSettings" class="tab" type="button" title="Réglages" aria-label="Réglages"><i data-lucide="Settings" data-size="26"></i></button>
+            <button id="tabPlanning" class="tab" type="button" title="Plan" aria-label="Plan"><i data-lucide="CalendarDays" data-size="26"></i></button>
+            <button id="tabCoach" class="tab" type="button" title="Coach" aria-label="Coach"><i data-lucide="Compass" data-size="26"></i></button>
+            <button id="tabStats" class="tab" type="button" title="Statistiques" aria-label="Statistiques"><i data-lucide="ChartLine" data-size="26"></i></button>
+            <button id="tabSessions" class="tab active" type="button" title="Séance" aria-label="Séance" hidden><i data-lucide="Dumbbell" data-size="26"></i></button>
         </div>
     </div>
-    <button id="navBack" class="tab" type="button" title="Retour" aria-label="Retour">←</button>
+    <button id="navBack" class="tab" type="button" title="Retour" aria-label="Retour"><i data-lucide="ArrowLeft" data-size="26"></i></button>
     <button id="navTimer" class="tab nav-timer tab--session-timer" type="button" title="Chronomètre" aria-label="Déplier le chronomètre" aria-controls="inlineSeriesKeyboard" aria-expanded="false">0:00</button>
 </nav>
 <!-- ==================== -->
@@ -1251,7 +1251,7 @@
     <form method="dialog" class="modal-form">
         <div class="modal-header">
             <div class="title modal-title">Partager les séances</div>
-            <button id="shareSessionsClose" class="btn ghost modal-close" type="button">✕</button>
+            <button id="shareSessionsClose" class="btn ghost modal-close" type="button" aria-label="Fermer"><i data-lucide="X" data-size="20"></i></button>
         </div>
         <div class="modal-body">
             <div id="shareSessionsYearFilters" class="tags share-session-years" aria-label="Filtrer par année"></div>
@@ -1386,7 +1386,7 @@
     <form method="dialog" class="modal-form">
         <div class="modal-header">
             <div class="title modal-title">Éditer</div>
-            <button id="exerciseActionsClose" class="btn ghost modal-close" type="button">✕</button>
+            <button id="exerciseActionsClose" class="btn ghost modal-close" type="button" aria-label="Fermer"><i data-lucide="X" data-size="20"></i></button>
         </div>
         <div class="modal-body">
             <div class="bloque vstack">
@@ -1394,7 +1394,7 @@
                 <button id="exerciseActionEdit" class="btn minor full" type="button">Éditer</button>
                 <button id="exerciseActionDuplicate" class="btn minor full" type="button">Dupliquer</button>
                 <button id="exerciseActionConvert" class="btn minor full" type="button" hidden>Convertir</button>
-                <button id="exerciseActionDelete" class="btn danger full" type="button">🗑️ Supprimer</button>
+                <button id="exerciseActionDelete" class="btn danger full" type="button"><i data-lucide="Trash2" data-size="20"></i> Supprimer</button>
             </div>
         </div>
     </form>
@@ -1439,7 +1439,7 @@
                         </div>
                         <button id="statsGoalOrmStartPick" class="btn ghost stats-goal-date-pick" type="button" aria-label="Choisir la date de départ">
                             <span id="statsGoalOrmStart" class="stats-goal-date">Date de départ</span>
-                            <span aria-hidden="true">▼</span>
+                            <span aria-hidden="true"><i data-lucide="ChevronDown" data-size="14"></i></span>
                         </button>
                     </div>
                     <div class="row stats-goal-orm-row">
@@ -1450,7 +1450,7 @@
                         </div>
                         <button id="statsGoalOrmTargetDatePick" class="btn ghost stats-goal-date-pick" type="button" aria-label="Choisir la date cible">
                             <span id="statsGoalOrmTargetDate" class="stats-goal-date">Date cible</span>
-                            <span aria-hidden="true">▼</span>
+                            <span aria-hidden="true"><i data-lucide="ChevronDown" data-size="14"></i></span>
                         </button>
                     </div>
                 </div>
@@ -1470,7 +1470,7 @@
     <form method="dialog" class="modal-form">
         <div class="modal-header">
             <div class="title modal-title">Éditer</div>
-            <button id="routineEditorCancel" class="btn ghost modal-close" type="button">✕</button>
+            <button id="routineEditorCancel" class="btn ghost modal-close" type="button" aria-label="Fermer"><i data-lucide="X" data-size="20"></i></button>
         </div>
         <div class="modal-body">
             <div class="bloque">
@@ -1534,7 +1534,7 @@
     <form method="dialog" class="modal-form">
         <div class="modal-header">
             <div class="title modal-title">Éditer</div>
-            <button id="planningDurationCancel" class="btn ghost modal-close" type="button">✕</button>
+            <button id="planningDurationCancel" class="btn ghost modal-close" type="button" aria-label="Fermer"><i data-lucide="X" data-size="20"></i></button>
         </div>
         <div class="modal-body">
             <div class="bloque">
@@ -1747,10 +1747,10 @@
 <!-- ==========  Modale calendrier ========== -->
 <dialog id="dlgCalendar" class="modal">
     <div class="modal-header">
-        <button id="calPrev" class="btn" aria-label="Mois précédent">◀︎</button>
+        <button id="calPrev" class="btn" aria-label="Mois précédent"><i data-lucide="ChevronLeft" data-size="20"></i></button>
         <div id="calTitle" class = "lbl">Calendrier</div>
         <div style="display:flex; gap:8px;">
-            <button id="calNext"  class="btn" aria-label="Mois suivant">▶︎</button>
+            <button id="calNext"  class="btn" aria-label="Mois suivant"><i data-lucide="ChevronRight" data-size="20"></i></button>
             <button id="dlgClose" class="btn minor">Fermer</button>
         </div>
     </div>
@@ -1761,39 +1761,40 @@
 <!-- ==================== -->
 
 <!-- JS (ordre important) -->
+<script src="components/lucide.js"></script>
 <script src="cfg.js"></script>
 <script src="data-exchange.js"></script>
 <script src="db.js?v=20"></script>
-<script src="state.js"></script>
+<script src="state.js?v=34"></script>
 <script src="preferences.js"></script>
-<script src="components/list-card.js"></script>
+<script src="components/list-card.js?v=34"></script>
 <script src="components/set-row.js"></script>
 <script src="components/tag-group.js"></script>
-<script src="components/set-editor.js?v=11"></script>
+<script src="components/set-editor.js?v=34"></script>
 <script src="components/modal-dialog.js?v=31"></script>
 <script src="components/confirm-dialog.js?v=31"></script>
 <script src="ui-week-strip.js"></script>
 <script src="ui-month-calendar.js"></script>
-<script src="ui-session.js?v=33"></script>
-<script src="ui-exercise-read.js"></script>
-<script src="ui-exercise-edit.js"></script>
-<script src="ui-exercises-list.js"></script>
-<script src="ui-routines-list.js"></script>
-<script src="ui-routine-edit.js?v=33"></script>
-<script src="ui-routine-execution-edit.js?v=31"></script>
-<script src="ui-planning.js"></script>
+<script src="ui-session.js?v=34"></script>
+<script src="ui-exercise-read.js?v=34"></script>
+<script src="ui-exercise-edit.js?v=34"></script>
+<script src="ui-exercises-list.js?v=34"></script>
+<script src="ui-routines-list.js?v=34"></script>
+<script src="ui-routine-edit.js?v=34"></script>
+<script src="ui-routine-execution-edit.js?v=34"></script>
+<script src="ui-planning.js?v=34"></script>
 <script src="ui-meso.js"></script>
 <script src="ui-progression.js"></script>
-<script src="ui-preferences.js?v=31"></script>
+<script src="ui-preferences.js?v=34"></script>
 <script src="ui-settings.js?v=20"></script>
 <script src="ui-admin.js"></script>
 <script src="ui-fithero-mapping.js"></script>
 <script src="ui-volume.js?v=31"></script>
 <script src="ui-stats.js?v=31"></script>
-<script src="ui-session-execution-edit.js?v=33"></script>
+<script src="ui-session-execution-edit.js?v=34"></script>
 <script src="github-sync.js?v=27"></script>
-<script src="ui-coach.js?v=27"></script>
-<script src="init.js?v=4"></script>
+<script src="ui-coach.js?v=34"></script>
+<script src="init.js?v=34"></script>
 <script>
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {

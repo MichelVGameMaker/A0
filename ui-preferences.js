@@ -77,7 +77,7 @@
                         onClick: () => { paint(A.preferences.getInstallationSetDefaults()); editor.refreshSteppers(); }},
                     {label: 'OK', className: 'inline-keyboard-action--emphase', close: false,
                         onClick: () => { paint(normalize()); closeKeyboard(); }},
-                    {label: 'fermer\n▼', className: 'inline-keyboard-action--close', close: false, onClick: closeKeyboard}
+                    {label: 'fermer', className: 'inline-keyboard-action--close', close: false, onClick: closeKeyboard}
                 ],
                 onClose: () => { paint(normalize()); closeKeyboard(); }
             });

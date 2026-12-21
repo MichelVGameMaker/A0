@@ -416,7 +416,7 @@
         popover.className = 'exec-medal-popover exec-details-popover';
         const text = document.createElement('div');
         text.className = 'exec-details-popover__text';
-        text.textContent = detailsText || 'Aucune instructions';
+        text.textContent = detailsText || 'Aucune instruction';
         popover.append(text);
         document.body.appendChild(popover);
         const rect = target.getBoundingClientRect();
@@ -467,6 +467,7 @@
                 };
                 routineName.value = routineEditorSnapshot.name;
                 routineIcon.value = routineEditorSnapshot.icon;
+                A0Icons.selectIcon(routineIcon);
                 renderIconPreview();
                 refreshValueStates();
             }
@@ -755,6 +756,7 @@
                 return;
             }
             state.routine.icon = routineIcon.value || ICONS[0];
+            A0Icons.selectIcon(routineIcon);
             scheduleSave();
             renderIconPreview();
         });
@@ -791,6 +793,7 @@
             state.routine.icon = routineEditorSnapshot.icon || ICONS[0];
             routineName.value = routineEditorSnapshot.name;
             routineIcon.value = routineEditorSnapshot.icon;
+            A0Icons.selectIcon(routineIcon);
             renderIconPreview();
             refreshValueStates();
             if (refs.routineEditTitle) {
@@ -895,6 +898,7 @@
         const { routineName, routineIcon, routineEditTitle, routineDetailsInput } = assertRefs();
         routineName.value = state.routine.name || '';
         routineIcon.value = state.routine.icon || ICONS[0];
+        A0Icons.selectIcon(routineIcon);
         A.populateTrainingLocationSelect(refs.routineLocation, state.routine.location);
         A.populateTrainingTypeSelect(refs.routineTrainingType, state.routine.training_type);
         if (routineDetailsInput) {
@@ -970,7 +974,7 @@
         ICONS.forEach((icon) => {
             const option = document.createElement('option');
             option.value = icon;
-            option.textContent = icon;
+            option.textContent = A0Icons.optionLabel(icon);
             routineIcon.appendChild(option);
         });
         routineIcon.dataset.populated = '1';
@@ -997,7 +1001,7 @@
 
     function renderMoveCard(move) {
         const structure = listCard.createStructure({
-            cardClass: 'exercise-card--full-sets exercise-card--no-context'
+            cardClass: 'exercise-card--full-sets'
         });
         const { card, start, body } = structure;
         card.dataset.moveId = move.id;
@@ -1009,7 +1013,7 @@
 
         const name = document.createElement('div');
         name.className = 'element exercise-card-name';
-        name.textContent = move.exerciseName || 'Exercice';
+        name.textContent = A.components.listCard.exerciseTitle(move.exerciseName || 'Exercice');
         name.addEventListener('click', (event) => {
             event.stopPropagation();
             if (!move?.id) {
@@ -1025,7 +1029,17 @@
         });
         const titleRow = document.createElement('div');
         titleRow.className = 'exercise-card-title-row';
-        titleRow.appendChild(name);
+        const info = document.createElement('button');
+        info.type = 'button';
+        info.className = 'exercise-card-menu-button';
+        info.setAttribute('aria-label', 'Afficher les instructions de cet exercice');
+        info.append(A0Icons.icon('Info', 21));
+        info.addEventListener('click', event => {
+            event.stopPropagation();
+            const current = state.routine?.moves?.find(item => String(item.id) === card.dataset.moveId) || move;
+            showDetailsPopover(info, current.instructions_routine_exercice);
+        });
+        titleRow.append(name, info);
         const statsLine = document.createElement('div');
         statsLine.className = 'exercise-card-stats routine-stats';
         renderExerciseStatsLine(statsLine, move.sets);
