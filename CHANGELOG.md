@@ -1,0 +1,23 @@
+# A0 · Historique des évolutions
+
+Historique synthétique à partir de la refonte récente. Pour chaque livraison, ajouter en tête le changement visible, les parcours touchés et les protections importantes. La version désigne le cache applicatif.
+
+## Documentation de reprise
+
+[Consignes](AGENTS.md), [charte et composants](docs/design-system.md), [architecture](docs/architecture.md), [parcours](docs/ux-rules.md), [décisions](docs/decisions.md) et [tests](docs/regression-tests.md). Le cache reste en v42 pour cette mise à jour documentaire.
+
+## [v42](https://github.com/MichelVGameMaker/A0/commit/9473685fa1c70a8adf13c6cb0e3f03fa2d879fb5)
+
+Calendrier annuel et mensuel de dimensions identiques. Navigation par période, marqueurs cumulables par mois et fermeture en bas à droite.
+
+## [v41](https://github.com/MichelVGameMaker/A0/commit/e76e45a988d1e45657bfcd43519f0cc12438087a)
+
+Aperçu de séance limité à deux lignes, durée informative et champs multilignes. Actualisation du statut et sélection après navigation, ajout ou suppression. Chronomètre sans série liée simplifié.
+
+## [v40](https://github.com/MichelVGameMaker/A0/commit/7ec535e9a23dc07d581ef1e27413176b8eac2a72)
+
+Barre basse fixe avec défilement réservé, informations de séance repliables, libellés de champs vides et bouton Série mineur dans les éditeurs.
+
+## [v39](https://github.com/MichelVGameMaker/A0/commit/283aa9fd1808b31314494a3036bdf05e2e44b539)
+
+Consolidation de la charte, de la galerie et des contrôles partagés. Sélecteur de valeurs commun et vérifications automatisées.

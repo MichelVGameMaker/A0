@@ -1,0 +1,30 @@
+# A0 · Architecture et points d’entrée
+
+Le point d’entrée pour une reprise est [AGENTS.md](../AGENTS.md). Cette carte aide à choisir les fichiers à lire. Les API d’interface figurent dans le [répertoire de composants](design-system.md#répertoire-de-composants).
+
+## Du geste à l’enregistrement
+
+- `index.html` porte les écrans, dialogues et scripts. Vérifier leur ordre de chargement. `init.js` raccorde notamment les commandes globales de navigation.
+- `state.js` fournit des fonctions partagées de `window.App`, notamment les dates et le cycle du plan. `preferences.js` contient les règles de valeurs par défaut.
+- Les modules `ui-*.js` orchestrent la lecture des données, le rendu et les actions métier. Chercher le nom de la commande et son appelant avant de changer une signature.
+- `components/` concentre les interactions réutilisables. Passer les données et callbacks propres à l’écran. Les variables de rôle et les états communs vivent dans `style.css`.
+- `db.js` centralise les accès IndexedDB. Contrôler les chemins de lecture et d’écriture. Pour une évolution de données, examiner aussi `data-exchange.js` et `github-sync.js`. Ne pas utiliser les données personnelles pour les tests.
+- `sw.js` gère le cache PWA. Pour une livraison de ressources mises en cache, synchroniser les URL avec `index.html` et changer la version une fois. Le cache de ressources et les données de séance ont des cycles de vie distincts.
+
+## Où intervenir
+
+| Sujet | Modules à suivre |
+|---|---|
+| Date et séance | `init.js`, `ui-week-strip.js`, `ui-month-calendar.js`, `ui-session.js` |
+| Routine | `ui-routines-list.js`, `ui-routine-edit.js`, `ui-routine-execution-edit.js` |
+| Fiche exercice | `ui-exercises-list.js`, `ui-exercise-read.js`, `ui-exercise-edit.js` |
+| Séries et repos | `components/list-card.js`, `components/set-row.js`, `components/set-editor.js`, `ui-session-execution-edit.js`, `ui-routine-execution-edit.js` |
+| Planification | `ui-planning.js`, `ui-meso.js`, `ui-progression.js` |
+| Analyse et Coach | `ui-stats.js`, `ui-volume.js`, `ui-coach.js` |
+| Réglages et galerie | `ui-settings.js`, `ui-preferences.js`, `design-system.js`, `design-system.css` |
+
+## Exemple à suivre pour une série
+
+Depuis une carte, identifier la cellule et le rang transmis à `App.openExecEdit` ou `App.openRoutineMoveEdit`. Les deux parcours utilisent `#screenExecEdit` avec des panneaux distincts. Vérifier le branchement des champs au clavier, la mise à jour des classes de la ligne, la sauvegarde, puis le retour à l’écran appelant. Une écriture réussie peut laisser une ligne visuellement périmée. Contrôler les deux résultats indépendamment.
+
+La galerie utilise des données fictives. Son CSS reste limité à la démonstration. Un correctif nécessaire dans plusieurs écrans appartient au composant ou au style partagé.

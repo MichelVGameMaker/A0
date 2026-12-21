@@ -2,6 +2,31 @@
 
 **Statut — déploiement des composants partagés, cache v42.** Le catalogue est accessible dans Réglages → Développement → Design System. Les exemples sont locaux, fictifs et réinitialisés à chaque ouverture.
 
+## Répertoire de composants
+
+Choisir selon le geste attendu. Reprendre ensemble la présentation, la sémantique et le comportement. Les noms ci-dessous sont relatifs à `App.components` sauf mention contraire. Vérifier les signatures dans le module avant de coder.
+
+| Besoin | À reprendre | Exemple à consulter |
+|---|---|---|
+| Action ordinaire, ajout ou confirmation | `.btn` avec `.major`, `.minor` ou `.danger`. Ajouter `.btn-add` pour un ajout ou `controls.confirmBadge` pour la coche. Largeur indépendante. | `index.html`, `components/confirm-dialog.js` |
+| Icône seule, retour, détails | `.btn.icon-action`, `A0Icons.icon` et nom accessible | `#execBack` |
+| Valeur ouvrant une liste | `controls.metricControl` avec libellé, valeurs, format et sélection fournis par l’écran | `ui-meso.js`, `ui-progression.js` |
+| Déplier une carte | `controls.disclosure` sur l’en-tête entier. L’écran pilote l’ouverture du panneau et actualise l’état. | `ui-meso.js` |
+| Choix de matériel ou de muscles | `App.TagGroup` en mode `mono` ou `multi` | `ui-exercise-edit.js` |
+| Carte, titre, cibles des séries | `listCard.createStructure`, `exerciseTitle`, `bindSetAreaFallback` selon le rôle | `ui-exercises-list.js`, `ui-session.js` |
+| Ligne et historique | `setRow.card`, `setRow.editor`, `setRow.history`. Le rendu éditeur fournit la structure, puis l’écran raccorde les champs. | `ui-session.js`, `ui-session-execution-edit.js` |
+| Saisie et ajustements | `createInlineSetEditor`, clavier partagé via `createInlineKeyboard`, `controls.editKey` | Les deux fichiers `ui-*-execution-edit.js` |
+| Groupe de superset | `controls.superset` et `controls.palette` | Éditeurs de séance et de routine |
+| Saisie en dialogue | `modalDialog.bind` une fois puis `modalDialog.open`. Utiliser `textarea.input` pour le texte long. | `components/modal-dialog.js`, `ui-session.js` |
+| Confirmation simple | `confirmDialog.confirm` et libellé explicite pour une destruction | `components/confirm-dialog.js` |
+| Choisir une date | `App.openCalendarPicker` avec `selectedDate`, `resetMonth` si nécessaire et `onSelect` | `ui-month-calendar.js` |
+
+### Exemple de décision
+
+Pour régler un pourcentage depuis une nouvelle carte, reprendre `controls.metricControl` de Mésocycle. L’écran fournit les options et enregistre la valeur. Le sélecteur conserve son chevron, la gestion du menu, la fermeture par Échap et l’état modifié. Si un format supplémentaire suffit, utiliser `format`. Une nouvelle classe de petit bouton et un second menu seraient des doublons.
+
+Pour un nouveau commentaire, reprendre le dialogue de séance, son cycle d’ouverture et sa zone multiligne. Conserver la validation métier dans l’écran. Tester aussi le commentaire de séance si le dialogue commun évolue.
+
 ## Séance et routine
 
 - Le chevron de date replie le calendrier et les informations de séance ensemble. La date reste visible. Les sélecteurs vides indiquent « Lieu » et « Type de séance ».
@@ -104,7 +129,7 @@ Les quatre vues de séries conservent le repos et masquent les unités. Historiq
 
 ## Maintenance et validation
 
-1. Mettre à jour cette charte et la galerie ensemble. Garder les propositions dans design-system.css sous #a0Design. Réutiliser les composants de production dans design-system.js lorsque possible. Les spécimens de navigation et de clavier simulent les interactions sans accéder aux commandes réelles.
+1. Mettre à jour cette charte et la galerie ensemble. Garder les propositions dans design-system.css sous #a0Design. Employer les composants de production dans la galerie. Isoler les données et simuler uniquement les effets qui agiraient sur l’application. Les spécimens de navigation et de clavier simulent les interactions sans accéder aux commandes réelles.
 2. Tester les largeurs 320, 375, 390 et 430 px, les titres longs, les décimales, le zoom, le focus et les états désactivés. Vérifier sur iPhone en PWA les zones sûres, le clavier, les gestes et le mode hors ligne.
 3. Continuer à organiser les variables en valeurs de base, rôles graphiques puis composants. Migrer les contrôles puis les cartes et la typographie, écran par écran. Documenter les exceptions et retirer les variantes obsolètes après vérification de leurs usages.
 

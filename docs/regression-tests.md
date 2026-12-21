@@ -1,0 +1,40 @@
+# A0 · Vérifications avant livraison
+
+## Contrôles automatisés
+
+Depuis la racine du dépôt, sur des données fictives et une origine isolée, avec Python, Node.js, Playwright et Chromium disponibles, lancer les commandes utiles au changement.
+
+```sh
+python3 scripts/check_design.py
+node --check ui-month-calendar.js
+python3 scripts/check_mobile.py
+```
+
+La commande Node illustre un fichier. La répéter pour chaque script modifié, y compris le service worker. Si Chromium est installé séparément, fournir son chemin avec `A0_CHROMIUM`.
+
+| Contrôle | Couverture de référence en v42 | Limite |
+|---|---|---|
+| [Styles et cache](../scripts/check_design.py) | Ressources, variables, anciennes variantes, rôles des boutons et dimensions de référence | Ne détecte pas toute duplication fonctionnelle ni toute surcharge CSS |
+| [Interactions mobiles](../scripts/check_mobile.py) | Navigation, planification, galerie, confirmations, calendrier et clavier sur données fictives | Les scénarios ne sont pas tous répétés à toutes les largeurs. Le service worker est bloqué. |
+
+## Matrice de vérification ciblée
+
+Choisir les lignes concernées et vérifier au moins un écran déjà utilisateur du composant. Ajouter une assertion reproductible pour une régression quand cela est possible.
+
+| Zone | Manipulation | Résultat |
+|---|---|---|
+| Composant partagé | Comparer galerie, ancien écran et nouvel écran | Même composant ou structure commune, mêmes états, aucun style local redondant |
+| Cartes | Nom long, détail, ajout et touches de part et d’autre de l’interligne | Bonne cible à chaque fois, nom en base inchangé |
+| Séries | Parcourir les quatre [contextes](ux-rules.md) | Repos partout, historique dans les deux contextes séance, saisie dans les éditeurs |
+| Clavier | Fait puis Suivant, puis Ajouter en fin de liste | Statut visible, une seule action par geste, bonne ligne sélectionnée |
+| Suppression | Milieu, dernière, unique en séance et en routine | Même rang, rang précédent, puis liste vide et clavier fermé |
+| Chronomètre | Rouvrir, ajouter, délier et fermer au-dessus de la barre | Sélection après ajout, fermeture sur deux lignes sans lien, aucun clic transmis |
+| Modales | Saisir plusieurs lignes, annuler, confirmer et rouvrir | Annulation sans écriture, texte confirmé intact, focus et actions accessibles |
+| Planification | Déplier, modifier une valeur, fermer le menu par Échap | Valeur actualisée, dialogue parent conservé |
+| Calendrier | Comparer les vues, franchir décembre, choisir le 29 février 2028, fermer sans choisir | Dimensions stables, année correcte, seule la validation d’un jour change la date |
+
+## Vérifications physiques et bilan
+
+Sur iPhone en PWA, contrôler la zone sûre, les gestes rapides, le dernier élément d’une longue liste, les champs multilignes avec le clavier système et le retour après installation d’une mise à jour. Relancer hors ligne après chargement complet. Utiliser un profil de test. Ne jamais effacer les données personnelles pour tester le cache.
+
+Dans le bilan, distinguer les tests réussis, les échecs et les cas non exécutés. Préciser le navigateur, les largeurs réellement exercées et les limites iOS. Les contrôles automatisés ne certifient pas l’ensemble des écrans.
