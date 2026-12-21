@@ -48,6 +48,7 @@
           <h2>Filtre et saisie</h2>
           <label>Matériel<select><option>Tout le matériel</option><option>Haltères</option><option>Barre</option></select></label>
           <label>Nom<input class="input" placeholder="Nom de l’exercice"></label>
+          <label>Instructions<textarea class="input" rows="4" placeholder="Une étape par ligne"></textarea></label>
           <label>Répétitions<input class="input" inputmode="numeric" value="-2" aria-invalid="true"></label>
           <small id="dsError">Saisis un entier positif.</small>
           <h2>Matériel · choix multiples</h2>
@@ -353,7 +354,10 @@
       b.setAttribute('aria-label',['Supprimer','Remonter','Descendre'][i]);
       b.append(icons.icon(['Trash2','ArrowUp','ArrowDown'][i]));
       b.onclick=()=>{
-        if(i===0) position=Math.min(position,--total);
+        if(i===0) {
+          position=Math.min(position,--total);
+          find('.inline-keyboard-actions button').click();
+        }
         else position+=i===1?-1:1;
         updateOrder();
       };

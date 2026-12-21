@@ -580,7 +580,7 @@
                         });
                     },
                     onDelete: async () => {
-                        await removeSet(currentIndex);
+                        await removeSet(currentIndex, true);
                     }
                 },
                 getValue: () => input.value,
@@ -725,7 +725,7 @@
         renderSets();
     }
 
-    function removeSet(index) {
+    function removeSet(index, selectReplacement = false) {
         const move = findMove();
         if (!move) {
             return;
@@ -735,6 +735,9 @@
             return;
         }
         move.sets.splice(index, 1);
+        if (selectReplacement && move.sets.length) {
+            state.pendingFocus = { index: Math.min(index, move.sets.length - 1), field: 'reps' };
+        }
         move.sets.forEach((set, idx) => {
             set.pos = idx + 1;
         });

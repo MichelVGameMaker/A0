@@ -126,6 +126,82 @@ def gallery(page):
         expect(metric.locator(".is-modified")).to_have_count(1)
     root.locator("[data-back]").click()
 
+def series_keyboard(page):
+    page.goto("https://a0.invalid/")
+    expect(page.locator("#screenSessions .day-cell.selected").first).to_be_visible()
+    page.evaluate("""()=>{
+        sessionCommentsPreview.textContent='Une longue note '.repeat(60)
+        const css=getComputedStyle(sessionCommentsPreview)
+        if(sessionCommentsPreview.clientHeight>2*parseFloat(css.lineHeight)+1 ||
+           sessionCommentsPreview.scrollHeight<=sessionCommentsPreview.clientHeight) throw Error('Aperçu')
+        for(const field of document.querySelectorAll('textarea.input,.session-comment-instructions')){
+            const dialog=field.closest('dialog'), screen=field.closest('.screen')
+            if(dialog) dialog.showModal()
+            if(screen) screen.hidden=false
+            if(field.clientHeight<80 || getComputedStyle(field).whiteSpace!=='pre-wrap') throw Error(field.id)
+            if(dialog) dialog.close()
+            if(screen) screen.hidden=true
+        }
+    }""")
+    keyboard=page.locator("#inlineSeriesKeyboard")
+    actions=keyboard.locator(".inline-keyboard-action")
+    def tap(label):
+        actions.filter(has_text=label).tap()
+    def unlinked():
+        expect(actions).to_have_count(1)
+        expect(actions).to_contain_text("fermer")
+        assert actions.bounding_box()["height"]>=90
+    page.locator("#navTimer").tap()
+    unlinked()
+    tap("fermer")
+    expect(keyboard).to_be_hidden()
+    page.evaluate("""async()=>{
+        const date=App.ymd(App.activeDate)
+        const sets=[8,10,12].map((reps,i)=>({pos:i+1,reps,weight:25,rest:80,rpe:8,done:false}))
+        await db.put('exercises',{id:'x',name:'Test'})
+        await db.put('routines',{id:'test',name:'Test',moves:[{id:'m',exerciseId:'x',exerciseName:'Test',sets}]})
+        await db.saveSession({date,exercises:[{id:'s',exercise_name:'Test',exercise_id:'x',sets}]})
+        await App.openExecEdit({currentId:'s',dateKey:date,focusSetIndex:0,focusField:'reps'})
+    }""")
+    rows=page.locator("#execSets .exec-set-row")
+    def selected(index):
+        expect(rows.nth(index).locator(".exec-reps-cell.set-edit-input--active")).to_be_visible()
+        expect(keyboard.get_by_label("Basculer en mode édition")).to_be_visible()
+    def delete():
+        keyboard.get_by_label("Basculer en mode édition").tap()
+        keyboard.locator('[data-key="trash"]').tap()
+    selected(0)
+    tap("fait")
+    expect(page.locator("#execSets .exec-set-executed")).to_have_count(1)
+    tap("Suivant")
+    selected(1)
+    expect(page.locator("#execSets .exec-set-planned")).to_have_count(2)
+    delete()
+    expect(rows).to_have_count(2)
+    selected(1)
+    expect(rows.nth(1).locator(".exec-reps-cell")).to_have_value("12")
+    tap("fait")
+    tap("Ajouter")
+    expect(rows).to_have_count(3)
+    selected(2)
+    delete()
+    expect(rows).to_have_count(2)
+    selected(1)
+    tap("fait")
+    keyboard.locator(".inline-keyboard-timer-unlink").tap()
+    unlinked()
+    tap("fermer")
+    expect(keyboard).to_be_hidden()
+    page.evaluate("App.openRoutineMoveEdit({routineId:'test',moveId:'m',focusSetIndex:1})")
+    rows=page.locator("#routineMoveSets .routine-set-row")
+    selected(1)
+    for count in (2,1,0):
+        delete()
+        expect(rows).to_have_count(count)
+        if count:
+            selected(count-1)
+    expect(keyboard).to_be_hidden()
+
 def main():
     errors = []
     with sync_playwright() as pw:
@@ -151,6 +227,7 @@ def main():
         expect(page.locator("#dlgConfirm .danger")).to_have_text("Supprimer")
         expect(page.locator("#dlgConfirm .confirm-disc")).to_have_count(0)
         expect(page.locator("#dlgConfirm .minor")).to_have_text("Annuler")
+        series_keyboard(page)
         assert not errors, errors
         browser.close()
     print("A0 · interactions et dimensions vérifiées", WIDTHS)

@@ -927,6 +927,9 @@
             if (!sets[index]) {
                 return;
             }
+            const done = sets[index].done === true;
+            row.classList.toggle('exec-set-executed', done);
+            row.classList.toggle('exec-set-planned', !done);
             const metaCell = row.querySelector('.exec-meta-cell');
             const nextMeta = buildMetaCell(sets[index], index, meta);
             if (metaCell) {
@@ -1222,12 +1225,12 @@
 
         const buildKeyboardActions = (mode = 'input') => {
             if (mode === 'timer') {
-                const next = hasNextSet() && ensureSharedTimer().attachment;
+                if (!ensureSharedTimer().attachment) return timerCloseOnly(() => A.closeExerciseSetKeyboard());
+                const next = hasNextSet();
                 return [
                     {
                         label: next ? 'Suivant' : 'Ajouter',
                         className: next ? 'inline-keyboard-action--emphase' : 'inline-keyboard-action--emphase btn-add',
-                        disabled: !ensureSharedTimer().attachment,
                         close: false,
                         onClick: () => {
                             if (ensureSharedTimer().attachment) void goToNextSetOrCreate();
@@ -1510,7 +1513,7 @@
                         });
                     },
                     onDelete: async () => {
-                        await removeSet(currentIndex);
+                        await removeSet(currentIndex, true);
                     }
                 },
                 getValue: () => input.value,
@@ -2027,7 +2030,7 @@
         await appendSetRow(sets.length - 1);
     }
 
-    async function removeSet(index) {
+    async function removeSet(index, selectReplacement = false) {
         const exercise = getExercise();
         if (!exercise) {
             return;
@@ -2040,7 +2043,11 @@
         refreshSetOrderMetadata(exercise, sets);
         exercise.sets = sets;
         await persistSession(false);
-        await removeSetRow(index);
+        if (selectReplacement && sets.length) {
+            state.pendingFocus = { index: Math.min(index, sets.length - 1), field: 'reps' };
+        }
+        // Rebind each row to its new index before editing the replacement.
+        await renderSets();
     }
 
     async function appendSetRow(index) {
@@ -2063,31 +2070,6 @@
             state.pendingFocus = null;
             requestAnimationFrame(() => focusSetCell(pending.index, pending.field));
         }
-    }
-
-    async function removeSetRow(index) {
-        const exercise = getExercise();
-        const { execSets } = assertRefs();
-        if (!exercise || !execSets) {
-            return;
-        }
-        closeInlineInputs();
-        const rows = Array.from(execSets.querySelectorAll('.exec-set-row'));
-        const row = rows[index];
-        if (row) {
-            row.remove();
-        }
-        refreshExecSetOrderUI(execSets);
-        const sets = Array.isArray(exercise.sets) ? exercise.sets : [];
-        if (!sets.length) {
-            const empty = document.createElement('div');
-            empty.className = 'empty';
-            empty.textContent = 'Aucune série prévue.';
-            execSets.appendChild(empty);
-            return;
-        }
-        const meta = await buildSetMeta(exercise, sets);
-        await refreshSetMetaFrom(index, meta);
     }
 
     function refreshExecSetOrderUI(container) {
@@ -3066,6 +3048,10 @@
         return null;
     }
 
+    function timerCloseOnly(onClick) {
+        return [{ label: 'fermer', className: 'inline-keyboard-action--close', span: 2, close: false, onClick }];
+    }
+
     function getTimerSummary() {
         const series = ensureSharedTimer().attachment;
         if (!series) return null;
@@ -3201,7 +3187,7 @@
                 inlineKeyboard.refresh();
                 return true;
             },
-            actions: () => [
+            actions: () => !ensureSharedTimer().attachment ? timerCloseOnly(() => inlineKeyboard.detach()) : [
                 { label: 'Ajouter', className: 'inline-keyboard-action--emphase btn-add',
                     disabled: !ensureSharedTimer().attachment?.exerciseId || !ensureSharedTimer().attachment?.dateKey,
                     close: false, onClick: addTimerSet },

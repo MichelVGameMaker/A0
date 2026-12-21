@@ -911,7 +911,12 @@ image_big{
     font-weight: var(--fw-strong);
     font-size: var(--fs-base);
 }
-textarea{
+textarea.input {
+    height:auto;
+    padding-block:var(--pad-y);
+    cursor:text;
+    white-space:pre-wrap;
+    overflow-wrap:anywhere;
     resize: vertical;
 }
 /* Tags */
@@ -2162,6 +2167,18 @@ textarea{
     font-size: var(--fs-small);
     white-space: pre-wrap;
 }
+#sessionDurationPreview {font:var(--type-field);width:auto;flex-basis:auto;padding:0}
+#btnSessionComments {min-width:0}
+#sessionCommentsPreview {
+    display:-webkit-box;
+    -webkit-box-orient:vertical;
+    -webkit-line-clamp:2;
+    line-clamp:2;
+    line-height:1.3;
+    max-height:2.6em;
+    overflow:hidden;
+    overflow-wrap:anywhere;
+}
 .session-comments-text[data-empty="true"]::before{
     content: attr(data-placeholder);
     color: var(--ink-secondary);
@@ -2198,6 +2215,7 @@ textarea{
 .session-comment-instructions{
     min-height: 120px;
     height: auto;
+    overflow-wrap:anywhere;
     padding: 12px var(--pad-x);
     white-space: pre-wrap;
     cursor: default;
@@ -3810,7 +3828,7 @@ header .header-center .title {font:var(--type-title)}
 
 /* Champs et sélection. La marge peinte reste dans la cible tactile. */
 :is(.input,select,textarea):not(.set-edit-input) {font:var(--type-field);border-radius:var(--control-radius);min-width:0}
-:where(.screen,.modal) :is(.input,select,.tag,.value-selector,.metric-control-button):not(.set-edit-input) {
+:where(.screen,.modal) :is(.input,select,.tag,.value-selector,.metric-control-button):not(.set-edit-input,textarea,.session-comment-instructions) {
   box-sizing:border-box;min-height:var(--control-h);border-block:2px solid var(--clickableBord);
   mask:linear-gradient(black,black) center / 100% calc(100% - 2px) no-repeat;
 }

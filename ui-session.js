@@ -1889,7 +1889,7 @@
         const totalSeconds = computeSessionEstimatedDurationSeconds(session);
         const formattedDuration = formatSessionDuration(totalSeconds);
         if (sessionDurationPreview) {
-            sessionDurationPreview.value = formattedDuration;
+            sessionDurationPreview.textContent = formattedDuration;
         }
         if (sessionCommentDurationPreview) {
             sessionCommentDurationPreview.value = formattedDuration;

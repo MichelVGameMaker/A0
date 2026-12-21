@@ -1,11 +1,14 @@
 # A0 · Design System v1.1
 
-**Statut — déploiement des composants partagés, cache v40.** Le catalogue est accessible dans Réglages → Développement → Design System. Les exemples sont locaux, fictifs et réinitialisés à chaque ouverture.
+**Statut — déploiement des composants partagés, cache v41.** Le catalogue est accessible dans Réglages → Développement → Design System. Les exemples sont locaux, fictifs et réinitialisés à chaque ouverture.
 
 ## Séance et routine
 
 - Le chevron de date replie le calendrier et les informations de séance ensemble. La date reste visible. Les sélecteurs vides indiquent « Lieu » et « Type de séance ».
 - « + Série » reste mineur dans les cartes et les deux éditeurs. Les indicateurs sous les séries gagnent 2 px avec la suppression de leur marge supérieure négative.
+- La durée de séance est une information statique. Le commentaire est limité à deux lignes dans l’aperçu. Les champs de commentaire et d’instructions respectent les sauts de ligne et leur nombre de lignes visible.
+- « Fait » actualise le statut dans la grille. « Suivant » et « Ajouter » sélectionnent les répétitions de la série cible. Sans série liée, « Fermer » occupe les deux lignes du chronomètre.
+- Après suppression en mode édition, reprendre la saisie au même rang ou au dernier rang disponible. Fermer le clavier si la liste est vide.
 
 ## Objectif
 

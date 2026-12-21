@@ -773,12 +773,14 @@
         document.addEventListener('pointercancel', clearKeyboardRelease, true);
         document.addEventListener('pointerup', (event) => {
             if (keyboard.hidden || !keyboard.contains(event.target)) return;
-            keyboardRelease = { at: performance.now() };
+            keyboardRelease = { at: performance.now(), button: event.target.closest('button') };
         }, true);
         document.addEventListener('click', (event) => {
+            // A programmatic series selection is not the iOS compatibility click.
+            if (!event.isTrusted) return;
             const release = keyboardRelease;
             clearKeyboardRelease();
-            if (!release || performance.now() - release.at > 800 || keyboard.contains(event.target)) return;
+            if (!release || performance.now() - release.at > 800 || (release.button && release.button.contains(event.target))) return;
             event.preventDefault();
             event.stopImmediatePropagation();
         }, true);
