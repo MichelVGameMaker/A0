@@ -25,12 +25,6 @@
         ['12m', '12 m.'],
         ['1an', '12 m.']
     ]);
-    const STATS_RANGE_KEY_BY_LABEL = new Map([
-        ['1 m.', '1M'],
-        ['3 m.', '3M'],
-        ['6 m.', '6M'],
-        ['12 m.', '12M']
-    ]);
     const DEFAULT_SELECTED_MUSCLES = [
         'biceps',
         'triceps',
@@ -54,135 +48,370 @@
         return items;
     }, {});
 
-    /* STATE */
-    const refs = {};
-    let refsResolved = false;
-    let allVolumeItems = null;
-    let rangeTagGroup = null;
-    let rangeMuscleTagGroup = null;
-    let currentMuscleKey = '';
+    const $ = id => document.getElementById(id);
+    const controls = A.components.controls;
+    const body = $('analysisBody');
+    const scroll = body.parentElement;
+    const up = $('analysisUp');
+    const prev = $('analysisPrev'), next = $('analysisNext');
+    const neighbors = controls.sequence(prev, next, target => enter(view.level, target));
+    const positions = [0, 0, 0];
+    const view = { level: 0, muscle: null, exercise: null, week: null, session: null,
+        manual: new Set(), auto: null };
+    let snapshot, period, settings, allVolumeItems, generation = 0;
+    const metric = ['','sets','orm'];
+    const folded = [false, false, false];
+    const muscleMetrics = [{ value:'sessions', label:'Séances' }, { value:'sets', label:'Séries' }];
+    const preference = (key, level = view.level) => 'stats.' + level + '.' + key;
+    const display = number => number.toLocaleString('fr-FR', {maximumFractionDigits: 1});
+    const day = date => date.toLocaleDateString('fr-FR', {day:'2-digit', month:'2-digit'});
+    const name = exercise => formatLabel(exercise.name || 'Exercice');
+    function node(tag, className = '', text = '') {
+        const element = document.createElement(tag);
+        element.className = className;
+        element.textContent = text;
+        return element;
+    }
 
-    /* WIRE */
+    A.components.analysisPeriods = (host, change) => new A.TagGroup(host, {
+        mode:'mono', columns:6, items:RANGE_OPTIONS.map(item => item.label), onChange:change
+    });
     document.addEventListener('DOMContentLoaded', () => {
-        ensureRefs();
-        wireEvents();
+        A.components.modalDialog.bind($('dlgVolumeEdit'), { onConfirm: saveEditDialog });
+        $('btnVolumeEdit').onclick = openEditDialog;
+        $('analysisLibrary').onclick = () => A.openStatsList();
+        up.onclick = () => {
+            view.level--;
+            render(positions[view.level]);
+        };
+        period = A.components.analysisPeriods($('volumeRangeTags'), ([range]) => {
+            settings.range = range;
+            saveSettings(settings);
+            view.week = null;
+            render(0);
+        });
     });
 
-    /* ACTIONS */
-    A.renderVolumeScreen = async function renderVolumeScreen() {
-        ensureRefs();
-        ensureRangeTags();
-        await renderVolumeTable();
+    A.renderVolumeScreen = async () => {
+        const request = ++generation;
+        for (const control of [prev, up, next, $('btnVolumeEdit'), $('analysisLibrary')]) control.hidden = true;
+        $('analysisRoot').hidden = false;
+        $('volumeRangeTags').inert = true;
+        body.replaceChildren(node('div','analysis-note','Chargement…'));
+        const data = await A.stats.snapshot();
+        if (request !== generation) return;
+        $('volumeRangeTags').inert = false;
+        snapshot = data;
+        settings = loadSettings();
+        period.setSelection(settings.range);
+        for (const level of [1, 2]) {
+            folded[level] = localStorage.getItem(preference('folded', level)) === 'true';
+            const key = localStorage.getItem(preference('metric', level));
+            if (level === 1 ? muscleMetrics.some(m => m.value === key) : Object.hasOwn(A.stats.metrics, key)) {
+                metric[level] = key;
+            }
+        }
+        enter(0);
     };
 
-    /* UTILS */
-    function ensureRefs() {
-        if (refsResolved) {
-            return refs;
+    function enter(level, item) {
+        if (level > view.level) positions[view.level] = scroll.scrollTop;
+        view.level = level;
+        if (level < 2) {
+            view.muscle = item;
+            view.week = null;
         }
-        refs.screenStatMuscles = document.getElementById('screenStatMuscles');
-        refs.btnVolumeEdit = document.getElementById('btnVolumeEdit');
-        refs.volumeRangeTags = document.getElementById('volumeRangeTags');
-        refs.volumeTable = document.getElementById('volumeTable');
-        refs.volumeTableBody = document.getElementById('volumeTableBody');
-        refs.volumeEmpty = document.getElementById('volumeEmpty');
-        refs.screenStatMusclesDetail = document.getElementById('screenStatMusclesDetail');
-        refs.btnVolumeMuscleBack = document.getElementById('btnVolumeMuscleBack');
-        refs.volumeMuscleTitle = document.getElementById('volumeMuscleTitle');
-        refs.volumeMuscleRangeTags = document.getElementById('volumeMuscleRangeTags');
-        refs.volumeMuscleTable = document.getElementById('volumeMuscleTable');
-        refs.volumeMuscleTableBody = document.getElementById('volumeMuscleTableBody');
-        refs.volumeMuscleEmpty = document.getElementById('volumeMuscleEmpty');
-        refs.dlgVolumeEdit = document.getElementById('dlgVolumeEdit');
-        refs.volumeEditList = document.getElementById('volumeEditList');
-        refs.volumeEditSave = document.getElementById('volumeEditSave');
-        refs.volumeEditCancel = document.getElementById('volumeEditCancel');
-        refsResolved = true;
-        return refs;
+        view.exercise = level === 2 ? item : null;
+        view.session = view.auto = null;
+        view.manual.clear();
+        render(0);
     }
 
-    function wireEvents() {
-        const { btnVolumeEdit, btnVolumeMuscleBack, dlgVolumeEdit } = ensureRefs();
+    function inPeriod(exercise, range) {
+        return (snapshot.usage.get(exercise.id) || []).filter(entry =>
+            entry.dateObj >= range.start && entry.dateObj < range.until);
+    }
 
-        btnVolumeEdit?.addEventListener('click', () => {
-            openEditDialog();
+    // Un seul décompte par séance, même avec plusieurs exercices du muscle.
+    function totals(entries) {
+        const ids = new Set();
+        let sets = 0;
+        for (const { id, metrics } of entries) {
+            if (metrics.stimulating) ids.add(id);
+            sets += metrics.stimulating;
+        }
+        return { sessions: ids.size, sets };
+    }
+
+    function groups(muscle, range) {
+        const target = normalizeKey(CFG.decodeMuscle(muscle).muscle);
+        const matches = key => Object.values(CFG.decodeMuscle(key)).some(value => normalizeKey(value) === target);
+        const result = [[], []];
+        for (const exercise of snapshot.exercises) {
+            if (!snapshot.usage.has(exercise.id)) continue;
+            const primary = matches(exercise.muscle);
+            if (!primary && !(Array.isArray(exercise.secondaryMuscles) && exercise.secondaryMuscles.some(matches))) continue;
+            const entries = inPeriod(exercise, range);
+            if (entries.length) result[primary ? 0 : 1].push({ exercise, entries });
+        }
+        return result;
+    }
+
+    function summary(title, counts, targets, range) {
+        const box = node('span','analysis-summary');
+        box.append(node('strong','analysis-title',title));
+        for (const [label, done, weekly] of [
+            ['Séances', counts.sessions, targets.targetSessions],
+            ['Séries', counts.sets, targets.targetSets]
+        ]) {
+            const target = weekly * range.targetDays / 7;
+            const line = node('span','analysis-result');
+            line.append(node('span','',label), node('strong','',String(done)),
+                node('span','',target > 0 ? '/ ' + display(target) : '/ —'),
+                node('span','',target > 0 ? Math.round(100 * done / target) + ' %' : '—'),
+                node('span','',display(done * 7 / Math.max(7,range.days)) + '/sem'));
+            box.append(line);
+        }
+        return box;
+    }
+
+    function link(content, action) {
+        const { card, body, end } = A.components.listCard.createStructure({
+            clickable:true, role:'button', startClass:'list-card__start--solo', cardClass:'analysis-link'
         });
-
-        btnVolumeMuscleBack?.addEventListener('click', () => {
-            A.openVolume();
-        });
-
-        A.components.modalDialog.bind(dlgVolumeEdit, { onConfirm: saveEditDialog });
+        body.append(content);
+        end.append(A0Icons.icon('ChevronRight'));
+        card.tabIndex = 0;
+        card.onclick = action;
+        card.onkeydown = event => {
+            if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                card.click();
+            }
+        };
+        return card;
     }
 
-    function ensureRangeTags() {
-        const { volumeRangeTags } = ensureRefs();
-        if (!volumeRangeTags || !A.TagGroup) {
-            return null;
+    function render(top = scroll.scrollTop) {
+        const range = getRangeWindow(settings.range);
+        const muscles = Object.keys(settings.items).filter(k => settings.items[k]?.selected);
+        const { level, muscle, exercise } = view;
+        const focus = document.activeElement;
+        const restore = focus?.matches('.analysis-card .tag') ? '.analysis-card .selected'
+            : focus?.matches('.analysis-card .meso-card__header') ? '.analysis-card .meso-card__header'
+            : null;
+        const sessionFocus = focus?.closest('.analysis-session')?.querySelector('[aria-controls]')?.getAttribute('aria-controls');
+        body.replaceChildren();
+        for (const id of ['analysisRoot','btnVolumeEdit','analysisLibrary']) $(id).hidden = !!level;
+        for (const control of [prev, up, next]) control.hidden = !level;
+        if (!level) {
+            body.append(node('div','analysis-note', 'Muscle principal · RPE ≥ ' + display(A.getMinTrackedRpe()) +
+                ' · réalisé / objectif · moyenne par semaine'));
+            if (!muscles.length) body.append(node('div','empty','Aucun muscle suivi. Choisis tes objectifs.'));
+            for (const key of muscles) {
+                const [primary] = groups(key, range);
+                const counts = totals(primary.flatMap(item => item.entries));
+                body.append(link(summary(formatLabel(key), counts, settings.items[key], range), () => enter(1,key)));
+            }
+        } else {
+            const lists = groups(muscle, range);
+            const primary = lists[0].flatMap(item => item.entries);
+            const filtered = lists.map(list => list.map(({exercise, entries}) => ({
+                exercise, entries: view.week ? entries.filter(e => A.stats.getWeekKey(e.dateObj) === view.week) : entries
+            })).filter(item => item.entries.length));
+            const sequence = level === 1 ? muscles : filtered.flat().map(item => item.exercise);
+            const index = sequence.indexOf(level === 1 ? muscle : exercise);
+            neighbors(sequence[index - 1], index < 0 ? null : sequence[index + 1]);
+            up.title = level === 1 ? formatLabel(muscle) : name(exercise);
+            const label = node('span','analysis-object',up.title);
+            up.replaceChildren(label, A0Icons.icon('ChevronDown',14));
+            up.setAttribute('aria-label', up.textContent + ' · retour à ' + (level === 1 ? 'Volume' : formatLabel(muscle)));
+            if (level === 1) renderMuscle(range, primary, filtered);
+            else renderExercise(range, inPeriod(exercise, range));
         }
-        if (!rangeTagGroup) {
-            rangeTagGroup = new A.TagGroup(volumeRangeTags, {
-                mode: 'mono',
-                columns: 4,
-                onChange: (values) => {
-                    const nextLabel = values?.[0] || DEFAULT_RANGE_LABEL;
-                    const settings = loadSettings();
-                    settings.range = getRangeLabel(nextLabel);
-                    saveSettings(settings);
-                    void renderVolumeTable();
-                }
-            });
-            rangeTagGroup.setItems(RANGE_OPTIONS.map((option) => option.label));
+        scroll.scrollTop = top;
+        if (restore) body.querySelector(restore)?.focus({preventScroll:true});
+        if (sessionFocus) {
+            const target = focus.matches('.analysis-expand') ? '.analysis-expand' : '.analysis-choice';
+            $(sessionFocus)?.parentElement.querySelector(target)?.focus({preventScroll:true});
         }
-        return rangeTagGroup;
     }
 
-    function ensureMuscleRangeTags() {
-        const { volumeMuscleRangeTags } = ensureRefs();
-        if (!volumeMuscleRangeTags || !A.TagGroup) {
-            return null;
+    function chartCard(headline, points, definition, range, select, entries = []) {
+        const {level, exercise} = view;
+        const card = node('div','stats-chart-card analysis-card');
+        const toggle = node('button');
+        const panel = node('div');
+        panel.id = 'analysisPlot';
+        controls.disclosure(toggle, panel.id, !folded[level], headline);
+        toggle.onclick = () => {
+            folded[level] = !folded[level];
+            localStorage.setItem(preference('folded'), String(folded[level]));
+            render();
+        };
+        card.append(toggle);
+        body.append(card);
+        if (level === 2 || !folded[level]) {
+            const tags = node('div','tags mono');
+            tags.setAttribute('role','group');
+            tags.setAttribute('aria-label','Indicateur');
+            const change = key => {
+                metric[level] = key;
+                localStorage.setItem(preference('metric'), key);
+                render();
+            };
+            if (level === 2) A.stats.metricTags(tags, definition.key, change);
+            else new A.TagGroup(tags, {mode:'mono',columns:2,items:muscleMetrics,
+                onChange: ([key]) => change(key)}).setSelection(definition.key);
+            (level === 2 ? card : panel).append(tags);
         }
-        if (!rangeMuscleTagGroup) {
-            rangeMuscleTagGroup = new A.TagGroup(volumeMuscleRangeTags, {
-                mode: 'mono',
-                columns: 4,
-                onChange: (values) => {
-                    const nextLabel = values?.[0] || DEFAULT_RANGE_LABEL;
-                    const settings = loadSettings();
-                    settings.range = getRangeLabel(nextLabel);
-                    saveSettings(settings);
-                    void renderVolumeMuscleTable();
-                }
-            });
-            rangeMuscleTagGroup.setItems(RANGE_OPTIONS.map((option) => option.label));
-        }
-        return rangeMuscleTagGroup;
-    }
-
-    A.openVolumeMuscle = async function openVolumeMuscle(muscleKey) {
-        ensureRefs();
-        currentMuscleKey = normalizeKey(muscleKey);
-        if (!currentMuscleKey) {
+        panel.hidden = folded[level];
+        card.append(panel);
+        if (panel.hidden) return;
+        if (!points.length) {
+            panel.append(node('div','analysis-note','Indicateur indisponible sur cette période.'));
             return;
         }
-        await renderVolumeMuscleScreen();
-        showVolumeMuscleScreen();
-    };
-
-    async function renderVolumeMuscleScreen() {
-        ensureRefs();
-        ensureMuscleRangeTags();
-        await renderVolumeMuscleTable();
+        const chart = node('div','stats-chart');
+        chart.setAttribute('role','img');
+        panel.append(chart);
+        A.stats.plot({statsChart:chart, data:points, metricDefinition:definition,
+            rangeDefinition:range.config, exercise:level === 2 ? exercise : null, usage:entries, onSelect:select,
+            selectedId:level === 1 ? view.week : view.session});
+        if (points.some(p => p.partial)) {
+            panel.append(node('div','analysis-note','Points en pointillés · semaines partielles, sans extrapolation'));
+        }
     }
 
-    function showVolumeMuscleScreen() {
-        const { screenStatMuscles, screenStatMusclesDetail } = ensureRefs();
-        if (screenStatMuscles) {
-            screenStatMuscles.hidden = true;
+    function clearChoice(label, action) {
+        const button = node('button','btn minor full',label);
+        button.onclick = action;
+        body.append(button);
+    }
+
+    function renderMuscle(range, primary, lists) {
+        const key = metric[1];
+        const weeks = new Map();
+        for (const entry of primary) {
+            const id = A.stats.getWeekKey(entry.dateObj);
+            if (!weeks.has(id)) weeks.set(id, []);
+            weeks.get(id).push(entry);
         }
-        if (screenStatMusclesDetail) {
-            screenStatMusclesDetail.hidden = false;
+        const points = [];
+        for (let date = A.startOfWeek(range.start); date <= range.end; date = A.addDays(date,7)) {
+            const id = A.ymd(date);
+            const end = A.addDays(date,6);
+            const counts = totals(weeks.get(id) || []);
+            points.push({id, date, value:counts[key], partial:date < range.start || end > range.end,
+                label:day(date < range.start ? range.start : date) + ' – ' + day(end > range.end ? range.end : end)});
         }
+        const select = id => {
+            view.week = view.week === id ? null : id;
+            render();
+        };
+        const label = muscleMetrics.find(item => item.value === key).label;
+        chartCard(summary('Muscle principal · RPE ≥ ' + display(A.getMinTrackedRpe()), totals(primary),
+            settings.items[view.muscle], range), points, {key,label}, range, select);
+        const selected = points.find(p => p.id === view.week);
+        if (selected) clearChoice(selected.label + ' · ' + selected.value + ' ' + label.toLowerCase() +
+            ' · Effacer', () => select(selected.id));
+        body.append(node('div','analysis-note','Exercices · toutes les séances et séries réalisées'));
+        if (!lists.flat().length) body.append(node('div','empty','Aucun exercice réalisé sur cet intervalle.'));
+        lists.forEach((list, i) => {
+            if (!list.length) return;
+            body.append(node('strong','analysis-title',i ? 'Muscle secondaire' : 'Muscle principal'));
+            for (const {exercise, entries} of list) {
+                const content = node('span','analysis-summary');
+                const count = entries.reduce((n,e) => n + e.metrics.setCount, 0);
+                content.append(node('strong','analysis-title',name(exercise)),
+                    node('span','analysis-note', entries.length + (entries.length > 1 ? ' séances' : ' séance') + ' · ' + count + (count > 1 ? ' séries' : ' série')));
+                body.append(link(content, () => enter(2,exercise)));
+            }
+        });
+    }
+
+    function selectSession(id) {
+        view.session = view.session === id ? null : id;
+        view.auto = view.session;
+        render();
+    }
+
+    function renderExercise(range, entries) {
+        const key = metric[2];
+        const points = A.stats.series(entries,key);
+        const values = new Map(points.map(p => [p.id, p.value]));
+        if (key === 'setsWeek') {
+            points.forEach(point => {
+                const monday = A.startOfWeek(point.date);
+                point.partial = monday < range.start || A.addDays(monday,6) > range.end;
+            });
+        }
+        const ids = new Set(entries.map(e => e.id));
+        if (!ids.has(view.session)) view.auto = view.session = null;
+        for (const id of view.manual) if (!ids.has(id)) view.manual.delete(id);
+        const definition = A.stats.metrics[key];
+        const selected = entries.find(e => e.id === view.session);
+        const latest = selected || entries.findLast(entry => values.has(entry.id)) || entries.at(-1);
+        const headline = node('span','analysis-summary');
+        headline.append(node('span','analysis-note',definition.label + (latest ? ' · ' + A.fmtUI(latest.dateObj) : '')),
+            node('strong','analysis-title', A.stats.formatMetricValue(values.get(latest?.id),key)));
+        chartCard(headline, points, definition, range, selectSession, entries);
+        if (!entries.length) {
+            clearChoice('Aucune séance · Retour aux exercices', () => up.click());
+            return;
+        }
+        if (selected) clearChoice('Désélectionner la séance', () => selectSession(selected.id));
+        body.append(node('div','analysis-note','Répétitions, volume et RPE moyen · RPE ≥ ' + display(A.getMinTrackedRpe())));
+        const ordered = [...entries].reverse();
+        if (selected) ordered.unshift(...ordered.splice(ordered.indexOf(selected),1));
+        for (const entry of ordered) body.append(sessionRow(entry, values.get(entry.id)));
+    }
+
+    function sessionRow(entry, value) {
+        const {id, metrics:m, sets} = entry;
+        const selected = view.session === id;
+        const card = node('article','exercise-history-session analysis-session' + (selected ? ' is-selected' : ''));
+        const line = node('div','analysis-line');
+        const choose = node('button','analysis-choice');
+        choose.setAttribute('aria-pressed',String(selected));
+        const title = node('span','analysis-line');
+        title.append(node('span','',A.fmtUI(entry.dateObj)), node('strong','analysis-title',A.stats.formatMetricValue(value,metric[2])));
+        const details = node('span','analysis-facts');
+        for (const [label, number] of [['Rép.',m.reps],['Vol. kg',Math.round(m.volume)],['RPE',m.avgRpe],['1RM kg',m.orm]]) {
+            const fact = node('span','',label);
+            fact.append(node('strong','',number == null ? '—' : display(number)));
+            details.append(fact);
+        }
+        choose.append(title,details);
+        choose.onclick = () => {
+            selectSession(id);
+            if (!selected) body.querySelector('.analysis-session.is-selected')?.scrollIntoView?.({block:'nearest'});
+        };
+        const toggle = node('button','analysis-expand');
+        toggle.setAttribute('aria-label','Séries du ' + A.fmtUI(entry.dateObj));
+        const panel = node('div');
+        panel.id = 'series-' + encodeURIComponent(id);
+        const open = view.manual.has(id) || view.auto === id;
+        controls.disclosure(toggle, panel.id, open, node('span','sr-only','Séries'));
+        toggle.onclick = () => {
+            if (view.auto === id) view.auto = null;
+            if (open) view.manual.delete(id);
+            else view.manual.add(id);
+            render();
+        };
+        line.append(choose,toggle);
+        panel.hidden = !open;
+        if (open) {
+            const labels = node('div','exec-head routine-set-grid routine-set-grid--with-meta analysis-labels');
+            for (const text of ['N°','Rép.','Kg','RPE','Repos','1RM']) labels.append(node('span','',text));
+            panel.append(labels);
+            sets.forEach((set, index) => {
+                const orm = A.stats.estimate(set);
+                panel.append(A.components.setRow.card(set,index,{readOnly:true, orm:orm == null ? null : Math.round(orm*10)/10}));
+            });
+        }
+        card.append(line,panel);
+        return card;
     }
 
     function getAllVolumeItems() {
@@ -231,421 +460,8 @@
         localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
     }
 
-    async function renderVolumeTable() {
-        const { volumeTableBody, volumeEmpty, volumeTable } = ensureRefs();
-        if (!volumeTableBody || !volumeEmpty || !volumeTable) {
-            return;
-        }
-        const settings = loadSettings();
-        const selectedRange = getRangeLabel(settings.range);
-        const tagGroup = ensureRangeTags();
-        if (tagGroup) {
-            tagGroup.setSelection(selectedRange);
-        }
-        const tracked = Object.entries(settings.items || {})
-            .filter(([, item]) => item && item.selected)
-            .map(([key, item]) => ({
-                key,
-                targetSessions: toNumber(item.targetSessions),
-                targetSets: toNumber(item.targetSets)
-            }));
-
-        volumeTableBody.innerHTML = '';
-        if (tracked.length === 0) {
-            volumeEmpty.hidden = false;
-            volumeTable.hidden = true;
-            return;
-        }
-
-        volumeEmpty.hidden = true;
-        volumeTable.hidden = false;
-
-        const statsByKey = await computeVolumeStats(tracked, selectedRange);
-        const { config: rangeConfig, monthLength } = getRangeWindow(selectedRange);
-        const isMonthRange = rangeConfig?.type === 'month';
-        const shouldScaleToWeek = rangeConfig?.type !== 'week' && !isMonthRange;
-        const isDayRange = Boolean(rangeConfig?.days) && !isMonthRange;
-        const weeksInRange = isDayRange ? (rangeConfig?.days || 7) / 7 : 1;
-        const weeklyScale = shouldScaleToWeek ? 7 / (rangeConfig?.days || 7) : 1;
-        const monthScale = isMonthRange ? monthLength / 7 : 1;
-
-        tracked.forEach((entry) => {
-            const normalizedKey = normalizeKey(entry.key);
-            const stats = statsByKey.get(normalizedKey) || { sessions: 0, sets: 0 };
-            const scaledSessions = shouldScaleToWeek ? stats.sessions * weeklyScale : stats.sessions;
-            const scaledSets = shouldScaleToWeek ? stats.sets * weeklyScale : stats.sets;
-            const scaledTargetSessions = entry.targetSessions > 0
-                ? (isMonthRange ? entry.targetSessions * monthScale : entry.targetSessions)
-                : 0;
-            const scaledTargetSets = entry.targetSets > 0
-                ? (isMonthRange ? entry.targetSets * monthScale : entry.targetSets)
-                : 0;
-            const totals = isDayRange
-                ? {
-                    sessions: {
-                        current: stats.sessions,
-                        target: entry.targetSessions * weeksInRange
-                    },
-                    sets: {
-                        current: stats.sets,
-                        target: entry.targetSets * weeksInRange
-                    }
-                }
-                : null;
-            const row = document.createElement('tr');
-            makeRowClickable(row, () => {
-                void A.openVolumeMuscle?.(entry.key);
-            });
-            const muscleCell = document.createElement('td');
-            muscleCell.textContent = formatLabel(entry.key);
-            row.appendChild(muscleCell);
-            row.appendChild(createGaugeCell(scaledSessions, scaledTargetSessions, 'séances', {
-                totals: totals?.sessions || null
-            }));
-            row.appendChild(createGaugeCell(scaledSets, scaledTargetSets, 'séries', {
-                totals: totals?.sets || null
-            }));
-            volumeTableBody.appendChild(row);
-        });
-    }
-
-    async function renderVolumeMuscleTable() {
-        const {
-            volumeMuscleTableBody,
-            volumeMuscleEmpty,
-            volumeMuscleTable,
-            volumeMuscleTitle
-        } = ensureRefs();
-        if (!volumeMuscleTableBody || !volumeMuscleEmpty || !volumeMuscleTable || !volumeMuscleTitle) {
-            return;
-        }
-
-        if (!currentMuscleKey) {
-            volumeMuscleTitle.textContent = 'Volume';
-            volumeMuscleEmpty.hidden = false;
-            volumeMuscleTable.hidden = true;
-            return;
-        }
-
-        const settings = loadSettings();
-        const selectedRange = getRangeLabel(settings.range);
-        const tagGroup = ensureMuscleRangeTags();
-        if (tagGroup) {
-            tagGroup.setSelection(selectedRange);
-        }
-
-        volumeMuscleTitle.textContent = formatLabel(currentMuscleKey);
-
-        const [sessions, exercises] = await Promise.all([
-            db.getAll('sessions'),
-            db.getAll('exercises')
-        ]);
-
-        const normalizedMuscle = normalizeKey(currentMuscleKey);
-        const primaryExercises = [];
-        const secondaryExercises = [];
-        exercises.forEach((exercise) => {
-            if (!exercise) {
-                return;
-            }
-            const primaryKey = normalizeKey(exercise.muscle);
-            const secondaryKeys = [
-                exercise.muscleGroup1,
-                exercise.muscleGroup2,
-                exercise.muscleGroup3
-            ]
-                .filter(Boolean)
-                .map(normalizeKey);
-
-            if (primaryKey && primaryKey === normalizedMuscle) {
-                primaryExercises.push(exercise);
-            } else if (secondaryKeys.includes(normalizedMuscle)) {
-                secondaryExercises.push(exercise);
-            }
-        });
-
-        const allExercises = [...primaryExercises, ...secondaryExercises];
-        const statsByExercise = new Map(allExercises.map((exercise) => [exercise.id, { sessions: 0, sets: 0 }]));
-
-        const { config: rangeConfig, start, end, monthLength } = getRangeWindow(selectedRange);
-
-        sessions.forEach((session) => {
-            const sessionDateKey = resolveSessionDateKey(session);
-            const sessionDate = parseDateKey(sessionDateKey);
-            if (!sessionDate || sessionDate < start || sessionDate > end) {
-                return;
-            }
-
-            const countedExercises = new Set();
-            const sessionExercises = Array.isArray(session.exercises) ? session.exercises : [];
-            sessionExercises.forEach((sessionExercise) => {
-                const exerciseId = sessionExercise?.exercise_id;
-                const stats = statsByExercise.get(exerciseId);
-                if (!stats) {
-                    return;
-                }
-                const sets = Array.isArray(sessionExercise.sets) ? sessionExercise.sets : [];
-                const doneSets = countTrackedSets(sets);
-                if (doneSets === 0) {
-                    return;
-                }
-                stats.sets += doneSets;
-                if (!countedExercises.has(exerciseId)) {
-                    stats.sessions += 1;
-                    countedExercises.add(exerciseId);
-                }
-            });
-        });
-
-        const isMonthRange = rangeConfig?.type === 'month';
-        const shouldScaleToWeek = rangeConfig?.type !== 'week' && !isMonthRange;
-        const isDayRange = Boolean(rangeConfig?.days) && !isMonthRange;
-        const weeksInRange = isDayRange ? (rangeConfig?.days || 7) / 7 : 1;
-        const weeklyScale = shouldScaleToWeek ? 7 / (rangeConfig?.days || 7) : 1;
-        const monthScale = isMonthRange ? monthLength / 7 : 1;
-
-        volumeMuscleTableBody.innerHTML = '';
-
-        const muscleStats = computeMuscleStats(
-            sessions,
-            exercises,
-            normalizedMuscle,
-            start,
-            end
-        );
-
-        const filteredPrimary = primaryExercises.filter((exercise) => hasExerciseStats(statsByExercise, exercise.id));
-        const filteredSecondary = secondaryExercises.filter((exercise) => hasExerciseStats(statsByExercise, exercise.id));
-        const hasExercises = filteredPrimary.length > 0 || filteredSecondary.length > 0;
-        if (!hasExercises) {
-            volumeMuscleEmpty.hidden = false;
-            volumeMuscleTable.hidden = true;
-            return;
-        }
-
-        volumeMuscleEmpty.hidden = true;
-        volumeMuscleTable.hidden = false;
-
-        const targetSettings = settings.items?.[normalizedMuscle] || {};
-        const targetSessions = toNumber(targetSettings.targetSessions);
-        const targetSets = toNumber(targetSettings.targetSets);
-        const scaledTargetSessions = isMonthRange ? targetSessions * monthScale : targetSessions;
-        const scaledTargetSets = isMonthRange ? targetSets * monthScale : targetSets;
-
-        appendMuscleRow(
-            volumeMuscleTableBody,
-            formatLabel(currentMuscleKey),
-            muscleStats,
-            shouldScaleToWeek,
-            weeklyScale,
-            scaledTargetSessions,
-            scaledTargetSets,
-            isDayRange ? weeksInRange : null,
-            targetSessions,
-            targetSets
-        );
-
-        appendExerciseSection(
-            volumeMuscleTableBody,
-            'Principal',
-            filteredPrimary,
-            statsByExercise,
-            shouldScaleToWeek,
-            weeklyScale,
-            isDayRange ? weeksInRange : null,
-            getStatsRangeKey(selectedRange)
-        );
-
-        appendExerciseSection(
-            volumeMuscleTableBody,
-            'Secondaire',
-            filteredSecondary,
-            statsByExercise,
-            shouldScaleToWeek,
-            weeklyScale,
-            isDayRange ? weeksInRange : null,
-            getStatsRangeKey(selectedRange)
-        );
-    }
-
-    function appendMuscleRow(
-        tableBody,
-        label,
-        stats,
-        shouldScaleToWeek,
-        weeklyScale,
-        targetSessions,
-        targetSets,
-        weeksInRange,
-        weeklyTargetSessions,
-        weeklyTargetSets
-    ) {
-        const row = document.createElement('tr');
-        row.className = 'volume-muscle-row';
-        const nameCell = document.createElement('td');
-        nameCell.textContent = label;
-        row.appendChild(nameCell);
-        const scaledSessions = shouldScaleToWeek ? stats.sessions * weeklyScale : stats.sessions;
-        const scaledSets = shouldScaleToWeek ? stats.sets * weeklyScale : stats.sets;
-        const totals = weeksInRange
-            ? {
-                sessions: {
-                    current: stats.sessions,
-                    target: weeklyTargetSessions * weeksInRange
-                },
-                sets: {
-                    current: stats.sets,
-                    target: weeklyTargetSets * weeksInRange
-                }
-            }
-            : null;
-        row.appendChild(createGaugeCell(scaledSessions, targetSessions, 'séances', {
-            totals: totals?.sessions || null
-        }));
-        row.appendChild(createGaugeCell(scaledSets, targetSets, 'séries', {
-            totals: totals?.sets || null
-        }));
-        tableBody.appendChild(row);
-    }
-
-    function appendExerciseSection(
-        tableBody,
-        label,
-        exercises,
-        statsByExercise,
-        shouldScaleToWeek,
-        weeklyScale,
-        weeksInRange,
-        statsRangeKey
-    ) {
-        const headerRow = document.createElement('tr');
-        headerRow.className = 'volume-section-row';
-        const headerCell = document.createElement('td');
-        headerCell.colSpan = 3;
-        headerCell.textContent = label;
-        headerRow.appendChild(headerCell);
-        tableBody.appendChild(headerRow);
-
-        const sorted = [...exercises].sort((a, b) => {
-            const statsA = statsByExercise.get(a.id) || { sessions: 0, sets: 0 };
-            const statsB = statsByExercise.get(b.id) || { sessions: 0, sets: 0 };
-            if (statsB.sets !== statsA.sets) {
-                return statsB.sets - statsA.sets;
-            }
-            return String(a.name || '').localeCompare(String(b.name || ''), 'fr', { sensitivity: 'base' });
-        });
-
-        if (sorted.length === 0) {
-            const emptyRow = document.createElement('tr');
-            emptyRow.className = 'volume-section-empty';
-            const emptyCell = document.createElement('td');
-            emptyCell.colSpan = 3;
-            emptyCell.textContent = '—';
-            emptyRow.appendChild(emptyCell);
-            tableBody.appendChild(emptyRow);
-            return;
-        }
-
-        sorted.forEach((exercise) => {
-            const stats = statsByExercise.get(exercise.id) || { sessions: 0, sets: 0 };
-            const scaledSessions = shouldScaleToWeek ? stats.sessions * weeklyScale : stats.sessions;
-            const scaledSets = shouldScaleToWeek ? stats.sets * weeklyScale : stats.sets;
-            const totals = weeksInRange
-                ? {
-                    sessions: {
-                        current: stats.sessions
-                    },
-                    sets: {
-                        current: stats.sets
-                    }
-                }
-                : null;
-            const row = document.createElement('tr');
-            row.className = 'volume-exercise-row';
-            makeRowClickable(row, () => {
-                A.openExerciseStats?.(exercise.id, {
-                    callerScreen: 'screenStatMusclesDetail',
-                    rangeKey: statsRangeKey
-                });
-            });
-            const nameCell = document.createElement('td');
-            nameCell.textContent = exercise.name || '—';
-            row.appendChild(nameCell);
-            row.appendChild(createGaugeCell(scaledSessions, 0, 'séances', {
-                showTarget: false,
-                totals: totals?.sessions || null
-            }));
-            row.appendChild(createGaugeCell(scaledSets, 0, 'séries', {
-                showTarget: false,
-                totals: totals?.sets || null
-            }));
-            tableBody.appendChild(row);
-        });
-    }
-
-    function hasExerciseStats(statsByExercise, exerciseId) {
-        const stats = statsByExercise.get(exerciseId);
-        if (!stats) {
-            return false;
-        }
-        return stats.sessions > 0 || stats.sets > 0;
-    }
-
-    function createGaugeCell(current, target, label, options = {}) {
-        const { showTarget = true, totals = null } = options;
-        const cell = document.createElement('td');
-        const gauge = document.createElement('div');
-        gauge.className = 'volume-gauge';
-        gauge.setAttribute('aria-label', label);
-
-        const fill = document.createElement('div');
-        fill.className = 'volume-gauge-fill';
-        const safeCurrent = Number.isFinite(current) ? current : 0;
-        const safeTarget = Number.isFinite(target) ? target : 0;
-        const ratio = showTarget && safeTarget > 0 ? Math.min(safeCurrent / safeTarget, 1) : 0;
-        fill.style.width = `${Math.round(ratio * 100)}%`;
-
-        const text = document.createElement('div');
-        text.className = 'volume-gauge-label';
-        const formattedCurrent = formatVolumeValue(safeCurrent);
-        if (totals && typeof totals === 'object') {
-            const totalCurrent = formatTotalValue(totals.current);
-            if (showTarget) {
-                const totalTarget = totals.target > 0 ? formatTotalValue(totals.target) : '—';
-                text.textContent = `${formattedCurrent} - ${totalCurrent} / ${totalTarget}`;
-            } else {
-                text.textContent = `${formattedCurrent} - ${totalCurrent}`;
-            }
-        } else if (showTarget) {
-            text.textContent = safeTarget > 0 ? `${formattedCurrent}/${formatVolumeValue(safeTarget)}` : `${formattedCurrent}/—`;
-        } else {
-            text.textContent = formattedCurrent;
-        }
-
-        gauge.appendChild(fill);
-        gauge.appendChild(text);
-        cell.appendChild(gauge);
-        return cell;
-    }
-
-    function makeRowClickable(row, onClick) {
-        if (!row) {
-            return;
-        }
-        row.classList.add('volume-row-clickable');
-        row.tabIndex = 0;
-        row.setAttribute('role', 'button');
-        row.addEventListener('click', onClick);
-        row.addEventListener('keydown', (event) => {
-            if (event.key === 'Enter' || event.key === ' ') {
-                event.preventDefault();
-                onClick();
-            }
-        });
-    }
-
     function openEditDialog() {
-        const { dlgVolumeEdit, volumeEditList } = ensureRefs();
+        const dlgVolumeEdit = $('dlgVolumeEdit'), volumeEditList = $('volumeEditList');
         if (!dlgVolumeEdit || !volumeEditList) {
             return;
         }
@@ -702,13 +518,12 @@
     }
 
     function saveEditDialog() {
-        const { dlgVolumeEdit, volumeEditList } = ensureRefs();
+        const dlgVolumeEdit = $('dlgVolumeEdit'), volumeEditList = $('volumeEditList');
         if (!dlgVolumeEdit || !volumeEditList) {
             return;
         }
 
         const rows = Array.from(volumeEditList.querySelectorAll('.volume-edit-row'));
-        const settings = loadSettings();
         const nextSettings = { items: {}, range: settings.range };
         rows.forEach((row) => {
             const key = row.dataset.key;
@@ -731,7 +546,8 @@
         });
 
         saveSettings(nextSettings);
-        void renderVolumeTable();
+        settings = nextSettings;
+        render();
     }
 
     function toNumber(value, fallback = 0) {
@@ -749,16 +565,6 @@
         return value.charAt(0).toUpperCase() + value.slice(1);
     }
 
-    function formatVolumeValue(value) {
-        const rounded = Math.round((Number.isFinite(value) ? value : 0) * 10) / 10;
-        return rounded.toFixed(1);
-    }
-
-    function formatTotalValue(value) {
-        const rounded = Math.round(Number.isFinite(value) ? value : 0);
-        return String(rounded);
-    }
-
     function getRangeLabel(value) {
         const label = value ? String(value) : '';
         if (RANGE_BY_LABEL.has(label)) {
@@ -770,33 +576,6 @@
             return alias;
         }
         return DEFAULT_RANGE_LABEL;
-    }
-
-    function getStatsRangeKey(rangeLabel) {
-        const normalized = getRangeLabel(rangeLabel);
-        return STATS_RANGE_KEY_BY_LABEL.get(normalized) || null;
-    }
-
-    function getRangeDays(rangeLabel) {
-        const today = A.today();
-        const { config } = getRangeWindow(rangeLabel, today);
-        if (!config) {
-            return 7;
-        }
-        if (config.type === 'month') {
-            return getMonthLength(today);
-        }
-        if (config.type === 'week') {
-            const start = A.startOfWeek(today);
-            return Math.max(1, daysBetween(start, today));
-        }
-        return config.days || 7;
-    }
-
-    function daysBetween(start, end) {
-        const msPerDay = 24 * 60 * 60 * 1000;
-        const diff = Math.floor((end.getTime() - start.getTime()) / msPerDay);
-        return diff + 1;
     }
 
     function normalizeKey(value) {
@@ -814,7 +593,7 @@
         const config = RANGE_BY_LABEL.get(getRangeLabel(rangeLabel)) || RANGE_BY_LABEL.get(DEFAULT_RANGE_LABEL);
         const today = referenceDate instanceof Date ? referenceDate : A.today();
         let start = today;
-        let end = today;
+        const end = today;
         if (config?.type === 'week') {
             start = A.startOfWeek(today);
         } else if (config?.type === 'month') {
@@ -822,176 +601,8 @@
         } else {
             start = A.addDays(today, -((config?.days || 7) - 1));
         }
-        return {
-            config,
-            start,
-            end,
-            today,
-            monthLength: getMonthLength(today)
-        };
-    }
-
-    function parseDateKey(dateKey) {
-        if (!dateKey) {
-            return null;
-        }
-        const iso = dateKey.includes('T') ? dateKey : `${dateKey}T00:00:00`;
-        const parsed = new Date(iso);
-        if (Number.isNaN(parsed.getTime())) {
-            return null;
-        }
-        return parsed;
-    }
-
-    function resolveSessionDateKey(session) {
-        if (!session) {
-            return null;
-        }
-        if (typeof A.sessionDateKeyFromId === 'function' && typeof session.id === 'string') {
-            return A.sessionDateKeyFromId(session.id);
-        }
-        if (typeof session.date === 'string') {
-            return session.date;
-        }
-        return null;
-    }
-
-
-
-    function countTrackedSets(sets) {
-        const minRpe = A.getMinTrackedRpe?.() ?? 7;
-        return (Array.isArray(sets) ? sets : []).reduce((total, set) => {
-            if (set?.done !== true) {
-                return total;
-            }
-            const rpe = Number(set?.rpe);
-            if (!Number.isFinite(rpe) || rpe < minRpe) {
-                return total;
-            }
-            return total + 1;
-        }, 0);
-    }
-
-    function computeMuscleStats(sessions, exercises, muscleKey, start, end) {
-        const exerciseById = new Map(exercises.map((exercise) => [exercise.id, exercise]));
-        const stats = { sessions: 0, sets: 0 };
-
-        sessions.forEach((session) => {
-            const sessionDateKey = resolveSessionDateKey(session);
-            const sessionDate = parseDateKey(sessionDateKey);
-            if (!sessionDate || sessionDate < start || sessionDate > end) {
-                return;
-            }
-
-            let sessionCounted = false;
-            const sessionExercises = Array.isArray(session.exercises) ? session.exercises : [];
-            sessionExercises.forEach((sessionExercise) => {
-                const exercise = exerciseById.get(sessionExercise.exercise_id);
-                if (!exercise) {
-                    return;
-                }
-                const primaryMuscle = normalizeKey(exercise.muscle);
-                if (!primaryMuscle) {
-                    return;
-                }
-                const sets = Array.isArray(sessionExercise.sets) ? sessionExercise.sets : [];
-                const doneSets = countTrackedSets(sets);
-                if (doneSets === 0) {
-                    return;
-                }
-
-                if (primaryMuscle === muscleKey) {
-                    stats.sets += doneSets;
-                }
-                if (!sessionCounted && primaryMuscle === muscleKey) {
-                    stats.sessions += 1;
-                    sessionCounted = true;
-                }
-            });
-        });
-
-        return stats;
-    }
-
-    function getExerciseMuscleKeys(exercise) {
-        if (!exercise) {
-            return [];
-        }
-        const keySet = new Set();
-        const addKey = (value) => {
-            if (!value) {
-                return;
-            }
-            keySet.add(normalizeKey(value));
-        };
-        [
-            exercise.muscle,
-            exercise.muscleGroup1,
-            exercise.muscleGroup2,
-            exercise.muscleGroup3
-        ].forEach(addKey);
-
-        if (typeof CFG.decodeMuscle === 'function') {
-            const decoded = CFG.decodeMuscle(exercise.muscle);
-            if (decoded) {
-                [decoded.g1, decoded.g2, decoded.g3].forEach(addKey);
-            }
-        }
-        return Array.from(keySet);
-    }
-
-    async function computeVolumeStats(tracked, rangeLabel) {
-        const trackedKeys = tracked.map((entry) => normalizeKey(entry.key));
-        const statsByKey = new Map(trackedKeys.map((key) => [key, { sessions: 0, sets: 0 }]));
-        if (!statsByKey.size) {
-            return statsByKey;
-        }
-
-        const { start, end } = getRangeWindow(rangeLabel);
-
-        const [sessions, exercises] = await Promise.all([
-            db.getAll('sessions'),
-            db.getAll('exercises')
-        ]);
-        const exerciseById = new Map(exercises.map((exercise) => [exercise.id, exercise]));
-
-        sessions.forEach((session) => {
-            const sessionDateKey = resolveSessionDateKey(session);
-            const sessionDate = parseDateKey(sessionDateKey);
-            if (!sessionDate || sessionDate < start || sessionDate > end) {
-                return;
-            }
-
-            const sessionMuscles = new Set();
-            const sessionExercises = Array.isArray(session.exercises) ? session.exercises : [];
-            sessionExercises.forEach((sessionExercise) => {
-                const exercise = exerciseById.get(sessionExercise.exercise_id);
-                if (!exercise) {
-                    return;
-                }
-                const primaryMuscle = normalizeKey(exercise.muscle);
-                if (!primaryMuscle) {
-                    return;
-                }
-                const sets = Array.isArray(sessionExercise.sets) ? sessionExercise.sets : [];
-                const doneSets = countTrackedSets(sets);
-                if (doneSets === 0) {
-                    return;
-                }
-                if (statsByKey.has(primaryMuscle)) {
-                    sessionMuscles.add(primaryMuscle);
-                    statsByKey.get(primaryMuscle).sets += doneSets;
-                }
-            });
-
-            sessionMuscles.forEach((muscleKey) => {
-                const stats = statsByKey.get(muscleKey);
-                if (stats) {
-                    stats.sessions += 1;
-                }
-            });
-        });
-
-        return statsByKey;
+        const days = 1 + Math.round((end - start) / 86400000);
+        const targetDays = config.type === 'month' ? getMonthLength(today) : config.days || 7;
+        return {config, start, end, until:A.addDays(end, 1), days, targetDays};
     }
 })();

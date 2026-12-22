@@ -34,3 +34,13 @@ Conserver les quatre groupes d’ajustement dans le clavier. Les actions dépend
 Réserver la place de la barre basse et la zone sûre iOS. Le clavier prend le relais quand il est visible. Le bouton Retour reste désactivé sans destination.
 
 Le titre mensuel ouvre l’année. Les flèches et le balayage suivent la vue active. Choisir un mois affiche ses jours sans valider une date. Fermer sans toucher un jour conserve la sélection. Distinguer période consultée, date choisie et aujourd’hui. Garder les marqueurs indépendants dans la vue annuelle. Vérifier les limites de mois en heure locale et préserver les clés déjà enregistrées.
+
+## Statistiques
+
+L’entrée ouvre Volume. Toucher une ligne descend vers Muscle puis Exercice. Toucher le titre ou Retour restaure le niveau parent et sa position. Les flèches suivent les lignes disponibles, sans boucle. Le raccourci « Tous les exercices » maintient l’accès à la bibliothèque de performances.
+
+La période commune propose semaine et mois en cours, puis 28, 91, 182 et 365 jours, aujourd’hui compris. La semaine choisie sur le graphique filtre seulement la liste Muscle et son ordre de navigation. Effacer, changer de période ou de muscle l’annule.
+
+Dans Exercice, toucher une séance ou son point la place en tête et ouvre ses séries. Retoucher ou désélectionner rétablit l’ordre antéchronologique. Le chevron gère les ouvertures manuelles indépendamment. Conserver la sélection au changement de KPI et au repli. Au changement de période, retirer uniquement les séances sorties de la fenêtre. Un exercice sans séance garde un retour explicite. Changer d’exercice annule sélection et ouvertures.
+
+Le repli laisse la synthèse visible aux deux niveaux. Seul Exercice conserve les tags de KPI repliés car ils pilotent la liste.

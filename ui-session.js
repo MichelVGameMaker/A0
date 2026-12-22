@@ -1617,22 +1617,7 @@
 
     function wireSessionNavigation() {
         const { btnSessionPrev, btnSessionNext, btnSessionSettings } = refs;
-        if (btnSessionPrev) {
-            btnSessionPrev.addEventListener('click', () => {
-                const target = btnSessionPrev.dataset.targetDate;
-                if (target) {
-                    void goToSessionDate(target);
-                }
-            });
-        }
-        if (btnSessionNext) {
-            btnSessionNext.addEventListener('click', () => {
-                const target = btnSessionNext.dataset.targetDate;
-                if (target) {
-                    void goToSessionDate(target);
-                }
-            });
-        }
+        setSessionNeighbors = A.components.controls.sequence(btnSessionPrev, btnSessionNext, goToSessionDate);
         if (btnSessionSettings) {
             btnSessionSettings.addEventListener('click', () => {
                 A.openSettings?.();
@@ -1712,6 +1697,7 @@
         });
     }
 
+    let setSessionNeighbors;
     async function updateSessionNavigation() {
         const { btnSessionPrev, btnSessionNext } = ensureRefs();
         if (!btnSessionPrev && !btnSessionNext) {
@@ -1722,8 +1708,7 @@
         const previous = getPreviousDate(dates, dateKey);
         const next = getNextDate(dates, dateKey);
 
-        setNavButtonState(btnSessionPrev, previous);
-        setNavButtonState(btnSessionNext, next);
+        setSessionNeighbors?.(previous, next);
     }
 
     async function getSessionActivityDates() {
@@ -1749,21 +1734,6 @@
             return null;
         }
         return dates.find((date) => date > currentKey) || null;
-    }
-
-    function setNavButtonState(button, targetDate) {
-        if (!button) {
-            return;
-        }
-        if (targetDate) {
-            button.disabled = false;
-            button.dataset.targetDate = targetDate;
-            button.setAttribute('aria-disabled', 'false');
-        } else {
-            button.disabled = true;
-            delete button.dataset.targetDate;
-            button.setAttribute('aria-disabled', 'true');
-        }
     }
 
     function parseDateKey(dateKey) {

@@ -15,6 +15,15 @@
             minutes: $('prefRestMinutes'), seconds: $('prefRestSeconds')
         };
         const modals = A.components.modalDialog;
+        $('statsThreshold').append(A.components.controls.metricControl({
+            label: 'Séries stimulantes · RPE ≥', value: A.getMinTrackedRpe(),
+            options: Array.from({length: 11}, (_, i) => 5 + i / 2),
+            format: value => value.toLocaleString('fr-FR'),
+            onSelect(value) {
+                localStorage.setItem('minTrackedRpe', String(value));
+                A.invalidateStatsCache();
+            }
+        }));
         let draft;
         const split = rest => ({minutes: Math.floor(rest / 60), seconds: rest % 60});
         const normalize = () => {

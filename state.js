@@ -162,7 +162,8 @@
      * @returns {number} Seuil de RPE inclusif.
      */
     existing.getMinTrackedRpe = function getMinTrackedRpe() {
-        return 7;
+        const value = Number(localStorage.getItem('minTrackedRpe'));
+        return value >= 5 && value <= 10 && Number.isInteger(value * 2) ? value : 7;
     };
 
     /**

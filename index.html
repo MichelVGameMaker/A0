@@ -59,7 +59,7 @@
   </script>
   <!-- Manifest + CSS -->
   <link rel="manifest" href="./manifest.webmanifest" />
-  <link rel="stylesheet" href="style.css?v=45" />
+  <link rel="stylesheet" href="style.css?v=47" />
 <link rel="stylesheet" href="design-system.css?v=40">
 </head>
 
@@ -709,79 +709,23 @@
 <section id="screenStatExercisesDetail" class="screen" hidden></section>
 <!-- ==================== -->
 
-<!-- ========== Statistiques : volume muscles ========== -->
+<!-- Statistiques · contexte commun aux trois niveaux -->
 <section id="screenStatMuscles" class="screen" hidden>
-
-    <header class="header header">
-        <div class="header-left"></div>
-        <div class="header-center">
-            <div class="stats-toggle" role="tablist" aria-label="Statistiques">
-                <button class="stats-toggle-btn" type="button" data-stats-section="volume" aria-pressed="true">Volume</button>
-                <button class="stats-toggle-btn" type="button" data-stats-section="performance" aria-pressed="false">Performance</button>
-            </div>
-        </div>
-        <div class="header-right">
+    <header class="header">
+        <div class="header-center analysis-nav">
+            <button type="button" class="btn icon-action" id="analysisPrev" aria-label="Précédent"><i data-lucide="ChevronLeft" data-size="20"></i></button>
+            <div class="title" id="analysisRoot">Volume</div>
+            <button type="button" class="header-date-btn" id="analysisUp"></button>
+            <button type="button" class="btn icon-action" id="analysisNext" aria-label="Suivant"><i data-lucide="ChevronRight" data-size="20"></i></button>
         </div>
     </header>
-
-    <main class="content">
-        <div class="bloque">
-            <div class="volume-range">
-                <div id="volumeRangeTags" class="tags mono"></div>
-            </div>
-            <div id="volumeEmpty" class="volume-empty" hidden>Aucun muscle suivi pour le moment.</div>
-            <table id="volumeTable" class="volume-table">
-                <thead>
-                    <tr>
-                        <th aria-label="Muscles"></th>
-                        <th>Séances</th>
-                        <th>Séries</th>
-                    </tr>
-                </thead>
-                <tbody id="volumeTableBody"></tbody>
-            </table>
-            <button id="btnVolumeEdit" class="btn minor full" type="button" title="Objectif" aria-label="Objectif"><i data-lucide="Target" data-size="20"></i> Objectif</button>
-        </div>
+    <div id="volumeRangeTags" class="tags mono analysis-period" role="group" aria-label="Période d’analyse"></div>
+    <main class="content analysis-content">
+        <div id="analysisBody"></div>
+        <button id="btnVolumeEdit" class="btn minor full" type="button"><i data-lucide="Target" data-size="20"></i> Objectif</button>
+        <button id="analysisLibrary" class="btn minor full" type="button">Tous les exercices</button>
     </main>
-
 </section>
-<!-- ==================== -->
-
-<!-- ========== Statistiques : volume par muscle ========== -->
-<section id="screenStatMusclesDetail" class="screen" hidden>
-
-    <header class="header header">
-        <div class="header-left">
-            <button id="btnVolumeMuscleBack" class="btn icon-action" title="Retour" aria-label="Retour"><i data-lucide="ChevronLeft" data-size="20"></i></button>
-        </div>
-        <div class="header-center">
-            <div id="volumeMuscleTitle" class="title">Volume</div>
-        </div>
-        <div class="header-right">
-        </div>
-    </header>
-
-    <main class="content">
-        <div class="bloque">
-            <div class="volume-range">
-                <div id="volumeMuscleRangeTags" class="tags mono"></div>
-            </div>
-            <div id="volumeMuscleEmpty" class="volume-empty" hidden>Aucun exercice pour ce muscle.</div>
-            <table id="volumeMuscleTable" class="volume-table">
-                <thead>
-                    <tr>
-                        <th aria-label="Exercices"></th>
-                        <th>Séances</th>
-                        <th>Séries</th>
-                    </tr>
-                </thead>
-                <tbody id="volumeMuscleTableBody"></tbody>
-            </table>
-        </div>
-    </main>
-
-</section>
-<!-- ==================== -->
 
 <!-- ========== Réglages ========== -->
 <section id="screenSettings" class="screen" hidden>
@@ -1102,6 +1046,7 @@
 
     <main class="content">
         <div class="bloque">
+            <div id="statsThreshold"></div>
             <article id="btnPreferencesRest" class="exercise-card list-card clickable" role="button" aria-label="Valeurs par défaut d’une série">
                 <div class="exercise-card-row list-card__row">
                     <div class="exercise-card-left list-card__start">
@@ -1791,19 +1736,19 @@
 <script src="cfg.js"></script>
 <script src="data-exchange.js"></script>
 <script src="db.js?v=20"></script>
-<script src="state.js?v=40"></script>
+<script src="state.js?v=47"></script>
 <script src="preferences.js"></script>
-<script src="components/controls.js?v=39"></script>
+<script src="components/controls.js?v=47"></script>
 <script src="components/list-card.js?v=34"></script>
-<script src="components/set-row.js"></script>
+<script src="components/set-row.js?v=47"></script>
 <script src="components/tag-group.js?v=44"></script>
 <script src="components/set-editor.js?v=41"></script>
 <script src="components/modal-dialog.js?v=31"></script>
 <script src="components/confirm-dialog.js?v=38"></script>
 <script src="ui-week-strip.js?v=38"></script>
 <script src="ui-month-calendar.js?v=42"></script>
-<script src="ui-session.js?v=41"></script>
-<script src="ui-exercise-read.js?v=39"></script>
+<script src="ui-session.js?v=47"></script>
+<script src="ui-exercise-read.js?v=47"></script>
 <script src="ui-exercise-edit.js?v=39"></script>
 <script src="ui-exercises-list.js?v=38"></script>
 <script src="ui-routines-list.js?v=38"></script>
@@ -1812,17 +1757,17 @@
 <script src="ui-planning.js?v=39"></script>
 <script src="ui-meso.js?v=39"></script>
 <script src="ui-progression.js?v=39"></script>
-<script src="ui-preferences.js?v=34"></script>
-<script src="ui-settings.js?v=46"></script>
+<script src="ui-preferences.js?v=47"></script>
+<script src="ui-settings.js?v=47"></script>
 <script src="ui-admin.js"></script>
 <script src="ui-fithero-mapping.js?v=39"></script>
-<script src="ui-volume.js?v=31"></script>
-<script src="ui-stats.js?v=45"></script>
+<script src="ui-volume.js?v=47"></script>
+<script src="ui-stats.js?v=47"></script>
 <script src="ui-session-execution-edit.js?v=41"></script>
 <script src="github-sync.js?v=27"></script>
 <script src="ui-coach.js?v=34"></script>
-<script src="design-system.js?v=45"></script>
-<script src="init.js?v=34"></script>
+<script src="design-system.js?v=47"></script>
+<script src="init.js?v=47"></script>
 
 <!-- ==================== -->
   

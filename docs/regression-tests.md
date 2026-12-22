@@ -43,3 +43,7 @@ Dans le bilan, distinguer les tests réussis, les échecs et les cas non exécut
 Pour la carte graphique v45, vérifier dans la fiche et la vue intégrée que les quatre périodes sont dans la carte, sans doublon, y compris sans données. Changer de période et vérifier le graphique, puis comparer avec la rubrique Graphiques de la galerie.
 
 Le contrôle mobile lance aussi scripts/check_update.py avec un vrai service worker sur une origine locale isolée à 390 px. Vérifier le refus d’une installation interrompue, la reprise après corruption du CSS et du script de démarrage, puis la lecture hors ligne d’une séance fictive et du stockage local.
+
+## Statistiques v47
+
+Exécuter `node scripts/check_stats.cjs` pour les règles RPE et les séances de même date. Le scénario `statistics` de `scripts/check_mobile.py` contrôle les trois niveaux, les cibles de période, le cumul des dépliages et le retour. Sur iPhone vérifier aussi les noms longs, le maintien de la période pendant le défilement, la sélection d’une semaine partielle, la restauration après retour, le passage à une période vide et la réouverture hors ligne.

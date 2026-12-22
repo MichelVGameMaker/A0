@@ -759,32 +759,18 @@
     }
 
     function computeHistorySessionStats(sets) {
-        const minTrackedRpe = A.getMinTrackedRpe?.() ?? 7;
-        const trackedSets = (Array.isArray(sets) ? sets : []).filter((set) => {
-            const rpe = Number(set?.rpe);
-            return Number.isFinite(rpe) && rpe >= minTrackedRpe;
-        });
-        const totalReps = trackedSets.reduce((total, set) => {
-            const reps = Number(set?.reps);
-            return Number.isFinite(reps) && reps > 0 ? total + reps : total;
-        }, 0);
-        const totalVolume = trackedSets.reduce((total, set) => {
-            const reps = Number(set?.reps);
-            const weight = Number(set?.weight);
-            return Number.isFinite(reps) && reps > 0 && Number.isFinite(weight) && weight > 0
-                ? total + reps * weight
-                : total;
-        }, 0);
+        const { reps: totalReps, volume: totalVolume, avgRpe: rpeAvg } = A.stats.computeMetrics(sets);
+        const trackedSets = sets.filter(set => Number(set.rpe) >= A.getMinTrackedRpe());
         const eligibleSets = trackedSets.filter((set) => {
             const reps = Number(set?.reps);
             const weight = Number(set?.weight);
             return Number.isFinite(reps) && reps > 0 && Number.isFinite(weight) && weight > 0;
         });
         if (!eligibleSets.length) {
-            return { totalReps, totalVolume, rpeAvg: null, orm: null, ormRpe: null };
+            return { totalReps, totalVolume, rpeAvg, orm: null, ormRpe: null };
         }
 
-        let rpeSum = 0;
+
         let ormSum = 0;
         let ormCount = 0;
         let ormRpeSum = 0;
@@ -793,7 +779,7 @@
             const rpe = Number(set?.rpe);
             const reps = Number(set?.reps);
             const weight = Number(set?.weight);
-            rpeSum += rpe;
+
             const orm = A.calculateOrm?.(weight, reps);
             if (Number.isFinite(orm)) {
                 ormSum += orm;
@@ -808,7 +794,7 @@
         return {
             totalReps,
             totalVolume,
-            rpeAvg: rpeSum / eligibleSets.length,
+            rpeAvg,
             orm: ormCount ? ormSum / ormCount : null,
             ormRpe: ormRpeCount ? ormRpeSum / ormRpeCount : null
         };

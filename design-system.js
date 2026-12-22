@@ -123,7 +123,11 @@
             <div class="stats-chart" role="img" aria-label="Évolution fictive"><svg class="stats-chart-svg" viewBox="0 0 300 240" preserveAspectRatio="xMidYMid meet"><path class="stats-grid-line" d="M32 50H284 M32 100H284 M32 150H284"/><path class="stats-axis-line" d="M32 190H284"/><path class="stats-chart-line" id="dsChartLine" d="M32 150L95 120L158 135L221 75L284 60"/><text class="stats-axis-tick" x="32" y="210">Nov.</text><text class="stats-axis-tick" x="250" y="210">Déc.</text></svg></div>
             <div class="stats-tags-group stats-chart-periods"><div id="dsChartPeriods" class="tags mono" role="group" aria-label="Choisir la période"></div></div>
           </div>
-          <p>Les périodes font partie de la carte. Données fictives.</p>
+          <p>Fiche exercice · périodes dans la carte.</p>
+          <h2>Statistiques</h2>
+          <div class="analysis-period tags mono" id="dsAnalysisPeriod" role="group" aria-label="Période d’analyse"></div>
+          <p>Volume, Muscle et Exercice · période commune sous le titre. Série en lecture seule avec 1RM en dernière colonne.</p>
+          <div id="dsAnalysisRow" class="analysis-session"></div>
         </section>
       </div>
       <dialog class="modal modal-fixed modal-centered modal-standard" aria-labelledby="dsModalTitle">
@@ -146,6 +150,9 @@
       find('#dsChartLine').setAttribute('d',paths[value]);
     }});
     periods.setSelection('3 m.');
+    window.App.components.analysisPeriods(find('#dsAnalysisPeriod')).setSelection('Sem');
+    find('#dsAnalysisRow').append(setRow.card({done:true,reps:10,weight:30,rpe:8,rest:90},0,
+      {readOnly:true,orm:window.App.calculateOrm(30,10)}));
     const modal = () => find('dialog').showModal();
     find('[data-modal]').onclick = modal;
     const filter = find('label select');

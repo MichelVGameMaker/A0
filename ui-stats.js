@@ -101,6 +101,15 @@
 
     const DAY_MS = 24 * 60 * 60 * 1000;
 
+    A.stats = {
+        computeMetrics, estimate, metricTags, series, plot, formatMetricValue, getWeekKey,
+        metrics: METRIC_MAP,
+        async snapshot() {
+            await loadData(true);
+            return { exercises: state.exercises, usage: state.usageByExercise };
+        }
+    };
+
     /* WIRE */
     document.addEventListener('DOMContentLoaded', () => {
         ensureRefs();
@@ -146,7 +155,7 @@
     };
 
     A.openStatsSection = async function openStatsSection(section) {
-        const target = normalizeStatsSection(section || getStatsSection());
+        const target = normalizeStatsSection(section || DEFAULT_STATS_SECTION);
         if (target === 'performance') {
             await A.openStatsList();
             return;
@@ -285,35 +294,25 @@
                 return;
             }
             const dateObj = parseDate(date);
-            executed.forEach((item) => {
-                const sets = (Array.isArray(item?.sets) ? item.sets : []).filter(
-                    (set) => set?.done === true
-                );
-                if (!sets.length) {
-                    return;
-                }
-                const metrics = computeMetrics(sets);
-                if (!metrics.hasData) {
-                    return;
-                }
-                const entry = {
-                    date,
-                    dateObj,
-                    metrics
-                };
+            if (!dateObj) return;
+            const byExercise = new Map();
+            for (const item of executed) {
                 const key = item?.exercise_id;
-                if (!key) {
-                    return;
-                }
-                if (!usageMap.has(key)) {
-                    usageMap.set(key, []);
-                }
-                usageMap.get(key).push(entry);
-            });
+                if (!key || !Array.isArray(item.sets)) continue;
+                if (!byExercise.has(key)) byExercise.set(key, []);
+                byExercise.get(key).push(...item.sets.filter(set => set?.done === true));
+            }
+            for (const [key, sets] of byExercise) {
+                if (!sets.length) continue;
+                if (!usageMap.has(key)) usageMap.set(key, []);
+                usageMap.get(key).push({
+                    id: session.id, date, dateObj, sets, metrics: computeMetrics(sets)
+                });
+            }
         });
 
         usageMap.forEach((list) => {
-            list.sort((a, b) => a.date.localeCompare(b.date));
+            list.sort((a, b) => a.dateObj - b.dateObj);
         });
 
         const enriched = exercises.map((exercise) => {
@@ -835,7 +834,7 @@
         return base;
     }
 
-    function createStatsTagGroups(metricContainer, rangeContainer, onChange) {
+    function metricTags(metricContainer, active, change) {
         const metricOrder = ['orm', 'tenrm', 'tenrmReal', 'weight', 'avgRpe', 'setsWeek', 'volume', 'reps'];
         const metric = new A.TagGroup(metricContainer, {
             mode: 'mono',
@@ -845,10 +844,16 @@
                 label: METRIC_MAP[key].tagLabel,
                 ariaLabel: METRIC_MAP[key].label
             })),
-            onChange: ([key]) => {
-                state.activeMetric = key;
-                onChange();
-            }
+            onChange: ([key]) => change(key)
+        });
+        metric.setSelection(active);
+        return metric;
+    }
+
+    function createStatsTagGroups(metricContainer, rangeContainer, onChange) {
+        const metric = metricTags(metricContainer, state.activeMetric, key => {
+            state.activeMetric = key;
+            onChange();
         });
         const range = new A.TagGroup(rangeContainer, {
             mode: 'mono',
@@ -863,7 +868,6 @@
                 onChange();
             }
         });
-        metric.setSelection(state.activeMetric);
         range.setSelection(state.activeRange);
         return { metric, range };
     }
@@ -882,14 +886,15 @@
             element.textContent = '';
             return;
         }
-        const usage = state.usageByExercise.get(exercise.id) || [];
+        const cutoff = computeRangeCutoff(RANGE_MAP[state.activeRange]);
+        const usage = (state.usageByExercise.get(exercise.id) || []).filter(e => !cutoff || e.dateObj >= cutoff);
         if (!usage.length) {
             element.textContent = 'Aucune séance enregistrée pour cet exercice.';
             return;
         }
         const last = getLatestEntryForMetric(usage, state.activeMetric);
         if (!last) {
-            element.textContent = 'Aucune séance enregistrée pour cet exercice.';
+            element.textContent = 'Indicateur indisponible sur cette période.';
             return;
         }
         const weeklySets = state.activeMetric === 'setsWeek' ? computeWeeklySetCounts(usage) : null;
@@ -938,24 +943,9 @@
         const filtered = includeSelectedUsage(
             cutoff ? usage.filter((entry) => entry.dateObj >= cutoff) : [...usage],
             usage,
-            context.selectedDateKey,
-            state.activeMetric
+            context.selectedDateKey
         );
-        const aggregated =
-            state.activeMetric === 'setsWeek' ? aggregateUsageByWeek(filtered) : aggregateUsageByDay(filtered);
-        if (!aggregated.length) {
-            statsChartEmpty.hidden = false;
-            statsChartEmpty.textContent = 'Aucune donnée sur la période sélectionnée.';
-            return;
-        }
-        statsChartEmpty.hidden = true;
-        statsChartEmpty.textContent = 'Aucune donnée enregistrée.';
-        const data = aggregated
-            .map((entry) => ({
-                date: entry.date,
-                value: getChartMetricValue(entry, state.activeMetric)
-            }))
-            .filter((entry) => Number.isFinite(entry.value));
+        const data = series(filtered, state.activeMetric);
         if (!data.length) {
             statsChartEmpty.hidden = false;
             statsChartEmpty.textContent = 'Aucune donnée sur la période sélectionnée.';
@@ -963,7 +953,15 @@
         }
         statsChartEmpty.hidden = true;
         statsChartEmpty.textContent = 'Aucune donnée enregistrée.';
-        const goalMarkers = buildGoalMarkers(state.activeMetric, exercise, usage);
+        plot({ ...context, statsChart, statsExerciseSubtitle, exercise, usage, data,
+            metricDefinition, rangeDefinition });
+    }
+
+    function plot(context) {
+        const { statsChart, statsExerciseSubtitle, exercise, usage, data, metricDefinition,
+            rangeDefinition, onSelect, selectedId } = context;
+        const key = metricDefinition.key;
+        const goalMarkers = buildGoalMarkers(key, exercise, usage);
         const goalValues = collectGoalValues(goalMarkers);
         const maxValue = Math.max(...data.map((item) => item.value), ...goalValues, 0);
         const yTicks = computeYAxisTicks(maxValue);
@@ -981,8 +979,23 @@
             const x = padding.left + ratioX * innerWidth;
             const ratioY = chartMax > 0 ? item.value / chartMax : 0;
             const y = padding.top + (1 - ratioY) * innerHeight;
-            return { x, y, value: item.value, date: item.date };
+            return { ...item, x, y };
         });
+        // Écarter seulement les séances du même jour, sans déformer les autres dates.
+        for (let i = 0; i < points.length;) {
+            let end = i + 1;
+            while (end < points.length && A.ymd(points[end].date) === A.ymd(points[i].date)) end++;
+            if (end > i + 1) {
+                const left = i ? (points[i-1].x + points[i].x) / 2 : padding.left;
+                const right = end < points.length ? (points[end-1].x + points[end].x) / 2 : padding.left + innerWidth;
+                const center = end - i === points.length ? padding.left + innerWidth / 2 : points[i].x;
+                const gap = Math.min(44, (right - left) / (end - i - 1));
+                const span = (end - i - 1) * gap;
+                const start = Math.max(left, Math.min(center - span / 2, right - span));
+                for (let j = i; j < end; j++) points[j].x = start + (j-i) * gap;
+            }
+            i = end;
+        }
         const pathData = points
             .map((point, index) => `${index === 0 ? 'M' : 'L'} ${point.x.toFixed(2)} ${point.y.toFixed(2)}`)
             .join(' ');
@@ -1011,7 +1024,7 @@
             }
 
             const label = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-            label.textContent = formatYAxisTick(tickValue, state.activeMetric);
+            label.textContent = formatYAxisTick(tickValue, key);
             label.setAttribute('x', String(padding.left - 8));
             label.setAttribute('y', y.toFixed(2));
             label.setAttribute('text-anchor', 'end');
@@ -1087,7 +1100,7 @@
             if (!statsExerciseSubtitle) {
                 return;
             }
-            const goalValue = getGoalValueAtDate(state.activeMetric, point.date, exercise, usage);
+            const goalValue = getGoalValueAtDate(key, point.date, exercise, usage);
             statsExerciseSubtitle.textContent = buildSummaryText(metricDefinition, point.value, point.date, goalValue);
             prepareSummaryLink(statsExerciseSubtitle, A.ymd?.(point.date) || null);
         };
@@ -1166,9 +1179,16 @@
             prepareSummaryLink(statsExerciseSubtitle, null);
         };
 
-        svg.addEventListener('pointerdown', handlePointerDown);
-        svg.addEventListener('pointermove', handlePointerMove);
-        svg.addEventListener('pointerleave', clearFocus);
+        if (onSelect) {
+            svg.addEventListener('click', event => {
+                const point = findClosestPoint(event.clientX);
+                if (point) onSelect(point.id);
+            });
+        } else {
+            svg.addEventListener('pointerdown', handlePointerDown);
+            svg.addEventListener('pointermove', handlePointerMove);
+            svg.addEventListener('pointerleave', clearFocus);
+        }
 
         points.forEach((point) => {
             const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
@@ -1176,15 +1196,16 @@
             circle.setAttribute('cy', point.y.toFixed(2));
             circle.setAttribute('r', '5');
             circle.setAttribute('class', 'stats-chart-point');
+            if (point.partial) circle.classList.add('is-partial');
             point.element = circle;
             svg.appendChild(circle);
         });
 
-        const selectedPoint = findSelectedChartPoint(points, context.selectedDateKey, state.activeMetric);
+        const selectedPoint = onSelect ? points.find(p => p.id === selectedId) : findSelectedChartPoint(points, context.selectedDateKey);
         if (selectedPoint) {
             isSelectionLocked = true;
         }
-        updateFocusAtPoint(selectedPoint || points[points.length - 1]);
+        updateFocusAtPoint(selectedPoint || (!onSelect && points[points.length - 1]));
 
         statsChart.setAttribute(
             'aria-label',
@@ -1195,27 +1216,27 @@
         statsChart.appendChild(svg);
     }
 
-    function includeSelectedUsage(filtered, usage, selectedDateKey, metricKey) {
+    function includeSelectedUsage(filtered, usage, selectedDateKey) {
         const selectedDate = parseDate(selectedDateKey);
         if (!selectedDate) {
             return filtered;
         }
-        const targetKey = metricKey === 'setsWeek' ? getWeekKey(selectedDate) : A.ymd?.(selectedDate);
+        const targetKey = A.ymd(selectedDate);
         const selectedEntries = usage.filter((entry) => {
-            const entryKey = metricKey === 'setsWeek' ? getWeekKey(entry?.dateObj) : entry?.date;
+            const entryKey = A.ymd(entry.dateObj);
             return entryKey === targetKey;
         });
-        return Array.from(new Set([...filtered, ...selectedEntries]));
+        return Array.from(new Set([...filtered, ...selectedEntries])).sort((a,b) => a.dateObj - b.dateObj);
     }
 
-    function findSelectedChartPoint(points, selectedDateKey, metricKey) {
+    function findSelectedChartPoint(points, selectedDateKey) {
         const selectedDate = parseDate(selectedDateKey);
         if (!selectedDate || !Array.isArray(points)) {
             return null;
         }
-        const targetKey = metricKey === 'setsWeek' ? getWeekKey(selectedDate) : A.ymd?.(selectedDate);
+        const targetKey = A.ymd(selectedDate);
         return points.find((point) => {
-            const pointKey = metricKey === 'setsWeek' ? getWeekKey(point.date) : A.ymd?.(point.date);
+            const pointKey = A.ymd(point.date);
             return pointKey === targetKey;
         }) || null;
     }
@@ -1533,7 +1554,8 @@
         if (!(firstDate instanceof Date) || !(lastDate instanceof Date)) {
             return [];
         }
-        const tickCount = 4;
+        if (A.ymd(firstDate) === A.ymd(lastDate)) return [{date:firstDate, x:padding.left + innerWidth / 2}];
+        const tickCount = Math.min(innerWidth < 260 ? 3 : 4, 1 + Math.ceil((lastDate - firstDate) / DAY_MS));
         const firstTime = firstDate.getTime();
         const lastTime = Math.max(firstTime, lastDate.getTime());
         const duration = Math.max(0, lastTime - firstTime);
@@ -1636,109 +1658,11 @@
         return item;
     }
 
-    function aggregateUsageByDay(list) {
-        const grouped = new Map();
-        list.forEach((entry) => {
-            const key = entry?.date;
-            if (!key) {
-                return;
-            }
-            if (!grouped.has(key)) {
-                grouped.set(key, {
-                    date: entry.dateObj,
-                    metrics: {
-                        reps: 0,
-                        weight: 0,
-                        orm: 0,
-                        tenrm: 0,
-                        tenrmReal: null,
-                        volume: 0,
-                        setCount: 0,
-                        avgRpe: 0,
-                        rpeSum: 0,
-                        rpeCount: 0
-                    }
-                });
-            }
-            const target = grouped.get(key);
-            const metrics = entry?.metrics || {};
-            target.metrics.reps += metrics.reps || 0;
-            target.metrics.weight = Math.max(target.metrics.weight, metrics.weight || 0);
-            target.metrics.orm = Math.max(target.metrics.orm, metrics.orm || 0);
-            target.metrics.tenrm = Math.max(target.metrics.tenrm, metrics.tenrm || 0);
-            if (Number.isFinite(metrics.tenrmReal)) {
-                target.metrics.tenrmReal = Number.isFinite(target.metrics.tenrmReal)
-                    ? Math.max(target.metrics.tenrmReal, metrics.tenrmReal)
-                    : metrics.tenrmReal;
-            }
-            target.metrics.volume += metrics.volume || 0;
-            target.metrics.setCount += metrics.setCount || 0;
-            target.metrics.rpeSum += metrics.rpeSum || 0;
-            target.metrics.rpeCount += metrics.rpeCount || 0;
-        });
-        return Array.from(grouped.values())
-            .map((item) => ({
-                ...item,
-                metrics: {
-                    ...item.metrics,
-                    avgRpe: item.metrics.rpeCount ? item.metrics.rpeSum / item.metrics.rpeCount : 0,
-                    setsWeek: item.metrics.setCount
-                }
-            }))
-            .sort((a, b) => a.date.getTime() - b.date.getTime());
-    }
-
-    function aggregateUsageByWeek(list) {
-        const grouped = new Map();
-        list.forEach((entry) => {
-            const dateObj = entry?.dateObj;
-            const key = getWeekKey(dateObj);
-            if (!key) {
-                return;
-            }
-            if (!grouped.has(key)) {
-                grouped.set(key, {
-                    date: getWeekStartDate(dateObj),
-                    metrics: {
-                        reps: 0,
-                        weight: 0,
-                        orm: 0,
-                        tenrm: 0,
-                        tenrmReal: null,
-                        volume: 0,
-                        setCount: 0,
-                        avgRpe: 0,
-                        rpeSum: 0,
-                        rpeCount: 0
-                    }
-                });
-            }
-            const target = grouped.get(key);
-            const metrics = entry?.metrics || {};
-            target.metrics.reps += metrics.reps || 0;
-            target.metrics.weight = Math.max(target.metrics.weight, metrics.weight || 0);
-            target.metrics.orm = Math.max(target.metrics.orm, metrics.orm || 0);
-            target.metrics.tenrm = Math.max(target.metrics.tenrm, metrics.tenrm || 0);
-            if (Number.isFinite(metrics.tenrmReal)) {
-                target.metrics.tenrmReal = Number.isFinite(target.metrics.tenrmReal)
-                    ? Math.max(target.metrics.tenrmReal, metrics.tenrmReal)
-                    : metrics.tenrmReal;
-            }
-            target.metrics.volume += metrics.volume || 0;
-            target.metrics.setCount += metrics.setCount || 0;
-            target.metrics.rpeSum += metrics.rpeSum || 0;
-            target.metrics.rpeCount += metrics.rpeCount || 0;
-        });
-        return Array.from(grouped.values())
-            .map((item) => ({
-                ...item,
-                metrics: {
-                    ...item.metrics,
-                    avgRpe: item.metrics.rpeCount ? item.metrics.rpeSum / item.metrics.rpeCount : 0,
-                    setsWeek: item.metrics.setCount
-                }
-            }))
-            .sort((a, b) => a.date.getTime() - b.date.getTime());
+    function series(entries, key) {
+        const weekly = key === 'setsWeek' ? computeWeeklySetCounts(entries) : null;
+        return entries.map(entry => ({
+            id: entry.id, date: entry.dateObj, value: getMetricValue(entry, key, weekly)
+        })).filter(point => Number.isFinite(point.value));
     }
 
     function computeWeeklySetCounts(list) {
@@ -1767,7 +1691,7 @@
             return Number.isFinite(tenrmReal) ? tenrmReal : null;
         }
         const metrics = entry?.metrics || {};
-        return metrics[metricKey] || 0;
+        return metrics[metricKey] ?? null;
     }
 
     async function openSessionFromEntry(entry) {
@@ -1801,75 +1725,47 @@
         }
         const now = new Date();
         now.setHours(0, 0, 0, 0);
-        const cutoff = new Date(now.getTime() - (range.days - 1) * DAY_MS);
+        const cutoff = A.addDays(now, 1 - range.days);
         return cutoff;
     }
 
+    function estimate(set, adjusted = false) {
+        const stored = adjusted ? set.ormRpe : set.orm;
+        if (adjusted && !Number.isFinite(parseNumber(set.rpe))) return null;
+        if (Number.isFinite(stored) && stored > 0) return stored;
+        if (!(set.weight > 0 && set.reps > 0)) return null;
+        if (!adjusted) return A.calculateOrm(set.weight, set.reps);
+        return A.calculateOrmWithRpe(set.weight, set.reps, set.rpe);
+    }
+
     function computeMetrics(sets) {
-        let totalReps = 0;
-        let maxWeight = 0;
-        let maxOrm = 0;
-        let maxOrmRpe = 0;
-        let maxTenRmReal = null;
-        let totalVolume = 0;
-        let setCount = 0;
-        let rpeSum = 0;
-        let rpeCount = 0;
-        let hasData = false;
-        const minTrackedRpe = A.getMinTrackedRpe?.() ?? 7;
-        sets.forEach((set) => {
-            const reps = parseNumber(set?.reps);
-            const weight = parseNumber(set?.weight);
-            const rpe = parseNumber(set?.rpe);
-            if (!Number.isFinite(rpe) || rpe < minTrackedRpe) {
-                return;
+        const m = { reps: 0, volume: 0, weight: null, orm: null, tenrm: null, tenrmReal: null,
+            setCount: 0, stimulating: 0, avgRpe: null, rpeSum: 0, rpeCount: 0 };
+        const threshold = A.getMinTrackedRpe();
+        function maximum(key, value) {
+            if (Number.isFinite(value) && (m[key] == null || value > m[key])) m[key] = value;
+        }
+        for (const set of sets) {
+            if (set?.done !== true) continue;
+            m.setCount++;
+            const reps = parseNumber(set.reps);
+            const weight = parseNumber(set.weight);
+            const rpe = parseNumber(set.rpe);
+            if (weight >= 0) maximum('weight', weight);
+            maximum('orm', estimate(set));
+            maximum('tenrm', estimate(set, true));
+            if (reps === 10 && weight > 0) maximum('tenrmReal', weight);
+            if (!Number.isFinite(rpe) || rpe < threshold) continue;
+            m.stimulating++;
+            m.rpeSum += rpe;
+            if (reps > 0) {
+                m.reps += reps;
+                if (weight > 0) m.volume += reps * weight;
             }
-            if (Number.isFinite(reps) || Number.isFinite(weight) || Number.isFinite(rpe)) {
-                setCount += 1;
-            }
-            if (Number.isFinite(reps) && reps > 0) {
-                totalReps += reps;
-                hasData = true;
-            }
-            if (Number.isFinite(weight) && weight > maxWeight) {
-                maxWeight = weight;
-                hasData = true;
-            }
-            rpeSum += rpe;
-            rpeCount += 1;
-            hasData = true;
-            if (Number.isFinite(weight) && weight > 0 && Number.isFinite(reps) && reps === 10) {
-                maxTenRmReal = Number.isFinite(maxTenRmReal) ? Math.max(maxTenRmReal, weight) : weight;
-                hasData = true;
-            }
-            if (Number.isFinite(weight) && weight > 0 && Number.isFinite(reps) && reps > 0) {
-                totalVolume += reps * weight;
-                hasData = true;
-            }
-            const orm = Number.isFinite(set?.orm) ? set.orm : null;
-            if (orm != null && orm > maxOrm) {
-                maxOrm = orm;
-                hasData = true;
-            }
-            const ormRpe = Number.isFinite(set?.ormRpe) ? set.ormRpe : null;
-            if (ormRpe != null && ormRpe > maxOrmRpe) {
-                maxOrmRpe = ormRpe;
-                hasData = true;
-            }
-        });
-        return {
-            reps: totalReps,
-            weight: maxWeight,
-            orm: maxOrm,
-            tenrm: maxOrmRpe,
-            tenrmReal: maxTenRmReal,
-            volume: totalVolume,
-            setCount,
-            avgRpe: rpeCount ? rpeSum / rpeCount : 0,
-            rpeSum,
-            rpeCount,
-            hasData
-        };
+        }
+        m.rpeCount = m.stimulating;
+        m.avgRpe = m.stimulating ? m.rpeSum / m.stimulating : null;
+        return m;
     }
 
     function parseNumber(value) {
@@ -1897,7 +1793,7 @@
             return session.date;
         }
         if (typeof A.sessionDateKeyFromId === 'function' && typeof session.id === 'string') {
-            return A.sessionDateKeyFromId(session.id);
+            return A.sessionDateKeyFromId(session.id) || session.date;
         }
         if (typeof session.date === 'string') {
             return session.date;
@@ -1911,13 +1807,6 @@
         }
         const start = A.startOfWeek(dateObj);
         return A.ymd(start);
-    }
-
-    function getWeekStartDate(dateObj) {
-        if (!(dateObj instanceof Date) || typeof A.startOfWeek !== 'function') {
-            return dateObj;
-        }
-        return A.startOfWeek(dateObj);
     }
 
     function formatMetricValue(value, metric) {
@@ -1990,28 +1879,7 @@
     }
 
     function getLatestEntryForMetric(usage, metricKey) {
-        if (!usage.length) {
-            return null;
-        }
-        if (metricKey !== 'tenrmReal') {
-            return usage[usage.length - 1];
-        }
-        for (let index = usage.length - 1; index >= 0; index -= 1) {
-            const metrics = usage[index]?.metrics;
-            if (Number.isFinite(metrics?.tenrmReal)) {
-                return usage[index];
-            }
-        }
-        return null;
-    }
-
-    function getChartMetricValue(entry, metricKey) {
-        const metrics = entry?.metrics || {};
-        if (metricKey === 'tenrmReal') {
-            return Number.isFinite(metrics.tenrmReal) && metrics.tenrmReal > 0 ? metrics.tenrmReal : null;
-        }
-        const value = metrics[metricKey];
-        return Number.isFinite(value) ? value : 0;
+        return usage.findLast(entry => metricKey === 'setsWeek' || Number.isFinite(entry.metrics[metricKey]));
     }
 
     function highlightStatsTab() {

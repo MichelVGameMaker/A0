@@ -47,8 +47,8 @@
         ensureRefs();
         highlightStatsTab();
         A.setStatsSection?.('volume');
-        A.renderVolumeScreen?.();
         switchScreen('screenStatMuscles');
+        return A.renderVolumeScreen?.();
     };
 
     /* UTILS */

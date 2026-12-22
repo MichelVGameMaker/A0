@@ -2,6 +2,10 @@
 
 Historique synthétique à partir de la refonte récente. Pour chaque livraison, ajouter en tête le changement visible, les parcours touchés et les protections importantes. La version désigne le cache applicatif.
 
+## v47
+
+Statistiques s’ouvre sur Volume. Une période commune accompagne la navigation vers Muscle puis Exercice. Les graphiques se replient, les semaines filtrent les exercices et les points sélectionnent les séances détaillées. Le seuil RPE se règle dans les préférences. Les séries peu intenses restent consultables et comptent pour les maxima. Les groupes anatomiques et les muscles secondaires sont distingués. La fiche conserve ses objectifs et partage les calculs, les indicateurs et le tracé. Aucun changement de schéma.
+
 ## v46
 
 Démarrage et Update conservent la version disponible pendant le téléchargement. Une installation incomplète ne remplace plus le cache actif. En cas d’échec de chargement CSS ou JavaScript, la page se recharge après la prise de contrôle du nouveau service worker. Aucun changement de schéma ni effacement des séances.

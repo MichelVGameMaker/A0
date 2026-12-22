@@ -70,7 +70,6 @@
         await A.renderSession();
         hideSplash();
         void A.startSync?.();
-        void A.renderVolumeScreen?.();
     }
 
     A.recalculateSessionOrm = function recalculateSessionOrm(session) {
@@ -152,7 +151,7 @@
         const screens = Array.from(document.querySelectorAll('section.screen'));
         const visibleScreen = () => screens.find((screen) => !screen.hidden);
         const backControl = () => visibleScreen()?.querySelector(
-            '.header-left button[title="Retour"], .header-left button[id*="Back"], .header-left button[id*="back"]'
+            '#analysisUp:not([hidden]), .header-left button[title="Retour"], .header-left button[id*="Back"], .header-left button[id*="back"]'
         );
         const setMenu = (open) => {
             menu.hidden = !open;
@@ -246,6 +245,7 @@
             updateNavigation();
         });
         screens.forEach((screen) => observer.observe(screen, { attributes: true, attributeFilter: ['hidden'] }));
+        observer.observe(document.getElementById('analysisUp'), { attributes:true, attributeFilter:['hidden'] });
         updateNavigation();
 
         document.getElementById('coachBack').addEventListener('click', openSessions);

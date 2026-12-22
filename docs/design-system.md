@@ -1,6 +1,6 @@
 # A0 · Design System v1.1
 
-**Statut — déploiement des composants partagés, cache v45.** Le catalogue est accessible dans Réglages → Développement → Design System. Les exemples sont locaux, fictifs et réinitialisés à chaque ouverture.
+**Statut — déploiement des composants partagés, cache v47.** Le catalogue est accessible dans Réglages → Développement → Design System. Les exemples sont locaux, fictifs et réinitialisés à chaque ouverture.
 
 ## Répertoire de composants
 
@@ -164,3 +164,13 @@ Les indicateurs et périodes réutilisent les Tags mono et leurs états CSS comm
 ## Carte graphique — v45
 
 Les quatre périodes sont intégrées sous le graphique, dans la même carte de contenu, avec un retrait latéral et inférieur de 12 px. Réutiliser `App.TagGroup` en mode mono à quatre colonnes et les classes `stats-chart-card` et `stats-chart-periods`. La vue intégrée clone la carte entière une seule fois. La rubrique Graphiques de la galerie illustre cette composition sur données fictives.
+
+## Statistiques v47
+
+La règle v45 des quatre périodes dans la carte reste applicable à la fiche et à sa vue intégrée. Dans la section Statistiques, `analysisPeriods` configure un seul `App.TagGroup` à six choix sous l’en-tête. Le contrôle reste hors de la zone défilante. Voir la rubrique Graphiques de la galerie.
+
+- `controls.sequence` extrait le comportement des flèches de Séance. Une cible absente désactive son bouton. Le bouton central reprend `header-date-btn` et remonte dans la hiérarchie.
+- `listCard.createStructure` fournit les lignes de navigation. La synthèse commune à Volume et Muscle aligne réalisé, objectif, pourcentage et moyenne. Pas de couleur de récompense au-delà de 100 %.
+- `controls.disclosure`, `stats-chart-card`, les tags mono et le SVG de la fiche composent la carte. La sélection par identifiant étend le repérage du point le plus proche. Un point en pointillés signale une semaine incomplète.
+- La séance reprend `exercise-history-session`. Sélection et dépliage ont deux cibles distinctes. Le mode `setRow.card({…}, index, {readOnly:true, orm})` remplace l’historique par le 1RM sans action de saisie. La galerie montre cette variante.
+- Le seuil RPE utilise `controls.metricControl` de Mésocycle. Les valeurs vont de 5 à 10 par demi-point.

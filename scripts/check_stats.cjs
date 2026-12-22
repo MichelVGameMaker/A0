@@ -1,0 +1,40 @@
+// Contrôles de calcul hors navigateur, uniquement sur données fictives.
+const assert = require('node:assert/strict');
+let threshold = null;
+global.localStorage = { getItem: () => threshold };
+global.window = { App: { components: { listCard: {} } } };
+global.document = { addEventListener() {} };
+require('../state.js');
+require('../ui-stats.js');
+const { computeMetrics, series } = window.App.stats;
+const set = (reps, weight, rpe, done = true) => ({ reps, weight, rpe, done });
+const warmup = [set(10,45,null), set(4,40,6.5), set(10,90,10,false)];
+const low = computeMetrics(warmup);
+assert.equal(low.setCount, 2);
+assert.equal(low.stimulating, 0);
+assert.equal(low.avgRpe, null);
+assert.equal(low.reps, 0);
+assert.equal(low.volume, 0);
+assert.equal(low.orm, 60);
+assert.equal(low.weight, 45);
+assert.equal(low.tenrmReal, 45);
+assert.equal(computeMetrics([set(10,45,null)]).tenrm, null);
+const sets = [...warmup, set(8,20,7), set(10,null,8)];
+const mixed = computeMetrics(sets);
+assert.equal(mixed.stimulating, 2);
+assert.equal(mixed.reps, 18);
+assert.equal(mixed.volume, 160);
+assert.equal(mixed.avgRpe, 7.5);
+const entries = [low, mixed].map((metrics,i) => ({
+    metrics, id: 'séance-' + i, dateObj: new Date(2026, 11, 22)
+}));
+assert.deepEqual(series(entries,'setsWeek').map(p => p.value), [6,6]);
+assert.deepEqual(series(entries,'volume').map(p => p.id), ['séance-0','séance-1']);
+assert.deepEqual(series(entries,'avgRpe').map(p => p.value), [7.5]);
+threshold = '7.5';
+assert.equal(computeMetrics(sets).avgRpe, 8);
+assert.equal(computeMetrics(sets).volume, 0);
+assert.equal(computeMetrics(sets).orm, 60);
+threshold = '0';
+assert.equal(window.App.getMinTrackedRpe(), 7);
+console.log('A0 · calculs des séances, seuil et totaux hebdomadaires vérifiés');

@@ -37,7 +37,7 @@
         return chip;
     }
 
-    function create(set, index, { routine = false, editor = false } = {}) {
+    function create(set, index, { routine = false, editor = false, readOnly = false } = {}) {
         const row = document.createElement('div');
         const done = !routine && set.done === true;
         row.className = 'set-row ' + (editor
@@ -47,22 +47,22 @@
         if (!routine) row.classList.add('set-row--history');
         if (editor) row.dataset[routine ? 'idx' : 'index'] = String(index);
         else tone(row, set.rpe);
-        const order = document.createElement(editor ? 'div' : 'button');
+        const order = document.createElement(editor || readOnly ? 'div' : 'button');
         order.className = editor ? 'routine-set-order' : 'session-card-set-cell session-card-set-cell--index';
         order.textContent = String(routine && editor ? index + 1 : set.pos ?? index + 1);
         return { row, order };
     }
 
-    function card(set, index, { routine = false, info, open }) {
-        const { row, order } = create(set, index, { routine });
-        function add(field, label, name, cell = document.createElement('button')) {
-            cell.type = 'button';
+    function card(set, index, { routine = false, info, open, readOnly = false, orm }) {
+        const { row, order } = create(set, index, { routine, readOnly });
+        function add(field, label, name, cell = document.createElement(readOnly ? 'span' : 'button')) {
+            if (!readOnly) cell.type = 'button';
             cell.dataset.field = field;
             if (cell !== order) cell.className = 'session-card-set-cell session-card-set-cell--' + field;
             cell.textContent = label;
             cell.setAttribute('aria-label', name + ' ' + label);
             if (field === 'rpe') tone(cell, set.rpe);
-            cell.addEventListener('click', event => {
+            if (!readOnly) cell.addEventListener('click', event => {
                 event.stopPropagation();
                 open(field === 'order' ? 'reps' : field);
             });
@@ -72,8 +72,9 @@
         add('reps', number(set.reps), 'Répétitions');
         add('weight', number(set.weight), 'Charge');
         add('rpe', number(set.rpe), 'RPE');
-        add('rest', restLabel(set.rest, routine), 'Repos');
-        if (!routine) row.append(history(info));
+        add('rest', readOnly && set.rest == null ? '—' : restLabel(set.rest, routine), 'Repos');
+        if (readOnly) add('orm', number(orm), '1RM');
+        else if (!routine) row.append(history(info));
         return row;
     }
 

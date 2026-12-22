@@ -32,3 +32,9 @@ La galerie utilise des données fictives. Son CSS reste limité à la démonstra
 ## Mise à jour hors ligne
 
 Le service worker installe les ressources de démarrage ensemble, hors cache HTTP existant. Les deux URL de lancement utilisent le même document en cache. Chaque livraison doit changer CACHE_VERSION. Le bouton Update demande une mise à jour et attend la fin de l’installation avant de recharger. Réserver clearAppCache à Reset. La détection des erreurs de chargement dans index.html doit précéder les liens CSS et rester indépendante des scripts externes.
+
+## Statistiques v47
+
+Le point d’entrée est `App.openVolume`. Le seul gabarit `screenStatMuscles` contient le titre, la période et un corps défilant. `ui-volume.js` pilote les trois niveaux, les listes et les sélections. `ui-stats.js` fournit `App.stats` aux trois niveaux, à la fiche et à l’historique. Une lecture des séances à l’ouverture regroupe les passages d’un exercice par identifiant de séance. Changer de période ou de KPI réutilise cette lecture. La sélection conserve l’identifiant même quand les dates coïncident.
+
+La période reste dans `volumeSettings.range`. Les clés locales `stats.1.*` et `stats.2.*` mémorisent le KPI et le repli. `minTrackedRpe` alimente `getMinTrackedRpe()`. Aucun changement de schéma ni réécriture des séances. Voir les [règles UX](ux-rules.md) et les [calculs](decisions.md).

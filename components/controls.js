@@ -109,6 +109,16 @@
     header.setAttribute('aria-expanded',String(expanded));
     header.replaceChildren(content, window.A0Icons.icon(expanded ? 'ChevronUp' : 'ChevronDown'));
   }
-  (window.App.components ||= {}).controls={palette,superset,editKey,confirmBadge,metricControl,disclosure};
+  function sequence(previous, next, navigate) {
+    return (before, after) => {
+      for (const [button, target] of [[previous, before], [next, after]]) {
+        if (!button) continue;
+        button.disabled = target == null;
+        button.setAttribute('aria-disabled', String(button.disabled));
+        button.onclick = button.disabled ? null : () => navigate(target);
+      }
+    };
+  }
+  (window.App.components ||= {}).controls={sequence,palette,superset,editKey,confirmBadge,metricControl,disclosure};
   document.querySelectorAll('button.btn').forEach(confirmBadge);
 })();

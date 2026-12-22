@@ -25,3 +25,11 @@ Les intervalles visibles entre lignes restent activables. Les commandes de navig
 La sélection se fait sur une série existante après mutation. La date de travail ne change qu’au choix d’un jour. Les noms d’exercice restent intacts en base. Les règles détaillées se trouvent dans [les parcours UX](ux-rules.md).
 
 **Contrôle** — vérifier l’affichage immédiat, la valeur persistée et le retour à l’écran appelant.
+
+## Calculs statistiques v47
+
+Les objectifs musculaires comptent les séries réalisées avec RPE renseigné au moins égal au seuil local (7 initialement) et les séances distinctes en comportant. Les groupes du muscle principal suivent `CFG.decodeMuscle`. Les contributions secondaires viennent de `secondaryMuscles` et ne gonflent pas l’objectif principal. La liste par exercice compte toutes les réalisations. Les objectifs hebdomadaires sont multipliés par la durée de la période en semaines, avec une semaine ou un mois complet pour les périodes calendaires en cours. La moyenne utilise les jours observés avec un minimum de sept jours pour éviter une projection du début de semaine. Les points hebdomadaires sont des totaux observés, y compris les semaines à zéro.
+
+Seuls le nombre de répétitions, le volume de charge et le RPE moyen de séance utilisent le seuil. Sans série admissible, les deux premiers valent zéro et la moyenne est indisponible. Le 1RM, le 1RM ajusté avec RPE renseigné, le 10RM réel et la charge maximale prennent en compte toutes les séries réalisées calculables. Les estimations conservent les formules A0. Les moyennes de 1RM de l’historique sont distinctes des maxima de séance.
+
+Un point par séance calculable. « Série/sem » reporte à chaque séance le nombre total de séries réalisées de son exercice du lundi au dimanche dans la fenêtre. Les valeurs manquantes sont représentées par un tiret sans faux point à zéro. La fiche indépendante conserve son mois glissant de 30 jours et ses quatre périodes.

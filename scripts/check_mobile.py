@@ -251,6 +251,59 @@ def calendar(page):
     assert page.evaluate("window.chosen===29")
     page.set_viewport_size({"width":390,"height":844})
 
+def statistics(page):
+    page.goto("https://a0.invalid/")
+    expect(page.locator("#screenSessions .day-cell.selected").first).to_be_visible()
+    page.evaluate("""async () => {
+        const date = App.ymd(App.today());
+        const set = (reps,weight,rpe) => ({done:true,reps,weight,rpe,rest:75});
+        await db.put('exercises',{id:'stat-a',name:'Curl incliné aux haltères sur banc',muscle:'biceps'});
+        await db.put('exercises',{id:'stat-b',name:'Rowing',muscle:'lats',secondaryMuscles:['biceps']});
+        for (const [id,sets] of [['stat-alpha',[set(8,20,7),set(5,25,6)]],['stat-bravo',[set(10,40,null)]]]) {
+            await db.put('sessions',{id,date,exercises:[
+                {exercise_id:'stat-a',sets},{exercise_id:'stat-b',sets:[set(5,15,8)]}
+            ]});
+        }
+        await App.openVolume();
+    }""")
+    root = page.locator("#screenStatMuscles")
+    links = root.locator(".analysis-link")
+    expect(links.first).to_contain_text("Biceps")
+    for width in WIDTHS:
+        page.set_viewport_size({"width":width,"height":700})
+        assert root.evaluate("el=>el.scrollWidth<=el.clientWidth")
+        assert root.locator("#volumeRangeTags .tag").evaluate_all(
+            "xs=>xs.length===6 && xs.every(x=>x.offsetHeight>=44 && x.offsetWidth>=44)")
+    links.first.tap()
+    expect(root.locator("#analysisPrev")).to_be_disabled()
+    expect(links).to_have_count(2)
+    root.locator("#volumeRangeTags [data-value='3 m.']").tap()
+    links.first.tap()
+    expect(root.locator(".analysis-card .tag")).to_have_count(8)
+    root.locator(".analysis-card [data-value=volume]").tap()
+    rows = root.locator(".analysis-session")
+    expect(rows).to_have_count(2)
+    rows.first.locator(".analysis-expand").tap()
+    points = root.locator(".stats-chart-point")
+    expect(points).to_have_count(2)
+    points.first.tap()
+    expect(root.locator('.analysis-session.is-selected')).to_have_count(1)
+    expect(rows.first.locator(".analysis-title")).to_have_text("160 kg")
+    expect(root.locator(".set-row")).to_have_count(3)
+    expect(root.locator(".set-row button")).to_have_count(0)
+    root.locator(".analysis-card .meso-card__header").tap()
+    root.locator(".analysis-card [data-value=weight]").tap()
+    expect(rows.first.locator(".analysis-title")).to_have_text("25 kg")
+    rows.first.locator(".analysis-choice").tap()
+    expect(root.locator(".set-row")).to_have_count(1)
+    root.locator("#analysisNext").tap()
+    expect(root.locator(".set-row")).to_have_count(0)
+    page.locator("#navBack").tap()
+    expect(root.locator("#analysisUp")).to_contain_text("Biceps")
+    root.locator("#analysisUp").tap()
+    expect(root.locator("#volumeRangeTags .selected")).to_have_text("3 m.")
+
+
 def main():
     errors = []
     with sync_playwright() as pw:
@@ -278,6 +331,7 @@ def main():
         expect(page.locator("#dlgConfirm .minor")).to_have_text("Annuler")
         calendar(page)
         series_keyboard(page)
+        statistics(page)
         assert not errors, errors
         from check_update import check_update
         check_update(browser)
