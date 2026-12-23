@@ -467,8 +467,6 @@
                 };
                 routineName.value = routineEditorSnapshot.name;
                 routineIcon.value = routineEditorSnapshot.icon;
-                A0Icons.selectIcon(routineIcon);
-                renderIconPreview();
                 refreshValueStates();
             }
             A.components.modalDialog.open(dlgRoutineEditor);
@@ -738,10 +736,6 @@
         });
         wireMetadata(refs.routineLocation, 'location', A.normalizeTrainingLocation);
         wireMetadata(refs.routineTrainingType, 'training_type', A.normalizeTrainingType);
-        routineIcon.addEventListener('change', () => {
-            A0Icons.selectIcon(routineIcon);
-            renderIconPreview();
-        });
         A.components.modalDialog.bind(dlgRoutineEditor, {
             async onConfirm() {
                 if (!state.routine) return false;
@@ -838,11 +832,10 @@
             return;
         }
         populateIconSelect();
-        renderIconPreview();
         const { routineName, routineIcon, routineEditTitle, routineDetailsInput } = assertRefs();
         routineName.value = state.routine.name || '';
         routineIcon.value = state.routine.icon || ICONS[0];
-        A0Icons.selectIcon(routineIcon);
+        A.components.controls.bindSelect(routineIcon);
         A.populateTrainingLocationSelect(refs.routineLocation, state.routine.location);
         A.populateTrainingTypeSelect(refs.routineTrainingType, state.routine.training_type);
         if (routineDetailsInput) {
@@ -902,25 +895,12 @@
         return `${hours}h${String(minutes).padStart(2, '0')}`;
     }
 
-    function renderIconPreview() {
-        const { routineIcon } = assertRefs();
-        Array.from(routineIcon.options).forEach((option) => {
-            option.selected = option.value === routineIcon.value;
-        });
-    }
-
     function populateIconSelect() {
         const { routineIcon } = assertRefs();
         if (routineIcon.dataset.populated === '1') {
             return;
         }
-        routineIcon.innerHTML = '';
-        ICONS.forEach((icon) => {
-            const option = document.createElement('option');
-            option.value = icon;
-            option.textContent = A0Icons.optionLabel(icon);
-            routineIcon.appendChild(option);
-        });
+        routineIcon.replaceChildren(...ICONS.map(A0Icons.iconOption));
         routineIcon.dataset.populated = '1';
     }
 

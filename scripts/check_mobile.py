@@ -23,6 +23,25 @@ def navigation(page):
     expect(page.locator("#execAddSet.minor, #routineMoveAddSet.minor")).to_have_count(2)
     expect(page.locator("#sessionLocation option").first).to_have_text("Lieu")
     expect(page.locator("#sessionTrainingType option").first).to_have_text("Type de séance")
+    assert page.locator("select").evaluate_all("""fields => fields.length > 0 && fields.every(s =>
+        getComputedStyle(s).display === 'none' &&
+        s.nextElementSibling?.matches('.metric-control') &&
+        s.nextElementSibling.querySelector('button').id === s.id+'Button')""")
+    location = page.locator("#sessionLocationButton")
+    expect(location).to_have_text("Lieu")
+    location.tap()
+    menu = page.locator(".metric-control-menu:modal")
+    gym = menu.get_by_role("button", name="Salle", exact=True)
+    expect(gym.locator("svg")).to_have_count(2)
+    gym.tap()
+    expect(location).to_have_text("Salle")
+    assert page.evaluate("""async () => {
+        await App.waitForSessionMetadata()
+        return (await db.getSession(App.ymd(App.activeDate))).location === 'gym'
+    }""")
+    location.tap()
+    menu.get_by_role("button", name="Lieu", exact=True).tap()
+    page.evaluate("App.waitForSessionMetadata()")
     for width in WIDTHS:
         page.set_viewport_size({"width":width,"height":700})
         page.evaluate("""safe=>{
@@ -100,10 +119,11 @@ def selector_alignment(menu):
 def library_selector(page):
     page.evaluate("App.openExercises({callerScreen:'screenSettings',presetGroupFilter:'arms'})")
     root = page.locator("#screenExercises")
-    group = root.locator(".metric-control-button")
+    group = root.locator("#exFilterGroupButton")
     expect(group).to_have_text("arms")
-    expect(root.locator("select:visible")).to_have_count(1)
-    expect(root.locator("#exFilterEquip")).to_be_visible()
+    expect(root.locator("select:visible")).to_have_count(0)
+    equipment = root.locator("#exFilterEquipButton")
+    expect(equipment).to_be_visible()
     group.tap()
     menu = root.locator(".metric-control-menu:modal")
     expect(menu).to_be_visible()
@@ -118,6 +138,10 @@ def library_selector(page):
     group.tap()
     menu.get_by_role("button", name="legs", exact=True).tap()
     expect(root.locator("#exFilterGroup")).to_have_value("legs")
+    equipment.tap()
+    menu.get_by_role("button", name="Machine", exact=True).tap()
+    expect(root.locator("#exFilterEquip")).to_have_value("Machine")
+    expect(group).to_have_text("legs")
     group.tap()
     menu.get_by_role("button", name="Groupe musculaire", exact=True).tap()
     expect(root.locator("#exFilterGroup")).to_have_value("")
@@ -182,7 +206,12 @@ def planning(page):
                 expect(tags).to_have_count(8)
                 assert tags.evaluate_all("ts=>ts.every(t=>t.scrollWidth<=t.clientWidth && t.offsetHeight>=44)"), width
             assert screen.evaluate("s=>s.scrollWidth<=s.clientWidth+1"), (name,width)
-        control = screen.locator(".metric-control-button:visible").first
+        if name == "Meso":
+            cycles = screen.locator("#mesoCycleControls")
+            cycles.locator("button.metric-control-button").tap()
+            expect(cycles.locator(".metric-control-option")).to_have_count(8)
+            page.keyboard.press("Escape")
+        control = screen.locator(".metric-control-row .metric-control-button:visible").first
         control.click()
         expect(control).to_have_attribute("aria-expanded","true")
         page.keyboard.press("Escape")
@@ -197,20 +226,23 @@ def planning(page):
 def gallery(page):
     page.evaluate("openDesign.click()")
     root = page.locator("#a0Design")
-    pages = root.locator("#dsPages")
+    pages = root.locator("#dsPagesButton")
+    def show(label):
+        pages.click()
+        root.locator(".metric-control-menu:modal").get_by_role("button",name=label,exact=True).click()
     for width in WIDTHS:
         page.set_viewport_size({"width":width,"height":760})
-        for i in range(pages.locator("option").count()):
-            pages.select_option(index=i)
+        for i, label in enumerate(root.locator("#dsPages option").all_text_contents()):
+            show(label)
             assert root.locator(".dsScroll").evaluate("el=>el.scrollWidth<=el.clientWidth+1"), (width,i)
-        pages.select_option(label="Couleurs et typographie")
+        show("Couleurs et typographie")
         assert "NaN" not in root.inner_text()
-        pages.select_option(label="Boutons et saisie")
+        show("Boutons et saisie")
         expect(root.locator(".dsPair .confirm-disc:visible")).to_have_count(4)
         discs = root.locator(".dsPair button:disabled .action-disc:visible")
         expect(discs).to_have_count(4)
         assert discs.evaluate_all("ds=>ds.every(d=>getComputedStyle(d).backgroundColor==='rgb(187, 187, 187)')")
-        pages.select_option(label="Cartes et modale")
+        show("Cartes et modale")
         root.locator("[data-modal]").click()
         expect(root.locator("dialog[open] .modal-footer")).to_have_css("background-color","rgb(255, 255, 255)")
         footer = root.locator("dialog .modal-actions:visible")
@@ -218,14 +250,14 @@ def gallery(page):
           Math.abs(f.children[0].offsetWidth-f.children[1].offsetWidth)<=1 &&
           f.children[0].offsetWidth>f.clientWidth*0.45""")
         root.locator("[value=ok]").click()
-        pages.select_option(label="Clavier")
+        show("Clavier")
         root.get_by_text("Mode édition").click()
         keys = root.locator(".dsPad button:visible")
         expect(keys.first.locator(".delete-disc")).to_have_count(1)
         assert keys.evaluate_all("bs=>bs.map(b=>b.offsetHeight)") == [100]*3+[45]*4
         assert keys.evaluate_all("bs=>bs[2].offsetTop+100===bs[6].offsetTop+45")
         root.get_by_text("Mode saisie").click()
-        pages.select_option(label="Icônes et menus")
+        show("Icônes et menus")
         root.locator("[data-super]").click()
         rows = root.locator(".dsMenu .superset-item")
         def colors():
@@ -236,8 +268,8 @@ def gallery(page):
         rows.first.click()
         assert colors()[0] == colors()[1]
         root.locator(".dsMenu .major").click()
-        pages.select_option(label="Cartes dépliables et valeurs")
-        metric = root.locator(".metric-control:visible").first
+        show("Cartes dépliables et valeurs")
+        metric = root.locator("#dsFold .metric-control:visible").first
         metric.locator(".metric-control-button").click()
         menu = metric.locator("dialog:modal")
         expect(menu.locator(".metric-control-option")).to_have_count(12)

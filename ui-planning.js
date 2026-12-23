@@ -702,6 +702,7 @@
         }
         const nextValue = clampStartDay(dialogState.startDay);
         planningStartDay.value = String(nextValue);
+        A.components.controls.bindSelect(planningStartDay);
     }
 
     function renderPlanningDurationTags() {
@@ -909,7 +910,7 @@
             planEditName.value = planMetaSnapshot.name;
             if (planEditIcon) {
                 planEditIcon.value = planMetaSnapshot.icon;
-                A0Icons.selectIcon(planEditIcon);
+                A.components.controls.bindSelect(planEditIcon);
             }
             A.components.modalDialog.open(dlgPlanEditor);
         });

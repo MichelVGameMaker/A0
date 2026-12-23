@@ -44,3 +44,7 @@ La période reste dans `volumeSettings.range`. Les clés locales `stats.1.*` et 
 `components/modal-dialog.js` centralise l’ouverture modale native. Utiliser `bind` et `open` pour les formulaires, y compris le partage, les plans et les routines. Les menus, la galerie et le calendrier utilisent `show` et gardent leurs propres actions. Le chronomètre non modal reste indépendant. `confirmDialog` délègue à ce module. Pour les retours variables, l’écran indique la destination dans `data-back-target` sur sa commande de retour. `init.js` conserve le gestionnaire réel et reprend l’icône du menu.
 
 `preferences.resolveNewSet` consomme `db.previousExerciseSets` en une lecture des séances. Aucun changement de schéma.
+
+## Listes de choix · v52
+
+`components/controls.js` associe un seul sélecteur à chaque champ via `bindSelect`. Le champ source conserve les valeurs et gestionnaires métier. Le bouton affiche le libellé et l’icône portée par `option.dataset.icon`. Seul un changement utilisateur déclenche `input` puis `change`. Les changements de visibilité, de disponibilité ou d’options synchronisent le bouton. Pour les valeurs assignées par script, rappeler `bindSelect` ou `App.updateValueState`. Aucun changement de schéma.

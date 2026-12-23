@@ -270,7 +270,6 @@ body{
 .row{ display:flex; align-items:center; gap:var(--gap); }
 .row.between{ justify-content:space-between; }
 .row #routineName{ flex:1 1 auto; min-width:0; }
-.row #routineIcon{ flex:0 0 auto; width:auto; min-width:72px; }
 .full{ width:100%; }
 .flex-1{ flex:1; }
   
@@ -1008,22 +1007,6 @@ textarea.input {
     gap:8px;
     margin-bottom:12px;
 }
-.meso-cycle-count-menu{
-    display:none;
-    flex-direction:column;
-    gap:6px;
-}
-.meso-cycle-count-menu.is-open{
-    display:flex;
-}
-.meso-cycle-count-option{
-    border:1px solid var(--clickableBord);
-    background:var(--panelBack);
-    border-radius:var(--radius);
-    padding:8px 10px;
-    text-align:left;
-    font-size:var(--fs-small);
-}
 #mesoCycleList{
     display:flex;
     flex-direction:column;
@@ -1117,6 +1100,7 @@ textarea.input {
     margin-top:4px;
     align-items:start;
 }
+select.select-source,.metric-control[hidden] {display:none!important}
 .metric-control{
     min-width:0;
     position:relative;
@@ -1165,22 +1149,6 @@ textarea.input {
 .metric-control-option:active {background:var(--clickableBack)}
 .metric-control-option svg:last-child {margin-left:auto;visibility:hidden}
 .metric-control-option[aria-pressed=true] svg:last-child {visibility:visible;color:var(--accent-dark)}
-.meso-modifier-menu{
-    display:none;
-    flex-direction:column;
-    gap:6px;
-}
-.meso-modifier-menu.is-open{
-    display:flex;
-}
-.meso-modifier-option{
-    border:1px solid var(--clickableBord);
-    background:var(--panelBack);
-    border-radius:var(--radius);
-    padding:8px 10px;
-    text-align:left;
-    font-size:var(--fs-small);
-}
 .meso-modifier-list{
     display:flex;
     flex-direction:column;
@@ -3526,12 +3494,6 @@ input[type="number"]{ -moz-appearance:textfield; }
     gap: 8px;
     margin-top: var(--gap);
 }
-.training-location-select, .training-type-select {
-    width: 100%;
-    min-width: 0;
-    min-height: 40px;
-    box-sizing: border-box;
-}
 @media (max-width:360px) {
     .training-location-row {grid-template-columns:minmax(0, 1fr) minmax(0, 1.15fr)}
 }
@@ -3605,7 +3567,6 @@ input[type="number"]{ -moz-appearance:textfield; }
 
 /* Coach */
 .coach-wrap { max-width:620px; margin:auto; padding:14px 12px 50px; font-weight:var(--weight-regular); color:var(--coach-ink) }
-.coach-wrap select { width:100%; font-size:var(--fs-base); border:0; background:transparent; color:inherit; padding:8px 0 14px }
 .coach-tabs,.coach-metrics { display:flex; gap:4px }
 .coach-tabs { padding:4px; background:var(--coach-tabs); border-radius:14px }
 .coach-tabs button { flex:1; min-height:40px; border:0; border-radius:11px; background:transparent; color:inherit; font:var(--type-control) }
@@ -3624,7 +3585,6 @@ input[type="number"]{ -moz-appearance:textfield; }
 #coachRefresh { font-size:var(--fs-refresh) }
 .coach-tabs button { min-width:0; flex:1 1 auto; padding:0 3px; min-height:44px; font-size:var(--fs-coach-tab) }
 .coach-choice, #coachBody small { display:block; font-size:var(--fs-small); line-height:1.45; margin-top:10px }
-.coach-choice select { display:block; min-height:44px; margin-top:4px; padding:8px; border-radius:10px; background:var(--clickableBack); color:var(--black) }
 .coach-bars { display:flex; margin-top:12px; gap:2px; font-size:var(--fs-coach-bar); font-variant-numeric:tabular-nums }
 .coach-bars div { flex:1; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; gap:4px }
 .coach-bars i { width:55%; max-width:32px; border-radius:5px 5px 0 0; background:var(--coach-bar) }
@@ -3676,13 +3636,6 @@ input[type="number"]{ -moz-appearance:textfield; }
 /* Lucide : le contrôle parent reste la cible des événements. */
 .a0-icon{display:inline-block;vertical-align:middle;flex-shrink:0;pointer-events:none}
 .btn:has(> .a0-icon){gap:6px}
-select.has-lucide{
-  background-position:8px center;
-  background-repeat:no-repeat;
-  background-size:18px 18px;
-  padding-left:31px;
-}
-
 /* Le titre reçoit le focus initial des dialogues. Les actions gardent :focus-visible. */
 .modal-title[autofocus][tabindex="-1"]:focus { outline:none; }
 
@@ -3715,14 +3668,14 @@ button:disabled .action-disc {background:var(--darker_grey);color:var(--bodyBack
 
 /* Champs et sélection. La marge peinte reste dans la cible tactile. */
 :is(.input,select,textarea):not(.set-edit-input) {font:var(--type-field);border-radius:var(--control-radius);min-width:0}
-:where(.screen,.modal) :is(.input,select,.tag,.value-selector,.metric-control-button):not(.set-edit-input,textarea,.session-comment-instructions) {
+:where(.screen,.modal) :is(.input,select,.tag,.metric-control-button):not(.set-edit-input,textarea,.session-comment-instructions) {
   box-sizing:border-box;min-height:var(--control-h);border-block:2px solid var(--clickableBord);
   mask:linear-gradient(black,black) center / 100% calc(100% - 2px) no-repeat;
 }
 .tag,.tags.mono .tag,header .stats-toggle-btn,.stats-toggle-btn {font:var(--weight-medium) var(--fs-control)/1.2 var(--font);color:var(--ink-secondary)}
 .tag {border-radius:var(--control-radius)}
 :is(.input,select,textarea):not(.set-edit-input):focus {background-color:white;color:var(--black);border-color:var(--emphase);box-shadow:var(--selection-ring)}
-:is(.tag.selected,.tag.is-active,.day-cell.selected,.stats-toggle-btn.is-active,header .stats-toggle-btn.is-active,.library-filter:has(option:checked:not([value=""])),.value-selector[aria-expanded=true],.metric-control-button.is-filtered,.metric-control-button[aria-expanded=true],.exercise-history-session.is-selected) {
+:is(.tag.selected,.tag.is-active,.day-cell.selected,.stats-toggle-btn.is-active,header .stats-toggle-btn.is-active,.metric-control-button.is-filtered,.metric-control-button[aria-expanded=true],.exercise-history-session.is-selected) {
   color:var(--black);background-color:var(--surface-selected);border-color:var(--emphase);
   box-shadow:var(--selection-ring);font-weight:var(--weight-semibold);
 }
@@ -3742,20 +3695,22 @@ button:disabled .action-disc {background:var(--darker_grey);color:var(--bodyBack
 .app-check[type=radio]::after {content:none}
 .routine-add-mode-option {min-height:var(--control-h);align-items:center;font:var(--weight-medium) var(--fs-control)/1.3 var(--font);cursor:pointer}
 .exec-symmetry-toggle:checked {background:var(--emphase)}
-.value-selector,.metric-control-button {
+.metric-control-button {
   display:flex;align-items:center;gap:4px;min-width:0;min-height:var(--control-h);
   padding:0 6px;border-radius:var(--control-radius);background:var(--clickableBack);
   border:1px solid var(--clickableBord);font:var(--type-field);color:black;cursor:pointer;
 }
-.metric-control-button span {font:var(--weight-medium) var(--fs-set-meta)/1.1 var(--font);color:var(--ink-secondary);overflow-wrap:anywhere}
-.metric-control-button svg {flex:none}
+.metric-control-button span:not(.metric-control-value) {font:var(--weight-medium) var(--fs-set-meta)/1.1 var(--font);color:var(--ink-secondary);overflow-wrap:anywhere}
+.metric-control-button svg,.metric-control-option svg {flex:none}
+.metric-control-value {flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
+.metric-control-button:disabled,.metric-control-option:disabled {color:var(--ink-disabled);cursor:default}
 .metric-control-button strong {margin-left:auto;font-weight:var(--weight-semibold);white-space:nowrap}
 .metric-control-button.is-modified {background:var(--surface-selected)}
 .metric-control-menu {max-height:calc(100dvh - 16px);overflow:auto;overscroll-behavior:contain}
-.metric-control-option {flex:none}
+.metric-control-option {flex:none;overflow-wrap:anywhere}
 .metric-control-option[aria-pressed=true] {background:var(--surface-selected);border-color:var(--emphase);box-shadow:var(--selection-ring)}
 .metric-control-button:focus-visible,.metric-control-option:focus-visible {outline:2px solid var(--accent-dark);outline-offset:-4px}
-.metric-control-option,.meso-cycle-count-option {min-height:var(--control-h);font:var(--type-field)}
+.metric-control-option {min-height:var(--control-h);font:var(--type-field)}
 .list-card .element,.exercise-card-name,.meso-card__title {font:var(--type-card)}
 .exercise-list-section {color:var(--accent-dark)}
 .list-card.clickable:active {background:var(--bodyBack)}
@@ -3764,11 +3719,9 @@ button:disabled .action-disc {background:var(--darker_grey);color:var(--bodyBack
 .exercise-history-session,.stats-chart-card,#a0Sync,#coachBody article:not(.coach-hero) {background:var(--surface-card);border:1px solid var(--edge-card);border-radius:var(--radius)}
 #coachBody article:not(.coach-hero) {color:var(--black)}
 .coach-tabs button[aria-pressed=true] {background:var(--surface-selected);color:black;box-shadow:inset 0 0 0 2px var(--emphase)}
-.coach-choice select {background:var(--clickableBack);border:1px solid var(--clickableBord);color:black}
 .inline-keyboard-action--emphase,.inline-keyboard-action--emphase-light {color:black}
 
 .meso-cycle-tags .tag {padding-inline:2px}
-.value-selector {width:100%;justify-content:space-between}
 .inline-keyboard-action:disabled {color:var(--ink-secondary)}
 .modal-context-action > .a0-icon {flex:none}
 .set-row .set-history.rpe-chip {color:var(--ink-secondary)}

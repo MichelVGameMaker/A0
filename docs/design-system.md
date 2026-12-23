@@ -1,6 +1,6 @@
 # A0 · Design System v1.1
 
-**Statut — déploiement des composants partagés, cache v51.** Le catalogue est accessible dans Réglages → Développement → Design System. Les exemples sont locaux, fictifs et réinitialisés à chaque ouverture.
+**Statut — déploiement des composants partagés, cache v52.** Le catalogue est accessible dans Réglages → Développement → Design System. Les exemples sont locaux, fictifs et réinitialisés à chaque ouverture.
 
 ## Répertoire de composants
 
@@ -10,6 +10,7 @@ Choisir selon le geste attendu. Reprendre ensemble la présentation, la sémanti
 |---|---|---|
 | Action ordinaire, ajout ou confirmation | `.btn` avec `.major`, `.minor` ou `.danger`. Ajouter `.btn-add` pour un ajout ou `controls.actionBadge` pour Confirmer, Annuler et Supprimer. Largeur indépendante. | `index.html`, `components/confirm-dialog.js` |
 | Icône seule, retour, détails | `.btn.icon-action`, `A0Icons.icon` et nom accessible | `#execBack` |
+| Liste de choix simple | `controls.bindSelect` raccorde le champ à `controls.metricControl`. | Bibliothèques, lieu de séance, Coach |
 | Valeur ouvrant une liste | `controls.metricControl` avec libellé, valeurs, format et sélection fournis par l’écran | `ui-meso.js`, `ui-progression.js` |
 | Déplier une carte | `controls.disclosure` sur l’en-tête entier. L’écran pilote l’ouverture du panneau et actualise l’état. | `ui-meso.js` |
 | Choix de matériel, de muscles, d’indicateur ou de période | `App.TagGroup` en mode `mono` ou `multi` | `ui-exercise-edit.js`, `ui-stats.js` (y compris vue intégrée) |
@@ -129,12 +130,14 @@ Les quatre vues de séries conservent le repos et masquent les unités. Historiq
 - **Menu contextuel** — séance, routine, plan, exercice de séance ou de routine. Lignes de 48 px minimum, icône et texte 16 px / 500 alignés à gauche, fond transparent, retour gris à l’appui. Supprimer en rouge après séparation, en dernier. Annuler reste mineur.
 - **Superset en séance ou routine** — liste de sélection avec coche, fond sélectionné et repère de couleur du groupe. Pied Annuler / Confirmer.
 
-### Listes de valeurs et navigation · v51
+### Listes de valeurs et navigation · v52
 
 - Utiliser `controls.metricControl` pour les modificateurs de Mésocycle, Progression et Ajout de routine ainsi que le seuil RPE. La galerie « Cartes dépliables et valeurs » illustre le paramètre facultatif `optionIcon(valeur)` qui renvoie un nom Lucide. Le choix courant garde la coche et le fond de sélection.
 - La liste utilise `modalDialog.show` au premier plan. Le fond transparent intercepte tout le geste extérieur jusqu’au clic. Échap ou le premier toucher extérieur ferme uniquement la liste. Une action en arrière-plan demande un second toucher.
 - Largeur fixe de 60 % de la zone visible, marges de 8 px, jusqu’à 12 lignes complètes de 44 px minimum. La liste recouvre le champ. Quand la liste dispose de place sous le champ, son bord supérieur monte jusqu’au haut du champ. Quand elle se loge au-dessus, son bord inférieur descend jusqu’au bas du champ. Si aucun côté ne suffit, décaler la liste juste assez pour la garder visible. Conserver le défilement pour les listes plus longues ou sur écran court. Réutiliser le blanc des en-têtes `--priorityBack` à 95 % avec flou pour les listes et opaque pour les modales et menus contextuels. Conserver le rayon A0. Ouverture en 200 ms sauf réduction des animations.
-- En bibliothèque, `metricControl({filter:true, …})` affiche le groupe musculaire seul et conserve le changement du champ source. `setValue` synchronise les présélections sans relancer le filtrage. Matériel conserve le sélecteur natif.
+- Tous les champs déroulants utilisent la liste commune. Le mode simple affiche une valeur, un éventuel pictogramme Lucide et le chevron. Le texte long est tronqué dans le champ et affiché en entier dans la liste. La classe `library-filter` conserve le contour actif après un choix restrictif.
+- Les champs `select` de la page sont raccordés au démarrage. Pour une liste créée à la demande, appeler `controls.bindSelect(select)` une fois insérée, comme dans Coach et la galerie. Rappeler cette fonction après une affectation directe de valeur. Les options sont relues à l’ouverture. Le nombre de cycles utilise directement `metricControl` avec `simple:true` et un libellé de champ distinct des options.
+- Conserver les tags, radios, cases, calendriers et menus d’actions pour leurs usages respectifs.
 - Menu permanent à gauche. Au centre, reprendre le pictogramme de la section si la destination en est la racine. Conserver la flèche vers un parent intermédiaire.
 - Utiliser `App.formatExerciseOrigin` dans la fiche et l’édition pour les exercices natifs, modifiés, importés et créés.
 

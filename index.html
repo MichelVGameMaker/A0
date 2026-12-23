@@ -59,8 +59,8 @@
   </script>
   <!-- Manifest + CSS -->
   <link rel="manifest" href="./manifest.webmanifest" />
-  <link rel="stylesheet" href="style.css?v=51" />
-<link rel="stylesheet" href="design-system.css?v=40">
+  <link rel="stylesheet" href="style.css?v=52" />
+<link rel="stylesheet" href="design-system.css?v=52">
 </head>
 
 <body>
@@ -109,8 +109,8 @@
         </div>
   
         <div class="training-location-row">
-            <select id="sessionLocation" class="input training-location-select" aria-label="Lieu de la séance"></select>
-            <select id="sessionTrainingType" class="input training-type-select" aria-label="Type de la séance"></select>
+            <select id="sessionLocation" class="input" aria-label="Lieu de la séance"></select>
+            <select id="sessionTrainingType" class="input" aria-label="Type de la séance"></select>
         </div>
 
         </div>
@@ -574,7 +574,7 @@
 			<label class="lbl">Matériel</label>
 			<div id="exEquip" class="tags"></div>
 			
-			<label class="lbl">Muscle ciblé</label>
+			<label class="lbl" for="exTargetMuscle">Muscle ciblé</label>
 			<select id="exTargetMuscle" class="input full">
 			  <option value="">Choisir…</option>
 			</select>
@@ -662,8 +662,8 @@
         </div>
 
         <div class="training-location-row">
-            <select id="routineLocation" class="input training-location-select" aria-label="Lieu de la routine"></select>
-            <select id="routineTrainingType" class="input training-type-select" aria-label="Type de la routine"></select>
+            <select id="routineLocation" class="input" aria-label="Lieu de la routine"></select>
+            <select id="routineTrainingType" class="input" aria-label="Type de la routine"></select>
         </div>
 
         <section id="routineList" class="session-list" aria-label="Exercices de la routine"></section>
@@ -808,8 +808,8 @@
                 <div class="bloque">
                     <input id="planningRoutineSearch" class="input full" placeholder="Rechercher une routine…" aria-label="Rechercher une routine">
                     <div class="row">
-                        <select id="planningRoutineGroup" class="input flex-1" aria-label="Groupe musculaire"></select>
-                        <select id="planningRoutineType" class="input flex-1" aria-label="Type d’entraînement"></select>
+                        <select id="planningRoutineGroup" class="input library-filter flex-1" aria-label="Groupe musculaire"></select>
+                        <select id="planningRoutineType" class="input library-filter flex-1" aria-label="Type d’entraînement"></select>
                     </div>
                 </div>
                 <section id="planningRoutinesList" class="session-list" aria-label="Routines enregistrées"></section>
@@ -996,12 +996,7 @@
 
     <main class="content">
         <div class="bloque">
-            <div class="meso-cycle-controls">
-                <button id="mesoCycleCountButton" class="value-selector" type="button" aria-expanded="false" aria-controls="mesoCycleCountMenu">
-                    Modifier le nombre de cycles
-                </button>
-                <div id="mesoCycleCountMenu" class="meso-cycle-count-menu" role="menu"></div>
-            </div>
+            <div id="mesoCycleControls" class="meso-cycle-controls"></div>
             <div id="mesoCycleTags" class="tags meso-cycle-tags"></div>
             <div id="mesoCycleList"></div>
         </div>
@@ -1738,13 +1733,13 @@
 <!-- ==================== -->
 
 <!-- JS (ordre important) -->
-<script src="components/lucide.js?v=49"></script>
+<script src="components/lucide.js?v=52"></script>
 <script src="cfg.js"></script>
 <script src="data-exchange.js"></script>
 <script src="db.js?v=49"></script>
-<script src="state.js?v=49"></script>
+<script src="state.js?v=52"></script>
 <script src="preferences.js?v=49"></script>
-<script src="components/controls.js?v=51"></script>
+<script src="components/controls.js?v=52"></script>
 <script src="components/list-card.js?v=34"></script>
 <script src="components/set-row.js?v=47"></script>
 <script src="components/tag-group.js?v=44"></script>
@@ -1756,12 +1751,12 @@
 <script src="ui-session.js?v=49"></script>
 <script src="ui-exercise-read.js?v=49"></script>
 <script src="ui-exercise-edit.js?v=49"></script>
-<script src="ui-exercises-list.js?v=50"></script>
+<script src="ui-exercises-list.js?v=52"></script>
 <script src="ui-routines-list.js?v=49"></script>
-<script src="ui-routine-edit.js?v=49"></script>
+<script src="ui-routine-edit.js?v=52"></script>
 <script src="ui-routine-execution-edit.js?v=49"></script>
-<script src="ui-planning.js?v=49"></script>
-<script src="ui-meso.js?v=39"></script>
+<script src="ui-planning.js?v=52"></script>
+<script src="ui-meso.js?v=52"></script>
 <script src="ui-progression.js?v=39"></script>
 <script src="ui-preferences.js?v=48"></script>
 <script src="ui-settings.js?v=49"></script>
@@ -1771,8 +1766,8 @@
 <script src="ui-stats.js?v=47"></script>
 <script src="ui-session-execution-edit.js?v=49"></script>
 <script src="github-sync.js?v=27"></script>
-<script src="ui-coach.js?v=34"></script>
-<script src="design-system.js?v=50"></script>
+<script src="ui-coach.js?v=52"></script>
+<script src="design-system.js?v=52"></script>
 <script src="init.js?v=49"></script>
 
 <!-- ==================== -->

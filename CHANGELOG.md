@@ -2,6 +2,10 @@
 
 Historique synthétique à partir de la refonte récente. Pour chaque livraison, ajouter en tête le changement visible, les parcours touchés et les protections importantes. La version désigne le cache applicatif.
 
+## v52
+
+Le sélecteur A0 équipe les listes de séance, exercices, routines, planification, Coach et galerie. Les filtres Matériel et Groupe musculaire partagent le même comportement. Le nombre de cycles utilise aussi cette liste. Les pictogrammes de lieu, de plan et de routine reprennent Lucide. Les clés enregistrées et les actions métier sont conservées.
+
 ## v51
 
 La liste recouvre le sélecteur en alignant le bord commun selon la place disponible. L’ouverture passe de 160 à 200 ms. Les listes et les modales reprennent le blanc des en-têtes, avec une légère transparence pour les listes.

@@ -41,7 +41,7 @@
   }
   let nextMenuId = 0;
 
-  function metricControl({label, value, options, format, optionIcon, onSelect, normalize = n => n, filter = false}) {
+  function metricControl({label, value, options, format, optionIcon, onSelect, normalize = n => n, simple = false, filter = false, disabled, display = format}) {
     const wrapper = document.createElement('div');
     wrapper.className = 'metric-control';
     const button = document.createElement('button');
@@ -102,34 +102,49 @@
       close();
     });
     function render() {
-      if (filter) {
-        button.replaceChildren(format(value), window.A0Icons.icon('ChevronDown',16));
-        button.setAttribute('aria-label', value ? label + ' · ' + format(value) : label);
-        button.classList.toggle('is-filtered', Boolean(value));
+      if (simple || filter) {
+        const text = document.createElement('span');
+        text.className = 'metric-control-value';
+        text.textContent = display(value);
+        const icon = optionIcon?.(value);
+        button.replaceChildren(...(icon ? [A0Icons.icon(icon,18)] : []), text, A0Icons.icon('ChevronDown',16));
+        button.setAttribute('aria-label', text.textContent && text.textContent !== label ? label + ' · ' + text.textContent : label);
+        button.classList.toggle('is-filtered', filter && value > 0);
       } else {
         metric(button,label,format(value),value);
       }
-      options.forEach((n,i) => menu.children[i].setAttribute('aria-pressed',String(n === value || (typeof n === 'number' && n === Number(value)))));
+      for (const option of menu.children) {
+        option.setAttribute('aria-pressed',String(option.value === String(value)));
+      }
     }
-    for (const n of options) {
-      const option = document.createElement('button');
-      option.type = 'button';
-      option.className = 'metric-control-option';
-      const icon = optionIcon?.(n);
-      if (icon) option.append(A0Icons.icon(icon));
-      option.append(document.createTextNode(format(n)), A0Icons.icon('Check'));
-      option.onclick = () => {
-        value = normalize(n);
-        render();
-        close();
-        button.focus({preventScroll:true});
-        onSelect?.(value);
-      };
-      menu.append(option);
+    function populate() {
+      const items = typeof options === 'function' ? options() : options;
+      menu.replaceChildren();
+      for (const n of items) {
+        const option = document.createElement('button');
+        option.type = 'button';
+        option.className = 'metric-control-option';
+        option.value = String(n);
+        option.disabled = Boolean(disabled?.(n));
+        const icon = optionIcon?.(n);
+        if (icon) option.append(A0Icons.icon(icon));
+        option.append(document.createTextNode(format(n)), A0Icons.icon('Check'));
+        option.onclick = () => {
+          value = normalize(n);
+          render();
+          close();
+          button.focus({preventScroll:true});
+          onSelect?.(value);
+        };
+        menu.append(option);
+      }
+      render();
     }
     button.onclick = event => {
       event.stopPropagation();
       if (menu.open) return close();
+      populate();
+      if (!menu.childElementCount) return;
       button.focus({preventScroll:true});
       window.App.components.modalDialog.show(menu);
       button.setAttribute('aria-expanded','true');
@@ -158,7 +173,9 @@
       if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
         event.preventDefault();
         const focused = menu.querySelector(':focus');
-        const next = event.key === 'ArrowDown' ? focused?.nextElementSibling : focused?.previousElementSibling;
+        const direction = event.key === 'ArrowDown' ? 'nextElementSibling' : 'previousElementSibling';
+        let next = focused?.[direction];
+        while (next?.disabled) next = next[direction];
         (next || focused || menu.querySelector('[aria-pressed=true]') || menu.firstElementChild)?.focus();
       }
       if (event.key === 'Escape') {
@@ -168,6 +185,7 @@
         button.focus({preventScroll:true});
       }
     };
+    wrapper.close = close;
     wrapper.setValue = next => {
       value = next;
       render();
@@ -175,6 +193,51 @@
     render();
     return wrapper;
   }
+
+  // Keep the original field as the single source of option labels, values and change events.
+  const bindings = new WeakMap();
+  function bindSelect(select) {
+    if (bindings.has(select)) return bindings.get(select)();
+    const caption = select.labels?.[0];
+    const label = select.getAttribute('aria-label') || caption?.textContent.trim() || select.options[0]?.text || 'Choisir';
+    const control = metricControl({
+      label, simple:true, filter:select.classList.contains('library-filter'),
+      value:select.selectedIndex,
+      options:() => Array.from(select.options, (_, i) => i).filter(i => !select.options[i].hidden),
+      format:i => select.options[i]?.label || label,
+      optionIcon:i => select.options[i]?.dataset.icon,
+      disabled:i => select.options[i].disabled,
+      onSelect(index) {
+        if (select.selectedIndex === index) return;
+        select.selectedIndex = index;
+        select.dispatchEvent(new Event('input',{bubbles:true}));
+        select.dispatchEvent(new Event('change',{bubbles:true}));
+      }
+    });
+    const trigger = control.firstElementChild;
+    trigger.id = select.id ? select.id + 'Button' : 'choice-' + nextMenuId;
+    if (caption) caption.htmlFor = trigger.id;
+    if (select.classList.contains('flex-1')) control.classList.add('flex-1');
+    select.classList.add('select-source');
+    select.after(control);
+    function sync() {
+      control.hidden = select.hidden;
+      trigger.disabled = select.disabled || !select.options.length;
+      if (control.hidden || trigger.disabled) control.close();
+      control.setValue(select.selectedIndex);
+      return control;
+    }
+    bindings.set(select, sync);
+    select.addEventListener('change', sync);
+    new MutationObserver(() => {
+      // A replacement option list invalidates the indices of an open menu.
+      control.close();
+      sync();
+    }).observe(select, {childList:true, subtree:true, attributes:true,
+      attributeFilter:['disabled','hidden','selected','label','data-icon']});
+    return sync();
+  }
+  document.addEventListener('DOMContentLoaded', () => document.querySelectorAll('select').forEach(bindSelect));
 
   function disclosure(header, panelId, expanded, content) {
     header.type = 'button';
@@ -193,6 +256,6 @@
       }
     };
   }
-  (window.App.components ||= {}).controls={sequence,palette,superset,editKey,actionBadge,confirmBadge:actionBadge,metricControl,disclosure};
+  (window.App.components ||= {}).controls={sequence,palette,superset,editKey,actionBadge,confirmBadge:actionBadge,metricControl,bindSelect,disclosure};
   document.querySelectorAll('button.btn, button.modal-context-action.is-danger').forEach(actionBadge);
 })();

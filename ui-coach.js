@@ -24,6 +24,7 @@
         tabs.forEach(t => t.setAttribute('aria-pressed',String(t.dataset.view === view)));
         const live = view === 'health' || view === 'progress';
         date.hidden = live || !date.options.length;
+        A.components.controls.bindSelect(date);
         status.hidden = live;
         if (live && body.dataset.view === view) return;
         body.replaceChildren();
@@ -117,6 +118,7 @@
         } catch {
             if (id !== generation) return;
             if (report) date.value = report.date;
+            A.components.controls.bindSelect(date);
             status.textContent = (navigator.onLine ? 'Lecture impossible.' : 'Hors ligne.') +
                 (report ? ' Bilan conservé du ' + label(report.date) + '.' : ' Utilise le bouton Actualiser.');
         }
@@ -160,9 +162,11 @@
         return node;
     };
     function choice(root,title,values) {
-        const wrap = add(root,'label',title,'coach-choice');
+        const wrap = add(root,'div',title,'coach-choice');
         const field = add(wrap,'select');
         values.forEach(([key,name]) => field.add(new Option(name,key)));
+        field.setAttribute('aria-label',title);
+        A.components.controls.bindSelect(field);
         return field;
     }
     function bars(root,points,max,unit='') {
@@ -236,7 +240,7 @@
                         const link = add(list,'button',null,'coach-row');
                         add(link,'span',exercises.get(id));
                         add(link,'b',String(n)).append(A0Icons.icon('ChevronRight', 16));
-                        link.onclick = () => { exercise.value=id; exercise.onchange(); detail.scrollIntoView({block:'nearest'}); };
+                        link.onclick = () => { exercise.value=id; exercise.dispatchEvent(new Event('change')); detail.scrollIntoView({block:'nearest'}); };
                     }
                     return;
                 }
@@ -321,7 +325,7 @@
                 const link = add(pain,'button',null,'coach-row');
                 add(link,'span',name);
                 add(link,'b',(values.at(-2)?.[k] ?? '—')+' → '+(last[k] ?? '—'));
-                link.onclick = () => { field.value=k; field.onchange(); recovery.scrollIntoView({block:'nearest'}); };
+                link.onclick = () => { field.value=k; field.dispatchEvent(new Event('change')); recovery.scrollIntoView({block:'nearest'}); };
             }
         }
         show();

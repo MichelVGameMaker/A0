@@ -107,34 +107,17 @@
     }
 
     function renderCycleCountPicker() {
-        const { mesoCycleCountButton, mesoCycleCountMenu } = refs;
-        if (!mesoCycleCountButton || !mesoCycleCountMenu) {
-            return;
-        }
-        if (!mesoCycleCountButton.dataset.wired) {
-            mesoCycleCountButton.addEventListener('click', () => {
-                const isOpen = mesoCycleCountMenu.classList.toggle('is-open');
-                mesoCycleCountButton.setAttribute('aria-expanded', String(isOpen));
+        if (!refs.cyclePicker) {
+            refs.cyclePicker = A.components.controls.metricControl({
+                label:'Nombre de cycles', simple:true, value:getCycleCount(),
+                options:Array.from({length:MAX_MESO_CYCLE_COUNT}, (_,i) => i+1),
+                display:n => 'Cycles · ' + n,
+                format:n => n + (n === 1 ? ' cycle' : ' cycles'),
+                onSelect:updateCycleCount
             });
-            mesoCycleCountButton.dataset.wired = 'true';
+            refs.mesoCycleControls.append(refs.cyclePicker);
         }
-        const cycleCount = getCycleCount();
-        mesoCycleCountButton.replaceChildren('Cycles · ' + cycleCount, window.A0Icons.icon('ChevronDown', 16));
-        mesoCycleCountMenu.innerHTML = '';
-        for (let index = 1; index <= MAX_MESO_CYCLE_COUNT; index += 1) {
-            const option = document.createElement('button');
-            option.type = 'button';
-            option.className = 'meso-cycle-count-option';
-            option.textContent = `${index} cycle${index > 1 ? 's' : ''}`;
-            option.setAttribute('role', 'menuitemradio');
-            option.setAttribute('aria-checked', String(index === cycleCount));
-            option.addEventListener('click', async () => {
-                await updateCycleCount(index);
-                mesoCycleCountMenu.classList.remove('is-open');
-                mesoCycleCountButton.setAttribute('aria-expanded', 'false');
-            });
-            mesoCycleCountMenu.appendChild(option);
-        }
+        refs.cyclePicker.setValue(getCycleCount());
     }
 
     async function updateCycleCount(count) {
@@ -616,8 +599,7 @@
         refs.screenFitHeroMapping = document.getElementById('screenFitHeroMapping');
         refs.tabPlanning = document.getElementById('tabPlanning');
         refs.btnMesoBack = document.getElementById('btnMesoBack');
-        refs.mesoCycleCountButton = document.getElementById('mesoCycleCountButton');
-        refs.mesoCycleCountMenu = document.getElementById('mesoCycleCountMenu');
+        refs.mesoCycleControls = document.getElementById('mesoCycleControls');
         refs.mesoCycleTags = document.getElementById('mesoCycleTags');
         refs.mesoCycleList = document.getElementById('mesoCycleList');
         refsResolved = true;

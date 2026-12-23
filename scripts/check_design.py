@@ -50,7 +50,6 @@ all_css = "\n".join(css.values())
 defined = set(re.findall(r"(--[\w-]+)\s*:",all_css))
 required = set(re.findall(r"var\(\s*(--[\w-]+)\s*\)",all_css))
 generated = {"--lucide-"+name for name in re.findall(r"\['([\w-]+)','\w+','#",files["components/lucide.js"])}
-generated.add("--ds-arrow")
 for key in sorted(required - defined - generated):
     errors.append("Variable CSS non définie " + key)
 for key, value in {"control-h":"44px","control-gap":"2px","disc-size":"20px","fs-control":"15px",

@@ -19,19 +19,16 @@
     existing.normalizeTrainingLocation = value => Object.prototype.hasOwnProperty.call(locations, value) ? value : null;
     existing.trainingLocationLabel = value => locations[existing.normalizeTrainingLocation(value)] || '';
     existing.locationText = value => existing.trainingLocationLabel(value).replace(/^\S+\s+/, '');
-    function showLocationIcon(select) {
-        const icons = { gym:'Dumbbell', home:'House', work:'BriefcaseBusiness', stadium:'Goal', forest:'Trees', pool:'Waves' };
-        A0Icons.selectIcon(select, icons[select.value] || 'MapPin');
-    }
+    const locationIcons = { gym:'Dumbbell', home:'House', work:'BriefcaseBusiness', stadium:'Goal', forest:'Trees', pool:'Waves' };
     existing.populateTrainingLocationSelect = (select, value) => {
         if (!select) return;
         if (!select.options.length) {
             select.add(new Option('Lieu', ''));
             for (const [key, label] of Object.entries(locations)) select.add(new Option(label.slice(label.indexOf(' ') + 1), key));
-            select.addEventListener('change', () => showLocationIcon(select));
+            for (const option of select.options) option.dataset.icon = locationIcons[option.value] || 'MapPin';
         }
         select.value = existing.normalizeTrainingLocation(value) || '';
-        showLocationIcon(select);
+        existing.components.controls.bindSelect(select);
     };
     const trainingTypes = Object.freeze({
         strength: 'Force', hypertrophy: 'Hypertrophie', endurance: 'Endurance',
@@ -54,6 +51,7 @@
             select.options[0].text = emptyLabel;
         }
         select.value = enumValue(choices, value) || '';
+        existing.components.controls.bindSelect(select);
     };
     existing.normalizeTrainingType = value => enumValue(trainingTypes, value);
     existing.trainingTypeLabel = value => trainingTypes[existing.normalizeTrainingType(value)] || '';
@@ -270,6 +268,7 @@
 
         element.classList.toggle('has-value', hasUserValue);
         element.classList.toggle('is-default', isDefault);
+        if (element.tagName === 'SELECT') existing.components.controls.bindSelect(element);
     };
 
     /**

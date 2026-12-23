@@ -23,8 +23,6 @@
   root.id = 'a0Design';
   root.setAttribute('aria-labelledby','dsTitle');
   document.body.append(root);
-  const arrow = new XMLSerializer().serializeToString(icons.icon('ChevronDown'));
-  root.style.setProperty('--ds-arrow','url("data:image/svg+xml,'+encodeURIComponent(arrow)+'")');
   const find = s => root.querySelector(s);
   function open() {
     root.innerHTML = `
@@ -45,7 +43,7 @@
             '<div class="dsPair"><button class="btn '+role+'">'+label+'</button><button disabled class="btn '+role+'">'+label+'</button></div>').join('')}
           <p>À droite, les actions désactivées. Maintiens un bouton pour tester l’appui.</p>
           <h2>Filtre et saisie</h2>
-          <label>Matériel<select><option>Tout le matériel</option><option>Haltères</option><option>Barre</option></select></label>
+          <label for="dsMaterial">Matériel</label><select class="library-filter" id="dsMaterial"><option>Tout le matériel</option><option>Haltères</option><option>Barre</option></select>
           <label>Nom<input class="input" placeholder="Nom de l’exercice"></label>
           <label>Instructions<textarea class="input" rows="4" placeholder="Une étape par ligne"></textarea></label>
           <label>Répétitions<input class="input" inputmode="numeric" value="-2" aria-invalid="true"></label>
@@ -112,7 +110,7 @@
         </section>
         <section>
           <h2>Paramètres</h2>
-          <label>Nombre de cycles<select id="dsCycles"><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option></select></label>
+          <label for="dsCycles">Nombre de cycles</label><select id="dsCycles"><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option></select>
           <p>Touche l’en-tête pour déplier la carte. Les valeurs modifiées restent sur fond clair.</p>
           <div id="dsFold"></div>
         </section>
@@ -152,10 +150,9 @@
     window.App.components.analysisPeriods(find('#dsAnalysisPeriod')).setSelection('Sem');
     find('#dsAnalysisRow').append(setRow.card({done:true,reps:10,weight:30,rpe:8,rest:90},0,
       {readOnly:true,orm:window.App.calculateOrm(30,10)}));
-    const modal = window.App.components.modalDialog.bind(find('dialog')).open;
+    const modal = window.App.components.modalDialog.bind(find('.modal-standard')).open;
     find('[data-modal]').onclick = modal;
-    const filter = find('label select');
-    filter.onchange = () => filter.classList.toggle('dsActive',filter.selectedIndex>0);
+    root.querySelectorAll('select').forEach(window.App.components.controls.bindSelect);
     const count = find('[aria-invalid]');
     count.setAttribute('aria-describedby','dsError');
     count.oninput = () => {

@@ -143,25 +143,19 @@ SOFTWARE.
         svg.setAttribute('stroke',color);
         return 'url("data:image/svg+xml,' + encodeURIComponent(new XMLSerializer().serializeToString(svg)) + '")';
     }
-    function selectIcon(select, name) {
-        if (!select) return;
-        const key = name || lookup(select.value)?.[0];
-        select.classList.toggle('has-lucide', Boolean(key));
-        select.style.backgroundImage = key ? image(key, '#343434') : '';
+    function iconOption(value) {
+        const [name, label] = lookup(value) || [];
+        const option = new Option(label || value, value);
+        if (name) option.dataset.icon = name;
+        return option;
     }
-    function optionLabel(value) { return lookup(value)?.[1] || value; }
-    window.A0Icons = {icon, symbol, selectIcon, optionLabel};
+    window.A0Icons = {icon, symbol, iconOption};
     document.querySelectorAll('[data-lucide]').forEach(el => {
         el.replaceWith(icon(el.dataset.lucide, Number(el.dataset.size) || 20));
     });
     const plan = document.getElementById('planEditIcon');
     if (plan) {
-        for (const option of plan.options) {
-            option.value = option.value;
-            option.textContent = optionLabel(option.value);
-        }
-        plan.addEventListener('change', () => selectIcon(plan));
-        selectIcon(plan);
+        plan.replaceChildren(...Array.from(plan.options, option => iconOption(option.value)));
     }
     for (const [key,name,color,size] of [
         ['add','Plus','#02ccba',20], ['add-minor','Plus','#fff',20],
