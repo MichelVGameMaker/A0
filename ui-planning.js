@@ -28,8 +28,6 @@
     const planEditState = {
         plan: null
     };
-    let planMetaSnapshot = null;
-    let planCommentSnapshot = null;
 
     document.addEventListener('DOMContentLoaded', () => {
         ensureRefs();
@@ -385,7 +383,7 @@
         renderPlanningStartDayOptions();
         updatePlanningStartDaySelection();
         renderPlanningDurationTags();
-        refs.dlgPlanningDuration?.showModal();
+        A.components.modalDialog.open(refs.dlgPlanningDuration);
     }
 
     async function handleCreatePlan() {
@@ -750,7 +748,6 @@
         const nextStartDay = clampStartDay(dialogState.startDay ?? plan.startDay);
         const currentStartDay = clampStartDay(plan.startDay);
         if (next === current && nextStartDay === currentStartDay) {
-            refs.dlgPlanningDuration?.close();
             return;
         }
         plan.length = next;
@@ -767,7 +764,6 @@
         await db.put('plans', plan);
         await renderPlanCycle();
         await A.populateRoutineSelect?.();
-        refs.dlgPlanningDuration?.close();
     }
 
     function getDayLabel(dayIndex, startDay) {
@@ -865,19 +861,13 @@
         refs.dlgPlanningDuration = document.getElementById('dlgPlanningDuration');
         refs.planningDurationTags = document.getElementById('planningDurationTags');
         refs.planningStartDay = document.getElementById('planningStartDay');
-        refs.planningDurationCancel = document.getElementById('planningDurationCancel');
-        refs.planningDurationSave = document.getElementById('planningDurationSave');
         refs.dlgPlanEditor = document.getElementById('dlgPlanEditor');
-        refs.planEditorClose = document.getElementById('planEditorClose');
-        refs.planEditorCancel = document.getElementById('planEditorCancel');
         refs.dlgPlanActions = document.getElementById('dlgPlanActions');
         refs.planUseAction = document.getElementById('planUseAction');
         refs.planShareAction = document.getElementById('planShareAction');
         refs.planDuplicateAction = document.getElementById('planDuplicateAction');
         refs.planDeleteAction = document.getElementById('planDeleteAction');
         refs.dlgPlanComment = document.getElementById('dlgPlanComment');
-        refs.planCommentClose = document.getElementById('planCommentClose');
-        refs.planCommentCancel = document.getElementById('planCommentCancel');
         refsResolved = true;
         return refs;
     }
@@ -892,24 +882,18 @@
             planEditComment,
             btnPlanComment,
             dlgPlanEditor,
-            planEditorClose,
-            planEditorCancel,
             dlgPlanActions,
             planUseAction,
             planShareAction,
             planDuplicateAction,
             planDeleteAction,
             dlgPlanComment,
-            planCommentClose,
-            planCommentCancel,
             btnPlanEditCycle,
             btnPlanEditMeso,
             btnPlanEditProgression,
             btnPlanCycleBack,
             btnPlanningEditDays,
             planningStartDay,
-            planningDurationCancel,
-            planningDurationSave
         } = ensureRefs();
 
         btnPlanEditBack?.addEventListener('click', () => {
@@ -918,7 +902,7 @@
 
         planEditEdit?.addEventListener('click', () => {
             if (!planEditState.plan) return;
-            planMetaSnapshot = {
+            const planMetaSnapshot = {
                 name: planEditState.plan.name || '',
                 icon: planEditState.plan.icon || '📋'
             };
@@ -927,59 +911,39 @@
                 planEditIcon.value = planMetaSnapshot.icon;
                 A0Icons.selectIcon(planEditIcon);
             }
-            dlgPlanEditor?.showModal();
+            A.components.modalDialog.open(dlgPlanEditor);
         });
 
-        planEditorClose?.addEventListener('click', () => {
-            if (!planEditState.plan) return;
-            planEditState.plan.name = (planEditName?.value || '').trim() || 'Plan';
-            planEditState.plan.icon = (planEditIcon?.value || '📋').trim();
-            void db.put('plans', planEditState.plan);
-            renderPlanEdit(planEditState.plan);
-            dlgPlanEditor?.close();
-            planMetaSnapshot = null;
-        });
-
-        planEditorCancel?.addEventListener('click', () => {
-            if (planMetaSnapshot && planEditName) {
-                planEditName.value = planMetaSnapshot.name;
-                if (planEditIcon) {
-                    planEditIcon.value = planMetaSnapshot.icon;
-                    A0Icons.selectIcon(planEditIcon);
-                }
+        A.components.modalDialog.bind(dlgPlanEditor, {
+            async onConfirm() {
+                if (!planEditState.plan) return false;
+                planEditState.plan.name = planEditName.value.trim() || 'Plan';
+                planEditState.plan.icon = planEditIcon.value || '📋';
+                await db.put('plans', planEditState.plan);
+                renderPlanEdit(planEditState.plan);
             }
-            dlgPlanEditor?.close();
-            planMetaSnapshot = null;
         });
 
         btnPlanComment?.addEventListener('click', () => {
             if (!planEditState.plan) return;
-            planCommentSnapshot = planEditState.plan.comment || '';
+            const planCommentSnapshot = planEditState.plan.comment || '';
             if (planEditComment) {
                 planEditComment.value = planCommentSnapshot;
             }
-            dlgPlanComment?.showModal();
+            A.components.modalDialog.open(dlgPlanComment);
         });
 
-        planCommentClose?.addEventListener('click', () => {
-            if (!planEditState.plan) return;
-            planEditState.plan.comment = (planEditComment?.value || '').trim();
-            void db.put('plans', planEditState.plan);
-            renderPlanEdit(planEditState.plan);
-            dlgPlanComment?.close();
-            planCommentSnapshot = null;
-        });
-
-        planCommentCancel?.addEventListener('click', () => {
-            if (planEditComment && typeof planCommentSnapshot === 'string') {
-                planEditComment.value = planCommentSnapshot;
+        A.components.modalDialog.bind(dlgPlanComment, {
+            async onConfirm() {
+                if (!planEditState.plan) return false;
+                planEditState.plan.comment = planEditComment.value.trim();
+                await db.put('plans', planEditState.plan);
+                renderPlanEdit(planEditState.plan);
             }
-            dlgPlanComment?.close();
-            planCommentSnapshot = null;
         });
 
         const closePlanActions = () => dlgPlanActions?.close();
-        planEditMenu?.addEventListener('click', () => dlgPlanActions?.showModal());
+        planEditMenu?.addEventListener('click', () => A.components.modalDialog.show(dlgPlanActions));
         dlgPlanActions?.addEventListener('click', (event) => {
             if (event.target === dlgPlanActions) closePlanActions();
         });
@@ -1036,13 +1000,7 @@
             updatePlanningStartDaySelection();
         });
 
-        planningDurationCancel?.addEventListener('click', () => {
-            refs.dlgPlanningDuration?.close();
-        });
-
-        planningDurationSave?.addEventListener('click', () => {
-            void savePlanningDuration();
-        });
+        A.components.modalDialog.bind(refs.dlgPlanningDuration, { onConfirm: savePlanningDuration });
     }
 
     function highlightPlanningTab() {

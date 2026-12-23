@@ -59,7 +59,7 @@
   </script>
   <!-- Manifest + CSS -->
   <link rel="manifest" href="./manifest.webmanifest" />
-  <link rel="stylesheet" href="style.css?v=48" />
+  <link rel="stylesheet" href="style.css?v=49" />
 <link rel="stylesheet" href="design-system.css?v=40">
 </head>
 
@@ -73,10 +73,6 @@
     <!-- En-tête -->
     <header class="header">
         <div class="header-left">
-            <button type="button" class="btn icon-action" id="sessionInfoToggle" aria-expanded="true"
-                    aria-controls="sessionInfo" aria-label="Replier les informations de séance">
-                <i data-lucide="ChevronUp" data-size="20"></i>
-            </button>
         </div>
 
         <div class="header-center">
@@ -562,6 +558,9 @@
 		<!-- Cartouche haut -->
 		<div class="bloque">   		
 			<div class="row">
+				<div id="exEditOrigin" class="details"></div>
+			</div>
+			<div class="row">
 				<button id="exEditDelete" class="btn danger full"><i data-lucide="Trash2" data-size="20"></i> Supprimer</button>
 			</div>
 		</div>
@@ -891,11 +890,10 @@
 <!-- ==================== -->
 
 <!-- ========== Plan : modale méta ========== -->
-<dialog id="dlgPlanEditor" class="modal modal-fixed modal-centered modal-top">
+<dialog id="dlgPlanEditor" class="modal modal-fixed modal-centered modal-standard" aria-labelledby="dlgPlanEditorTitle">
     <form method="dialog" class="modal-form">
         <div class="modal-header">
-            <div class="title modal-title">Éditer</div>
-            <button id="planEditorCancel" class="btn icon-action modal-close" type="button" aria-label="Fermer"><i data-lucide="X" data-size="20"></i></button>
+            <div id="dlgPlanEditorTitle" class="title modal-title">Éditer</div>
         </div>
         <div class="modal-body">
             <div class="bloque">
@@ -914,7 +912,10 @@
             </div>
         </div>
         <div class="modal-footer">
-            <button id="planEditorClose" class="btn major full" type="button">Confirmer</button>
+            <div class="modal-actions">
+                <button id="planEditorCancel" class="btn minor" type="button" data-action="cancel">Annuler</button>
+                <button id="planEditorClose" class="btn major" type="button" data-action="confirm">Confirmer</button>
+            </div>
         </div>
     </form>
 </dialog>
@@ -932,11 +933,10 @@
 <!-- ==================== -->
 
 <!-- ========== Plan : commentaire ========== -->
-<dialog id="dlgPlanComment" class="modal modal-fixed modal-centered modal-top">
+<dialog id="dlgPlanComment" class="modal modal-fixed modal-centered modal-standard" aria-labelledby="dlgPlanCommentTitle">
     <form method="dialog" class="modal-form">
         <div class="modal-header">
-            <div class="title modal-title">Commentaire de plan</div>
-            <button id="planCommentCancel" class="btn icon-action modal-close" type="button" aria-label="Fermer"><i data-lucide="X" data-size="20"></i></button>
+            <div id="dlgPlanCommentTitle" class="title modal-title">Commentaire de plan</div>
         </div>
         <div class="modal-body">
             <div class="bloque">
@@ -947,7 +947,10 @@
             </div>
         </div>
         <div class="modal-footer">
-            <button id="planCommentClose" class="btn major full" type="button">Confirmer</button>
+            <div class="modal-actions">
+                <button id="planCommentCancel" class="btn minor" type="button" data-action="cancel">Annuler</button>
+                <button id="planCommentClose" class="btn major" type="button" data-action="confirm">Confirmer</button>
+            </div>
         </div>
     </form>
 </dialog>
@@ -1201,7 +1204,7 @@
 <!-- Barre d’onglets fixe pour la navigation principale(Tab Bar) -->
 <nav class="tabbar nav-strip" aria-label="Navigation principale">
     <div class="nav-section-switcher">
-        <button id="navMenu" class="tab" type="button" title="Séance — changer de section" aria-label="Séance — changer de section" aria-controls="mainNavMenu" aria-expanded="false"><i data-lucide="Dumbbell" data-size="26"></i></button>
+        <button id="navMenu" class="tab" type="button" title="Changer de section" aria-label="Changer de section" aria-controls="mainNavMenu" aria-expanded="false"><i data-lucide="Menu" data-size="26"></i></button>
         <div id="mainNavMenu" class="main-nav-menu" role="group" aria-label="Autres sections" hidden>
             <button id="navSettings" class="tab" type="button" title="Réglages" aria-label="Réglages"><i data-lucide="Settings" data-size="26"></i></button>
             <button id="tabPlanning" class="tab" type="button" title="Plan" aria-label="Plan"><i data-lucide="CalendarDays" data-size="26"></i></button>
@@ -1218,11 +1221,10 @@
 <!-- ==================== Modales ==================== -->
 
 <!-- ✅ Barre de timer en popup -->
-<dialog id="dlgShareSessions" class="modal modal-fixed modal-centered">
+<dialog id="dlgShareSessions" class="modal modal-fixed modal-centered modal-standard" aria-labelledby="dlgShareSessionsTitle">
     <form method="dialog" class="modal-form">
         <div class="modal-header">
-            <div class="title modal-title">Partager les séances</div>
-            <button id="shareSessionsClose" class="btn icon-action modal-close" type="button" aria-label="Fermer"><i data-lucide="X" data-size="20"></i></button>
+            <div id="dlgShareSessionsTitle" class="title modal-title">Partager les séances</div>
         </div>
         <div class="modal-body">
             <div id="shareSessionsYearFilters" class="tags share-session-years" aria-label="Filtrer par année"></div>
@@ -1231,8 +1233,8 @@
         </div>
         <div class="modal-footer">
             <div class="modal-actions">
-                <button id="shareSessionsCancel" class="btn minor" type="button">Annuler</button>
-                <button id="shareSessionsConfirm" class="btn major" type="button">Confirmer</button>
+                <button id="shareSessionsCancel" class="btn minor" type="button" data-action="cancel">Annuler</button>
+                <button id="shareSessionsConfirm" class="btn major" type="button" data-action="confirm">Confirmer</button>
             </div>
         </div>
     </form>
@@ -1437,11 +1439,10 @@
 </dialog>
 
 <!-- ========== Routine : modale méta ========== -->
-<dialog id="dlgRoutineEditor" class="modal modal-fixed modal-centered modal-top">
+<dialog id="dlgRoutineEditor" class="modal modal-fixed modal-centered modal-standard" aria-labelledby="dlgRoutineEditorTitle">
     <form method="dialog" class="modal-form">
         <div class="modal-header">
-            <div class="title modal-title">Éditer</div>
-            <button id="routineEditorCancel" class="btn icon-action modal-close" type="button" aria-label="Fermer"><i data-lucide="X" data-size="20"></i></button>
+            <div id="dlgRoutineEditorTitle" class="title modal-title">Éditer</div>
         </div>
         <div class="modal-body">
             <div class="bloque">
@@ -1459,7 +1460,10 @@
             </div>
         </div>
         <div class="modal-footer">
-            <button id="routineEditorClose" class="btn major full" type="button">Confirmer</button>
+            <div class="modal-actions">
+                <button id="routineEditorCancel" class="btn minor" type="button" data-action="cancel">Annuler</button>
+                <button id="routineEditorClose" class="btn major" type="button" data-action="confirm">Confirmer</button>
+            </div>
         </div>
     </form>
 </dialog>
@@ -1501,11 +1505,10 @@
 <!-- ==================== -->
 
 <!-- ========== Planning : durée ========== -->
-<dialog id="dlgPlanningDuration" class="modal modal-fixed modal-centered">
+<dialog id="dlgPlanningDuration" class="modal modal-fixed modal-centered modal-standard" aria-labelledby="dlgPlanningDurationTitle">
     <form method="dialog" class="modal-form">
         <div class="modal-header">
-            <div class="title modal-title">Éditer</div>
-            <button id="planningDurationCancel" class="btn icon-action modal-close" type="button" aria-label="Fermer"><i data-lucide="X" data-size="20"></i></button>
+            <div id="dlgPlanningDurationTitle" class="title modal-title">Éditer</div>
         </div>
         <div class="modal-body">
             <div class="bloque">
@@ -1525,7 +1528,10 @@
             </div>
         </div>
         <div class="modal-footer">
-            <button id="planningDurationSave" class="btn major full" type="button">Confirmer</button>
+            <div class="modal-actions">
+                <button id="planningDurationCancel" class="btn minor" type="button" data-action="cancel">Annuler</button>
+                <button id="planningDurationSave" class="btn major" type="button" data-action="confirm">Confirmer</button>
+            </div>
         </div>
     </form>
 </dialog>
@@ -1567,10 +1573,10 @@
 </dialog>
 <!-- ==================== -->
 
-<dialog id="dlgRoutineAddMode" class="modal modal-fixed modal-centered modal-top">
+<dialog id="dlgRoutineAddMode" class="modal modal-fixed modal-centered modal-standard" aria-labelledby="routineModeTitle">
     <form method="dialog" class="modal-form">
         <div class="modal-header">
-            <div class="title modal-title">Ajouter une routine</div>
+            <div id="routineModeTitle" class="title modal-title">Ajouter une routine</div>
         </div>
         <div class="modal-body">
             <div class="bloque vstack routine-add-mode-options">
@@ -1594,8 +1600,8 @@
         </div>
         <div class="modal-footer">
             <div class="modal-actions">
-                <button id="routineAddModeCancel" class="btn minor" type="button">Annuler</button>
-                <button id="routineAddModeConfirm" class="btn major btn-add" type="button">Ajouter</button>
+                <button id="routineAddModeCancel" data-action="cancel" class="btn minor" type="button">Annuler</button>
+                <button id="routineAddModeConfirm" data-action="confirm" class="btn major btn-add" type="button">Ajouter</button>
             </div>
         </div>
     </form>
@@ -1732,42 +1738,42 @@
 <!-- ==================== -->
 
 <!-- JS (ordre important) -->
-<script src="components/lucide.js?v=35"></script>
+<script src="components/lucide.js?v=49"></script>
 <script src="cfg.js"></script>
 <script src="data-exchange.js"></script>
-<script src="db.js?v=20"></script>
-<script src="state.js?v=47"></script>
-<script src="preferences.js"></script>
-<script src="components/controls.js?v=48"></script>
+<script src="db.js?v=49"></script>
+<script src="state.js?v=49"></script>
+<script src="preferences.js?v=49"></script>
+<script src="components/controls.js?v=49"></script>
 <script src="components/list-card.js?v=34"></script>
 <script src="components/set-row.js?v=47"></script>
 <script src="components/tag-group.js?v=44"></script>
-<script src="components/set-editor.js?v=48"></script>
-<script src="components/modal-dialog.js?v=31"></script>
-<script src="components/confirm-dialog.js?v=48"></script>
+<script src="components/set-editor.js?v=49"></script>
+<script src="components/modal-dialog.js?v=49"></script>
+<script src="components/confirm-dialog.js?v=49"></script>
 <script src="ui-week-strip.js?v=38"></script>
-<script src="ui-month-calendar.js?v=42"></script>
-<script src="ui-session.js?v=47"></script>
-<script src="ui-exercise-read.js?v=48"></script>
-<script src="ui-exercise-edit.js?v=48"></script>
-<script src="ui-exercises-list.js?v=48"></script>
-<script src="ui-routines-list.js?v=48"></script>
-<script src="ui-routine-edit.js?v=39"></script>
-<script src="ui-routine-execution-edit.js?v=41"></script>
-<script src="ui-planning.js?v=39"></script>
+<script src="ui-month-calendar.js?v=49"></script>
+<script src="ui-session.js?v=49"></script>
+<script src="ui-exercise-read.js?v=49"></script>
+<script src="ui-exercise-edit.js?v=49"></script>
+<script src="ui-exercises-list.js?v=49"></script>
+<script src="ui-routines-list.js?v=49"></script>
+<script src="ui-routine-edit.js?v=49"></script>
+<script src="ui-routine-execution-edit.js?v=49"></script>
+<script src="ui-planning.js?v=49"></script>
 <script src="ui-meso.js?v=39"></script>
 <script src="ui-progression.js?v=39"></script>
 <script src="ui-preferences.js?v=48"></script>
-<script src="ui-settings.js?v=47"></script>
+<script src="ui-settings.js?v=49"></script>
 <script src="ui-admin.js"></script>
 <script src="ui-fithero-mapping.js?v=39"></script>
-<script src="ui-volume.js?v=47"></script>
+<script src="ui-volume.js?v=49"></script>
 <script src="ui-stats.js?v=47"></script>
-<script src="ui-session-execution-edit.js?v=41"></script>
+<script src="ui-session-execution-edit.js?v=49"></script>
 <script src="github-sync.js?v=27"></script>
 <script src="ui-coach.js?v=34"></script>
-<script src="design-system.js?v=48"></script>
-<script src="init.js?v=47"></script>
+<script src="design-system.js?v=49"></script>
+<script src="init.js?v=49"></script>
 
 <!-- ==================== -->
   

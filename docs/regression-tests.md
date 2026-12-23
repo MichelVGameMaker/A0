@@ -47,3 +47,7 @@ Le contrôle mobile lance aussi scripts/check_update.py avec un vrai service wor
 ## Statistiques v47
 
 Exécuter `node scripts/check_stats.cjs` pour les règles RPE et les séances de même date. Le scénario `statistics` de `scripts/check_mobile.py` contrôle les trois niveaux, les cibles de période, le cumul des dépliages et le retour. Sur iPhone vérifier aussi les noms longs, le maintien de la période pendant le défilement, la sélection d’une semaine partielle, la restauration après retour, le passage à une période vide et la réouverture hors ligne.
+
+## v49
+
+Exécuter `node scripts/check_series.cjs` pour les valeurs par rang et les replis. Le scénario mobile contrôle les retours de section, les deux ajouts de série, les pieds des modales et l’annulation de l’export. Sur iPhone, vérifier aussi les bords de l’écran, le défilement dans la liste des modificateurs, la réduction des animations et la continuité du clavier lors de l’ajout.

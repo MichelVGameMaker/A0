@@ -557,29 +557,13 @@ header .header-left .btn{
 .modal-context-action.is-danger{
     color: var(--red);
 }
-.modal-top{
-    top: env(safe-area-inset-top, 0);
-    transform: translate(-50%, 0);
-    margin-top: 0;
-    min-height: 40vh;
-    max-height: 70vh;
-    height: auto;
-}
-.modal-top[open]{
-    animation: modal-slide-down 200ms ease;
-}
-.modal-top.is-closing{
-    animation: modal-slide-up 200ms ease forwards;
-    pointer-events: none;
-}
 .modal-fixed{
     height: 80vh;
     top: 50%;
     padding: 0;
     transform: translate(-50%, -50%);
 }
-.modal-top.modal-fixed,
-.modal-top.modal-centered{
+.modal-centered{
     top: env(safe-area-inset-top, 0);
     height: auto;
     min-height: 40vh;
@@ -637,28 +621,6 @@ header .header-left .btn{
 .modal::backdrop{ 
     background: var(--shade-25); 
     }
-
-@keyframes modal-slide-down{
-    from{
-        transform: translate(-50%, -16px);
-        opacity: 0;
-    }
-    to{
-        transform: translate(-50%, 0);
-        opacity: 1;
-    }
-}
-
-@keyframes modal-slide-up{
-    from{
-        transform: translate(-50%, 0);
-        opacity: 1;
-    }
-    to{
-        transform: translate(-50%, -16px);
-        opacity: 0;
-    }
-}
 
 .modal-fixed .modal-form{
     display:flex;
@@ -1163,31 +1125,43 @@ textarea.input {
     justify-content:space-between;
     min-height:40px;
 }
-.metric-control-menu{
-    position:absolute;
-    top:calc(100% + 4px);
-    left:0;
-    right:0;
+.metric-control-menu {
+    position:fixed;
+    inset:auto;
+    margin:0;
+    box-sizing:border-box;
     display:none;
     flex-direction:column;
-    gap:4px;
-    padding:6px;
+    padding:4px;
+    color:var(--black);
     border:1px solid var(--panelBord);
     border-radius:var(--radius);
     background:var(--panelBack);
-    z-index:5;
+    box-shadow:0 12px 24px var(--shade-12);
+    z-index:9999;
 }
-.metric-control-menu.is-open{
+@supports ((backdrop-filter:blur(16px)) or (-webkit-backdrop-filter:blur(16px))) {
+    .metric-control-menu {
+        background:color-mix(in srgb,var(--panelBack) 90%,transparent);
+        -webkit-backdrop-filter:blur(16px);
+        backdrop-filter:blur(16px);
+    }
+}
+.metric-control-menu.is-open {display:flex}
+.metric-control-option {
     display:flex;
-}
-.metric-control-option{
-    border:1px solid var(--clickableBord);
-    background:var(--panelBack);
-    border-radius:var(--radius);
+    align-items:center;
+    gap:8px;
+    color:inherit;
+    border:1px solid transparent;
+    background:transparent;
+    border-radius:var(--control-radius);
     padding:6px 8px;
     text-align:left;
-    font-size:var(--fs-small);
 }
+.metric-control-option:active {background:var(--clickableBack)}
+.metric-control-option svg:last-child {margin-left:auto;visibility:hidden}
+.metric-control-option[aria-pressed=true] svg:last-child {visibility:visible;color:var(--accent-dark)}
 .meso-modifier-menu{
     display:none;
     flex-direction:column;
@@ -3774,7 +3748,6 @@ button:disabled .action-disc {background:var(--darker_grey);color:var(--bodyBack
 .metric-control-button strong {margin-left:auto;font-weight:var(--weight-semibold);white-space:nowrap}
 .metric-control-button.is-modified {background:var(--surface-selected)}
 .metric-control-menu {max-height:210px;overflow:auto;overscroll-behavior:contain}
-.metric-control-menu.opens-up {top:auto;bottom:calc(100% + 4px)}
 .metric-control-option {flex:none}
 .metric-control-option[aria-pressed=true] {background:var(--surface-selected);border-color:var(--emphase);box-shadow:var(--selection-ring)}
 .metric-control-button:focus-visible,.metric-control-option:focus-visible {outline:2px solid var(--accent-dark);outline-offset:-4px}
@@ -3800,9 +3773,7 @@ button:disabled .action-disc {background:var(--darker_grey);color:var(--bodyBack
 
 /* Garder la largeur du calendrier virtuel même une fois replié. */
 #sessionInfo {display:flow-root}
-#sessionInfo[inert] {height:0;overflow:hidden;visibility:hidden}
 #screenSessions > header {--header-side-w:var(--control-h);padding-inline:var(--gap)}
-#sessionInfoToggle {justify-content:center}
 #screenSessions > .content {overflow-anchor:none}
 #btnDateNav {white-space:nowrap;padding-inline:var(--gap)}
 #btnDateNav .header-date-arrow {min-width:20px}

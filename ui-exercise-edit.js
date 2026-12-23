@@ -34,6 +34,8 @@
 
         refs.exEditTitle.textContent = currentId ? 'Modifier' : 'Ajouter';
         refs.exEditDelete.hidden = !currentId;
+        const origin = document.getElementById('exEditOrigin');
+        origin.textContent = 'Nouvel exercice';
 
         if (currentId) {
             const exercise = await db.get('exercises', currentId);
@@ -41,6 +43,7 @@
                 alert('Exercice introuvable.');
                 return;
             }
+            origin.textContent = A.formatExerciseOrigin(exercise);
             refs.exEditDelete.hidden = exercise.origin === 'native';
             refs.exEditDelete.replaceChildren(...(exercise.origin === 'modified' ? [A0Icons.icon('RotateCcw'), 'Réinitialiser'] : ['Supprimer']));
             A.components.controls.actionBadge(refs.exEditDelete);

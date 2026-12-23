@@ -193,30 +193,35 @@
     preferences.resolveNewSet = async (exerciseId, sets = [], dateKey) => {
         const sources = preferences.getNewSetSources();
         const defaults = preferences.getSetDefaults();
-        let historical = [], todayLast = null;
+        let historyLast, todayLast;
+        const reference = {};
+        const missing = new Set(Object.keys(defaults).filter(key => sources[key] === 'last_session'));
         const last = sets[sets.length - 1];
         const needsHistory = Object.values(sources).includes('last_session') ||
             (!last && Object.values(sources).includes('last_set'));
         if (exerciseId && needsHistory) {
             const cutoff = dateKey || existing.ymd(new Date());
-            if (!dateKey && !last && Object.values(sources).includes("last_set")) {
+            if (!dateKey && !last) {
                 const today = await db.getSession(cutoff);
                 const found = today?.exercises?.find(ex => ex.exercise_id === exerciseId && ex.sets?.length);
                 if (found) todayLast = found.sets[found.sets.length - 1];
             }
-            const dates = (await db.listSessionDatesWithActivity()).map(entry => entry.date)
-                .filter(date => date < cutoff).sort((a,b) => b.localeCompare(a));
-            for (const date of dates) {
-                const session = await db.getSession(date);
-                const found = session?.exercises?.find(ex => ex.exercise_id === exerciseId && ex.sets?.length);
-                if (found) { historical = found.sets; break; }
+            for (const previous of await db.previousExerciseSets(exerciseId, cutoff)) {
+                historyLast ??= previous[previous.length - 1];
+                const sameRank = previous.find((set, i) => Number(set.pos ?? i + 1) === sets.length + 1);
+                for (const field of missing) {
+                    if (sameRank?.[field] == null) continue;
+                    reference[field] = sameRank[field];
+                    missing.delete(field);
+                }
+                if (!missing.size) break;
             }
         }
-        const samePosition = historical.find((set, index) => Number(set.pos ?? index + 1) === sets.length + 1);
-        const lastSet = last || todayLast || historical[historical.length - 1];
+        const current = last || todayLast;
         return Object.fromEntries(Object.keys(defaults).map(field => {
-            const source = sources[field] === 'last_set' ? lastSet : sources[field] === 'last_session' ? samePosition : null;
-            return [field, source?.[field] ?? defaults[field]];
+            const value = sources[field] === 'last_set' ? (current || historyLast)?.[field]
+                : sources[field] === 'last_session' ? reference[field] ?? current?.[field] : null;
+            return [field, value ?? defaults[field]];
         }));
     };
     existing.preferences = preferences;

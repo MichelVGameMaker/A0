@@ -2,6 +2,10 @@
 
 Historique synthétique à partir de la refonte récente. Pour chaque livraison, ajouter en tête le changement visible, les parcours touchés et les protections importantes. La version désigne le cache applicatif.
 
+## v49
+
+Les dialogues partagent leur ouverture et les confirmations proposent Annuler à gauche. L’annulation bloque les exports. Les listes de modificateurs s’ouvrent au premier plan avec placement adaptatif, coche et icônes facultatives. La navigation distingue le retour à une section du retour intermédiaire. Les informations de séance restent dépliées. L’origine de l’exercice apparaît aussi en édition. « + Série » conserve la saisie et sélectionne les répétitions. « Dernière séance » recherche chaque valeur au même rang dans l’historique avant la dernière série en cours et les valeurs par défaut. « Objectif atteint » conserve le code existant.
+
 ## v48
 
 Les pastilles désactivées passent au gris clair, y compris en sélection d’exercices et de routines. Annuler reçoit une croix sur gris soutenu et Supprimer une corbeille sur rouge. Les validations génériques affichent « Confirmer » dans les écrans, dialogues et préférences. Galerie et tests mobiles actualisés. Aucune modification des données.

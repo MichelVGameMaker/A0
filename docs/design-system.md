@@ -1,6 +1,6 @@
 # A0 · Design System v1.1
 
-**Statut — déploiement des composants partagés, cache v48.** Le catalogue est accessible dans Réglages → Développement → Design System. Les exemples sont locaux, fictifs et réinitialisés à chaque ouverture.
+**Statut — déploiement des composants partagés, cache v49.** Le catalogue est accessible dans Réglages → Développement → Design System. Les exemples sont locaux, fictifs et réinitialisés à chaque ouverture.
 
 ## Répertoire de composants
 
@@ -29,7 +29,7 @@ Pour un nouveau commentaire, reprendre le dialogue de séance, son cycle d’ouv
 
 ## Séance et routine
 
-- Le chevron de date replie le calendrier et les informations de séance ensemble. La date reste visible. Les sélecteurs vides indiquent « Lieu » et « Type de séance ».
+- Le calendrier et les informations de séance restent dépliés. Les sélecteurs vides indiquent « Lieu » et « Type de séance ».
 - « + Série » reste mineur dans les cartes et les deux éditeurs. Les indicateurs sous les séries gagnent 2 px avec la suppression de leur marge supérieure négative.
 - La durée de séance est une information statique. Le commentaire est limité à deux lignes dans l’aperçu. Les champs de commentaire et d’instructions respectent les sauts de ligne et leur nombre de lignes visible.
 - « Fait » actualise le statut dans la grille. « Suivant » et « Ajouter » sélectionnent les répétitions de la série cible. Sans série liée, « Fermer » occupe les deux lignes du chronomètre.
@@ -106,7 +106,7 @@ L’importance, le contenu (texte, icône ou les deux) et la largeur sont indép
 
 Utiliser `.btn-add` pour tous les ajouts, y compris les sélections multiples. Pour Confirmer, Annuler et Supprimer, `controls.actionBadge` décore les boutons statiques au démarrage. Le rappeler après chaque création dynamique ou remplacement de libellé. Les pastilles décoratives de 20 px conservent le nom accessible et la cible du bouton.
 
-- Confirmer reprend la coche existante. Employer « Confirmer » pour toute validation générique, y compris dans une alerte à un seul bouton. Les touches de texte du clavier conservent leur format compact.
+- Confirmer reprend la coche existante. Employer « Confirmer » pour toute validation générique, avec Annuler à gauche sur la même ligne, y compris dans les alertes. Les touches de texte du clavier conservent leur format compact.
 - Annuler reste mineur avec une croix blanche sur gris soutenu (`--ink-indication`, #686868).
 - Supprimer porte une corbeille blanche sur rouge (`--red`, #8B0000), y compris dans les menus et le clavier de séries.
 - Désactivation prioritaire pour toutes ces pastilles et le plus des ajouts, avec fond gris clair (`--darker_grey`, #BBB).
@@ -128,6 +128,13 @@ Les quatre vues de séries conservent le repos et masquent les unités. Historiq
 - **Dialogue de saisie** — le pied utilise le conteneur modal-actions. Deux actions occupent chacune la moitié de la largeur utile après déduction de l’espace central. Une action unique prend toute la largeur. Dans les dialogues avec Annuler, placer le focus initial sur le titre, sans contour décoratif. Préserver le focus visible au clavier sur les commandes.
 - **Menu contextuel** — séance, routine, plan, exercice de séance ou de routine. Lignes de 48 px minimum, icône et texte 16 px / 500 alignés à gauche, fond transparent, retour gris à l’appui. Supprimer en rouge après séparation, en dernier. Annuler reste mineur.
 - **Superset en séance ou routine** — liste de sélection avec coche, fond sélectionné et repère de couleur du groupe. Pied Annuler / Confirmer.
+
+### Listes de valeurs et navigation · v49
+
+- Utiliser `controls.metricControl` pour les modificateurs de Mésocycle, Progression et Ajout de routine ainsi que le seuil RPE. La galerie « Cartes dépliables et valeurs » illustre le paramètre facultatif `optionIcon(valeur)` qui renvoie un nom Lucide. Le choix courant garde la coche et le fond de sélection.
+- La liste reste enfant du contrôle pour le focus et passe au premier plan par l’API Popover. Position fixe de secours sur les anciens navigateurs. Alignement centré sur le champ, largeur minimale de 176 px si possible, marges de 8 px, hauteur maximale de 280 px. Ouverture sous le champ ou au-dessus si nécessaire. Fond de carte à 90 % avec flou, rayon de carte A0, ouverture en 160 ms sauf réduction des animations. Échap ferme la liste seule.
+- Menu permanent à gauche. Au centre, reprendre le pictogramme de la section si la destination en est la racine. Conserver la flèche vers un parent intermédiaire.
+- Utiliser `App.formatExerciseOrigin` dans la fiche et l’édition pour les exercices natifs, modifiés, importés et créés.
 
 ### Choix et valeurs
 

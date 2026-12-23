@@ -43,7 +43,7 @@
   let closeOpenMenu;
   document.addEventListener('pointerdown', event => closeOpenMenu?.(event.target), true);
 
-  function metricControl({label, value, options, format, onSelect, normalize = n => n}) {
+  function metricControl({label, value, options, format, optionIcon, onSelect, normalize = n => n}) {
     const wrapper = document.createElement('div');
     wrapper.className = 'metric-control';
     const button = document.createElement('button');
@@ -51,6 +51,7 @@
     button.className = 'metric-control-button';
     const menu = document.createElement('div');
     menu.className = 'metric-control-menu';
+    if (menu.showPopover) menu.popover = 'manual';
     menu.id = 'metric-options-' + (++nextMenuId);
     menu.setAttribute('role','group');
     menu.setAttribute('aria-label',label);
@@ -58,21 +59,47 @@
     button.setAttribute('aria-expanded','false');
     wrapper.append(button,menu);
 
+    let listeners;
+    function place() {
+      const rect = button.getBoundingClientRect();
+      const viewport = window.visualViewport;
+      const left = (viewport?.offsetLeft || 0) + 8;
+      const top = (viewport?.offsetTop || 0) + 8;
+      const right = left + (viewport?.width || innerWidth) - 16;
+      const bottom = top + (viewport?.height || innerHeight) - 16;
+      const width = Math.min(right - left, Math.max(rect.width, 176));
+      const x = Math.max(left, Math.min(right - width, rect.left + (rect.width - width) / 2));
+      menu.style.width = width + 'px';
+      const below = bottom - rect.bottom - 4;
+      const above = rect.top - top - 4;
+      const desired = Math.min(280, menu.scrollHeight + 2);
+      const up = below < desired && above > below;
+      const height = Math.min(desired, Math.max(48, up ? above : below));
+      const y = up ? rect.top - height - 4 : rect.bottom + 4;
+      menu.style.maxHeight = height + 'px';
+      menu.style.left = x + 'px';
+      menu.style.top = Math.max(top, Math.min(bottom - height, y)) + 'px';
+      menu.style.transformOrigin = (rect.left + rect.width / 2 - x) + 'px ' + (up ? 'bottom' : 'top');
+    }
     function close(target) {
       if (target && wrapper.contains(target)) return;
-      menu.classList.remove('is-open','opens-up');
+      listeners?.abort();
+      if (menu.hidePopover && menu.matches(':popover-open')) menu.hidePopover();
+      menu.classList.remove('is-open');
       button.setAttribute('aria-expanded','false');
       if (closeOpenMenu === close) closeOpenMenu = null;
     }
     function render() {
       metric(button,label,format(value),value);
-      options.forEach((n,i) => menu.children[i].setAttribute('aria-pressed',String(n === Number(value))));
+      options.forEach((n,i) => menu.children[i].setAttribute('aria-pressed',String(n === value || (typeof n === 'number' && n === Number(value)))));
     }
     for (const n of options) {
       const option = document.createElement('button');
       option.type = 'button';
       option.className = 'metric-control-option';
-      option.textContent = format(n);
+      const icon = optionIcon?.(n);
+      if (icon) option.append(A0Icons.icon(icon));
+      option.append(document.createTextNode(format(n)), A0Icons.icon('Check'));
       option.onclick = () => {
         value = normalize(n);
         render();
@@ -89,18 +116,34 @@
       closeOpenMenu = close;
       menu.classList.add('is-open');
       button.setAttribute('aria-expanded','true');
-      const rect = button.getBoundingClientRect();
-      const bounds = wrapper.closest('.modal-body,.dsScroll,.content')?.getBoundingClientRect();
-      const below = (bounds?.bottom ?? innerHeight) - rect.bottom;
-      const above = rect.top - (bounds?.top ?? 0);
-      const up = below < 220 && above > below;
-      menu.classList.toggle('opens-up',up);
-      menu.style.maxHeight = Math.max(66,Math.min(210,(up ? above : below)-8)) + 'px';
+      button.focus({preventScroll:true});
+      menu.showPopover?.();
+      place();
+      listeners = new AbortController();
+      const {signal} = listeners;
+      window.addEventListener('resize', place, {signal});
+      window.visualViewport?.addEventListener('resize', place, {signal});
+      window.visualViewport?.addEventListener('scroll', place, {signal});
+      document.addEventListener('scroll', e => {
+        if (e.target !== menu) close();
+      }, {capture:true, signal});
+      wrapper.closest('dialog')?.addEventListener('close', () => close(), {signal});
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        menu.animate([{opacity:0,transform:'scale(.94,.8)'},{opacity:1,transform:'scale(1)'}],
+          {duration:160, easing:'ease-out'});
+      }
       const current = menu.querySelector('[aria-pressed=true]');
       menu.scrollTop = current ? current.offsetTop - menu.clientHeight / 2 + current.offsetHeight / 2 : 0;
     };
     wrapper.onkeydown = event => {
-      if (event.key === 'Escape' && menu.classList.contains('is-open')) {
+      if (!menu.classList.contains('is-open')) return;
+      if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+        event.preventDefault();
+        const focused = menu.querySelector(':focus');
+        const next = event.key === 'ArrowDown' ? focused?.nextElementSibling : focused?.previousElementSibling;
+        (next || focused || menu.querySelector('[aria-pressed=true]') || menu.firstElementChild)?.focus();
+      }
+      if (event.key === 'Escape') {
         event.preventDefault();
         event.stopPropagation();
         close();

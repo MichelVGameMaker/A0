@@ -134,6 +134,17 @@ const db = (() => {
             .filter((entry) => entry.date);
     }
 
+    // Un seul parcours IndexedDB, même si le rang demandé est rare.
+    async function previousExerciseSets(exerciseId, cutoff) {
+        const sessions = await getAll('sessions');
+        return sessions.map(session => ({ session, date: normalizeDateKey(session.id || session.date) }))
+            .filter(({ date }) => date && date < cutoff)
+            .sort((a, b) => b.date.localeCompare(a.date))
+            .map(({ session }) => session.exercises?.find(ex =>
+                ex.exercise_id === exerciseId && ex.sets?.length)?.sets)
+            .filter(Boolean);
+    }
+
     /**
      * Liste les dates disposant d'une séance avec des séries prévues ou faites.
      * @returns {Promise<Array<{date: string}>>} Dates recensées.
@@ -993,6 +1004,7 @@ const db = (() => {
         writeImport,
         listSessionDates,
         listSessionDatesWithActivity,
+        previousExerciseSets,
         getActivePlan,
         importExternalExercisesIfNeeded,
         readExerciseLibrary,

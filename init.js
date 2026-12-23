@@ -2,37 +2,7 @@
 (() => {
     const A = window.App;
 
-    A.closeDialog = function closeDialog(dialog) {
-        if (!dialog || !dialog.open) {
-            return;
-        }
-        if (!dialog.classList.contains('modal-top')) {
-            dialog.close();
-            return;
-        }
-        if (dialog.classList.contains('is-closing')) {
-            return;
-        }
-        dialog.classList.add('is-closing');
-        let finished = false;
-        const finish = () => {
-            if (finished) {
-                return;
-            }
-            finished = true;
-            dialog.classList.remove('is-closing');
-            dialog.close();
-        };
-        const timeout = window.setTimeout(finish, 240);
-        dialog.addEventListener(
-            'animationend',
-            () => {
-                clearTimeout(timeout);
-                finish();
-            },
-            { once: true }
-        );
-    };
+    A.closeDialog = A.components.modalDialog.close;
 
     /* STATE */
     const refs = {};
@@ -192,10 +162,18 @@
                 button.hidden = isCurrent;
                 button.classList.toggle('active', isCurrent);
             });
-            navMenu.replaceChildren(currentButton.querySelector("svg").cloneNode(true));
-            const label = currentButton.getAttribute('aria-label') + ' — changer de section';
-            navMenu.title = label;
-            navMenu.setAttribute('aria-label', label);
+            const back = backControl();
+            const roots = {
+                screenSettings: 'screenSessions', screenCoach: 'screenSessions',
+                screenPreferences: 'screenSettings', screenApplication: 'screenSettings',
+                screenData: 'screenSettings', screenPlanEdit: 'screenPlanning'
+            };
+            const target = back?.dataset.backTarget ?? roots[visibleScreen()?.id];
+            const section = ['screenSessions','screenSettings','screenStatMuscles','screenPlanning','screenPlanningRoutines']
+                .includes(target) ? document.getElementById(sectionByScreen.get(target)) : null;
+            navBack.replaceChildren(section ? section.querySelector('svg').cloneNode(true) : A0Icons.icon('ArrowLeft',26));
+            navBack.title = section ? 'Retour à ' + section.getAttribute('aria-label') : 'Retour';
+            navBack.setAttribute('aria-label', navBack.title);
         };
         const coach = document.getElementById('screenCoach');
         const prepareNavigation = () => {
@@ -246,6 +224,7 @@
         });
         screens.forEach((screen) => observer.observe(screen, { attributes: true, attributeFilter: ['hidden'] }));
         observer.observe(document.getElementById('analysisUp'), { attributes:true, attributeFilter:['hidden'] });
+        observer.observe(document.body, {subtree:true, attributes:true, attributeFilter:['data-back-target']});
         updateNavigation();
 
         document.getElementById('coachBack').addEventListener('click', openSessions);

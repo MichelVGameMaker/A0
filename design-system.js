@@ -133,7 +133,7 @@
         <form method="dialog" class="modal-form">
           <div class="modal-header"><div id="dsModalTitle" tabindex="-1" autofocus class="title modal-title">Aperçu de la routine</div></div>
           <div class="modal-body">Haut du corps · 4 exercices<p>Cette démonstration ne modifie aucune séance.</p></div>
-          <div class="modal-footer"><div class="modal-actions"><button class="btn minor" value="cancel">Annuler</button><button class="btn major" value="ok">Confirmer</button></div></div>
+          <div class="modal-footer"><div class="modal-actions"><button class="btn minor" type="button" data-action="cancel" value="cancel">Annuler</button><button class="btn major" type="button" data-action="confirm" value="ok">Confirmer</button></div></div>
         </form>
       </dialog>`;
     find('[data-back]').append(icons.icon('ChevronLeft'));
@@ -152,7 +152,7 @@
     window.App.components.analysisPeriods(find('#dsAnalysisPeriod')).setSelection('Sem');
     find('#dsAnalysisRow').append(setRow.card({done:true,reps:10,weight:30,rpe:8,rest:90},0,
       {readOnly:true,orm:window.App.calculateOrm(30,10)}));
-    const modal = () => find('dialog').showModal();
+    const modal = window.App.components.modalDialog.bind(find('dialog')).open;
     find('[data-modal]').onclick = modal;
     const filter = find('label select');
     filter.onchange = () => filter.classList.toggle('dsActive',filter.selectedIndex>0);
@@ -228,7 +228,7 @@
     card('#dsWorkout','lever seated calf raise');
     card('#dsRoutine','haut du corps',true);
     card('#dsDemo','dumbbell lying external shoulder rotation');
-    for(const name of ["ChevronLeft","ChevronRight","ChevronDown","ChevronUp","Settings","RefreshCw","Trash2","Wrench","Plus","Pencil","Target","Library","Database","Smartphone","CalendarDays","Repeat2","ChartLine","X","Compass","Dumbbell","ArrowLeft","Ellipsis","Info","Eye","CircleOff","Check","GripVertical","Link2Off","Delete","ArrowUp","ArrowDown","Keyboard","Pause","Play","ChartNoAxesCombined","Medal","Trophy","Weight","Sparkles","ClipboardList","BicepsFlexed","PersonStanding","Footprints","Flower2","Bike","HandFist","Waves","Mountain","Volleyball","Flame","Zap","Brain","House","BriefcaseBusiness","Goal","Trees","MapPin","RotateCcw"]) {
+    for(const name of ["Menu","ArrowLeft","ChevronLeft","ChevronRight","ChevronDown","ChevronUp","Settings","RefreshCw","Trash2","Wrench","Plus","Pencil","Target","Library","Database","Smartphone","CalendarDays","Repeat2","ChartLine","X","Compass","Dumbbell","ArrowLeft","Ellipsis","Info","Eye","CircleOff","Check","GripVertical","Link2Off","Delete","ArrowUp","ArrowDown","Keyboard","Pause","Play","ChartNoAxesCombined","Medal","Trophy","Weight","Sparkles","ClipboardList","BicepsFlexed","PersonStanding","Footprints","Flower2","Bike","HandFist","Waves","Mountain","Volleyball","Flame","Zap","Brain","House","BriefcaseBusiness","Goal","Trees","MapPin","RotateCcw"]) {
       const item = document.createElement('span');
       item.append(icons.icon(name),name);
       find('#dsIcons').append(item);
@@ -292,7 +292,7 @@
       dlg.append(footer);
       dlg.onclose=()=>dlg.remove();
       root.append(dlg);
-      dlg.showModal();
+      window.App.components.modalDialog.show(dlg);
     }
     find('[data-list]').onclick=()=>menu(false);
     find('[data-super]').onclick=()=>menu(true);
@@ -311,6 +311,7 @@
       expand(!i);
       for(const [name,step,unit] of [['Répétitions',1,''],['Charge',5,' %'],['RPE',0.5,''],['Repos',10,' s']]){
         body.append(window.App.components.controls.metricControl({
+          optionIcon:n=>n>0?'ArrowUp':n<0?'ArrowDown':null,
           label:name, value:0, options:[-2,-1,0,1,2],
           format:n=>(n>0?'+':'')+String(n*step).replace('.',',')+unit
         }));
@@ -405,7 +406,7 @@
       find('.inline-keyboard-actions').append(action);
     });
     render();
-    root.showModal();
+    window.App.components.modalDialog.show(root);
   }
   document.getElementById('openDesign').addEventListener('click',open);
 })();

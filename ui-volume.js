@@ -203,6 +203,7 @@
         const sessionFocus = focus?.closest('.analysis-session')?.querySelector('[aria-controls]')?.getAttribute('aria-controls');
         body.replaceChildren();
         for (const id of ['analysisRoot','btnVolumeEdit','analysisLibrary']) $(id).hidden = !!level;
+        up.dataset.backTarget = level === 1 ? 'screenStatMuscles' : '';
         for (const control of [prev, up, next]) control.hidden = !level;
         if (!level) {
             body.append(node('div','analysis-note', 'Muscle principal · RPE ≥ ' + display(A.getMinTrackedRpe()) +

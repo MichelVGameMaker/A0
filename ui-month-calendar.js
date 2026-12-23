@@ -43,7 +43,7 @@
         }
         if (context !== view) return;
         render();
-        if (!dialog.open) dialog.showModal();
+        if (!dialog.open) A.components.modalDialog.show(dialog);
     }
 
     A.closeCalendarModal = () => dialog.close();

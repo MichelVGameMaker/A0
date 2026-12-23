@@ -94,7 +94,7 @@
 
         const { dlgRoutineMoveEditor } = assertRefs();
         inlineKeyboard?.detach?.();
-        dlgRoutineMoveEditor?.showModal();
+        A.components.modalDialog.show(dlgRoutineMoveEditor);
         updateMoveOrderControls();
     };
 
@@ -255,7 +255,7 @@
         const move = findMove();
         const { routineMoveSets } = assertRefs();
         ensureInlineEditor()?.close();
-        inlineKeyboard?.detach?.();
+        if (!state.pendingFocus || !move?.sets?.length) inlineKeyboard?.detach?.();
         routineMoveSets.innerHTML = '';
         if (!move) {
             return;
@@ -1200,7 +1200,7 @@
             });
             routineSupersetList.appendChild(row);
         });
-        if (!dlgRoutineSupersetEditor.open) dlgRoutineSupersetEditor.showModal();
+        if (!dlgRoutineSupersetEditor.open) A.components.modalDialog.show(dlgRoutineSupersetEditor);
         dlgRoutineSupersetEditor.onclose = () => {
             state.routine.supersets = ensureRoutineSupersets().filter(s => s.moveIds?.length >= 2);
             void persistRoutine();

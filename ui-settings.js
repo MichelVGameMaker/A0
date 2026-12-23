@@ -104,8 +104,6 @@
         refs.shareSessionsYearFilters = document.getElementById('shareSessionsYearFilters');
         refs.shareSessionsList = document.getElementById('shareSessionsList');
         refs.shareSessionsEmpty = document.getElementById('shareSessionsEmpty');
-        refs.shareSessionsClose = document.getElementById('shareSessionsClose');
-        refs.shareSessionsCancel = document.getElementById('shareSessionsCancel');
         refs.shareSessionsConfirm = document.getElementById('shareSessionsConfirm');
         refsResolved = true;
         return refs;
@@ -132,9 +130,7 @@
             btnDataFitHeroMapping,
             inputDataImportFitHero,
             inputDataImportSessions,
-            shareSessionsClose,
-            shareSessionsCancel,
-            shareSessionsConfirm
+            dlgShareSessions
         } = ensureRefs();
 
         btnSettingsExercises?.addEventListener('click', () => {
@@ -199,15 +195,7 @@
                 button: btnDataImportSessions
             });
         });
-        shareSessionsClose?.addEventListener('click', () => {
-            closeShareSessionsDialog();
-        });
-        shareSessionsCancel?.addEventListener('click', () => {
-            closeShareSessionsDialog();
-        });
-        shareSessionsConfirm?.addEventListener('click', () => {
-            void confirmShareSessions();
-        });
+        A.components.modalDialog.bind(dlgShareSessions, { onConfirm: confirmShareSessions });
     }
 
     function highlightSettingsTab() {
@@ -242,19 +230,11 @@
         }
         renderShareSessionYearFilters();
         await renderShareSessionList();
-        dlgShareSessions.showModal();
+        A.components.modalDialog.open(dlgShareSessions);
     }
     A.openShareSessionsDialog = openShareSessionsDialog;
 
-    function closeShareSessionsDialog() {
-        const { dlgShareSessions } = ensureRefs();
-        if (dlgShareSessions?.open) {
-            dlgShareSessions.close('cancel');
-        }
-    }
-
     async function confirmShareSessions() {
-        const { shareSessionsConfirm } = ensureRefs();
         const selectedDates = Array.from(shareDialogState.selected);
         if (!selectedDates.length) {
             if (A.components?.confirmDialog?.alert) {
@@ -266,19 +246,16 @@
             } else {
                 alert('Sélectionnez au moins une séance.');
             }
-            return;
+            return false;
         }
 
-        if (shareSessionsConfirm) {
-            shareSessionsConfirm.disabled = true;
-        }
         try {
             const text = await buildShareSessionsText(selectedDates);
             await shareSessionText(text);
-            closeShareSessionsDialog();
+            return true;
         } catch (error) {
             if (error?.name === 'AbortError') {
-                return;
+                return false;
             }
             console.warn('Partage des séances échoué :', error);
             if (A.components?.confirmDialog?.alert) {
@@ -290,10 +267,7 @@
             } else {
                 alert('Le partage des séances a échoué.');
             }
-        } finally {
-            if (shareSessionsConfirm) {
-                shareSessionsConfirm.disabled = false;
-            }
+            return false;
         }
     }
 
@@ -843,7 +817,7 @@
                 sessions: exportableSessions
             };
             const filename = `KroM_workout_sessions_${formatDateStamp()}.json`;
-            await showExportInfoModal({
+            if (!await confirmExport({
                 title: 'Sauvegarde des séances',
                 message: buildExportMessage({
                     count: exportableSessions.length,
@@ -853,7 +827,7 @@
                     verbPlural: 'exportées',
                     filename
                 })
-            });
+            })) return;
             downloadJson(filename, payload);
         } catch (error) {
             console.warn('Sauvegarde des séances échouée :', error);
@@ -1009,13 +983,13 @@
             const data = A0DataExchange.prepareLibrary(A0DataExchange.libraryPayload(raw), CFG);
             const payload = A0DataExchange.libraryPayload(data);
             const filename = `KroM_exercises_${formatDateStamp()}.json`;
-            await showExportInfoModal({
+            if (!await confirmExport({
                 title: 'Sauvegarde de la bibliothèque d’exercices',
                 message: buildExportMessage({
                     count: A0DataExchange.libraryCount(data), singular: 'exercice', plural: 'exercices',
                     verbSingular: 'exporté', verbPlural: 'exportés', filename
                 })
-            });
+            })) return;
             downloadJson(filename, payload);
         } catch (error) {
             console.warn('Export de la bibliothèque échoué :', error);
@@ -1156,22 +1130,14 @@
         URL.revokeObjectURL(url);
     }
 
-    async function showExportInfoModal({ title, message }) {
-        if (A.components?.confirmDialog?.alert) {
-            await A.components.confirmDialog.alert({
-                title,
-                message,
-                variant: 'info'
-            });
-        } else {
-            alert(message);
-        }
+    function confirmExport({ title, message }) {
+        return A.components.confirmDialog.confirm({ title, message });
     }
 
     function buildExportMessage({ count, singular, plural, verbSingular, verbPlural, filename }) {
         const label = count > 1 ? plural : singular;
         const verb = count > 1 ? verbPlural : verbSingular;
-        return `${count} ${label} sont ${verb} dans le fichier ${filename}.`;
+        return `${count} ${label} ${count > 1 ? 'seront' : 'sera'} ${verb} dans le fichier ${filename}.`;
     }
 
     function formatDateStamp(date = new Date()) {

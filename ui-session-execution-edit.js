@@ -160,6 +160,7 @@
         if (!routineContext) normalizeExerciseSets(exercise);
         state.routineContext = routineContext;
         state.returnAction = returnAction;
+        document.getElementById('execBack').dataset.backTarget = routineContext || returnAction ? '' : callerScreen;
         state.draft = draft;
         state.dateKey = dateKey;
         state.exerciseId = routineContext ? null : exercise.id;
@@ -663,7 +664,7 @@
     function openMoveEditorDialog() {
         const { dlgExecMoveEditor } = assertRefs();
         inlineKeyboard?.detach?.();
-        dlgExecMoveEditor?.showModal();
+        A.components.modalDialog.show(dlgExecMoveEditor);
         updateMoveOrderControls();
     }
 
@@ -2673,7 +2674,7 @@
             });
             execSupersetList.appendChild(row);
         });
-        if (!dlgExecSupersetEditor.open) dlgExecSupersetEditor.showModal();
+        if (!dlgExecSupersetEditor.open) A.components.modalDialog.show(dlgExecSupersetEditor);
         dlgExecSupersetEditor.onclose = () => {
             state.session.supersets = ensureSessionSupersets().filter(s => s.exerciseIds?.length >= 2);
             void persistSession(false);

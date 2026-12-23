@@ -39,10 +39,8 @@ def navigation(page):
                         if(document.elementFromPoint(x,y)?.closest('button')?.id!==id) throw Error(id)
             }
         }""",34 if width==390 else 0)
-        toggle=page.locator("#sessionInfoToggle")
-        toggle.tap()
-        expect(page.locator("#sessionInfo")).to_have_css("height","0px")
-        toggle.tap()
+        expect(page.locator("#sessionInfoToggle")).to_have_count(0)
+        expect(page.locator("#navMenu")).to_have_attribute("aria-label","Changer de section")
         expect(page.locator("#sessionInfo")).to_be_visible()
         page.touchscreen.tap(2,650)
         expect(page.locator("#mainNavMenu")).to_be_visible()
@@ -62,6 +60,11 @@ def action_badges(page):
     expect(page.locator("#shareSessionsConfirm")).to_have_text("Confirmer")
     expect(page.locator("#shareSessionsCancel .cancel-disc")).to_have_css("background-color","rgb(104, 104, 104)")
     page.locator("#shareSessionsCancel").click()
+    page.evaluate("""async()=>{
+        await db.put('exercises',{id:'origin',name:'Test',origin:'user'})
+        await App.openExerciseEdit({currentId:'origin'})
+    }""")
+    expect(page.locator("#exEditOrigin")).to_have_text("Exercice créé")
     page.evaluate("App.openExerciseEdit()")
     for width in WIDTHS:
         page.set_viewport_size({"width":width,"height":760})
@@ -77,6 +80,42 @@ def action_badges(page):
         assert key.evaluate("b=>b.scrollWidth<=b.clientWidth+1 && b.getBoundingClientRect().right<=innerWidth"), width
     key.click()
     page.locator("#prefRestCancel").click()
+    page.reload()
+    expect(page.locator("#screenSessions .day-cell.selected").first).to_be_visible()
+
+def dialogs(page):
+    page.evaluate("""() => {
+        for (const button of document.querySelectorAll('dialog [data-action=confirm]')) {
+            const cancel = button.previousElementSibling
+            if (!button.closest('.modal-actions') || cancel?.dataset.action !== 'cancel'
+                || cancel.textContent.trim() !== 'Annuler') throw Error(button.closest('dialog').id)
+        }
+    }""")
+    page.evaluate("App.openData()")
+    expect(page.locator("#navBack")).to_have_attribute("aria-label","Retour à Réglages")
+    downloads = []
+    page.on("download", lambda file: downloads.append(file.suggested_filename))
+    page.locator("#btnDataExportExercises").click()
+    page.locator("#dlgConfirm .minor").click()
+    expect(page.locator("#btnDataExportExercises")).to_be_enabled()
+    assert not downloads
+    for width in WIDTHS:
+        page.set_viewport_size({"width":width,"height":700})
+        page.evaluate("()=>{App.resolveRoutineAddMode()}")
+        dialog = page.locator("#dlgRoutineAddMode")
+        control = dialog.locator(".metric-control-button").last
+        control.tap()
+        menu = dialog.locator(".metric-control-menu:popover-open")
+        expect(menu).to_be_visible()
+        assert menu.evaluate("""m=>{
+            const r = m.getBoundingClientRect()
+            return r.left>=0 && r.right<=innerWidth && r.top>=0 && r.bottom<=innerHeight &&
+                m.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2))
+        }""")
+        page.keyboard.press("Escape")
+        expect(control).to_have_attribute("aria-expanded","false")
+        dialog.locator("#routineAddModeCancel").tap()
+        expect(dialog).to_be_hidden()
     page.reload()
     expect(page.locator("#screenSessions .day-cell.selected").first).to_be_visible()
 
@@ -204,6 +243,13 @@ def series_keyboard(page):
         keyboard.get_by_label("Basculer en mode édition").tap()
         keyboard.locator('[data-key="trash"]').tap()
     selected(0)
+    page.locator("#execAddSet").tap()
+    expect(rows).to_have_count(4)
+    selected(3)
+    expect(page.locator("#navBack")).to_have_attribute("aria-label","Retour à Séance")
+    delete()
+    rows.first.locator(".exec-reps-cell").tap()
+    selected(0)
     tap("fait")
     expect(page.locator("#execSets .exec-set-executed")).to_have_count(1)
     tap("Suivant")
@@ -228,7 +274,9 @@ def series_keyboard(page):
     page.evaluate("App.openRoutineMoveEdit({routineId:'test',moveId:'m',focusSetIndex:1})")
     rows=page.locator("#routineMoveSets .routine-set-row")
     selected(1)
-    for count in (2,1,0):
+    page.locator("#routineMoveAddSet").tap()
+    selected(3)
+    for count in (3,2,1,0):
         delete()
         expect(rows).to_have_count(count)
         if count:
@@ -308,6 +356,7 @@ def statistics(page):
         assert root.locator("#volumeRangeTags .tag").evaluate_all(
             "xs=>xs.length===6 && xs.every(x=>x.offsetHeight>=44 && x.offsetWidth>=44)")
     links.first.tap()
+    expect(page.locator("#navBack")).to_have_attribute("aria-label","Retour à Statistiques")
     expect(root.locator("#analysisPrev")).to_be_disabled()
     expect(links).to_have_count(2)
     root.locator("#volumeRangeTags [data-value='3 m.']").tap()
@@ -331,6 +380,7 @@ def statistics(page):
     expect(root.locator(".set-row")).to_have_count(1)
     root.locator("#analysisNext").tap()
     expect(root.locator(".set-row")).to_have_count(0)
+    expect(page.locator("#navBack")).to_have_attribute("aria-label","Retour")
     page.locator("#navBack").tap()
     expect(root.locator("#analysisUp")).to_contain_text("Biceps")
     root.locator("#analysisUp").tap()
@@ -349,6 +399,7 @@ def main():
         expect(page.locator("#screenSessions .day-cell.selected").first).to_be_visible()
         action_badges(page)
         navigation(page)
+        dialogs(page)
         planning(page)
         gallery(page)
         page.evaluate("()=>{App.components.confirmDialog.confirm({title:'Update',message:'Test'})}")
@@ -366,6 +417,7 @@ def main():
         expect(page.locator("#dlgConfirm .minor")).to_have_text("Annuler")
         page.keyboard.press("Escape")
         page.evaluate("()=>{App.components.confirmDialog.alert({message:'Test'})}")
+        expect(page.locator("#dlgConfirm .minor")).to_be_visible()
         expect(page.locator("#dlgConfirm .major")).to_have_text("Confirmer")
         page.locator("#dlgConfirm .major").click()
         calendar(page)

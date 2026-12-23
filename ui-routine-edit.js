@@ -10,7 +10,6 @@
     const ICONS = ['🏋️', '💪', '🤸', '🏃', '🧘', '🚴', '🥊', '🏊', '🧗', '⚽'];
     const refs = {};
     let refsResolved = false;
-    let routineEditorSnapshot = null;
     const state = {
         routineId: 'routine-test',
         callerScreen: 'screenSettings',
@@ -53,6 +52,7 @@
         const { routineId = 'routine-test', callerScreen = 'screenSettings', resetScroll = false } = options;
         state.routineId = routineId;
         state.callerScreen = callerScreen;
+        document.getElementById('routineEditBack').dataset.backTarget = ['screenPlanning','screenPlanningRoutines'].includes(callerScreen) ? callerScreen : 'screenRoutineList';
         state.active = true;
         if (resetScroll) {
             resetRoutineScroll();
@@ -461,7 +461,7 @@
         });
         routineEditEdit.addEventListener('click', () => {
             if (state.routine) {
-                routineEditorSnapshot = {
+                const routineEditorSnapshot = {
                     name: state.routine.name || '',
                     icon: state.routine.icon || ICONS[0]
                 };
@@ -471,7 +471,7 @@
                 renderIconPreview();
                 refreshValueStates();
             }
-            dlgRoutineEditor?.showModal();
+            A.components.modalDialog.open(dlgRoutineEditor);
         });
     }
 
@@ -495,7 +495,7 @@
             }
         };
         routineEditMenu.addEventListener('click', () => {
-            dlgRoutineActions.showModal();
+            A.components.modalDialog.show(dlgRoutineActions);
         });
         dlgRoutineActions.addEventListener('click', (event) => {
             if (event.target !== dlgRoutineActions) {
@@ -715,8 +715,6 @@
             routineName,
             routineIcon,
             dlgRoutineEditor,
-            routineEditorClose,
-            routineEditorCancel,
             routineEditTitle
         } = assertRefs();
         const wireMetadata = (select, field, normalize) => select?.addEventListener('change', async event => {
@@ -740,72 +738,18 @@
         });
         wireMetadata(refs.routineLocation, 'location', A.normalizeTrainingLocation);
         wireMetadata(refs.routineTrainingType, 'training_type', A.normalizeTrainingType);
-        routineName.addEventListener('input', () => {
-            if (!state.routine) {
-                return;
-            }
-            const nextName = routineName.value;
-            state.routine.name = nextName.trim() ? nextName : 'Routine';
-            if (routineEditTitle) {
-                routineEditTitle.textContent = state.routine.name;
-            }
-            scheduleSave();
-        });
         routineIcon.addEventListener('change', () => {
-            if (!state.routine) {
-                return;
-            }
-            state.routine.icon = routineIcon.value || ICONS[0];
-            A0Icons.selectIcon(routineIcon);
-            scheduleSave();
-            renderIconPreview();
-        });
-        routineEditorClose?.addEventListener('click', () => {
-            if (state.pendingSave) {
-                clearTimeout(state.pendingSave);
-                state.pendingSave = null;
-                void persistRoutine();
-            }
-            if (refs.routineEditTitle) {
-                refs.routineEditTitle.textContent = state.routine?.name || 'Routine';
-            }
-            if (A.closeDialog) {
-                A.closeDialog(dlgRoutineEditor);
-            } else {
-                dlgRoutineEditor?.close();
-            }
-            routineEditorSnapshot = null;
-        });
-        routineEditorCancel?.addEventListener('click', () => {
-            if (!routineEditorSnapshot || !state.routine) {
-                if (A.closeDialog) {
-                    A.closeDialog(dlgRoutineEditor);
-                } else {
-                    dlgRoutineEditor?.close();
-                }
-                return;
-            }
-            if (state.pendingSave) {
-                clearTimeout(state.pendingSave);
-                state.pendingSave = null;
-            }
-            state.routine.name = routineEditorSnapshot.name || 'Routine';
-            state.routine.icon = routineEditorSnapshot.icon || ICONS[0];
-            routineName.value = routineEditorSnapshot.name;
-            routineIcon.value = routineEditorSnapshot.icon;
             A0Icons.selectIcon(routineIcon);
             renderIconPreview();
-            refreshValueStates();
-            if (refs.routineEditTitle) {
-                refs.routineEditTitle.textContent = state.routine?.name || 'Routine';
+        });
+        A.components.modalDialog.bind(dlgRoutineEditor, {
+            async onConfirm() {
+                if (!state.routine) return false;
+                state.routine.name = routineName.value.trim() || 'Routine';
+                state.routine.icon = routineIcon.value || ICONS[0];
+                if (routineEditTitle) routineEditTitle.textContent = state.routine.name;
+                await persistRoutine();
             }
-            void persistRoutine();
-            if (A.closeDialog) {
-                A.closeDialog(dlgRoutineEditor);
-            } else {
-                dlgRoutineEditor?.close();
-            }
-            routineEditorSnapshot = null;
         });
     }
 

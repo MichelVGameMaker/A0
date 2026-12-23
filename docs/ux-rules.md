@@ -13,7 +13,7 @@ La [charte](design-system.md) porte les dimensions, couleurs et typographies. Ce
 
 - Sur une carte, préserver les cibles distinctes du titre, des détails, des séries et de l’ajout. Depuis une cellule éditable, conserver le rang et le champ demandé. Ne jamais renommer l’exercice enregistré pour corriger son affichage.
 - Afficher les valeurs sans unités dans les lignes. Conserver le même historique sur deux lignes au besoin. Le bouton « Série » est mineur dans les quatre contextes.
-- Le chevron de séance replie les informations en laissant la date disponible. Le résumé tronqué conserve le texte intégral dans la modale. La durée reste informative.
+- Les informations de séance restent dépliées. Le résumé tronqué conserve le texte intégral dans la modale. La durée reste informative.
 - Pour les commentaires et instructions, conserver les retours à la ligne. Tester la réouverture après confirmation et l’abandon sans modification. Ne pas transformer une instruction en lecture seule en champ éditable.
 
 ## Clavier et chronomètre
@@ -29,7 +29,16 @@ La [charte](design-system.md) porte les dimensions, couleurs et typographies. Ce
 
 Conserver les quatre groupes d’ajustement dans le clavier. Les actions dépendent du mode et du contexte. Éviter de filtrer les sélections programmatiques en bloquant les clics tactiles parasites.
 
+## Ajout et valeurs de série
+
+Dans les deux éditeurs, « + Série » fait partie de la saisie. Préserver le clavier et sélectionner les répétitions de la nouvelle ligne. Pour chaque champ réglé sur « Dernière séance », chercher la série de même rang du même exercice avant la date travaillée, du plus récent au plus ancien. Une valeur nulle ou absente poursuit la recherche, zéro est valide. À défaut, prendre le champ de la dernière série en cours puis la préférence par défaut. Les autres sources restent indépendantes. Le code de motif `reps_reached` s’affiche « Objectif atteint ».
+
 ## Navigation et calendrier
+
+Le bouton central annonce la destination quand le retour rejoint une racine. Exemple en Statistiques, Exercice → Muscle affiche la flèche et Muscle → Volume le graphique. À gauche, le menu reste identique.
+
+Annuler, Échap et la fermeture extérieure interrompent les confirmations, notamment avant tout téléchargement de séances ou de bibliothèque.
+
 
 Réserver la place de la barre basse et la zone sûre iOS. Le clavier prend le relais quand il est visible. Le bouton Retour reste désactivé sans destination.
 

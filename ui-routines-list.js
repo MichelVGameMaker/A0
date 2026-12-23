@@ -60,6 +60,7 @@
         state.selection.clear();
         const normalizedPreselected = Array.isArray(preselectedIds) ? preselectedIds.filter(Boolean) : [];
         state.callerScreen = callerScreen;
+        document.getElementById('routineListBack').dataset.backTarget = callerScreen;
         highlightCallerTab(callerScreen);
         await loadRoutines(true);
         if (state.listMode === 'add' && !state.autoAdd && normalizedPreselected.length) {

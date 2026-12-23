@@ -4,6 +4,15 @@
     const components = A.components = A.components || {};
     const bindings = new WeakMap();
 
+    // Calendrier, menus et galerie partagent aussi le cycle natif du dialogue.
+    function show(dialog) {
+        if (!dialog || dialog.open) return;
+        dialog.returnValue = '';
+        dialog.showModal();
+        const body = dialog.querySelector('.modal-body');
+        if (body) body.scrollTop = 0;
+    }
+
     function bind(dialog, { onConfirm, onClose } = {}) {
         if (!dialog) return;
         if (bindings.has(dialog)) return bindings.get(dialog);
@@ -21,7 +30,7 @@
 
 
         function dismiss() {
-            if (dialog.open && !busy) dialog.close('cancel');
+            if (!busy) close(dialog);
         }
 
         async function accept() {
@@ -67,13 +76,10 @@
         const controller = {
             open() {
                 if (dialog.open) return;
-                dialog.returnValue = '';
-                dialog.showModal();
+                show(dialog);
                 fitViewport();
                 viewport?.addEventListener('resize', fitViewport);
                 viewport?.addEventListener('scroll', fitViewport);
-                const body = dialog.querySelector('.modal-body');
-                if (body) body.scrollTop = 0;
             },
             cancel: dismiss
         };
@@ -87,5 +93,9 @@
         controller.open();
     }
 
-    components.modalDialog = { bind, open };
+    function close(dialog) {
+        if (dialog?.open) dialog.close('cancel');
+    }
+
+    components.modalDialog = { bind, open, show, close };
 })();

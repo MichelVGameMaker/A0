@@ -39,7 +39,7 @@
         rehabilitation: 'Rééducation', recovery: 'Récupération'
     });
     const stopReasons = Object.freeze({
-        muscle_fatigue: 'Fatigue musculaire', reps_reached: 'Répétitions atteintes',
+        muscle_fatigue: 'Fatigue musculaire', reps_reached: 'Objectif atteint',
         joint_caution: 'Prudence articulaire', pain: 'Douleur',
         technique_breakdown: 'Dégradation technique', lack_of_time: 'Manque de temps'
     });

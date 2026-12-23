@@ -12,7 +12,6 @@
         cancelButton: null
     };
     let refsResolved = false;
-    let currentMode = 'confirm';
 
     function ensureRefs() {
         if (refsResolved) {
@@ -31,13 +30,6 @@
         components.modalDialog.bind(refs.dialog);
         refsResolved = true;
         return refs;
-    }
-
-    function setMode(mode) {
-        currentMode = mode === 'confirm-only' ? 'confirm-only' : 'confirm';
-        if (refs.cancelButton) {
-            refs.cancelButton.hidden = currentMode === 'confirm-only';
-        }
     }
 
     function updateContent({ title, message }) {
@@ -84,7 +76,6 @@
         const {
             title,
             message,
-            mode,
             confirmLabel,
             cancelLabel,
             variant
@@ -95,7 +86,6 @@
                 refs.dialog.close('cancel');
             });
         }
-        setMode(mode);
         updateContent({ title, message });
         updateLabels({ confirmLabel, cancelLabel });
         updateVariant(variant);
@@ -110,17 +100,12 @@
     }
 
     async function confirm(options = {}) {
-        const result = await openDialog({ ...options, mode: 'confirm' });
+        const result = await openDialog(options);
         return result === 'confirm';
-    }
-
-    async function alert(options = {}) {
-        await openDialog({ ...options, mode: 'confirm-only' });
-        return true;
     }
 
     components.confirmDialog = {
         confirm,
-        alert
+        alert: confirm
     };
 })();

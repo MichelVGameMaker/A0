@@ -38,3 +38,9 @@ Le service worker installe les ressources de démarrage ensemble, hors cache HTT
 Le point d’entrée est `App.openVolume`. Le seul gabarit `screenStatMuscles` contient le titre, la période et un corps défilant. `ui-volume.js` pilote les trois niveaux, les listes et les sélections. `ui-stats.js` fournit `App.stats` aux trois niveaux, à la fiche et à l’historique. Une lecture des séances à l’ouverture regroupe les passages d’un exercice par identifiant de séance. Changer de période ou de KPI réutilise cette lecture. La sélection conserve l’identifiant même quand les dates coïncident.
 
 La période reste dans `volumeSettings.range`. Les clés locales `stats.1.*` et `stats.2.*` mémorisent le KPI et le repli. `minTrackedRpe` alimente `getMinTrackedRpe()`. Aucun changement de schéma ni réécriture des séances. Voir les [règles UX](ux-rules.md) et les [calculs](decisions.md).
+
+## Dialogues et retours · v49
+
+`components/modal-dialog.js` centralise l’ouverture modale native. Utiliser `bind` et `open` pour les formulaires, y compris le partage, les plans et les routines. Les menus, la galerie et le calendrier utilisent `show` et gardent leurs propres actions. Le chronomètre non modal reste indépendant. `confirmDialog` délègue à ce module. Pour les retours variables, l’écran indique la destination dans `data-back-target` sur sa commande de retour. `init.js` conserve le gestionnaire réel et reprend l’icône du menu.
+
+`preferences.resolveNewSet` consomme `db.previousExerciseSets` en une lecture des séances. Aucun changement de schéma.

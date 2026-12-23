@@ -141,13 +141,14 @@
                 ? explicitFromSettings
                 : isSettingsScreen(callerScreen) || (preserveContext && state.fromSettings);
 
-        const shouldKeepCaller = preserveContext && state.listMode === 'add' && Boolean(state.onAddCallback);
+        const shouldKeepCaller = preserveContext && (state.fromSettings || (state.listMode === 'add' && Boolean(state.onAddCallback)));
         if (!shouldKeepCaller) {
             state.callerScreen = callerScreen;
         } else if (!state.callerScreen) {
             state.callerScreen = callerScreen;
         }
         state.fromSettings = derivedFromSettings;
+        document.getElementById('exBackList').dataset.backTarget = state.callerScreen;
 
         if (modeProvided) {
             state.listMode = mode === 'add' ? 'add' : 'view';

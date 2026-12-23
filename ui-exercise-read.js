@@ -248,7 +248,7 @@
         }
         updateExerciseActionsView();
         if (!dlgExerciseActions.open) {
-            dlgExerciseActions.showModal();
+            A.components.modalDialog.show(dlgExerciseActions);
         }
     }
 
@@ -420,7 +420,7 @@
         if (!exercise) {
             return;
         }
-        const { container = null, originLabel = formatExerciseOrigin(exercise) } = options;
+        const { container = null, originLabel = A.formatExerciseOrigin(exercise) } = options;
         if (!container) {
             const { exReadOrigin, exReadHero, exReadMuscleMain, exReadMuscleSecondary, exReadInstruc } = assertRefs();
             if (exercise.image) {
@@ -849,22 +849,11 @@
         return Number.isFinite(value) ? value.toLocaleString('fr-FR') : '—';
     }
 
-    function formatExerciseOrigin(exercise) {
-        const origin = exercise?.origin;
-        if (origin === 'modified') {
-            return 'Modifié';
-        }
-        if (origin === 'native') {
-            return 'Natif';
-        }
-        if (origin === 'import') {
-            return 'Importé';
-        }
-        if (origin === 'user') {
-            return 'Créé';
-        }
-        return 'Exercice';
-    }
+    A.formatExerciseOrigin = function (exercise) {
+        const labels = { native: 'Exercice natif', modified: 'Exercice modifié',
+            import: 'Exercice importé', user: 'Exercice créé' };
+        return labels[exercise?.origin] || 'Exercice';
+    };
 
     function buildUserExerciseId(name) {
         const base = String(name || '')

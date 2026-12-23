@@ -45,27 +45,9 @@
         wireSessionEditor();
         wireSessionComments();
         wireSessionMetadata();
-        wireSessionInfo();
         wireSessionContextDialog();
         wireSessionScrollRestore();
     });
-
-    // Conserver l'état pendant la navigation sans le stocker dans les séances.
-    function wireSessionInfo() {
-        const toggle = document.getElementById('sessionInfoToggle');
-        const info = document.getElementById('sessionInfo');
-        const scroller = refs.sessionContent;
-        toggle.addEventListener('click', () => {
-            const expand = info.inert;
-            const y = scroller.scrollTop;
-            const height = info.offsetHeight;
-            info.inert = !expand;
-            toggle.setAttribute('aria-expanded', String(expand));
-            toggle.setAttribute('aria-label', (expand ? 'Replier' : 'Afficher') + ' les informations de séance');
-            toggle.replaceChildren(A0Icons.icon(expand ? 'ChevronUp' : 'ChevronDown'));
-            scroller.scrollTop = expand ? 0 : Math.max(0, y - height);
-        });
-    }
 
     function wireSessionMetadata() {
         const { sessionLocation, sessionTrainingType } = ensureRefs();
@@ -785,8 +767,6 @@
             routineAddModeTemplate,
             routineAddModeRpe,
             routineAddModePrevious,
-            routineAddModeCancel,
-            routineAddModeConfirm,
             routineAddModeModifiers
         } = ensureRefs();
         if (!dlgRoutineAddMode || !routineAddModeTemplate || !routineAddModeRpe || !routineAddModePrevious) {
@@ -804,76 +784,16 @@
         };
         renderRoutineAddModeModifierControls(routineAddModeModifiers, modifierState);
 
-        const setMode = (mode) => {
-            routineAddModeTemplate.checked = mode === 'template';
-            routineAddModeRpe.checked = mode === 'rpe';
-            routineAddModePrevious.checked = mode === 'previous';
-        };
-
-        return await new Promise((resolve) => {
-            const closeWith = (result) => {
-                cleanup();
-                if (A.closeDialog) {
-                    A.closeDialog(dlgRoutineAddMode);
-                } else {
-                    dlgRoutineAddMode.close();
-                }
-                resolve(result);
-            };
-            const onTemplateChange = () => {
-                if (routineAddModeTemplate.checked) {
-                    setMode('template');
-                } else if (!routineAddModeRpe.checked && !routineAddModePrevious.checked) {
-                    routineAddModeTemplate.checked = true;
-                }
-            };
-            const onRpeChange = () => {
-                if (routineAddModeRpe.checked) {
-                    setMode('rpe');
-                } else if (!routineAddModeTemplate.checked && !routineAddModePrevious.checked) {
-                    routineAddModeRpe.checked = true;
-                }
-            };
-            const onPreviousChange = () => {
-                if (routineAddModePrevious.checked) {
-                    setMode('previous');
-                } else if (!routineAddModeTemplate.checked && !routineAddModeRpe.checked) {
-                    routineAddModePrevious.checked = true;
-                }
-            };
-            const onCancel = () => closeWith(null);
-            const onConfirm = () => closeWith({
-                mode: routineAddModePrevious.checked ? 'previous' : routineAddModeRpe.checked ? 'rpe' : 'template',
-                modifiers: normalizeRoutineAddModifiers(modifierState)
-            });
-            const onBackdropClick = (event) => {
-                if (event.target === dlgRoutineAddMode) {
-                    closeWith(null);
-                }
-            };
-            const onCancelEvent = (event) => {
-                event.preventDefault();
-                closeWith(null);
-            };
-            const cleanup = () => {
-                routineAddModeTemplate.removeEventListener('change', onTemplateChange);
-                routineAddModeRpe.removeEventListener('change', onRpeChange);
-                routineAddModePrevious.removeEventListener('change', onPreviousChange);
-                routineAddModeCancel?.removeEventListener('click', onCancel);
-                routineAddModeConfirm?.removeEventListener('click', onConfirm);
-                dlgRoutineAddMode.removeEventListener('click', onBackdropClick);
-                dlgRoutineAddMode.removeEventListener('cancel', onCancelEvent);
-            };
-
-            routineAddModeTemplate.addEventListener('change', onTemplateChange);
-            routineAddModeRpe.addEventListener('change', onRpeChange);
-            routineAddModePrevious.addEventListener('change', onPreviousChange);
-            routineAddModeCancel?.addEventListener('click', onCancel);
-            routineAddModeConfirm?.addEventListener('click', onConfirm);
-            dlgRoutineAddMode.addEventListener('click', onBackdropClick);
-            dlgRoutineAddMode.addEventListener('cancel', onCancelEvent);
-
-            dlgRoutineAddMode.showModal();
+        // Les trois radios de même nom gèrent déjà le choix exclusif.
+        const modal = A.components.modalDialog.bind(dlgRoutineAddMode);
+        return new Promise(resolve => {
+            dlgRoutineAddMode.addEventListener('close', () => {
+                resolve(dlgRoutineAddMode.returnValue === 'confirm' ? {
+                    mode: routineAddModePrevious.checked ? 'previous' : routineAddModeRpe.checked ? 'rpe' : 'template',
+                    modifiers: normalizeRoutineAddModifiers(modifierState)
+                } : null);
+            }, { once: true });
+            modal.open();
         });
     }
     A.resolveRoutineAddMode = resolveRoutineAddMode;
@@ -1464,8 +1384,6 @@
         refs.routineAddModeTemplate = document.getElementById('routineAddModeTemplate');
         refs.routineAddModeRpe = document.getElementById('routineAddModeRpe');
         refs.routineAddModePrevious = document.getElementById('routineAddModePrevious');
-        refs.routineAddModeCancel = document.getElementById('routineAddModeCancel');
-        refs.routineAddModeConfirm = document.getElementById('routineAddModeConfirm');
         refs.routineAddModeModifiers = document.getElementById('routineAddModeModifiers');
         refsResolved = true;
         return refs;
@@ -1791,7 +1709,7 @@
             const hasExercises = Array.isArray(session.exercises) && session.exercises.length > 0;
             sessionCreateRoutine.disabled = !hasExercises;
         }
-        dlgSessionEditor.showModal();
+        A.components.modalDialog.show(dlgSessionEditor);
     }
 
     async function ensureSessionForDate(date) {
