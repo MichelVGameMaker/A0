@@ -516,6 +516,7 @@
                 button.type = 'button';
                 button.className = classes.join(' ');
                 button.textContent = label;
+                window.App.components.controls.actionBadge(button);
                 if (definition.title) {
                     button.title = definition.title;
                 }

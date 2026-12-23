@@ -51,12 +51,12 @@
 
     function updateLabels({ confirmLabel, cancelLabel }) {
         if (refs.confirmButton) {
-            const fallback = currentMode === 'confirm-only' ? 'OK' : 'Confirmer';
-            refs.confirmButton.textContent = confirmLabel || fallback;
-            components.controls.confirmBadge(refs.confirmButton);
+            refs.confirmButton.textContent = confirmLabel || 'Confirmer';
+            components.controls.actionBadge(refs.confirmButton);
         }
         if (refs.cancelButton) {
             refs.cancelButton.textContent = cancelLabel || 'Annuler';
+            components.controls.actionBadge(refs.cancelButton);
         }
     }
 

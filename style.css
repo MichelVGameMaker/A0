@@ -390,6 +390,7 @@ header{
     justify-content: flex-start;
     align-items:     center;
 }
+header:has(.header-right .action-disc){grid-template-columns:var(--control-h) minmax(0,1fr) max-content}
 .header-right{
     width: 100%;
     display:        flex;
@@ -1590,7 +1591,7 @@ textarea.input {
   color: var(--red);
 }
 /* Pastille décorative. Le libellé reste le nom accessible du bouton. */
-:is(.btn-add, :where(#btnAddSelected, #btnAddSelectedRoutines)){
+.btn-add{
   --add-size:var(--disc-size);
   --add-disc:var(--black);
   --add-icon:var(--lucide-add);
@@ -1600,7 +1601,7 @@ textarea.input {
   --add-disc:var(--emphase);
   --add-icon:var(--lucide-add-minor);
 }
-:is(.btn-add, #btnAddSelected, #btnAddSelectedRoutines)::after{
+.btn-add::after{
   content:"";
   order:-1;
   flex:0 0 var(--add-size);
@@ -2714,6 +2715,9 @@ textarea.input {
   height: 210px;
 }
 
+.inline-keyboard-content:has(.inline-keyboard-action--confirm){
+  grid-template-columns:repeat(3,minmax(0,1fr)) minmax(max-content,1fr);
+}
 .inline-keyboard-grid{
   grid-column: span 3;
   display: grid;
@@ -3715,12 +3719,14 @@ header .header-center .title {font:var(--type-title)}
   min-width:var(--control-h);min-height:var(--control-h);padding:0;
 }
 :is(.icon-action,.exercise-card-menu-button,.exercise-card-eye):enabled:active {background:var(--clickableBack)}
-.btn:has(.confirm-disc) {gap:6px;padding-inline:4px}
-.confirm-disc {display:grid;place-items:center;flex:none;width:var(--disc-size);height:var(--disc-size);border-radius:50%;background:black;color:var(--emphase)}
+.btn:has(.action-disc) {gap:6px;padding-inline:4px}
+.action-disc {display:grid;place-items:center;flex:none;width:var(--disc-size);height:var(--disc-size);border-radius:50%;background:black;color:var(--emphase)}
 .minor .confirm-disc {background:var(--emphase);color:white}
 .btn:disabled {--button-bg:var(--bodyBack);--button-border:var(--panelBord);color:var(--ink-disabled);opacity:1}
-.btn:disabled .confirm-disc,.btn-add:disabled::after {background-color:var(--darker_grey);color:var(--bodyBack)}
-.btn-add:disabled {--add-icon:var(--lucide-add-minor)}
+.cancel-disc {background:var(--ink-indication);color:var(--surface-card)}
+.delete-disc {background:var(--red);color:var(--surface-card)}
+button:disabled .action-disc {background:var(--darker_grey);color:var(--bodyBack)}
+.btn-add:disabled {--add-disc:var(--darker_grey);--add-icon:var(--lucide-add-minor)}
 .btn:focus-visible, .meso-card__header:focus-visible {outline:2px solid var(--accent-dark);outline-offset:-3px}
 .modal-context-action {min-height:48px;font:var(--type-field);border-radius:0;border-bottom:1px solid var(--panelBord);gap:10px}
 .modal-context-action.is-danger {border-top:2px solid var(--panelBord)}

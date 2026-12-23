@@ -42,7 +42,8 @@
                 return;
             }
             refs.exEditDelete.hidden = exercise.origin === 'native';
-            refs.exEditDelete.replaceChildren(...(exercise.origin === 'modified' ? [A0Icons.icon('RotateCcw'), 'Réinitialiser'] : [A0Icons.icon('Trash2'), 'Supprimer']));
+            refs.exEditDelete.replaceChildren(...(exercise.origin === 'modified' ? [A0Icons.icon('RotateCcw'), 'Réinitialiser'] : ['Supprimer']));
+            A.components.controls.actionBadge(refs.exEditDelete);
             refs.exName.value = exercise.name || '';
             refs.exTargetMuscle.value = exercise.muscle || '';
             refs.exImage.value = exercise.image || '';

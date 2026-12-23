@@ -41,10 +41,9 @@
         </section>
         <section>
           <h2>Actions</h2>
-          ${[['major','Confirmer'],['minor','Confirmer'],['minor','Annuler'],['danger','Supprimer']].map(([role,label])=>
+          ${[['major','Confirmer'],['minor','Confirmer'],['minor','Annuler'],['danger','Supprimer'],['major btn-add','Exercice'],['minor btn-add','Série']].map(([role,label])=>
             '<div class="dsPair"><button class="btn '+role+'">'+label+'</button><button disabled class="btn '+role+'">'+label+'</button></div>').join('')}
-          <div class="dsPair"><button class="btn major btn-add">Exercice</button><button class="btn minor btn-add">Série</button></div>
-          <p>À droite, les quatre actions désactivées. Maintiens un bouton pour tester l’appui.</p>
+          <p>À droite, les actions désactivées. Maintiens un bouton pour tester l’appui.</p>
           <h2>Filtre et saisie</h2>
           <label>Matériel<select><option>Tout le matériel</option><option>Haltères</option><option>Barre</option></select></label>
           <label>Nom<input class="input" placeholder="Nom de l’exercice"></label>
@@ -235,8 +234,8 @@
       find('#dsIcons').append(item);
     }
     find('.dsDays button:nth-child(4)').setAttribute('aria-current','date');
-    const badge = window.App.components.controls.confirmBadge;
-    root.querySelectorAll('.btn').forEach(b=>{if(b.textContent==='Confirmer') badge(b);});
+    const badge = window.App.components.controls.actionBadge;
+    root.querySelectorAll('.btn').forEach(badge);
     const toolNames = {ChevronLeft:'Retour',X:'Fermer',Ellipsis:'Plus d’actions',Info:'Détails de l’exercice',Settings:'Réglages',Pencil:'Modifier'};
     for(const [name,label] of Object.entries(toolNames)){
       const b = document.createElement('button');
@@ -269,6 +268,7 @@
           };
         } else {
           item.append(icons.icon(symbols[i]),action);
+          badge(item);
           item.onclick=()=>{
             finish('Simulation · '+action);
             if(action==='Superset') menu(true);
@@ -279,6 +279,7 @@
       const footer=document.createElement('div');
       footer.className='modal-actions';
       footer.innerHTML='<button class="btn minor">Annuler</button>';
+      badge(footer.firstChild);
       footer.firstChild.onclick=()=>finish('');
       if(selection){
         const confirm=document.createElement('button');
@@ -370,9 +371,9 @@
       const b=document.createElement('button');
       b.className='inline-keyboard-key';
       b.dataset.key=name;
-      window.App.components.controls.editKey(b,name);
       b.setAttribute('aria-label',['Supprimer','Remonter','Descendre'][i]);
       b.append(icons.icon(['Trash2','ArrowUp','ArrowDown'][i]));
+      window.App.components.controls.editKey(b,name);
       b.onclick=()=>{
         if(i===0) {
           position=Math.min(position,--total);

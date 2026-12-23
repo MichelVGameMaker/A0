@@ -51,6 +51,35 @@ def navigation(page):
     page.evaluate("document.documentElement.style.removeProperty('--nav-safe')")
     page.set_viewport_size({"width":390,"height":844})
 
+def action_badges(page):
+    grey = "rgb(187, 187, 187)"
+    page.locator("#btnAddExercises").click()
+    add = page.locator("#btnAddSelected")
+    expect(add).to_be_visible()
+    expect(add).to_be_disabled()
+    assert add.evaluate("b=>getComputedStyle(b,'::after').backgroundColor") == grey
+    page.evaluate("App.openShareSessionsDialog()")
+    expect(page.locator("#shareSessionsConfirm")).to_have_text("Confirmer")
+    expect(page.locator("#shareSessionsCancel .cancel-disc")).to_have_css("background-color","rgb(104, 104, 104)")
+    page.locator("#shareSessionsCancel").click()
+    page.evaluate("App.openExerciseEdit()")
+    for width in WIDTHS:
+        page.set_viewport_size({"width":width,"height":760})
+        assert page.evaluate("""exEditOk.getBoundingClientRect().right<=innerWidth &&
+            exEditTitle.getBoundingClientRect().right<=exEditOk.getBoundingClientRect().left"""), width
+    page.evaluate("App.openPreferences()")
+    page.locator("#btnPreferencesRest").click()
+    page.locator("#prefRestMinutes").click()
+    key = page.locator(".inline-keyboard-action--confirm")
+    expect(key).to_have_text("Confirmer")
+    for width in WIDTHS:
+        page.set_viewport_size({"width":width,"height":760})
+        assert key.evaluate("b=>b.scrollWidth<=b.clientWidth+1 && b.getBoundingClientRect().right<=innerWidth"), width
+    key.click()
+    page.locator("#prefRestCancel").click()
+    page.reload()
+    expect(page.locator("#screenSessions .day-cell.selected").first).to_be_visible()
+
 def planning(page):
     page.evaluate("""async () => {
         await db.put('routines',{id:'demo',name:'Séance jambes et abdominaux',moves:[]});
@@ -95,6 +124,9 @@ def gallery(page):
         assert "NaN" not in root.inner_text()
         pages.select_option(label="Boutons et saisie")
         expect(root.locator(".dsPair .confirm-disc:visible")).to_have_count(4)
+        discs = root.locator(".dsPair button:disabled .action-disc:visible")
+        expect(discs).to_have_count(4)
+        assert discs.evaluate_all("ds=>ds.every(d=>getComputedStyle(d).backgroundColor==='rgb(187, 187, 187)')")
         pages.select_option(label="Cartes et modale")
         root.locator("[data-modal]").click()
         footer = root.locator("dialog .modal-actions:visible")
@@ -105,6 +137,7 @@ def gallery(page):
         pages.select_option(label="Clavier")
         root.get_by_text("Mode édition").click()
         keys = root.locator(".dsPad button:visible")
+        expect(keys.first.locator(".delete-disc")).to_have_count(1)
         assert keys.evaluate_all("bs=>bs.map(b=>b.offsetHeight)") == [100]*3+[45]*4
         assert keys.evaluate_all("bs=>bs[2].offsetTop+100===bs[6].offsetTop+45")
         root.get_by_text("Mode saisie").click()
@@ -314,6 +347,7 @@ def main():
         page.set_default_timeout(5000)
         page.goto("https://a0.invalid/")
         expect(page.locator("#screenSessions .day-cell.selected").first).to_be_visible()
+        action_badges(page)
         navigation(page)
         planning(page)
         gallery(page)
@@ -328,7 +362,12 @@ def main():
             title:'Suppression',message:'Test',variant:'danger',confirmLabel:'Supprimer'})}""")
         expect(page.locator("#dlgConfirm .danger")).to_have_text("Supprimer")
         expect(page.locator("#dlgConfirm .confirm-disc")).to_have_count(0)
+        expect(page.locator("#dlgConfirm .delete-disc")).to_have_css("background-color","rgb(139, 0, 0)")
         expect(page.locator("#dlgConfirm .minor")).to_have_text("Annuler")
+        page.keyboard.press("Escape")
+        page.evaluate("()=>{App.components.confirmDialog.alert({message:'Test'})}")
+        expect(page.locator("#dlgConfirm .major")).to_have_text("Confirmer")
+        page.locator("#dlgConfirm .major").click()
         calendar(page)
         series_keyboard(page)
         statistics(page)

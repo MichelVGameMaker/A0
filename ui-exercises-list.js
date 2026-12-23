@@ -390,7 +390,7 @@
 
         const button = document.createElement('button');
         button.id = 'btnAddSelected';
-        button.className = 'btn major full';
+        button.className = 'btn major btn-add full';
         button.disabled = true;
         button.textContent = 'Ajouter 0 exercice(s)';
         button.addEventListener('click', async () => {

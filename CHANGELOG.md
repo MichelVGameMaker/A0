@@ -2,6 +2,10 @@
 
 Historique synthétique à partir de la refonte récente. Pour chaque livraison, ajouter en tête le changement visible, les parcours touchés et les protections importantes. La version désigne le cache applicatif.
 
+## v48
+
+Les pastilles désactivées passent au gris clair, y compris en sélection d’exercices et de routines. Annuler reçoit une croix sur gris soutenu et Supprimer une corbeille sur rouge. Les validations génériques affichent « Confirmer » dans les écrans, dialogues et préférences. Galerie et tests mobiles actualisés. Aucune modification des données.
+
 ## v47
 
 Statistiques s’ouvre sur Volume. Une période commune accompagne la navigation vers Muscle puis Exercice. Les graphiques se replient, les semaines filtrent les exercices et les points sélectionnent les séances détaillées. Le seuil RPE se règle dans les préférences. Les séries peu intenses restent consultables et comptent pour les maxima. Les groupes anatomiques et les muscles secondaires sont distingués. La fiche conserve ses objectifs et partage les calculs, les indicateurs et le tracé. Aucun changement de schéma.

@@ -84,7 +84,7 @@
                 actions: [
                     {label: 'défaut', className: 'inline-keyboard-action--emphase-light', close: false,
                         onClick: () => { paint(A.preferences.getInstallationSetDefaults()); editor.refreshSteppers(); }},
-                    {label: 'OK', className: 'inline-keyboard-action--emphase', close: false,
+                    {label: 'Confirmer', className: 'inline-keyboard-action--emphase inline-keyboard-action--confirm', close: false,
                         onClick: () => { paint(normalize()); closeKeyboard(); }},
                     {label: 'fermer', className: 'inline-keyboard-action--close', close: false, onClick: closeKeyboard}
                 ],

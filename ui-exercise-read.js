@@ -313,7 +313,8 @@
         const deleteButton = refs.exerciseActionDelete;
         if (deleteButton) {
             deleteButton.hidden = state.exercise?.origin === 'native';
-            deleteButton.replaceChildren(...(state.exercise?.origin === 'modified' ? [A0Icons.icon('RotateCcw'), 'Réinitialiser'] : [A0Icons.icon('Trash2'), 'Supprimer']));
+            deleteButton.replaceChildren(...(state.exercise?.origin === 'modified' ? [A0Icons.icon('RotateCcw'), 'Réinitialiser'] : ['Supprimer']));
+            A.components.controls.actionBadge(deleteButton);
         }
         const isConvertible = isExerciseConvertible(state.exercise);
         if (exerciseActionConvert) {

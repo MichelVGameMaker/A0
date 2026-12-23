@@ -9,14 +9,26 @@
   function editKey(button,key) {
     if (!['trash','up','down'].includes(key)) return;
     button.dataset.tall='true';
-    if (key==='trash') button.classList.add('inline-keyboard-key--danger');
+    if (key==='trash') {
+      button.classList.add('inline-keyboard-key--danger');
+      actionBadge(button);
+    }
     else button.dataset.wide='true';
   }
-  function confirmBadge(button) {
-    if (button.textContent.trim() !== 'Confirmer' || button.querySelector('.confirm-disc')) return;
-    const disc=document.createElement('span');
-    disc.className='confirm-disc';
-    disc.append(window.A0Icons.icon('Check',16));
+  const badges = new Map([
+    ['Confirmer', ['confirm', 'Check']],
+    ['Annuler', ['cancel', 'X']],
+    ['Supprimer', ['delete', 'Trash2']]
+  ]);
+  function actionBadge(button) {
+    const badge = badges.get(button.textContent.trim() || button.getAttribute('aria-label'));
+    if (!badge || button.querySelector('.action-disc')) return;
+    const [role, icon] = badge;
+    const disc = document.createElement('span');
+    disc.className = 'action-disc ' + role + '-disc';
+    disc.setAttribute('aria-hidden', 'true');
+    disc.append(window.A0Icons.icon(icon, 16));
+    button.querySelector(':scope > .a0-icon')?.remove();
     button.prepend(disc);
   }
   function metric(button,label,text,value) {
@@ -119,6 +131,6 @@
       }
     };
   }
-  (window.App.components ||= {}).controls={sequence,palette,superset,editKey,confirmBadge,metricControl,disclosure};
-  document.querySelectorAll('button.btn').forEach(confirmBadge);
+  (window.App.components ||= {}).controls={sequence,palette,superset,editKey,actionBadge,confirmBadge:actionBadge,metricControl,disclosure};
+  document.querySelectorAll('button.btn, button.modal-context-action.is-danger').forEach(actionBadge);
 })();

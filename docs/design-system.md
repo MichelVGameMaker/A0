@@ -1,6 +1,6 @@
 # A0 · Design System v1.1
 
-**Statut — déploiement des composants partagés, cache v47.** Le catalogue est accessible dans Réglages → Développement → Design System. Les exemples sont locaux, fictifs et réinitialisés à chaque ouverture.
+**Statut — déploiement des composants partagés, cache v48.** Le catalogue est accessible dans Réglages → Développement → Design System. Les exemples sont locaux, fictifs et réinitialisés à chaque ouverture.
 
 ## Répertoire de composants
 
@@ -8,7 +8,7 @@ Choisir selon le geste attendu. Reprendre ensemble la présentation, la sémanti
 
 | Besoin | À reprendre | Exemple à consulter |
 |---|---|---|
-| Action ordinaire, ajout ou confirmation | `.btn` avec `.major`, `.minor` ou `.danger`. Ajouter `.btn-add` pour un ajout ou `controls.confirmBadge` pour la coche. Largeur indépendante. | `index.html`, `components/confirm-dialog.js` |
+| Action ordinaire, ajout ou confirmation | `.btn` avec `.major`, `.minor` ou `.danger`. Ajouter `.btn-add` pour un ajout ou `controls.actionBadge` pour Confirmer, Annuler et Supprimer. Largeur indépendante. | `index.html`, `components/confirm-dialog.js` |
 | Icône seule, retour, détails | `.btn.icon-action`, `A0Icons.icon` et nom accessible | `#execBack` |
 | Valeur ouvrant une liste | `controls.metricControl` avec libellé, valeurs, format et sélection fournis par l’écran | `ui-meso.js`, `ui-progression.js` |
 | Déplier une carte | `controls.disclosure` sur l’en-tête entier. L’écran pilote l’ouverture du panneau et actualise l’état. | `ui-meso.js` |
@@ -101,6 +101,15 @@ Police système de l’appareil. Chiffres tabulaires dans les séries, indicateu
 | Clavier | Pavé numérique et ajustements rapides distincts. Préserver les quatre groupes de steppers du clavier. |
 
 L’importance, le contenu (texte, icône ou les deux) et la largeur sont indépendants. Une classe de largeur ne doit jamais changer la couleur ou la police. Prévoir un retour immédiat à l’appui, un focus clavier visible et une désactivation fonctionnelle avec texte atténué. Une action momentanée ne conserve pas le style sélectionné.
+
+### Pastilles d’action
+
+Utiliser `.btn-add` pour tous les ajouts, y compris les sélections multiples. Pour Confirmer, Annuler et Supprimer, `controls.actionBadge` décore les boutons statiques au démarrage. Le rappeler après chaque création dynamique ou remplacement de libellé. Les pastilles décoratives de 20 px conservent le nom accessible et la cible du bouton.
+
+- Confirmer reprend la coche existante. Employer « Confirmer » pour toute validation générique, y compris dans une alerte à un seul bouton. Les touches de texte du clavier conservent leur format compact.
+- Annuler reste mineur avec une croix blanche sur gris soutenu (`--ink-indication`, #686868).
+- Supprimer porte une corbeille blanche sur rouge (`--red`, #8B0000), y compris dans les menus et le clavier de séries.
+- Désactivation prioritaire pour toutes ces pastilles et le plus des ajouts, avec fond gris clair (`--darker_grey`, #BBB).
 
 ## Cartes et séries
 
