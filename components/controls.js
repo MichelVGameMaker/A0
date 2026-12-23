@@ -79,9 +79,11 @@
       const y = alignBottom ? rect.bottom - height : rect.top;
       menu.style.maxHeight = height + 'px';
       menu.style.left = x + 'px';
-      menu.style.top = Math.max(top, Math.min(bottom - height, y)) + 'px';
-      // Animate the aligned edge towards the field, keeping the opposite edge fixed.
-      menu.style.transformOrigin = (rect.left + rect.width / 2 - x) + 'px ' + (alignBottom ? 'top' : 'bottom');
+      const menuTop = Math.max(top, Math.min(bottom - height, y));
+      menu.style.top = menuTop + 'px';
+      // Anchor to the field even when the viewport shifts a tall menu.
+      const originY = Math.max(0, Math.min(height, (alignBottom ? rect.bottom : rect.top) - menuTop));
+      menu.style.transformOrigin = (rect.left + rect.width / 2 - x) + 'px ' + originY + 'px';
     }
     function close() {
       listeners?.abort();
@@ -128,7 +130,7 @@
         option.disabled = Boolean(disabled?.(n));
         const icon = optionIcon?.(n);
         if (icon) option.append(A0Icons.icon(icon));
-        option.append(document.createTextNode(format(n)), A0Icons.icon('Check'));
+        option.append(document.createTextNode(format(n)));
         option.onclick = () => {
           value = normalize(n);
           render();

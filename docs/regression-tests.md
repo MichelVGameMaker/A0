@@ -54,6 +54,6 @@ Exécuter `node scripts/check_series.cjs` pour les valeurs par rang et les repli
 
 ## v52
 
-Le scénario `library_selector` combine Groupe musculaire et Matériel, vérifie la présélection, le retour à tous les groupes et le toucher extérieur sur Créer. Dans la galerie, vérifier 12 choix entiers sur 60 % de largeur. Sur iPhone, tester aussi un toucher extérieur sur Annuler pendant l’ajout d’une routine. Le premier ferme la liste, le second annule l’ajout.
+Le scénario `library_selector` combine Groupe musculaire et Matériel, vérifie la présélection, le retour à tous les groupes et le toucher extérieur sur Créer. Vérifier le même carré coché en superset et en liste, sans contour de sélection sur la ligne de liste. Vérifier le dépliage depuis le champ vers le haut et vers le bas. Dans la galerie, vérifier 12 choix entiers sur 60 % de largeur. Sur iPhone, tester aussi un toucher extérieur sur Annuler pendant l’ajout d’une routine. Le premier ferme la liste, le second annule l’ajout.
 
 Vérifier que chaque champ source est masqué et associé à un seul bouton. Contrôler le lieu en séance et sa persistance, les pictogrammes de plan et routine, le choix du premier jour et du nombre de cycles, les filtres du Coach et les listes de la galerie. La désactivation et la modification programmatique du champ doivent se répercuter sans nouvelle écriture.

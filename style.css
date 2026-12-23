@@ -1140,15 +1140,13 @@ select.select-source,.metric-control[hidden] {display:none!important}
     align-items:center;
     gap:8px;
     color:inherit;
-    border:1px solid transparent;
+    border:0;
     background:transparent;
     border-radius:var(--control-radius);
     padding:6px 8px;
     text-align:left;
 }
 .metric-control-option:active {background:var(--clickableBack)}
-.metric-control-option svg:last-child {margin-left:auto;visibility:hidden}
-.metric-control-option[aria-pressed=true] svg:last-child {visibility:visible;color:var(--accent-dark)}
 .meso-modifier-list{
     display:flex;
     flex-direction:column;
@@ -1896,10 +1894,14 @@ select.select-source,.metric-control[hidden] {display:none!important}
   border-color: var(--clickableBord);
 }
 /* Check Box */
-.app-check{
-  width: 20px;
-  height:20px;
+.app-check,
+:is(.superset-item,.metric-control-option)::after {
+  width:22px;
+  height:22px;
+  flex-shrink:0;
   border-radius:4px;
+}
+.app-check{
   appearance:none;
   -webkit-appearance:none;
   display:grid;
@@ -3663,8 +3665,14 @@ button:disabled .action-disc {background:var(--darker_grey);color:var(--bodyBack
 .modal-context-action:active {background:var(--clickableBack)}
 .modal-context-action.is-danger:active {background:var(--surface-danger)}
 .modal-context-action.superset-item {border-left:6px solid var(--group-color, transparent);justify-content:space-between}
-.superset-item[aria-pressed=true] {background:var(--surface-selected)}
-.superset-item[aria-pressed=true]::after {content:"";flex:none;width:20px;height:20px;border-radius:50%;background:var(--accent-dark) var(--lucide-check) center/16px no-repeat}
+:is(.superset-item,.metric-control-option)[aria-pressed=true] {background:var(--surface-selected)}
+:is(.superset-item,.metric-control-option)::after {
+  content:"";
+  margin-left:auto;
+}
+:is(.superset-item,.metric-control-option)[aria-pressed=true]::after {
+  background:var(--emphase) var(--lucide-check) center/16px no-repeat;
+}
 
 /* Champs et sélection. La marge peinte reste dans la cible tactile. */
 :is(.input,select,textarea):not(.set-edit-input) {font:var(--type-field);border-radius:var(--control-radius);min-width:0}
@@ -3689,7 +3697,6 @@ button:disabled .action-disc {background:var(--darker_grey);color:var(--bodyBack
 .day-cell[aria-current=date]::before {border:0;border-radius:0;width:8px;background:var(--black);clip-path:polygon(50% 0,100% 100%,0 100%)}
 .day-cell[aria-current=date]:is(.planned,.has-session)::before {margin-left:-5px}
 .day-cell[aria-current=date]::after {margin-left:5px}
-.app-check {width:22px;height:22px;flex-shrink:0}
 .app-check[type=radio] {border-radius:50%}
 .app-check[type=radio]:checked {border:2px solid var(--emphase);box-shadow:inset 0 0 0 3px white}
 .app-check[type=radio]::after {content:none}
@@ -3708,7 +3715,6 @@ button:disabled .action-disc {background:var(--darker_grey);color:var(--bodyBack
 .metric-control-button.is-modified {background:var(--surface-selected)}
 .metric-control-menu {max-height:calc(100dvh - 16px);overflow:auto;overscroll-behavior:contain}
 .metric-control-option {flex:none;overflow-wrap:anywhere}
-.metric-control-option[aria-pressed=true] {background:var(--surface-selected);border-color:var(--emphase);box-shadow:var(--selection-ring)}
 .metric-control-button:focus-visible,.metric-control-option:focus-visible {outline:2px solid var(--accent-dark);outline-offset:-4px}
 .metric-control-option {min-height:var(--control-h);font:var(--type-field)}
 .list-card .element,.exercise-card-name,.meso-card__title {font:var(--type-card)}

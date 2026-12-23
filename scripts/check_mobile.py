@@ -32,7 +32,7 @@ def navigation(page):
     location.tap()
     menu = page.locator(".metric-control-menu:modal")
     gym = menu.get_by_role("button", name="Salle", exact=True)
-    expect(gym.locator("svg")).to_have_count(2)
+    expect(gym.locator("svg")).to_have_count(1)  # Location icon, selection uses ::after.
     gym.tap()
     expect(location).to_have_text("Salle")
     assert page.evaluate("""async () => {
@@ -102,6 +102,21 @@ def action_badges(page):
     page.reload()
     expect(page.locator("#screenSessions .day-cell.selected").first).to_be_visible()
 
+def checked_square(row):
+    assert row.evaluate("""row => {
+        const mark=getComputedStyle(row,'::after'), box=getComputedStyle(row)
+        const sample=document.createElement('span')
+        sample.style.color='var(--emphase)'
+        row.append(sample)
+        const accent=getComputedStyle(sample).color
+        sample.remove()
+        return row.getAttribute('aria-pressed')==='true' &&
+            mark.width==='22px' && mark.height==='22px' && mark.borderRadius==='4px' &&
+            mark.backgroundImage!=='none' && mark.backgroundColor===accent &&
+            box.backgroundColor!=='rgba(0, 0, 0, 0)' &&
+            (!row.matches('.metric-control-option') || (box.borderWidth==='0px' && box.boxShadow==='none'))
+    }""")
+
 def selector_alignment(menu):
     # Wait for the opening transform before comparing the actual on-screen edges.
     assert menu.evaluate("""async m => {
@@ -111,7 +126,8 @@ def selector_alignment(menu):
         const alignBottom=below<r.height && above>below
         const y=alignBottom ? b.bottom-r.height : b.top
         const origin=parseFloat(getComputedStyle(m).transformOrigin.split(' ')[1])
-        return Math.abs(origin-(alignBottom ? 0 : r.height))<1 &&
+        const anchor=Math.min(r.height, Math.max(0,(alignBottom ? b.bottom : b.top)-r.top))
+        return Math.abs(origin-anchor)<1 &&
             Math.abs(r.top-Math.max(8,Math.min(innerHeight-8-r.height,y)))<1 &&
             getComputedStyle(m).backgroundColor.startsWith('rgba(255, 255, 255, 0.95)')
     }""")
@@ -128,6 +144,7 @@ def library_selector(page):
     menu = root.locator(".metric-control-menu:modal")
     expect(menu).to_be_visible()
     selector_alignment(menu)
+    checked_square(menu.locator('[aria-pressed="true"]'))
     # Tap through the transparent backdrop at the actual location of the create button.
     create = root.locator("#exOkList")
     box = create.bounding_box()
@@ -264,6 +281,7 @@ def gallery(page):
             return rows.evaluate_all("xs=>xs.map(x=>getComputedStyle(x).borderLeftColor)")
         assert len(set(colors())) == 3
         rows.last.click()
+        checked_square(rows.last)
         assert colors()[0] == colors()[2]
         rows.first.click()
         assert colors()[0] == colors()[1]

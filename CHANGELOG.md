@@ -2,6 +2,10 @@
 
 Historique synthétique à partir de la refonte récente. Pour chaque livraison, ajouter en tête le changement visible, les parcours touchés et les protections importantes. La version désigne le cache applicatif.
 
+## v53
+
+Les supersets et les listes partagent le carré coché des cases à cocher. Le choix courant garde son fond sans contour. Chaque liste se déplie depuis le champ vers le bas ou vers le haut selon sa position.
+
 ## v52
 
 Le sélecteur A0 équipe les listes de séance, exercices, routines, planification, Coach et galerie. Les filtres Matériel et Groupe musculaire partagent le même comportement. Le nombre de cycles utilise aussi cette liste. Les pictogrammes de lieu, de plan et de routine reprennent Lucide. Les clés enregistrées et les actions métier sont conservées.
