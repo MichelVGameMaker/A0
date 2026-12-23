@@ -2,6 +2,10 @@
 
 Historique synthétique à partir de la refonte récente. Pour chaque livraison, ajouter en tête le changement visible, les parcours touchés et les protections importantes. La version désigne le cache applicatif.
 
+## v50
+
+Dans la bibliothèque d’exercices, seul Groupe musculaire passe au sélecteur A0. Matériel reste natif. La liste commune occupe 60 % de la largeur visible et affiche jusqu’à 12 choix sans défilement si la hauteur le permet. Le premier toucher extérieur ferme uniquement la liste, même dans une modale.
+
 ## v49
 
 Les dialogues partagent leur ouverture et les confirmations proposent Annuler à gauche. L’annulation bloque les exports. Les listes de modificateurs s’ouvrent au premier plan avec placement adaptatif, coche et icônes facultatives. La navigation distingue le retour à une section du retour intermédiaire. Les informations de séance restent dépliées. L’origine de l’exercice apparaît aussi en édition. « + Série » conserve la saisie et sélectionne les répétitions. « Dernière séance » recherche chaque valeur au même rang dans l’historique avant la dernière série en cours et les valeurs par défaut. « Objectif atteint » conserve le code existant.

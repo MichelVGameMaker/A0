@@ -83,6 +83,34 @@ def action_badges(page):
     page.reload()
     expect(page.locator("#screenSessions .day-cell.selected").first).to_be_visible()
 
+def library_selector(page):
+    page.evaluate("App.openExercises({callerScreen:'screenSettings',presetGroupFilter:'arms'})")
+    root = page.locator("#screenExercises")
+    group = root.locator(".metric-control-button")
+    expect(group).to_have_text("arms")
+    expect(root.locator("select:visible")).to_have_count(1)
+    expect(root.locator("#exFilterEquip")).to_be_visible()
+    group.tap()
+    menu = root.locator(".metric-control-menu:modal")
+    expect(menu).to_be_visible()
+    # Tap through the transparent backdrop at the actual location of the create button.
+    create = root.locator("#exOkList")
+    box = create.bounding_box()
+    page.touchscreen.tap(box["x"]+box["width"]/2, box["y"]+box["height"]/2)
+    expect(group).to_have_attribute("aria-expanded","false")
+    expect(root).to_be_visible()
+    expect(group).to_have_text("arms")
+    group.tap()
+    menu.get_by_role("button", name="legs", exact=True).tap()
+    expect(root.locator("#exFilterGroup")).to_have_value("legs")
+    group.tap()
+    menu.get_by_role("button", name="Groupe musculaire", exact=True).tap()
+    expect(root.locator("#exFilterGroup")).to_have_value("")
+    create.tap()
+    expect(page.locator("#screenExerciseEdit")).to_be_visible()
+    page.reload()
+    expect(page.locator("#screenSessions .day-cell.selected").first).to_be_visible()
+
 def dialogs(page):
     page.evaluate("""() => {
         for (const button of document.querySelectorAll('dialog [data-action=confirm]')) {
@@ -105,7 +133,7 @@ def dialogs(page):
         dialog = page.locator("#dlgRoutineAddMode")
         control = dialog.locator(".metric-control-button").last
         control.tap()
-        menu = dialog.locator(".metric-control-menu:popover-open")
+        menu = dialog.locator(".metric-control-menu:modal")
         expect(menu).to_be_visible()
         assert menu.evaluate("""m=>{
             const r = m.getBoundingClientRect()
@@ -194,6 +222,10 @@ def gallery(page):
         pages.select_option(label="Cartes dépliables et valeurs")
         metric = root.locator(".metric-control:visible").first
         metric.locator(".metric-control-button").click()
+        menu = metric.locator("dialog:modal")
+        expect(menu.locator(".metric-control-option")).to_have_count(12)
+        assert menu.evaluate("""m => Math.abs(m.offsetWidth - innerWidth * .6) <= 1
+            && m.scrollHeight <= m.clientHeight && [...m.children].every(row => row.offsetHeight >= 44)""")
         metric.locator(".metric-control-option").last.click()
         expect(metric.locator(".is-modified")).to_have_count(1)
     root.locator("[data-back]").click()
@@ -399,6 +431,7 @@ def main():
         expect(page.locator("#screenSessions .day-cell.selected").first).to_be_visible()
         action_badges(page)
         navigation(page)
+        library_selector(page)
         dialogs(page)
         planning(page)
         gallery(page)

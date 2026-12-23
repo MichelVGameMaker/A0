@@ -312,7 +312,7 @@
       for(const [name,step,unit] of [['Répétitions',1,''],['Charge',5,' %'],['RPE',0.5,''],['Repos',10,' s']]){
         body.append(window.App.components.controls.metricControl({
           optionIcon:n=>n>0?'ArrowUp':n<0?'ArrowDown':null,
-          label:name, value:0, options:[-2,-1,0,1,2],
+          label:name, value:0, options:Array.from({length:12},(_,i)=>i-5),
           format:n=>(n>0?'+':'')+String(n*step).replace('.',',')+unit
         }));
       }

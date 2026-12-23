@@ -51,3 +51,7 @@ Exécuter `node scripts/check_stats.cjs` pour les règles RPE et les séances de
 ## v49
 
 Exécuter `node scripts/check_series.cjs` pour les valeurs par rang et les replis. Le scénario mobile contrôle les retours de section, les deux ajouts de série, les pieds des modales et l’annulation de l’export. Sur iPhone, vérifier aussi les bords de l’écran, le défilement dans la liste des modificateurs, la réduction des animations et la continuité du clavier lors de l’ajout.
+
+## v50
+
+Le scénario `library_selector` compare le filtre Groupe musculaire au champ natif Matériel, vérifie la présélection, le retour à tous les groupes et le toucher extérieur sur Créer. Dans la galerie, vérifier 12 choix entiers sur 60 % de largeur. Sur iPhone, tester aussi un toucher extérieur sur Annuler pendant l’ajout d’une routine. Le premier ferme la liste, le second annule l’ajout.

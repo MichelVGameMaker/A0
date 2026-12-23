@@ -1118,6 +1118,7 @@ textarea.input {
     align-items:start;
 }
 .metric-control{
+    min-width:0;
     position:relative;
 }
 .metric-control-button{
@@ -1125,8 +1126,10 @@ textarea.input {
     justify-content:space-between;
     min-height:40px;
 }
+.metric-control-menu::backdrop {background:transparent;touch-action:none}
 .metric-control-menu {
     position:fixed;
+    max-width:none;
     inset:auto;
     margin:0;
     box-sizing:border-box;
@@ -1147,7 +1150,7 @@ textarea.input {
         backdrop-filter:blur(16px);
     }
 }
-.metric-control-menu.is-open {display:flex}
+.metric-control-menu[open] {display:flex}
 .metric-control-option {
     display:flex;
     align-items:center;
@@ -3719,7 +3722,7 @@ button:disabled .action-disc {background:var(--darker_grey);color:var(--bodyBack
 .tag,.tags.mono .tag,header .stats-toggle-btn,.stats-toggle-btn {font:var(--weight-medium) var(--fs-control)/1.2 var(--font);color:var(--ink-secondary)}
 .tag {border-radius:var(--control-radius)}
 :is(.input,select,textarea):not(.set-edit-input):focus {background-color:white;color:var(--black);border-color:var(--emphase);box-shadow:var(--selection-ring)}
-:is(.tag.selected,.tag.is-active,.day-cell.selected,.stats-toggle-btn.is-active,header .stats-toggle-btn.is-active,.library-filter:has(option:checked:not([value=""])),.value-selector[aria-expanded=true],.metric-control:has(.is-open) .metric-control-button,.exercise-history-session.is-selected) {
+:is(.tag.selected,.tag.is-active,.day-cell.selected,.stats-toggle-btn.is-active,header .stats-toggle-btn.is-active,.library-filter:has(option:checked:not([value=""])),.value-selector[aria-expanded=true],.metric-control-button.is-filtered,.metric-control-button[aria-expanded=true],.exercise-history-session.is-selected) {
   color:var(--black);background-color:var(--surface-selected);border-color:var(--emphase);
   box-shadow:var(--selection-ring);font-weight:var(--weight-semibold);
 }
@@ -3745,9 +3748,10 @@ button:disabled .action-disc {background:var(--darker_grey);color:var(--bodyBack
   border:1px solid var(--clickableBord);font:var(--type-field);color:black;cursor:pointer;
 }
 .metric-control-button span {font:var(--weight-medium) var(--fs-set-meta)/1.1 var(--font);color:var(--ink-secondary);overflow-wrap:anywhere}
+.metric-control-button svg {flex:none}
 .metric-control-button strong {margin-left:auto;font-weight:var(--weight-semibold);white-space:nowrap}
 .metric-control-button.is-modified {background:var(--surface-selected)}
-.metric-control-menu {max-height:210px;overflow:auto;overscroll-behavior:contain}
+.metric-control-menu {max-height:calc(100dvh - 16px);overflow:auto;overscroll-behavior:contain}
 .metric-control-option {flex:none}
 .metric-control-option[aria-pressed=true] {background:var(--surface-selected);border-color:var(--emphase);box-shadow:var(--selection-ring)}
 .metric-control-button:focus-visible,.metric-control-option:focus-visible {outline:2px solid var(--accent-dark);outline-offset:-4px}

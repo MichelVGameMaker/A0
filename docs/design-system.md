@@ -1,6 +1,6 @@
 # A0 · Design System v1.1
 
-**Statut — déploiement des composants partagés, cache v49.** Le catalogue est accessible dans Réglages → Développement → Design System. Les exemples sont locaux, fictifs et réinitialisés à chaque ouverture.
+**Statut — déploiement des composants partagés, cache v50.** Le catalogue est accessible dans Réglages → Développement → Design System. Les exemples sont locaux, fictifs et réinitialisés à chaque ouverture.
 
 ## Répertoire de composants
 
@@ -129,10 +129,12 @@ Les quatre vues de séries conservent le repos et masquent les unités. Historiq
 - **Menu contextuel** — séance, routine, plan, exercice de séance ou de routine. Lignes de 48 px minimum, icône et texte 16 px / 500 alignés à gauche, fond transparent, retour gris à l’appui. Supprimer en rouge après séparation, en dernier. Annuler reste mineur.
 - **Superset en séance ou routine** — liste de sélection avec coche, fond sélectionné et repère de couleur du groupe. Pied Annuler / Confirmer.
 
-### Listes de valeurs et navigation · v49
+### Listes de valeurs et navigation · v50
 
 - Utiliser `controls.metricControl` pour les modificateurs de Mésocycle, Progression et Ajout de routine ainsi que le seuil RPE. La galerie « Cartes dépliables et valeurs » illustre le paramètre facultatif `optionIcon(valeur)` qui renvoie un nom Lucide. Le choix courant garde la coche et le fond de sélection.
-- La liste reste enfant du contrôle pour le focus et passe au premier plan par l’API Popover. Position fixe de secours sur les anciens navigateurs. Alignement centré sur le champ, largeur minimale de 176 px si possible, marges de 8 px, hauteur maximale de 280 px. Ouverture sous le champ ou au-dessus si nécessaire. Fond de carte à 90 % avec flou, rayon de carte A0, ouverture en 160 ms sauf réduction des animations. Échap ferme la liste seule.
+- La liste utilise `modalDialog.show` au premier plan. Le fond transparent intercepte tout le geste extérieur jusqu’au clic. Échap ou le premier toucher extérieur ferme uniquement la liste. Une action en arrière-plan demande un second toucher.
+- Largeur fixe de 60 % de la zone visible, marges de 8 px, jusqu’à 12 lignes complètes de 44 px minimum. Ouvrir sous le champ, puis au-dessus si nécessaire. Si aucun côté ne suffit, recouvrir le champ avant de limiter la hauteur à la zone visible. Conserver le défilement pour les listes plus longues ou sur écran court. Fond de carte à 90 % avec flou, rayon A0, ouverture en 160 ms sauf réduction des animations.
+- En bibliothèque, `metricControl({filter:true, …})` affiche le groupe musculaire seul et conserve le changement du champ source. `setValue` synchronise les présélections sans relancer le filtrage. Matériel conserve le sélecteur natif.
 - Menu permanent à gauche. Au centre, reprendre le pictogramme de la section si la destination en est la racine. Conserver la flèche vers un parent intermédiaire.
 - Utiliser `App.formatExerciseOrigin` dans la fiche et l’édition pour les exercices natifs, modifiés, importés et créés.
 

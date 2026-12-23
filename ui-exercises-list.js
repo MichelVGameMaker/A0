@@ -356,7 +356,21 @@
             return;
         }
         const { exFilterGroup, exFilterEquip } = assertRefs();
-        fillSelect(exFilterGroup, CFG.musclesG2, 'Groupe musculaire');
+        const label = 'Groupe musculaire';
+        fillSelect(exFilterGroup, CFG.musclesG2, label);
+        // Keep the same change event, presets and filtering as the native field.
+        refs.groupControl = A.components.controls.metricControl({
+            label, filter: true, value: exFilterGroup.value,
+            options: Array.from(exFilterGroup.options, option => option.value),
+            format: value => value || label,
+            onSelect(value) {
+                exFilterGroup.value = value;
+                exFilterGroup.dispatchEvent(new Event('change', { bubbles: true }));
+            }
+        });
+        refs.groupControl.classList.add('flex-1');
+        exFilterGroup.hidden = true;
+        exFilterGroup.after(refs.groupControl);
         fillSelect(exFilterEquip, CFG.equipmentG2 || CFG.equipment, 'Matériel');
         state.filtersInited = true;
     }
@@ -364,6 +378,7 @@
     function applyFilterStateToInputs() {
         const { exFilterGroup, exFilterEquip, exSearch } = assertRefs();
         exFilterGroup.value = state.filters.group || '';
+        refs.groupControl.setValue(exFilterGroup.value);
         exFilterEquip.value = state.filters.equip || '';
         exSearch.value = state.filters.search || '';
         refreshValueStates();
