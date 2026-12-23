@@ -83,6 +83,20 @@ def action_badges(page):
     page.reload()
     expect(page.locator("#screenSessions .day-cell.selected").first).to_be_visible()
 
+def selector_alignment(menu):
+    # Wait for the opening transform before comparing the actual on-screen edges.
+    assert menu.evaluate("""async m => {
+        await Promise.all(m.getAnimations().map(a=>a.finished))
+        const b=m.previousElementSibling.getBoundingClientRect(), r=m.getBoundingClientRect()
+        const below=innerHeight-8-b.top, above=b.bottom-8
+        const alignBottom=below<r.height && above>below
+        const y=alignBottom ? b.bottom-r.height : b.top
+        const origin=parseFloat(getComputedStyle(m).transformOrigin.split(' ')[1])
+        return Math.abs(origin-(alignBottom ? 0 : r.height))<1 &&
+            Math.abs(r.top-Math.max(8,Math.min(innerHeight-8-r.height,y)))<1 &&
+            getComputedStyle(m).backgroundColor.startsWith('rgba(255, 255, 255, 0.95)')
+    }""")
+
 def library_selector(page):
     page.evaluate("App.openExercises({callerScreen:'screenSettings',presetGroupFilter:'arms'})")
     root = page.locator("#screenExercises")
@@ -93,6 +107,7 @@ def library_selector(page):
     group.tap()
     menu = root.locator(".metric-control-menu:modal")
     expect(menu).to_be_visible()
+    selector_alignment(menu)
     # Tap through the transparent backdrop at the actual location of the create button.
     create = root.locator("#exOkList")
     box = create.bounding_box()
@@ -135,6 +150,7 @@ def dialogs(page):
         control.tap()
         menu = dialog.locator(".metric-control-menu:modal")
         expect(menu).to_be_visible()
+        selector_alignment(menu)
         assert menu.evaluate("""m=>{
             const r = m.getBoundingClientRect()
             return r.left>=0 && r.right<=innerWidth && r.top>=0 && r.bottom<=innerHeight &&
@@ -196,6 +212,7 @@ def gallery(page):
         assert discs.evaluate_all("ds=>ds.every(d=>getComputedStyle(d).backgroundColor==='rgb(187, 187, 187)')")
         pages.select_option(label="Cartes et modale")
         root.locator("[data-modal]").click()
+        expect(root.locator("dialog[open] .modal-footer")).to_have_css("background-color","rgb(255, 255, 255)")
         footer = root.locator("dialog .modal-actions:visible")
         assert footer.evaluate("""f=>f.children.length===2 &&
           Math.abs(f.children[0].offsetWidth-f.children[1].offsetWidth)<=1 &&

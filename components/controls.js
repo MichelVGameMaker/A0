@@ -67,20 +67,21 @@
       const width = (viewport?.width || innerWidth) * 0.6;
       const x = Math.max(left, Math.min(right - width, rect.left + (rect.width - width) / 2));
       menu.style.width = width + 'px';
-      const below = bottom - rect.bottom - 4;
-      const above = rect.top - top - 4;
+      const below = bottom - rect.top;
+      const above = rect.bottom - top;
       // Reserve room for twelve complete targets, even if the list must cover its trigger.
       const rows = Array.from(menu.children).slice(0,12);
       const css = getComputedStyle(menu);
       const frame = menu.offsetHeight - menu.clientHeight + parseFloat(css.paddingTop) + parseFloat(css.paddingBottom);
       const desired = frame + rows.reduce((sum,row) => sum + row.offsetHeight, 0);
-      const up = below < desired && above > below;
+      const alignBottom = below < desired && above > below;
       const height = Math.min(desired, bottom - top);
-      const y = up ? rect.top - height - 4 : rect.bottom + 4;
+      const y = alignBottom ? rect.bottom - height : rect.top;
       menu.style.maxHeight = height + 'px';
       menu.style.left = x + 'px';
       menu.style.top = Math.max(top, Math.min(bottom - height, y)) + 'px';
-      menu.style.transformOrigin = (rect.left + rect.width / 2 - x) + 'px ' + (up ? 'bottom' : 'top');
+      // Animate the aligned edge towards the field, keeping the opposite edge fixed.
+      menu.style.transformOrigin = (rect.left + rect.width / 2 - x) + 'px ' + (alignBottom ? 'top' : 'bottom');
     }
     function close() {
       listeners?.abort();
@@ -144,7 +145,7 @@
       wrapper.closest('dialog')?.addEventListener('close', () => close(), {signal});
       if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
         menu.animate([{opacity:0,transform:'scale(.94,.8)'},{opacity:1,transform:'scale(1)'}],
-          {duration:160, easing:'ease-out'});
+          {duration:200, easing:'ease-out'});
       }
       const current = menu.querySelector('[aria-pressed=true]');
       current?.focus({preventScroll:true});

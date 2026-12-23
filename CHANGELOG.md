@@ -2,6 +2,10 @@
 
 Historique synthétique à partir de la refonte récente. Pour chaque livraison, ajouter en tête le changement visible, les parcours touchés et les protections importantes. La version désigne le cache applicatif.
 
+## v51
+
+La liste recouvre le sélecteur en alignant le bord commun selon la place disponible. L’ouverture passe de 160 à 200 ms. Les listes et les modales reprennent le blanc des en-têtes, avec une légère transparence pour les listes.
+
 ## v50
 
 Dans la bibliothèque d’exercices, seul Groupe musculaire passe au sélecteur A0. Matériel reste natif. La liste commune occupe 60 % de la largeur visible et affiche jusqu’à 12 choix sans défilement si la hauteur le permet. Le premier toucher extérieur ferme uniquement la liste, même dans une modale.

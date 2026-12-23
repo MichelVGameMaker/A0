@@ -502,6 +502,7 @@ header .header-left .btn{
    4) Modale
    ========================================================= */
 .modal{
+    background: rgb(var(--priorityBack));
     z-index: var(--z-dialog);
     position:fixed;
     top: env(safe-area-inset-top, 0);
@@ -519,7 +520,6 @@ header .header-left .btn{
     width: min(260px, 90vw);
     padding: 10px;
     border: 1px solid var(--panelBord);
-    background: var(--panelBack);
     box-shadow: 0 12px 24px var(--shade-12);
 }
 .modal-context-editor{
@@ -582,7 +582,7 @@ header .header-left .btn{
     height: var(--header-h);
     display:flex;  align-items:center; justify-content:space-between;
     padding: var(--pad-y) var(--pad-x);
-    background: var(--panelBack);
+    background: rgb(var(--priorityBack));
     border-bottom:2px solid var(--panelBord);
 }
 .modal-fixed .modal-header{
@@ -637,7 +637,7 @@ header .header-left .btn{
     flex: 0 0 auto;
     padding: var(--pad-y) var(--pad-x);
     border-top: 1px solid var(--panelBord);
-    background: var(--panelBack);
+    background: rgb(var(--priorityBack));
 }
 .modal-actions{
     display:flex;
@@ -1139,13 +1139,13 @@ textarea.input {
     color:var(--black);
     border:1px solid var(--panelBord);
     border-radius:var(--radius);
-    background:var(--panelBack);
+    background:rgb(var(--priorityBack));
     box-shadow:0 12px 24px var(--shade-12);
     z-index:9999;
 }
 @supports ((backdrop-filter:blur(16px)) or (-webkit-backdrop-filter:blur(16px))) {
     .metric-control-menu {
-        background:color-mix(in srgb,var(--panelBack) 90%,transparent);
+        background:rgb(var(--priorityBack) / 95%);
         -webkit-backdrop-filter:blur(16px);
         backdrop-filter:blur(16px);
     }
