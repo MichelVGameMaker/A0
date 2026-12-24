@@ -2,6 +2,10 @@
 
 Historique synthétique à partir de la refonte récente. Pour chaque livraison, ajouter en tête le changement visible, les parcours touchés et les protections importantes. La version désigne le cache applicatif.
 
+## v54
+
+Nom et Instructions partagent le fond blanc en saisie. Le sélecteur reste blanc pendant l’ouverture. Les listes utilisent jusqu’à 90 % de la hauteur visible, sans limite de 12 choix. Les commandes se compriment brièvement à l’appui, sauf si la réduction des animations est activée.
+
 ## v53
 
 Les supersets et les listes partagent le carré coché des cases à cocher. Le choix courant garde son fond sans contour. Chaque liste se déplie depuis le champ vers le bas ou vers le haut selon sa position.

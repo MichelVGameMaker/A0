@@ -1,10 +1,10 @@
-const CACHE_VERSION = 'v53';
+const CACHE_VERSION = 'v54';
 const CACHE_NAME = `a0-cache-${CACHE_VERSION}`;
 const CORE_ASSETS = [
   './',
   './index.html',
-  './style.css?v=53',
-  './design-system.css?v=52',
+  './style.css?v=54',
+  './design-system.css?v=54',
   './design-system.js?v=52',
   './manifest.webmanifest',
   './components/lucide.js?v=52',
@@ -13,7 +13,7 @@ const CORE_ASSETS = [
   './db.js?v=49',
   './state.js?v=52',
   './preferences.js?v=49',
-  './components/controls.js?v=53',
+  './components/controls.js?v=54',
   './components/list-card.js?v=34',
   './components/set-row.js?v=47',
   './components/tag-group.js?v=44',
@@ -49,7 +49,7 @@ const CORE_ASSETS = [
 const ASSETS = [
   './',
   './index.html',
-  './style.css?v=53',
+  './style.css?v=54',
   './data/exercices.json',
   './data/media/01qpYSe.gif',
   './data/media/03lzqwk.gif',

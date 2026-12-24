@@ -39,6 +39,37 @@
     button.replaceChildren(title,amount,window.A0Icons.icon('ChevronDown',16));
     button.classList.toggle('is-modified',Boolean(Number(value)));
   }
+  // One pulse per physical press, including controls created after page load.
+  const pulses = new WeakMap();
+  function press(event) {
+    if (event.type === 'keydown') {
+      if (event.repeat || !['Enter',' '].includes(event.key) || event.target.matches('input:not([type=checkbox],[type=radio],[type=button],[type=submit]),textarea,[contenteditable]')) return;
+    } else if (event.button !== 0 || !event.isPrimary) return;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const target = event.target.closest(
+      'button,a[href],input:not([type=hidden]),textarea,summary,label,[role=button],[role=tab],[role=switch],[role=menuitem],' +
+      '.clickable,.stats-timeline-item,.stats-chart-point,[data-stats-summary-link],.analysis-link,.set-edit-input,.exercise-card-name'
+    );
+    const field = target?.matches('label') ? target.control : target;
+    if (!field?.animate || field.closest(':disabled,[aria-disabled=true],[inert],.select-source')) return;
+    pulses.get(field)?.cancel();
+    const rect = field.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    // Keep the contact point fixed, including presses at the edge of a small key.
+    const origin = event.type === 'keydown' || field !== target ? 'center' :
+      (event.clientX - rect.left) + 'px ' + (event.clientY - rect.top) + 'px';
+    const depth = rect.width > 120 ? '.98 .93' : '.92';
+    const pulse = field.animate([
+      {scale:'1',transformOrigin:origin,easing:'ease-out'},
+      {scale:depth,transformOrigin:origin,offset:.36,easing:'cubic-bezier(.2,.8,.3,1)'},
+      {scale:'1',transformOrigin:origin}
+    ], {duration:165});
+    pulses.set(field,pulse);
+    pulse.onfinish = () => { if (pulses.get(field) === pulse) pulses.delete(field); };
+  }
+  document.addEventListener('pointerdown', press, {capture:true, passive:true});
+  document.addEventListener('keydown', press, true);
+
   let nextMenuId = 0;
 
   function metricControl({label, value, options, format, optionIcon, onSelect, normalize = n => n, simple = false, filter = false, disabled, display = format}) {
@@ -58,7 +89,12 @@
 
     let listeners;
     function place() {
+      // Measure at rest without cutting short a fast tap's feedback.
+      const pulse = pulses.get(button);
+      const time = pulse?.currentTime;
+      if (time != null) pulse.currentTime = 0;
       const rect = button.getBoundingClientRect();
+      if (time != null) pulse.currentTime = time;
       const viewport = window.visualViewport;
       const left = (viewport?.offsetLeft || 0) + 8;
       const top = (viewport?.offsetTop || 0) + 8;
@@ -69,15 +105,12 @@
       menu.style.width = width + 'px';
       const below = bottom - rect.top;
       const above = rect.bottom - top;
-      // Reserve room for twelve complete targets, even if the list must cover its trigger.
-      const rows = Array.from(menu.children).slice(0,12);
-      const css = getComputedStyle(menu);
-      const frame = menu.offsetHeight - menu.clientHeight + parseFloat(css.paddingTop) + parseFloat(css.paddingBottom);
-      const desired = frame + rows.reduce((sum,row) => sum + row.offsetHeight, 0);
-      const alignBottom = below < desired && above > below;
-      const height = Math.min(desired, bottom - top);
+      // Let flex layout measure wrapped labels at the final width.
+      const limit = Math.min((viewport?.height || innerHeight) * .9, bottom - top);
+      menu.style.maxHeight = limit + 'px';
+      const height = Math.min(menu.offsetHeight, limit);
+      const alignBottom = below < height && above > below;
       const y = alignBottom ? rect.bottom - height : rect.top;
-      menu.style.maxHeight = height + 'px';
       menu.style.left = x + 'px';
       const menuTop = Math.max(top, Math.min(bottom - height, y));
       menu.style.top = menuTop + 'px';
@@ -166,9 +199,7 @@
       }
       const current = menu.querySelector('[aria-pressed=true]');
       current?.focus({preventScroll:true});
-      const index = Array.prototype.indexOf.call(menu.children, current);
-      const start = menu.children[Math.max(0,index - 5)];
-      menu.scrollTop = start ? start.offsetTop - menu.firstElementChild.offsetTop : 0;
+      menu.scrollTop = current ? Math.max(0, current.offsetTop + (current.offsetHeight - menu.clientHeight) / 2) : 0;
     };
     wrapper.onkeydown = event => {
       if (!menu.open) return;

@@ -1,6 +1,6 @@
 # A0 · Design System v1.1
 
-**Statut — déploiement des composants partagés, cache v52.** Le catalogue est accessible dans Réglages → Développement → Design System. Les exemples sont locaux, fictifs et réinitialisés à chaque ouverture.
+**Statut — déploiement des composants partagés, cache v54.** Le catalogue est accessible dans Réglages → Développement → Design System. Les exemples sont locaux, fictifs et réinitialisés à chaque ouverture.
 
 ## Répertoire de composants
 
@@ -130,11 +130,16 @@ Les quatre vues de séries conservent le repos et masquent les unités. Historiq
 - **Menu contextuel** — séance, routine, plan, exercice de séance ou de routine. Lignes de 48 px minimum, icône et texte 16 px / 500 alignés à gauche, fond transparent, retour gris à l’appui. Supprimer en rouge après séparation, en dernier. Annuler reste mineur.
 - **Superset en séance ou routine** — liste de sélection avec carré coché de 22 px, fond sélectionné et repère de couleur du groupe. Pied Annuler / Confirmer.
 
-### Listes de valeurs et navigation · v53
+### Saisie et retour d’appui · v54
+
+- Le champ simple et la zone multiligne partagent le fond gris au repos, puis le fond blanc `--focusedBack` et le contour turquoise `--focusedBord` au focus. Une erreur signalée par `aria-invalid=true` reste prioritaire. Le sélecteur reprend le blanc pendant toute l’ouverture, même filtré ou modifié. À la fermeture il retrouve son état antérieur ou celui du nouveau choix.
+- `components/controls.js` anime la commande la plus proche au contact ou à l’activation clavier. Compression en 60 ms environ, retour direct sans rebond en 105 ms. Les grandes commandes se compriment surtout en hauteur. Aucun déplacement des voisins. Désactivation pour les commandes indisponibles et la préférence de réduction des animations. Exemples dans « Boutons et saisie », « Sélection et navigation » et « Cases et options ».
+
+### Listes de valeurs et navigation · v54
 
 - Utiliser `controls.metricControl` pour les modificateurs de Mésocycle, Progression et Ajout de routine ainsi que le seuil RPE. La galerie « Cartes dépliables et valeurs » illustre le paramètre facultatif `optionIcon(valeur)` qui renvoie un nom Lucide. Le choix courant partage avec le superset un carré coché de 22 px à droite, arrondi de 4 px comme la case à cocher. La ligne sélectionnée utilise le fond de sélection sans bordure ni ombre. Le focus clavier reste visible.
 - La liste utilise `modalDialog.show` au premier plan. Le fond transparent intercepte tout le geste extérieur jusqu’au clic. Échap ou le premier toucher extérieur ferme uniquement la liste. Une action en arrière-plan demande un second toucher.
-- Largeur fixe de 60 % de la zone visible, marges de 8 px, jusqu’à 12 lignes complètes de 44 px minimum. La liste recouvre le champ. Quand la liste dispose de place sous le champ, elle se déplie vers le bas depuis le haut du champ. Quand elle se loge au-dessus, elle se déplie vers le haut depuis le bas du champ. Si aucun côté ne suffit, décaler la liste juste assez pour la garder visible. Conserver le défilement pour les listes plus longues ou sur écran court. Réutiliser le blanc des en-têtes `--priorityBack` à 95 % avec flou pour les listes et opaque pour les modales et menus contextuels. Conserver le rayon A0. Ouverture en 200 ms sauf réduction des animations.
+- Largeur fixe de 60 % de la zone visible, marges de 8 px, lignes de 44 px minimum. La hauteur suit le contenu jusqu’à 90 % de la hauteur visible, sans limite de nombre de choix. Au-delà, la liste défile et présente le choix courant dès l’ouverture. La liste recouvre le champ. Quand la liste dispose de place sous le champ, elle se déplie vers le bas depuis le haut du champ. Quand elle se loge au-dessus, elle se déplie vers le haut depuis le bas du champ. Si aucun côté ne suffit, décaler la liste juste assez pour la garder visible. Conserver le défilement pour les listes plus longues ou sur écran court. Réutiliser le blanc des en-têtes `--priorityBack` à 95 % avec flou pour les listes et opaque pour les modales et menus contextuels. Conserver le rayon A0. Ouverture en 200 ms sauf réduction des animations.
 - Tous les champs déroulants utilisent la liste commune. Le mode simple affiche une valeur, un éventuel pictogramme Lucide et le chevron. Le texte long est tronqué dans le champ et affiché en entier dans la liste. La classe `library-filter` conserve le contour actif après un choix restrictif.
 - Les champs `select` de la page sont raccordés au démarrage. Pour une liste créée à la demande, appeler `controls.bindSelect(select)` une fois insérée, comme dans Coach et la galerie. Rappeler cette fonction après une affectation directe de valeur. Les options sont relues à l’ouverture. Le nombre de cycles utilise directement `metricControl` avec `simple:true` et un libellé de champ distinct des options.
 - Conserver les tags, radios, cases, calendriers et menus d’actions pour leurs usages respectifs.

@@ -127,7 +127,8 @@ def selector_alignment(menu):
         const y=alignBottom ? b.bottom-r.height : b.top
         const origin=parseFloat(getComputedStyle(m).transformOrigin.split(' ')[1])
         const anchor=Math.min(r.height, Math.max(0,(alignBottom ? b.bottom : b.top)-r.top))
-        return Math.abs(origin-anchor)<1 &&
+        return getComputedStyle(m.previousElementSibling).backgroundColor==='rgb(255, 255, 255)' &&
+            r.height <= innerHeight * .9 + 1 && Math.abs(origin-anchor)<1 &&
             Math.abs(r.top-Math.max(8,Math.min(innerHeight-8-r.height,y)))<1 &&
             getComputedStyle(m).backgroundColor.startsWith('rgba(255, 255, 255, 0.95)')
     }""")
@@ -240,6 +241,21 @@ def planning(page):
         header.click()
         expect(header).to_have_attribute("aria-expanded","false")
 
+def press_feedback(page):
+    day = page.locator("#screenSessions .day-cell.selected").first
+    pulse = """el => {
+        const r=el.getBoundingClientRect()
+        el.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,isPrimary:true,
+            clientX:r.left+r.width/2,clientY:r.top+r.height/2}))
+        const animations=el.getAnimations().filter(a=>a.effect.getKeyframes().some(k=>k.scale))
+        animations.forEach(a=>a.finish())
+        return animations.length
+    }"""
+    page.emulate_media(reduced_motion="reduce")
+    assert day.evaluate(pulse)==0
+    page.emulate_media(reduced_motion="no-preference")
+    assert day.evaluate(pulse)==1
+
 def gallery(page):
     page.evaluate("openDesign.click()")
     root = page.locator("#a0Design")
@@ -255,6 +271,29 @@ def gallery(page):
         show("Couleurs et typographie")
         assert "NaN" not in root.inner_text()
         show("Boutons et saisie")
+        for selector in ("input.input:not([aria-invalid])","textarea.input"):
+            field = root.locator(selector).first
+            field.focus()
+            expect(field).to_have_css("background-color","rgb(255, 255, 255)")
+        if width == 390:
+            material = root.locator("#dsMaterialButton")
+            source = root.locator("#dsMaterial")
+            for count in (14, 30):
+                source.evaluate("""(s,n) => {
+                    while (s.length < n) s.add(new Option(String(s.length)))
+                    s.selectedIndex = n-1
+                }""", count)
+                material.tap()
+                choices = root.locator(".metric-control-menu:modal")
+                selector_alignment(choices)
+                assert choices.evaluate("""(m,n) => {
+                    const h=m.getBoundingClientRect(), selected=m.lastElementChild.getBoundingClientRect()
+                    return selected.bottom<=h.bottom+1 && selected.top>=h.top-1 &&
+                        (n===14 ? m.scrollHeight<=m.clientHeight :
+                         m.scrollHeight>m.clientHeight && Math.abs(h.height-innerHeight*.9)<1)
+                }""", count)
+                page.keyboard.press("Escape")
+            source.evaluate("s=>{s.length=3;s.selectedIndex=0}")
         expect(root.locator(".dsPair .confirm-disc:visible")).to_have_count(4)
         discs = root.locator(".dsPair button:disabled .action-disc:visible")
         expect(discs).to_have_count(4)
@@ -496,6 +535,7 @@ def main():
         page.set_default_timeout(5000)
         page.goto("https://a0.invalid/")
         expect(page.locator("#screenSessions .day-cell.selected").first).to_be_visible()
+        press_feedback(page)
         action_badges(page)
         navigation(page)
         library_selector(page)
