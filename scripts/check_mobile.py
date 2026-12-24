@@ -168,6 +168,38 @@ def library_selector(page):
     page.reload()
     expect(page.locator("#screenSessions .day-cell.selected").first).to_be_visible()
 
+def session_dialogs(page):
+    page.evaluate("""async () => {
+        await db.put('routines',{id:'demo',name:'Routine test',moves:[]})
+        window.originalDates=db.listSessionDatesWithActivity
+        db.listSessionDatesWithActivity=()=>new Promise(resolve=>window.finishDates=resolve)
+    }""")
+    page.locator("#btnSessionEditFull").tap()
+    page.locator("#sessionShare").tap()
+    share = page.locator("#dlgShareSessions:modal")
+    expect(share).to_be_visible()
+    expect(share.locator(".modal-title")).to_be_focused()
+    expect(share.locator("#shareSessionsConfirm")).to_be_disabled()
+    share.locator("#shareSessionsCancel").tap()
+    page.evaluate("()=>{db.listSessionDatesWithActivity=window.originalDates; window.finishDates([])}")
+    expect(page.locator("#dlgShareSessions")).to_be_hidden()
+    page.locator("#btnSessionEditFull").tap()
+    page.locator("#sessionShare").tap()
+    expect(share).to_be_visible()
+    expect(share.get_by_text("Chargement des séances…", exact=True)).to_be_hidden()
+    share.locator("#shareSessionsCancel").tap()
+    page.locator("#btnAddRoutines").tap()
+    row = page.locator("#routineCatalog .clickable").filter(has_text="Routine test")
+    if not row.locator("input").is_checked():
+        row.tap()
+    page.locator("#btnAddSelectedRoutines").tap()
+    routine = page.locator("#dlgRoutineAddMode:modal")
+    expect(routine).to_be_visible()
+    expect(routine.locator(".modal-title")).to_be_focused()
+    expect(routine.locator("#routineAddModeTemplate")).to_be_checked()
+    routine.locator("#routineAddModeCancel").tap()
+    expect(page.locator("#screenSessions")).to_be_visible()
+
 def dialogs(page):
     page.evaluate("""() => {
         for (const button of document.querySelectorAll('dialog [data-action=confirm]')) {
@@ -247,7 +279,11 @@ def press_feedback(page):
         const r=el.getBoundingClientRect()
         el.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,isPrimary:true,
             clientX:r.left+r.width/2,clientY:r.top+r.height/2}))
-        const animations=el.getAnimations().filter(a=>a.effect.getKeyframes().some(k=>k.scale))
+        const pulses=()=>el.getAnimations().filter(a=>a.effect.getKeyframes().some(k=>k.scale))
+        if (pulses().length) throw Error("La cible bouge avant le clic")
+        el.addEventListener('click',e=>e.stopImmediatePropagation(),{capture:true,once:true})
+        el.click()
+        const animations=pulses()
         animations.forEach(a=>a.finish())
         return animations.length
     }"""
@@ -539,6 +575,7 @@ def main():
         action_badges(page)
         navigation(page)
         library_selector(page)
+        session_dialogs(page)
         dialogs(page)
         planning(page)
         gallery(page)

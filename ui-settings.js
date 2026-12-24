@@ -6,6 +6,7 @@
     const refs = {};
     let refsResolved = false;
     const shareDialogState = {
+        request: 0,
         dates: [],
         selected: new Set(),
         years: [],
@@ -209,28 +210,35 @@
     }
 
     async function openShareSessionsDialog() {
-        const { dlgShareSessions } = ensureRefs();
-        if (!dlgShareSessions) {
-            return;
-        }
-        if (dlgShareSessions.open) {
-            return;
-        }
-
-        const dates = await getShareSessionDates();
-        shareDialogState.dates = dates;
-        shareDialogState.years = getShareSessionYears(dates);
-        if (!shareDialogState.yearFilter || !shareDialogState.years.includes(shareDialogState.yearFilter)) {
-            shareDialogState.yearFilter = null;
-        }
+        const { dlgShareSessions, shareSessionsYearFilters, shareSessionsList, shareSessionsEmpty, shareSessionsConfirm } = ensureRefs();
+        if (!dlgShareSessions || dlgShareSessions.open) return;
+        const request = ++shareDialogState.request;
+        const current = () => dlgShareSessions.open && request === shareDialogState.request;
         shareDialogState.selected = new Set();
-        const todayKey = A.ymd(A.today());
-        if (dates.includes(todayKey)) {
-            shareDialogState.selected.add(todayKey);
-        }
-        renderShareSessionYearFilters();
-        await renderShareSessionList();
+        shareSessionsYearFilters.replaceChildren();
+        shareSessionsYearFilters.hidden = true;
+        shareSessionsList.replaceChildren();
+        shareSessionsConfirm.disabled = true;
+        shareSessionsEmpty.hidden = false;
+        shareSessionsEmpty.textContent = 'Chargement des séances…';
         A.components.modalDialog.open(dlgShareSessions);
+        try {
+            const dates = await getShareSessionDates();
+            if (!current()) return;
+            shareDialogState.dates = dates;
+            shareDialogState.years = getShareSessionYears(dates);
+            if (!shareDialogState.years.includes(shareDialogState.yearFilter)) shareDialogState.yearFilter = null;
+            const todayKey = A.ymd(A.today());
+            if (dates.includes(todayKey)) shareDialogState.selected.add(todayKey);
+            await renderShareSessionList();
+            if (current()) renderShareSessionYearFilters();
+        } catch (error) {
+            if (!current()) return;
+            console.warn('Lecture des séances impossible', error);
+            shareSessionsConfirm.disabled = true;
+            shareSessionsEmpty.hidden = false;
+            shareSessionsEmpty.textContent = 'Impossible de charger les séances. Fermez puis réessayez.';
+        }
     }
     A.openShareSessionsDialog = openShareSessionsDialog;
 
@@ -296,19 +304,21 @@
         if (!shareSessionsList) {
             return;
         }
+        const request = shareDialogState.request;
+        const year = shareDialogState.yearFilter;
         shareSessionsList.innerHTML = '';
         const filteredDates = filterShareSessionDates();
         if (!filteredDates.length) {
-            shareSessionsEmpty?.removeAttribute('hidden');
+            shareSessionsEmpty.textContent = 'Aucune séance disponible.';
+            shareSessionsEmpty.hidden = false;
             if (shareSessionsConfirm) {
                 shareSessionsConfirm.disabled = true;
             }
             return;
         }
-        shareSessionsEmpty?.setAttribute('hidden', '');
-        if (shareSessionsConfirm) {
-            shareSessionsConfirm.disabled = false;
-        }
+        shareSessionsConfirm.disabled = true;
+        shareSessionsEmpty.textContent = 'Chargement des séances…';
+        shareSessionsEmpty.hidden = false;
         const labels = await Promise.all(
             filteredDates.map(async (dateKey) => {
                 if (!db?.getSession) {
@@ -341,6 +351,9 @@
                 }
             })
         );
+        if (!refs.dlgShareSessions.open || request !== shareDialogState.request || year !== shareDialogState.yearFilter) return;
+        shareSessionsEmpty.hidden = true;
+        shareSessionsConfirm.disabled = false;
         const monthOrder = [];
         const monthGroups = new Map();
         labels.forEach(({ dateKey, label: labelText, monthKey, monthLabel }) => {

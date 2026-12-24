@@ -1,6 +1,6 @@
 # A0 · Design System v1.1
 
-**Statut — déploiement des composants partagés, cache v54.** Le catalogue est accessible dans Réglages → Développement → Design System. Les exemples sont locaux, fictifs et réinitialisés à chaque ouverture.
+**Statut — déploiement des composants partagés, cache v55.** Le catalogue est accessible dans Réglages → Développement → Design System. Les exemples sont locaux, fictifs et réinitialisés à chaque ouverture.
 
 ## Répertoire de composants
 
@@ -126,14 +126,14 @@ Les quatre vues de séries conservent le repos et masquent les unités. Historiq
 
 - **Confirmer** porte une pastille de 20 px, comme Ajouter. Coche Lucide turquoise sur disque noir en majeur, blanche sur turquoise en mineur. Désactivé, le disque devient gris et la coche reste visible. Désactiver aussi le bouton en HTML.
 - **Bouton icône** — Retour, Fermer, Plus, Détails, Réglages, Modifier. Cible 44 × 44 px, fond transparent, icône gris #343434 de 20 px. Fond gris à l’appui, rayon 10 px, nom accessible obligatoire.
-- **Dialogue de saisie** — le pied utilise le conteneur modal-actions. Deux actions occupent chacune la moitié de la largeur utile après déduction de l’espace central. Une action unique prend toute la largeur. Dans les dialogues avec Annuler, placer le focus initial sur le titre, sans contour décoratif. Préserver le focus visible au clavier sur les commandes.
+- **Dialogue de saisie** — le pied utilise le conteneur modal-actions. Deux actions occupent chacune la moitié de la largeur utile après déduction de l’espace central. Une action unique prend toute la largeur. Dans les dialogues avec Annuler, laisser le composant commun placer le focus initial sur le titre, sans contour décoratif. Préserver le focus visible au clavier sur les commandes.
 - **Menu contextuel** — séance, routine, plan, exercice de séance ou de routine. Lignes de 48 px minimum, icône et texte 16 px / 500 alignés à gauche, fond transparent, retour gris à l’appui. Supprimer en rouge après séparation, en dernier. Annuler reste mineur.
 - **Superset en séance ou routine** — liste de sélection avec carré coché de 22 px, fond sélectionné et repère de couleur du groupe. Pied Annuler / Confirmer.
 
 ### Saisie et retour d’appui · v54
 
 - Le champ simple et la zone multiligne partagent le fond gris au repos, puis le fond blanc `--focusedBack` et le contour turquoise `--focusedBord` au focus. Une erreur signalée par `aria-invalid=true` reste prioritaire. Le sélecteur reprend le blanc pendant toute l’ouverture, même filtré ou modifié. À la fermeture il retrouve son état antérieur ou celui du nouveau choix.
-- `components/controls.js` anime la commande la plus proche au contact ou à l’activation clavier. Compression en 60 ms environ, retour direct sans rebond en 105 ms. Les grandes commandes se compriment surtout en hauteur. Aucun déplacement des voisins. Désactivation pour les commandes indisponibles et la préférence de réduction des animations. Exemples dans « Boutons et saisie », « Sélection et navigation » et « Cases et options ».
+- `components/controls.js` anime la commande la plus proche au clic validé (tactile, souris ou clavier), une fois la cible déterminée. Compression en 60 ms environ, retour direct sans rebond en 105 ms. Les grandes commandes se compriment surtout en hauteur. Aucun déplacement des voisins. Désactivation pour les commandes indisponibles et la préférence de réduction des animations. Exemples dans « Boutons et saisie », « Sélection et navigation » et « Cases et options ».
 
 ### Listes de valeurs et navigation · v54
 

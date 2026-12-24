@@ -20,10 +20,16 @@
         const cancel = dialog.querySelector('[data-action="cancel"]');
         const confirm = dialog.querySelector('[data-action="confirm"]');
         if (!form || !cancel || !confirm) throw new Error('Structure de dialogue standard incomplète : ' + dialog.id);
+        const title = dialog.querySelector('.modal-title');
+        if (title && !dialog.querySelector('[autofocus]')) {
+            title.tabIndex = -1;
+            title.setAttribute('autofocus', '');
+        }
         let busy = false;
         const viewport = window.visualViewport;
         function fitViewport() {
-            if (!viewport || !dialog.open) return;
+            // During an iOS viewport transition keep the CSS dimensions until valid.
+            if (!dialog.open || !viewport || !(viewport.height > 0) || !Number.isFinite(viewport.offsetTop)) return;
             dialog.style.setProperty('--modal-visible-height', Math.min(viewport.height * 0.85, 640) + 'px');
             dialog.style.setProperty('--modal-visible-center', viewport.offsetTop + viewport.height / 2 + 'px');
         }

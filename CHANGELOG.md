@@ -2,6 +2,10 @@
 
 Historique synthétique à partir de la refonte récente. Pour chaque livraison, ajouter en tête le changement visible, les parcours touchés et les protections importantes. La version désigne le cache applicatif.
 
+## v55
+
+Le partage s’ouvre dès le clic, avant la lecture des séances. Annuler reste disponible pendant le chargement et une erreur de lecture est signalée. Les dialogues standard, dont l’ajout de routine, placent le focus sur le titre et ignorent les hauteurs d’écran nulles. La compression démarre au clic pour garder la cible immobile pendant le toucher.
+
 ## v54
 
 Nom et Instructions partagent le fond blanc en saisie. Le sélecteur reste blanc pendant l’ouverture. Les listes utilisent jusqu’à 90 % de la hauteur visible, sans limite de 12 choix. Les commandes se compriment brièvement à l’appui, sauf si la réduction des animations est activée.

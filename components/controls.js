@@ -39,24 +39,21 @@
     button.replaceChildren(title,amount,window.A0Icons.icon('ChevronDown',16));
     button.classList.toggle('is-modified',Boolean(Number(value)));
   }
-  // One pulse per physical press, including controls created after page load.
+  // Wait for activation so a moving hit target cannot interrupt a touch.
   const pulses = new WeakMap();
   function press(event) {
-    if (event.type === 'keydown') {
-      if (event.repeat || !['Enter',' '].includes(event.key) || event.target.matches('input:not([type=checkbox],[type=radio],[type=button],[type=submit]),textarea,[contenteditable]')) return;
-    } else if (event.button !== 0 || !event.isPrimary) return;
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const target = event.target.closest(
-      'button,a[href],input:not([type=hidden]),textarea,summary,label,[role=button],[role=tab],[role=switch],[role=menuitem],' +
+    const field = event.target.closest(
+      'button,a[href],input:not([type=hidden]),textarea,summary,[role=button],[role=tab],[role=switch],[role=menuitem],' +
       '.clickable,.stats-timeline-item,.stats-chart-point,[data-stats-summary-link],.analysis-link,.set-edit-input,.exercise-card-name'
     );
-    const field = target?.matches('label') ? target.control : target;
     if (!field?.animate || field.closest(':disabled,[aria-disabled=true],[inert],.select-source')) return;
     pulses.get(field)?.cancel();
     const rect = field.getBoundingClientRect();
     if (!rect.width || !rect.height) return;
     // Keep the contact point fixed, including presses at the edge of a small key.
-    const origin = event.type === 'keydown' || field !== target ? 'center' :
+    const origin = !event.detail || event.clientX < rect.left || event.clientX > rect.right ||
+      event.clientY < rect.top || event.clientY > rect.bottom ? 'center' :
       (event.clientX - rect.left) + 'px ' + (event.clientY - rect.top) + 'px';
     const depth = rect.width > 120 ? '.98 .93' : '.92';
     const pulse = field.animate([
@@ -67,8 +64,7 @@
     pulses.set(field,pulse);
     pulse.onfinish = () => { if (pulses.get(field) === pulse) pulses.delete(field); };
   }
-  document.addEventListener('pointerdown', press, {capture:true, passive:true});
-  document.addEventListener('keydown', press, true);
+  document.addEventListener('click', press, {capture:true, passive:true});
 
   let nextMenuId = 0;
 
