@@ -2,6 +2,10 @@
 
 Historique synthétique à partir de la refonte récente. Pour chaque livraison, ajouter en tête le changement visible, les parcours touchés et les protections importantes. La version désigne le cache applicatif.
 
+## v57
+
+Les commandes restent comprimées pendant l’appui. La chute et les deux rebonds amortis démarrent au relâchement. Sortir de la cible annule le geste sans secousse.
+
 ## v56
 
 L’effet « impact fonte » comprime les commandes dès l’appui, maintient la pression et revient à la taille initiale au relâchement. Trois intensités distinguent les actions principales, la navigation et les champs. Un glissement hors du bouton annule l’action, y compris sur le clavier de séries.

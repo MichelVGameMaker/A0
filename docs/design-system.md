@@ -1,6 +1,6 @@
 # A0 · Design System v1.1
 
-**Statut — déploiement des composants partagés, cache v56.** Le catalogue est accessible dans Réglages → Développement → Design System. Les exemples sont locaux, fictifs et réinitialisés à chaque ouverture.
+**Statut — déploiement des composants partagés, cache v57.** Le catalogue est accessible dans Réglages → Développement → Design System. Les exemples sont locaux, fictifs et réinitialisés à chaque ouverture.
 
 ## Répertoire de composants
 
@@ -130,10 +130,10 @@ Les quatre vues de séries conservent le repos et masquent les unités. Historiq
 - **Menu contextuel** — séance, routine, plan, exercice de séance ou de routine. Lignes de 48 px minimum, icône et texte 16 px / 500 alignés à gauche, fond transparent, retour gris à l’appui. Supprimer en rouge après séparation, en dernier. Annuler reste mineur.
 - **Superset en séance ou routine** — liste de sélection avec carré coché de 22 px, fond sélectionné et repère de couleur du groupe. Pied Annuler / Confirmer.
 
-### Saisie et retour d’appui · v56
+### Saisie et retour d’appui · v57
 
 - Le champ simple et la zone multiligne partagent le fond gris au repos, puis le fond blanc `--focusedBack` et le contour turquoise `--focusedBord` au focus. Une erreur signalée par `aria-invalid=true` reste prioritaire. Le sélecteur reprend le blanc pendant toute l’ouverture, même filtré ou modifié. À la fermeture il retrouve son état antérieur ou celui du nouveau choix.
-- Le retour « impact fonte » de `components/controls.js` démarre au contact ou à l’appui sur Espace ou Entrée. À pleine intensité, la commande descend de 3 px en 55 ms puis se comprime à 86 % de hauteur et 97 % de largeur en 35 ms, avec un assombrissement de 12 %. Elle se stabilise à 91 % de hauteur en 45 ms et reste enfoncée jusqu’au relâchement. Le retour dure 110 ms. Un toucher bref termine l’impact sans retarder l’action.
+- Le retour « impact fonte » de `components/controls.js` comprime la commande en 75 ms sans déplacement vertical. Elle reste enfoncée jusqu’au relâchement. À pleine intensité, elle tombe alors de 5 px, se comprime à 86 % de hauteur et 97 % de largeur et s’assombrit de 12 %. Deux rebonds amortis de 2 px puis 0,5 px terminent le mouvement. La séquence de relâchement dure 220 ms et ne retarde aucune action. Une annulation ramène la commande au repos en 110 ms sans impact.
 - Intensité de 100 % pour les boutons majeurs, les validations et le clavier, 75 % pour les autres boutons, les menus et la navigation, 50 % pour les champs, sélecteurs, cases, radios, interrupteurs, onglets et calendrier. Comparer les exemples dans « Boutons et saisie », « Sélection et navigation » et « Cases et options ».
 - Les limites tactiles sont celles du début de l’appui. Sortir de la cible annule l’action et rend la taille initiale. Le clavier consulte `controls.cancelledRelease` avant sa validation au relâchement. Aucune animation sur un contrôle désactivé ou avec la réduction des animations.
 

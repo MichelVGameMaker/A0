@@ -292,7 +292,8 @@ def press_feedback(page):
         if (!a) return false
         await a.finished
         const rect=el.getBoundingClientRect()
-        return Math.abs(rect.height/el.offsetHeight-.91)<.01 && Math.abs(rect.width/el.offsetWidth-.981)<.01
+        return a.effect.getKeyframes().every(k=>parseFloat(k.translate)===0 && !parseFloat(k.translate.split(' ')[1])) &&
+            Math.abs(rect.height/el.offsetHeight-.91)<.01 && Math.abs(rect.width/el.offsetWidth-.981)<.01
     }""")
     page.mouse.move(x, box["y"]-10)
     expect(button).to_have_css("scale","none")

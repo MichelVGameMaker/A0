@@ -55,15 +55,10 @@
       scale:(1 - compression * strength * 3 / 14) + ' ' + (1 - compression * strength),
       filter:'brightness(' + (1 - shade * strength) + ')'
     });
-    const rest = frame(0,0,0);
-    const peak = frame(3,.14,.12);
-    const animation = field.animate([
-      {...rest, easing:'ease-in'},
-      {...frame(3,0,.04), offset:55/135, easing:'ease-out'},
-      {...peak, offset:90/135, easing:'ease-out'},
-      frame(2,.09,.06)
-    ], {duration:135, fill:'forwards'});
-    impacts.set(field, {animation, bounds, peak});
+    // Hold steady until release, even on a long press.
+    const animation = field.animate([frame(0,0,0), frame(0,.09,.06)],
+      {duration:75, easing:'ease-out', fill:'forwards'});
+    impacts.set(field, {animation, bounds, frame});
   }
 
   function release(complete = false) {
@@ -74,17 +69,20 @@
     if (!effect) return;
     const css = getComputedStyle(field);
     const from = {translate:css.translate, scale:css.scale, filter:css.filter};
-    // A quick tap still reaches impact, without delaying the native action.
-    const remaining = complete ? Math.max(0, 90 - effect.animation.currentTime) : 0;
     effect.animation.cancel();
     impacts.delete(field);
     if (motion.matches || !field.isConnected || !field.offsetWidth) return;
-    const duration = remaining + 110;
-    const frames = [from];
-    if (remaining) frames.push({...effect.peak, offset:remaining / duration});
-    frames[frames.length - 1].easing = 'cubic-bezier(.2,.8,.3,1)';
-    frames.push({translate:'0px', scale:'1', filter:'brightness(1)'});
-    const animation = field.animate(frames, {duration});
+    const {frame} = effect;
+    // Accelerate into the impact, then shorten each successive rebound.
+    const frames = complete ? [
+      {...from, easing:'ease-in'},
+      {...frame(5,.14,.12), offset:.30, easing:'ease-out'},
+      {...frame(-2,-.025,0), offset:.55, easing:'ease-in'},
+      {...frame(1,.035,.04), offset:.75, easing:'ease-out'},
+      {...frame(-.5,-.008,0), offset:.90, easing:'ease-in'},
+      frame(0,0,0)
+    ] : [{...from, easing:'ease-out'}, frame(0,0,0)];
+    const animation = field.animate(frames, {duration:complete ? 220 : 110});
     impacts.set(field, {animation, bounds:effect.bounds});
     animation.onfinish = () => {
       if (impacts.get(field)?.animation === animation) impacts.delete(field);

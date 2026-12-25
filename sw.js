@@ -1,11 +1,11 @@
-const CACHE_VERSION = 'v56';
+const CACHE_VERSION = 'v57';
 const CACHE_NAME = `a0-cache-${CACHE_VERSION}`;
 const CORE_ASSETS = [
   './',
   './index.html',
   './style.css?v=54',
   './design-system.css?v=54',
-  './design-system.js?v=56',
+  './design-system.js?v=57',
   './manifest.webmanifest',
   './components/lucide.js?v=52',
   './cfg.js',
@@ -13,7 +13,7 @@ const CORE_ASSETS = [
   './db.js?v=49',
   './state.js?v=52',
   './preferences.js?v=49',
-  './components/controls.js?v=56',
+  './components/controls.js?v=57',
   './components/list-card.js?v=34',
   './components/set-row.js?v=47',
   './components/tag-group.js?v=44',
