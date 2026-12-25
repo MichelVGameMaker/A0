@@ -2,6 +2,10 @@
 
 Historique synthétique à partir de la refonte récente. Pour chaque livraison, ajouter en tête le changement visible, les parcours touchés et les protections importantes. La version désigne le cache applicatif.
 
+## v61
+
+La couleur et le contour de sélection démarrent 40 ms après le relâchement et finissent avec le rebond à 220 ms. Les actions différées conservent leur rythme. Le calendrier de période actualise ses jours sur place pour préserver l’animation et les appuis rapprochés.
+
 ## v60
 
 Les actions des boutons ordinaires attendent le dernier rebond. Le clavier, le chronomètre, la saisie des dates de période et les gestes système gardent une réponse immédiate. Les listes se déplient avec le même rythme. La galerie regroupe les cases, radios et interrupteurs dans « Boutons et saisie ». Le curseur de l’interrupteur reste visible quand il est activé.

@@ -117,11 +117,7 @@
         return { done, planned };
     }
 
-    function cell(label, date, done, planned, select) {
-        const button = document.createElement('button');
-        button.type = 'button';
-        button.className = 'day-cell';
-        button.textContent = label;
+    function paintDate(button, date) {
         const matches = other => date.getFullYear() === other.getFullYear() &&
             date.getMonth() === other.getMonth() && (view.annual || date.getDate() === other.getDate());
         const selected = view.period
@@ -132,6 +128,14 @@
         if (matches(view.today)) button.setAttribute('aria-current','date');
         button.classList.toggle('selected', selected);
         button.setAttribute('aria-pressed', String(selected || Boolean(inside)));
+    }
+
+    function cell(label, date, done, planned, select) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'day-cell';
+        button.textContent = label;
+        paintDate(button, date);
         button.classList.toggle('has-session', done);
         button.classList.toggle('planned', planned);
         if (done && planned) {
@@ -144,12 +148,17 @@
         return button;
     }
 
-    function render() {
-        const {year, month, annual, period, start, end} = view;
+    function updatePrompt() {
+        const {period, start, end} = view;
         confirm.hidden = prompt.hidden = !period;
         confirm.disabled = !end;
         prompt.textContent = !period ? '' : !start ? 'Choisis une première date'
             : end ? periodLabel(start,end) : dateLabel(start) + ' · Choisis la seconde date';
+    }
+
+    function render() {
+        const {year, month, annual, period} = view;
+        updatePrompt();
         const first = new Date(year, month, 1);
         title.textContent = annual ? String(year) : first.toLocaleDateString('fr-FR',{month:'long',year:'numeric'});
         title.disabled = annual;
@@ -195,15 +204,17 @@
                         } else {
                             [view.start,view.end] = date < view.start ? [date,view.start] : [view.start,date];
                         }
-                        render();
-                        calendar.querySelector('[data-date="' + localKey(date) + '"]')?.focus({preventScroll:true});
+                        updatePrompt();
+                        // Preserve focus and the running rebound, including two taps on one day.
+                        grid.querySelectorAll('[data-date]').forEach((item, index) =>
+                            paintDate(item, new Date(year,month,index+1)));
+                        button.focus({preventScroll:true});
                         return;
                     }
                     if (view.picker) pickerMonth = first;
                     await view.onSelect?.(date);
                     dialog.close();
                 });
-                // The first selection recreates the grid. Accept a second tap immediately.
                 if (period) button.dataset.immediate = '';
                 button.dataset.date = localKey(date);
                 if (day === 1) button.style.gridColumnStart = String(start+1);

@@ -40,7 +40,7 @@
     button.classList.toggle('is-modified',Boolean(Number(value)));
   }
   // Share the timing of the release and the anchored selector reveal.
-  const reboundDuration = 220;
+  const reboundDuration = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--release-duration')) || 220;
   function rebound(start, peak, lift, settle, echo, end) {
     return [
       {...start, easing:'ease-in'},
@@ -79,6 +79,33 @@
     impacts.set(field, {animation, bounds, frame});
   }
 
+  // Preview only the paint. ARIA, selection and navigation belong to the real action.
+  function previewSelection(field) {
+    if (!field.matches('.tag,.day-cell,.stats-toggle-btn,.tab,.coach-tabs button,.dsGroup button,.superset-item,' +
+        '.metric-control-button,.metric-control-option,.analysis-choice,.list-card,.exercise-card-name,' +
+        '.app-check,.exec-symmetry-toggle,.stats-chart-point')) return;
+    let target = field;
+    if (field.matches('.analysis-choice')) target = field.closest('.analysis-session');
+    if (field.matches('.list-card,.exercise-card-name,.exercise-card-check')) {
+      target = field.closest('.list-card');
+      if (!target?.querySelector('.exercise-card-check')) return;
+    }
+    if (!target) return;
+    const live = field.matches('input,[data-immediate],.stats-chart-point');
+    const toggle = target.matches('.superset-item,.analysis-session,.list-card,#navMenu,[data-tag-mode=multi] .tag,.dsMulti button');
+    const selected = toggle && target.matches('.selected,.is-selected,[aria-pressed=true],[aria-expanded=true]');
+    target.dataset.release = live ? 'live' : selected ? 'off' : 'on';
+    // Fade the previous choice in the same group, without changing its logical state.
+    const single = !live && !toggle && field.matches('.stats-toggle-btn,.tag,.day-cell,.coach-tabs button,.dsGroup button,.metric-control-option');
+    const previous = single && target.parentElement?.querySelector(
+      ':scope > :is(.selected,.is-active,[aria-pressed=true]):not([data-release])');
+    if (previous) previous.dataset.release = 'off';
+    return () => {
+      delete target.dataset.release;
+      if (previous && previous.dataset.release === 'off') delete previous.dataset.release;
+    };
+  }
+
   function release(complete = false) {
     if (!held) return;
     const {field} = held;
@@ -95,12 +122,20 @@
     const frames = complete ? rebound(from, frame(5,.14,.12), frame(-2,-.025,0),
       frame(1,.035,.04), frame(-.5,-.008,0), frame(0,0,0)) :
       [{...from, easing:'ease-out'}, frame(0,0,0)];
+    const clearPreview = complete ? previewSelection(field) : undefined;
     const animation = field.animate(frames, {duration:complete ? reboundDuration : 110});
-    const result = {animation, bounds:effect.bounds, complete, action:complete && effect.action};
+    const result = {animation, bounds:effect.bounds, complete, clearPreview, action:complete && effect.action};
     impacts.set(field, result);
+    animation.oncancel = () => {
+      if (impacts.get(field) === result) {
+        impacts.delete(field);
+        clearPreview?.();
+      }
+    };
     animation.onfinish = () => {
       if (impacts.get(field) !== result) return;
       impacts.delete(field);
+      clearPreview?.();
       if (result.action && field.isConnected && field.getClientRects().length &&
           !field.closest(':disabled,[aria-disabled=true],[inert],[hidden]') &&
           (!document.querySelector('dialog[open]:not(#dlgExecTimer)') || field.closest('dialog[open]'))) result.action();
@@ -125,7 +160,9 @@
     const field = target?.matches('label') ? target.control : target;
     if (!field || impacts.get(field)?.action || field.closest(':disabled,[aria-disabled=true],[inert],.select-source,.list-card__handle')) return;
     if (keyboard && field.matches('textarea,input:not([type=checkbox],[type=radio],[type=button],[type=submit])')) return;
-    impacts.get(field)?.animation.cancel();
+    const previous = impacts.get(field);
+    previous?.clearPreview?.();
+    previous?.animation.cancel();
     impacts.delete(field);
     const bounds = field.getBoundingClientRect();
     if (!bounds.width || !bounds.height) return;

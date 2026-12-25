@@ -321,6 +321,23 @@ def press_feedback(page):
     assert page.evaluate("actionCount===0 && releaseAnimation.effect.getTiming().duration===220")
     page.evaluate("releaseAnimation.finish()")
     page.wait_for_function("actionCount===1")
+    # Probe the actual week strip before the date action replaces its buttons.
+    day = page.locator("#weekStrip .week-page:has(.selected) .day-cell:not(.selected)").first
+    day.evaluate("""el => el.addEventListener('pointerup', () => {
+        const animations = el.getAnimations()
+        window.paint = animations.find(a=>a.transitionProperty==='box-shadow')
+        window.bounce = animations.find(a=>a.effect.getKeyframes().some(k=>k.scale))
+        animations.forEach(a=>a.pause())
+    }, {once:true})""")
+    day.tap()
+    assert day.evaluate("""el => {
+        const timing = paint.effect.getComputedTiming()
+        return timing.delay===40 && timing.duration===180 &&
+            timing.endTime===bounce.effect.getComputedTiming().endTime &&
+            !el.classList.contains('selected') && el.dataset.release==='on'
+    }""")
+    day.evaluate("el=>el.getAnimations().forEach(a=>a.finish())")
+    page.wait_for_function("!document.querySelector('#weekStrip [data-release]')")
     page.reload()
     expect(page.locator("#screenSessions .day-cell.selected").first).to_be_visible()
 

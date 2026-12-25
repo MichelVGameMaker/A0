@@ -7,14 +7,18 @@ const handlers = {};
 const motion = {matches:false};
 const listen = (type, fn) => { handlers[type] = fn; };
 const window = {App:{}, addEventListener:listen};
-const document = {querySelector:()=>null, addEventListener:listen, querySelectorAll:()=>[]};
+const styles = fs.readFileSync(path.join(__dirname,'../style.css'),'utf8');
+const timing = name => styles.match(new RegExp(name+':([0-9]+ms)'))[1];
+assert.equal(timing('--paint-delay'),'40ms');
+assert(styles.includes('transition-duration:calc(var(--release-duration) - var(--paint-delay))'));
+const document = {documentElement:{getPropertyValue:timing},querySelector:()=>null, addEventListener:listen, querySelectorAll:()=>[]};
 vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../components/controls.js'),'utf8'), {
-  window, document, AbortController, A0Icons:{icon:()=>({})}, matchMedia:()=>motion, getComputedStyle:el=>el.last.frames.at(-1)
+  window, document, AbortController, A0Icons:{icon:()=>({})}, matchMedia:()=>motion, getComputedStyle:el=>el===document.documentElement ? el : el.last.frames.at(-1)
 });
 const {cancelledRelease} = window.App.components.controls;
 function button(role) {
   return {
-    isConnected:true, offsetWidth:100, clicks:0,
+    dataset:{}, isConnected:true, offsetWidth:100, clicks:0,
     click() { this.clicks++; },
     getClientRects() { return this.hidden ? [] : [this.getBoundingClientRect()]; },
     matches(selector) { return selector.split(',').includes(role) || selector === 'button'; },
@@ -70,6 +74,32 @@ for (const role of ['.tab','.modal-context-action','.metric-control-option','.ta
   b.last.onfinish();
   assert.equal(b.clicks,1);
 }
+for (const role of ['.tab','.stats-toggle-btn','.day-cell','.tag','.metric-control-button','.superset-item','.app-check']) {
+  const b = button(role);
+  const matches = b.matches.bind(b);
+  b.matches = selector => matches(selector) || (role==='.app-check' && selector.split(',').includes('input')) ||
+    (role==='.superset-item' && selector.includes('[aria-pressed=true]'));
+  send('pointerdown',b);
+  assert.equal(b.dataset.release,undefined);
+  send('pointerup',b);
+  assert.equal(b.dataset.release,role==='.app-check'?'live':role==='.superset-item'?'off':'on');
+  assert.equal(b.clicks,0);
+  b.last.onfinish();
+  assert.equal(b.dataset.release,undefined);
+  send('pointerdown',b);
+  send('pointercancel',b);
+  assert.equal(b.dataset.release,undefined);
+}
+const tab = button('.stats-toggle-btn');
+const oldTab = button('.stats-toggle-btn');
+tab.parentElement = {querySelector:()=>oldTab};
+send('pointerdown',tab);
+send('pointerup',tab);
+assert.equal(oldTab.dataset.release,'off');
+assert.equal(tab.dataset.release,'on');
+tab.last.oncancel();
+assert.equal(tab.dataset.release,undefined);
+assert.equal(oldTab.dataset.release,undefined);
 for (const state of ['hidden','disabled','removed']) {
   const b = button('.major');
   send('pointerdown',b);
@@ -156,3 +186,42 @@ for (const top of [40,750]) {
   }
 }
 console.log('A0 · déclenchement unique, annulation, clavier, cibles retirées, sélecteurs haut/bas et réduction des animations vérifiés');
+
+// A period tap must not detach the cell whose release is still running.
+function calendarNode() {
+  return {
+    children:[], dataset:{}, style:{}, classList:{toggle(){}},
+    setAttribute(key,value) { this[key]=value; },
+    focus(){}, close(){ this.open=false; },
+    append(node){ this.children.push(node); },
+    replaceChildren(node){ this.children=[node]; },
+    querySelectorAll(){ return this.children.filter(item=>item.dataset.date); }
+  };
+}
+const nodes = {};
+const calendarApp = {
+  today:()=>new Date(2026,11,1), ymd:date=>date.toDateString(),
+  components:{modalDialog:{show(el){ el.open=true; }}}
+};
+vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../ui-month-calendar.js'),'utf8'), {
+  window:{App:calendarApp}, Date,
+  document:{getElementById:id=>nodes[id]=calendarNode(),createElement:calendarNode}
+});
+(async () => {
+  let range;
+  await calendarApp.openCalendarPicker({mode:'period',demo:true,onSelect:dates=>range=dates});
+  const grid = nodes.bigCalendar.children[0];
+  const days = grid.querySelectorAll();
+  await days[4].onclick();
+  assert(nodes.calConfirm.disabled);
+  await days[1].onclick();
+  assert.equal(nodes.bigCalendar.children[0],grid);
+  assert.equal(days.filter(d=>d['aria-pressed']==='true').length,4);
+  await days[2].onclick();
+  await days[2].onclick();
+  assert.equal(nodes.bigCalendar.children[0],grid);
+  assert(!nodes.calConfirm.disabled);
+  nodes.calConfirm.onclick();
+  assert.deepEqual(Array.from(range),['2026-12-03','2026-12-03']);
+  console.log('A0 · calendrier conservé, ordre inversé et double appui vérifiés');
+})().catch(error=>{console.error(error);process.exitCode=1;});

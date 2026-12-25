@@ -1,10 +1,10 @@
-const CACHE_VERSION = 'v60';
+const CACHE_VERSION = 'v61';
 const CACHE_NAME = `a0-cache-${CACHE_VERSION}`;
 const CORE_ASSETS = [
   './',
   './index.html',
-  './style.css?v=60',
-  './design-system.css?v=60',
+  './style.css?v=61',
+  './design-system.css?v=61',
   './design-system.js?v=60',
   './manifest.webmanifest',
   './components/lucide.js?v=52',
@@ -13,7 +13,7 @@ const CORE_ASSETS = [
   './db.js?v=49',
   './state.js?v=52',
   './preferences.js?v=49',
-  './components/controls.js?v=60',
+  './components/controls.js?v=61',
   './components/list-card.js?v=34',
   './components/set-row.js?v=47',
   './components/tag-group.js?v=59',
@@ -21,7 +21,7 @@ const CORE_ASSETS = [
   './components/modal-dialog.js?v=55',
   './components/confirm-dialog.js?v=49',
   './ui-week-strip.js?v=38',
-  './ui-month-calendar.js?v=60',
+  './ui-month-calendar.js?v=61',
   './ui-session.js?v=60',
   './ui-exercise-read.js?v=49',
   './ui-exercise-edit.js?v=49',
@@ -49,7 +49,7 @@ const CORE_ASSETS = [
 const ASSETS = [
   './',
   './index.html',
-  './style.css?v=60',
+  './style.css?v=61',
   './data/exercices.json',
   './data/media/01qpYSe.gif',
   './data/media/03lzqwk.gif',

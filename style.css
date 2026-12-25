@@ -2,6 +2,8 @@
    0) Variables & fondations
    ========================================================= */
 :root{
+  --release-duration:220ms;
+  --paint-delay:40ms;
   --app-height: 100dvh; /* Safari browser: dynamic viewport; PWA: full viewport */
   /* --- Couleurs --- */
   --emphase:       #02ccba;
@@ -332,9 +334,9 @@ body{
     border:1px solid var(--edge-card);
     border-radius:50%;
 }
-.nav-strip .tab:is([aria-pressed=true],#navMenu,#navTimer)::before {border:2px solid var(--emphase)}
-#navMenu, .nav-strip .tab[aria-pressed=true] {color:var(--accent-dark)}
-.nav-strip .tab:enabled:active::before, #navMenu[aria-expanded=true]::before {background:var(--surface-selected)}
+.nav-strip .tab:is([aria-pressed=true],[data-release=on],#navMenu,#navTimer)::before {border:2px solid var(--emphase)}
+#navMenu, .nav-strip .tab:is([aria-pressed=true],[data-release=on]) {color:var(--accent-dark)}
+.nav-strip .tab[data-release=on]::before, #navMenu[aria-expanded=true]:where(:not([data-release=off]))::before {background:var(--surface-selected)}
 .nav-strip .tab:focus-visible {outline:2px solid var(--accent-dark);outline-offset:-3px}
 #navBack:disabled {color:var(--ink-disabled);cursor:default}
 #navBack:disabled::before {background:var(--bodyBack)}
@@ -451,7 +453,7 @@ header .stats-toggle-btn{
 
 }
  
-header .stats-toggle-btn.is-active{
+header .stats-toggle-btn.is-active:where(:not([data-release=off])){
     color: var(--emphase);
 }
 header #exReadTitle{
@@ -913,7 +915,7 @@ textarea.input {
   white-space:nowrap;
   text-align:center;
 }
-.tag.is-active{
+.tag.is-active:where(:not([data-release=off])){
     border-color: var(--emphase);
     color: var(--emphase);
 }
@@ -939,7 +941,7 @@ textarea.input {
     align-items:center;
     justify-content:center;
 }
-.stats-toggle-btn.is-active{
+.stats-toggle-btn.is-active:where(:not([data-release=off])){
     color:var(--emphase);
     border-color:var(--emphase);
 }
@@ -1453,7 +1455,7 @@ select.select-source,.metric-control[hidden] {display:none!important}
     border-radius: var(--radius);
     background: var(--panelBack);
 }
-.exercise-history-session.is-selected{
+.exercise-history-session.is-selected:where(:not([data-release=off])){
     border-color: var(--emphase);
 }
 .exercise-history-set-line{
@@ -1881,7 +1883,7 @@ select.select-source,.metric-control[hidden] {display:none!important}
   align-self:stretch;
 }
 
-.selected {  
+.selected:where(:not([data-release=off])), .list-card[data-release=on] {
     background: var(--selectedBack);
     color: var(--selectedColor);
 }
@@ -1923,10 +1925,12 @@ select.select-source,.metric-control[hidden] {display:none!important}
   transform:scale(0);
   transition:transform 0.15s ease-out;
 }
-.app-check:checked{
+.list-card[data-release=on] .exercise-card-check,
+.app-check:checked:where(:not(.list-card[data-release=off] *)){
   background:var(--emphase);
 }
-.app-check:checked::after{
+.list-card[data-release=on] .exercise-card-check::after,
+.app-check:checked:where(:not(.list-card[data-release=off] *))::after{
   transform:scale(1);
 }
 .app-check:focus-visible{
@@ -3150,8 +3154,8 @@ input[type="number"]{ -moz-appearance:textfield; }
 
 #exEquip .tag,
 #exSecMuscles .tag { color: var(--labelColor); }
-#exEquip .tag.selected,
-#exSecMuscles .tag.selected { color: var(--selectedColor); }
+#exEquip .tag.selected:where(:not([data-release=off])),
+#exSecMuscles .tag.selected:where(:not([data-release=off])) { color: var(--selectedColor); }
 
 .stats-chart {
     width: 100%;
@@ -3575,7 +3579,7 @@ input[type="number"]{ -moz-appearance:textfield; }
 .coach-tabs,.coach-metrics { display:flex; gap:4px }
 .coach-tabs { padding:4px; background:var(--coach-tabs); border-radius:14px }
 .coach-tabs button { flex:1; min-height:40px; border:0; border-radius:11px; background:transparent; color:inherit; font:var(--type-control) }
-.coach-tabs [aria-pressed=true] { background:white; box-shadow:0 1px 5px var(--coach-shadow) }
+.coach-tabs [aria-pressed=true]:where(:not([data-release=off])) { background:white; box-shadow:0 1px 5px var(--coach-shadow) }
 #coachBody article { background:white; border-radius:18px; padding:18px; margin:14px 0; overflow-wrap:anywhere }
 #coachBody .coach-hero { background:var(--coach-hero); color:white }
 .coach-hero small { color:var(--coach-highlight); font-weight:var(--weight-semibold) }
@@ -3668,13 +3672,26 @@ button:disabled .action-disc {background:var(--darker_grey);color:var(--bodyBack
 .modal-context-action:active {background:var(--clickableBack)}
 .modal-context-action.is-danger:active {background:var(--surface-danger)}
 .modal-context-action.superset-item {border-left:6px solid var(--group-color, transparent);justify-content:space-between}
-:is(.superset-item,.metric-control-option)[aria-pressed=true] {background:var(--surface-selected)}
+:is(.superset-item,.metric-control-option):is([aria-pressed=true],[data-release=on]):where(:not([data-release=off])) {background:var(--surface-selected)}
 :is(.superset-item,.metric-control-option)::after {
   content:"";
   margin-left:auto;
 }
-:is(.superset-item,.metric-control-option)[aria-pressed=true]::after {
+:is(.superset-item,.metric-control-option):is([aria-pressed=true],[data-release=on]):where(:not([data-release=off]))::after {
   background:var(--emphase) var(--lucide-check) center/16px no-repeat;
+}
+
+/* The preview and rebound share a finish time. Never transition keyboard focus. */
+@media (prefers-reduced-motion:no-preference) {
+  [data-release], .nav-strip .tab[data-release]::before,
+  :is(.superset-item,.metric-control-option)[data-release]::after,
+  [data-release] .exercise-card-check, [data-release] .exercise-card-check::after,
+  :is(.app-check,.exec-symmetry-toggle)[data-release]::after {
+    transition-property:background-color,border-color,box-shadow,color,stroke,stroke-width,fill,transform;
+    transition-delay:var(--paint-delay);
+    transition-duration:calc(var(--release-duration) - var(--paint-delay));
+    transition-timing-function:ease-out;
+  }
 }
 
 /* Champs et sélection. La marge peinte reste dans la cible tactile. */
@@ -3685,7 +3702,8 @@ button:disabled .action-disc {background:var(--darker_grey);color:var(--bodyBack
 }
 .tag,.tags.mono .tag,header .stats-toggle-btn,.stats-toggle-btn {font:var(--weight-medium) var(--fs-control)/1.2 var(--font);color:var(--ink-secondary)}
 .tag {border-radius:var(--control-radius)}
-:is(.tag.selected,.tag.is-active,.day-cell.selected,.stats-toggle-btn.is-active,header .stats-toggle-btn.is-active,.metric-control-button.is-filtered,.exercise-history-session.is-selected) {
+:is(.tag.selected,.tag.is-active,.day-cell.selected,.stats-toggle-btn.is-active,header .stats-toggle-btn.is-active,.metric-control-button.is-filtered,.exercise-history-session.is-selected):where(:not([data-release=off])),
+:is(.tag,.day-cell,.stats-toggle-btn,header .stats-toggle-btn,.analysis-session)[data-release=on] {
   color:var(--black);background-color:var(--surface-selected);border-color:var(--emphase);
   box-shadow:var(--selection-ring);font-weight:var(--weight-semibold);
 }
@@ -3716,7 +3734,7 @@ button:disabled .action-disc {background:var(--darker_grey);color:var(--bodyBack
 .metric-control-button strong {margin-left:auto;font-weight:var(--weight-semibold);white-space:nowrap}
 .metric-control-button.is-modified {background:var(--surface-selected)}
 :is(.input,select,textarea):not(.set-edit-input):focus,
-.metric-control-button[aria-expanded=true][aria-haspopup=dialog] {
+.metric-control-button:is([aria-expanded=true],[data-release=on])[aria-haspopup=dialog] {
   background-color:var(--focusedBack);color:var(--black);
   border-color:var(--focusedBord);box-shadow:var(--selection-ring)
 }
@@ -3735,7 +3753,7 @@ button:disabled .action-disc {background:var(--darker_grey);color:var(--bodyBack
 .meso-card__header > svg {flex:none;color:var(--ink-icon)}
 .exercise-history-session,.stats-chart-card,#a0Sync,#coachBody article:not(.coach-hero) {background:var(--surface-card);border:1px solid var(--edge-card);border-radius:var(--radius)}
 #coachBody article:not(.coach-hero) {color:var(--black)}
-.coach-tabs button[aria-pressed=true] {background:var(--surface-selected);color:black;box-shadow:inset 0 0 0 2px var(--emphase)}
+.coach-tabs button:is([aria-pressed=true],[data-release=on]):where(:not([data-release=off])) {background:var(--surface-selected);color:black;box-shadow:inset 0 0 0 2px var(--emphase)}
 .inline-keyboard-action--emphase,.inline-keyboard-action--emphase-light {color:black}
 
 .meso-cycle-tags .tag {padding-inline:2px}

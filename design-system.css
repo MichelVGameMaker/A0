@@ -41,7 +41,7 @@
 #a0Design .dsDays {gap:clamp(0px,calc((100vw - 320px)/6),2px);overflow-x:auto;grid-auto-columns:minmax(44px,1fr)}
 #a0Design .dsDays button {font-size:var(--fs-small);line-height:14px;height:54px}
 #a0Design .dsDays span {display:block;height:12px}
-#a0Design .dsGroup button[aria-pressed=true] {
+#a0Design .dsGroup button:is([aria-pressed=true],[data-release=on]):where(:not([data-release=off])) {
   background-color:var(--ds-active);color:black;border-color:var(--emphase);
   box-shadow:inset 0 0 0 1px var(--emphase);font-weight:var(--weight-semibold);
 }
