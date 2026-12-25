@@ -72,4 +72,6 @@ Le scénario `session_dialogs` passe par le menu de séance puis Partager et par
 
 ### Retour d’appui
 
+Vérifier que l’action attend la fin du rebond, puis se déclenche une seule fois. La fermeture de la fenêtre ou la désactivation du bouton pendant le rebond doit annuler l’action. Essayer Entrée, Espace et deux touchers rapides. Avec réduction des animations, contrôler l’activation immédiate et l’absence de rebond du sélecteur. Vérifier les deux dates consécutives du calendrier de période, y compris deux fois le même jour. Les 6 choix (2 cases, 3 radios et 1 interrupteur) doivent apparaître avant Matériel dans « Boutons et saisie ».
+
 Exécuter `node scripts/check_press.cjs` puis le scénario mobile `press_feedback`. Maintenir « Routine » au-delà de 135 ms et vérifier la compression persistante sans chute. Sortir de la cible puis relâcher sans rebond ni ouverture de la bibliothèque. Dans la galerie, relâcher sur un bouton majeur et vérifier la chute suivie de deux rebonds décroissants. Vérifier aussi un appui rapide, deux appuis rapprochés, la touche Espace, l’annulation par défilement et une sortie de touche du clavier de séries sans saisie. Rejouer les ouvertures de modales et de listes.

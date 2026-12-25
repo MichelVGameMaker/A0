@@ -203,6 +203,8 @@
                     await view.onSelect?.(date);
                     dialog.close();
                 });
+                // The first selection recreates the grid. Accept a second tap immediately.
+                if (period) button.dataset.immediate = '';
                 button.dataset.date = localKey(date);
                 if (day === 1) button.style.gridColumnStart = String(start+1);
                 grid.append(button);

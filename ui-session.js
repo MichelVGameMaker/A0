@@ -258,8 +258,8 @@
             if (pressTimer) {
                 clearPress();
             }
-            if (!longPressFired) {
-                fireShortPress();
+            if (!longPressFired && !A.components.controls.cancelledRelease(event)) {
+                A.components.controls.afterImpact(card, fireShortPress);
             }
         };
         const onPointerCancel = () => {

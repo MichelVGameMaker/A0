@@ -7,14 +7,16 @@ const handlers = {};
 const motion = {matches:false};
 const listen = (type, fn) => { handlers[type] = fn; };
 const window = {App:{}, addEventListener:listen};
-const document = {addEventListener:listen, querySelectorAll:()=>[]};
+const document = {querySelector:()=>null, addEventListener:listen, querySelectorAll:()=>[]};
 vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../components/controls.js'),'utf8'), {
-  window, document, matchMedia:()=>motion, getComputedStyle:el=>el.last.frames.at(-1)
+  window, document, AbortController, A0Icons:{icon:()=>({})}, matchMedia:()=>motion, getComputedStyle:el=>el.last.frames.at(-1)
 });
 const {cancelledRelease} = window.App.components.controls;
 function button(role) {
   return {
-    isConnected:true, offsetWidth:100,
+    isConnected:true, offsetWidth:100, clicks:0,
+    click() { this.clicks++; },
+    getClientRects() { return this.hidden ? [] : [this.getBoundingClientRect()]; },
     matches(selector) { return selector.split(',').includes(role) || selector === 'button'; },
     closest(selector) { return selector.startsWith('button,') || (this.disabled && selector.startsWith(':disabled')) ? this : null; },
     contains(target) { return target === this; },
@@ -52,8 +54,45 @@ for (const [role, strength] of [['.major',1],['.inline-keyboard-key',1],['.minor
   assert.equal(frames[1].filter,'brightness('+(1-.12*strength)+')');
   assert.equal(Number(frames[1].scale.split(' ')[1]),1-.14*strength);
   assert.equal(frames.at(-1).scale,'1 1');
+  const click = send('click',b);
+  assert.equal(!!click.prevented, role!=='.inline-keyboard-key');
+  assert.equal(b.clicks,0);
+  b.last.onfinish();
+  assert.equal(b.clicks,role==='.inline-keyboard-key'?0:1);
+}
+for (const role of ['.tab','.modal-context-action','.metric-control-option','.tag','.exec-meta-cell:not(:empty)']) {
+  const b = button(role);
+  send('pointerdown',b);
+  send('pointerup',b);
+  assert(send('click',b).stopped);
+  assert(send('click',b).stopped);
+  assert.equal(b.clicks,0);
+  b.last.onfinish();
+  assert.equal(b.clicks,1);
+}
+for (const state of ['hidden','disabled','removed']) {
+  const b = button('.major');
+  send('pointerdown',b);
+  send('pointerup',b);
+  send('click',b);
+  if (state==='removed') b.isConnected=false;
+  else b[state]=true;
+  b.last.onfinish();
+  assert.equal(b.clicks,0);
+}
+for (const role of ['[data-immediate]','.session-card-set-cell','#navTimer','input']) {
+  const b = button(role);
+  send('pointerdown',b);
+  send('pointerup',b);
   assert(!send('click',b).prevented);
 }
+const enter=button('.major');
+send('keydown',enter,{key:'Enter'});
+assert(send('click',enter,{detail:0}).prevented);
+send('keyup',enter,{key:'Enter'});
+assert.equal(enter.clicks,0);
+enter.last.onfinish();
+assert.equal(enter.clicks,1);
 const key = button('.inline-keyboard-key');
 send('pointerdown',key);
 send('pointermove',key,{clientX:-1});
@@ -83,4 +122,37 @@ motion.matches=true;
 send('pointerdown',other);
 send('pointerup',other);
 assert(!other.last);
-console.log('A0 · intensités, maintien, sortie, annulation, appuis rapides, clavier et réduction des animations vérifiés');
+assert(!send('click',other).prevented);
+// Exercise the real metricControl opening path in both directions.
+window.visualViewport = {width:390,height:844,addEventListener() {}};
+window.App.components.modalDialog = {show(menu) { menu.open=true; }};
+document.createTextNode = text => ({text});
+document.createElement = () => ({
+  ...button(''), children:[], style:{}, offsetHeight:200, clientHeight:198,
+  classList:{toggle(){}}, setAttribute(){}, addEventListener(){}, focus(){},
+  append(...items) { this.children.push(...items); },
+  replaceChildren(...items) { this.children=items; },
+  get childElementCount() {return this.children.length;},
+  querySelector() {return null;}
+});
+for (const top of [40,750]) {
+  for (const reduced of [true,false]) {
+    motion.matches=reduced;
+    const picker=window.App.components.controls.metricControl({
+      simple:true,label:'Test',options:[1,2],value:1,format:String
+    });
+    const [trigger,menu]=picker.children;
+    trigger.getBoundingClientRect=()=>({top,bottom:top+44,left:60,width:200});
+    trigger.onclick({stopPropagation(){}});
+    assert(menu.open);
+    assert.equal(menu.style.transformOrigin,top===40?'117px 0px':'117px 200px');
+    if (reduced) assert(!menu.last);
+    else {
+      assert.equal(menu.last.options.duration,220);
+      assert.deepEqual(Array.from(menu.last.frames, f=>f.offset),[undefined,.30,.55,.75,.90,undefined]);
+      assert.deepEqual(Array.from(menu.last.frames,f=>f.transform),
+        ['scaleY(.65)','scaleY(1.02)','scaleY(0.99)','scaleY(1.005)','scaleY(0.9975)','scaleY(1)']);
+    }
+  }
+}
+console.log('A0 · déclenchement unique, annulation, clavier, cibles retirées, sélecteurs haut/bas et réduction des animations vérifiés');

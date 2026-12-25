@@ -18,7 +18,7 @@
     ['Numéro réalisé','set-meta','semibold'],['Historique','set-history','medium'],['Libellé','small','medium'],
     ['Indicateur','small','semibold'],['Texte secondaire','small','regular'],['Clavier numérique','key','bold']
   ].map(([label,size,weight])=>[label,parseFloat(token('fs-'+size)),token('weight-'+weight)]);
-  const names = ['Séance et RPE','Boutons et saisie','Sélection et navigation','Cartes et modale','Clavier','Couleurs et typographie','Icônes et dimensions','Icônes et menus','Cases et options','Cartes dépliables et valeurs','Graphiques'];
+  const names = ['Séance et RPE','Boutons et saisie','Sélection et navigation','Cartes et modale','Clavier','Couleurs et typographie','Icônes et dimensions','Icônes et menus','Cartes dépliables et valeurs','Graphiques'];
   const root = document.createElement('dialog');
   root.id = 'a0Design';
   root.setAttribute('aria-labelledby','dsTitle');
@@ -48,6 +48,15 @@
           <label>Instructions<textarea class="input" rows="4" placeholder="Une étape par ligne"></textarea></label>
           <label>Répétitions<input class="input" inputmode="numeric" value="-2" aria-invalid="true"></label>
           <small id="dsError">Saisis un entier positif.</small>
+          <h2>Exercices · choix multiples</h2>
+          <label class="dsOption"><input type="checkbox" class="app-check" checked>Développé couché</label>
+          <label class="dsOption"><input type="checkbox" class="app-check">Élévations latérales</label>
+          <h2>Ajouter une routine · choix unique</h2>
+          <label class="dsOption"><input class="app-check" name="dsSource" type="radio" checked>Template</label>
+          <label class="dsOption"><input class="app-check" name="dsSource" type="radio">RPE / 1RM</label>
+          <label class="dsOption"><input class="app-check" name="dsSource" type="radio">Séance précédente</label>
+          <h2>Exécution</h2>
+          <label class="dsOption"><input class="exec-symmetry-toggle" type="checkbox" role="switch" checked>Symétrique</label>
           <h2>Matériel · choix multiples</h2>
           <div class="dsGroup dsMulti">${['Barre','Haltères','Banc'].map((n,i)=>'<button class="tag" aria-pressed="'+(i===1)+'">'+n+'</button>').join('')}</div>
         </section>
@@ -96,17 +105,6 @@
           <button class="btn minor full" data-list>Actions de l’exercice</button>
           <button class="btn minor full" data-super>Composer un superset</button>
           <p id="dsFeedback" role="status"></p>
-        </section>
-        <section>
-          <h2>Exercices · choix multiples</h2>
-          <label class="dsOption"><input type="checkbox" class="app-check" checked>Développé couché</label>
-          <label class="dsOption"><input type="checkbox" class="app-check">Élévations latérales</label>
-          <h2>Ajouter une routine · choix unique</h2>
-          <label class="dsOption"><input name="dsSource" type="radio" checked>Template</label>
-          <label class="dsOption"><input name="dsSource" type="radio">RPE / 1RM</label>
-          <label class="dsOption"><input name="dsSource" type="radio">Séance précédente</label>
-          <h2>Exécution</h2>
-          <label class="dsOption"><input type="checkbox" role="switch" checked>Symétrique</label>
         </section>
         <section>
           <h2>Paramètres</h2>

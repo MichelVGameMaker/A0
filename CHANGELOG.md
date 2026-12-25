@@ -2,6 +2,10 @@
 
 Historique synthétique à partir de la refonte récente. Pour chaque livraison, ajouter en tête le changement visible, les parcours touchés et les protections importantes. La version désigne le cache applicatif.
 
+## v60
+
+Les actions des boutons ordinaires attendent le dernier rebond. Le clavier, le chronomètre, la saisie des dates de période et les gestes système gardent une réponse immédiate. Les listes se déplient avec le même rythme. La galerie regroupe les cases, radios et interrupteurs dans « Boutons et saisie ». Le curseur de l’interrupteur reste visible quand il est activé.
+
 ## v59
 
 Calendrier remplace 6 mois après le choix 12 mois. Deux appuis délimitent une période inclusive, puis Confirmer applique le choix. Fermer est à gauche dans les deux modes. Les trois niveaux de Statistiques conservent les dates validées.

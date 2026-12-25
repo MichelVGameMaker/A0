@@ -41,6 +41,7 @@ def navigation(page):
     }""")
     location.tap()
     menu.get_by_role("button", name="Lieu", exact=True).tap()
+    expect(location).to_have_text("Lieu")
     page.evaluate("App.waitForSessionMetadata()")
     for width in WIDTHS:
         page.set_viewport_size({"width":width,"height":700})
@@ -79,6 +80,7 @@ def action_badges(page):
     expect(page.locator("#shareSessionsConfirm")).to_have_text("Confirmer")
     expect(page.locator("#shareSessionsCancel .cancel-disc")).to_have_css("background-color","rgb(104, 104, 104)")
     page.locator("#shareSessionsCancel").click()
+    expect(page.locator("#dlgShareSessions")).to_be_hidden()
     page.evaluate("""async()=>{
         await db.put('exercises',{id:'origin',name:'Test',origin:'user'})
         await App.openExerciseEdit({currentId:'origin'})
@@ -181,6 +183,7 @@ def session_dialogs(page):
     expect(share.locator(".modal-title")).to_be_focused()
     expect(share.locator("#shareSessionsConfirm")).to_be_disabled()
     share.locator("#shareSessionsCancel").tap()
+    expect(share).to_be_hidden()
     page.evaluate("()=>{db.listSessionDatesWithActivity=window.originalDates; window.finishDates([])}")
     expect(page.locator("#dlgShareSessions")).to_be_hidden()
     page.locator("#btnSessionEditFull").tap()
@@ -188,6 +191,7 @@ def session_dialogs(page):
     expect(share).to_be_visible()
     expect(share.get_by_text("Chargement des séances…", exact=True)).to_be_hidden()
     share.locator("#shareSessionsCancel").tap()
+    expect(share).to_be_hidden()
     page.locator("#btnAddRoutines").tap()
     row = page.locator("#routineCatalog .clickable").filter(has_text="Routine test")
     if not row.locator("input").is_checked():
@@ -214,6 +218,7 @@ def dialogs(page):
     page.on("download", lambda file: downloads.append(file.suggested_filename))
     page.locator("#btnDataExportExercises").click()
     page.locator("#dlgConfirm .minor").click()
+    expect(page.locator("#dlgConfirm")).to_be_hidden()
     expect(page.locator("#btnDataExportExercises")).to_be_enabled()
     assert not downloads
     for width in WIDTHS:
@@ -300,6 +305,24 @@ def press_feedback(page):
     page.mouse.up()
     expect(page.locator("#screenSessions")).to_be_visible()
     expect(page.locator("#screenRoutineList")).to_be_hidden()
+    # Hold the release animation at its first frame, then finish it deterministically.
+    page.evaluate("""() => {
+        window.actionCount = 0
+        btnAddRoutines.addEventListener('click', e=>{
+            window.actionCount++
+            e.stopImmediatePropagation()
+        }, {capture:true})
+        btnAddRoutines.addEventListener('pointerup', ()=>{
+            window.releaseAnimation=btnAddRoutines.getAnimations().find(a=>a.effect.getKeyframes().length===6)
+            releaseAnimation.pause()
+        }, {once:true})
+    }""")
+    button.tap()
+    assert page.evaluate("actionCount===0 && releaseAnimation.effect.getTiming().duration===220")
+    page.evaluate("releaseAnimation.finish()")
+    page.wait_for_function("actionCount===1")
+    page.reload()
+    expect(page.locator("#screenSessions .day-cell.selected").first).to_be_visible()
 
 def gallery(page):
     page.evaluate("openDesign.click()")
@@ -308,6 +331,8 @@ def gallery(page):
     def show(label):
         pages.click()
         root.locator(".metric-control-menu:modal").get_by_role("button",name=label,exact=True).click()
+        expect(pages).to_have_text(label)
+        expect(root.locator(".metric-control-menu:modal")).to_have_count(0)
     for width in WIDTHS:
         page.set_viewport_size({"width":width,"height":760})
         for i, label in enumerate(root.locator("#dsPages option").all_text_contents()):
@@ -316,6 +341,10 @@ def gallery(page):
         show("Couleurs et typographie")
         assert "NaN" not in root.inner_text()
         show("Boutons et saisie")
+        expect(root.locator(".dsOption:visible")).to_have_count(6)
+        expect(root.locator("#dsPages option").filter(has_text="Cases et options")).to_have_count(0)
+        expect(root.locator(".dsOption input.app-check[type=radio]")).to_have_count(3)
+        expect(root.locator(".dsOption .exec-symmetry-toggle")).to_be_visible()
         for selector in ("input.input:not([aria-invalid])","textarea.input"):
             field = root.locator(selector).first
             field.focus()
@@ -363,11 +392,14 @@ def gallery(page):
         rows = root.locator(".dsMenu .superset-item")
         def colors():
             return rows.evaluate_all("xs=>xs.map(x=>getComputedStyle(x).borderLeftColor)")
+        expect(rows).to_have_count(3)
         assert len(set(colors())) == 3
         rows.last.click()
+        expect(rows.last).to_have_attribute("aria-pressed","true")
         checked_square(rows.last)
         assert colors()[0] == colors()[2]
         rows.first.click()
+        expect(rows.first).to_have_attribute("aria-pressed","false")
         assert colors()[0] == colors()[1]
         root.locator(".dsMenu .major").click()
         show("Cartes dépliables et valeurs")
@@ -380,6 +412,7 @@ def gallery(page):
         metric.locator(".metric-control-option").last.click()
         expect(metric.locator(".is-modified")).to_have_count(1)
     root.locator("[data-back]").click()
+    expect(root).to_be_hidden()
 
 def series_keyboard(page):
     page.goto("https://a0.invalid/")
@@ -506,8 +539,11 @@ def calendar(page):
     page.evaluate("""App.openCalendarPicker({selectedDate:new Date(2026,11,1),resetMonth:true,
         onSelect:d=>window.chosen=d.getDate()})""")
     title.tap()
+    expect(title).to_have_text("2026")
     page.locator("#calNext").tap()
+    expect(title).to_have_text("2027")
     page.locator("#calNext").tap()
+    expect(title).to_have_text("2028")
     dialog.get_by_text("février",exact=True).tap()
     expect(title).to_have_text("février 2028")
     assert page.evaluate("window.chosen===undefined")
@@ -524,6 +560,7 @@ def calendar(page):
     def select(day):
         dialog.locator(f'[data-date="{day}"]').tap()
     custom.tap()
+    expect(dialog).to_be_visible()
     expect(confirm).to_be_disabled()
     assert close.bounding_box()["x"] < confirm.bounding_box()["x"]
     select("2026-12-03")
@@ -540,6 +577,7 @@ def calendar(page):
     select("2026-12-02")
     expect(confirm).to_be_enabled()
     close.tap()
+    expect(dialog).to_be_hidden()
     expect(tags.locator(".period-caption")).to_have_text("29/11/2026 – 03/12/2026")
     custom.tap()
     select("2026-12-02")

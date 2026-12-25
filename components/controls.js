@@ -39,7 +39,25 @@
     button.replaceChildren(title,amount,window.A0Icons.icon('ChevronDown',16));
     button.classList.toggle('is-modified',Boolean(Number(value)));
   }
-  // Visual feedback never dispatches an action. Keep the original bounds through release.
+  // Share the timing of the release and the anchored selector reveal.
+  const reboundDuration = 220;
+  function rebound(start, peak, lift, settle, echo, end) {
+    return [
+      {...start, easing:'ease-in'},
+      {...peak, offset:.30, easing:'ease-out'},
+      {...lift, offset:.55, easing:'ease-in'},
+      {...settle, offset:.75, easing:'ease-out'},
+      {...echo, offset:.90, easing:'ease-in'},
+      end
+    ];
+  }
+  const interactive = 'button,a[href],input:not([type=hidden]),textarea,summary,label,[role=button],[role=tab],[role=switch],[role=menuitem],' +
+    '.clickable,.stats-timeline-item,.stats-chart-point,[data-stats-summary-link],.analysis-link,.set-edit-input,.exercise-card-name,' +
+    '.exec-meta-cell:not(:empty),.exercise-card--full-sets';
+  const immediate = 'input,textarea,select,label,summary,a[href],.set-edit-input,.stats-chart-point,' +
+    '.inline-keyboard-key,.inline-keyboard-action,.inline-keyboard-timer-unlink,.session-card-set-cell,#navTimer,#dlgExecTimer *,' +
+    '[data-immediate],.exercise-card--full-sets';
+
   const impacts = new WeakMap();
   const cancelledReleases = new WeakSet();
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -49,7 +67,7 @@
   function impact(field, bounds) {
     if (motion.matches || !field.animate) return;
     const strength = field.matches('.major,.inline-keyboard-key,.inline-keyboard-action,[data-action=confirm]') ? 1 :
-      field.matches('input,textarea,select,.metric-control-button,.metric-control-option,.tag,.day-cell,.stats-toggle-btn,[role=tab],[role=switch],.dsGroup button') ? .5 : .75;
+      field.matches('input,textarea,select,.metric-control-button,.metric-control-option,.tag,.day-cell,.stats-toggle-btn,[role=tab],[role=switch],.coach-tabs button,.dsGroup button') ? .5 : .75;
     const frame = (drop, compression, shade) => ({
       translate:'0 ' + drop * strength + 'px',
       scale:(1 - compression * strength * 3 / 14) + ' ' + (1 - compression * strength),
@@ -71,22 +89,29 @@
     const from = {translate:css.translate, scale:css.scale, filter:css.filter};
     effect.animation.cancel();
     impacts.delete(field);
-    if (motion.matches || !field.isConnected || !field.offsetWidth) return;
+    if (motion.matches || !field.isConnected || !field.getClientRects().length) return;
     const {frame} = effect;
     // Accelerate into the impact, then shorten each successive rebound.
-    const frames = complete ? [
-      {...from, easing:'ease-in'},
-      {...frame(5,.14,.12), offset:.30, easing:'ease-out'},
-      {...frame(-2,-.025,0), offset:.55, easing:'ease-in'},
-      {...frame(1,.035,.04), offset:.75, easing:'ease-out'},
-      {...frame(-.5,-.008,0), offset:.90, easing:'ease-in'},
-      frame(0,0,0)
-    ] : [{...from, easing:'ease-out'}, frame(0,0,0)];
-    const animation = field.animate(frames, {duration:complete ? 220 : 110});
-    impacts.set(field, {animation, bounds:effect.bounds});
+    const frames = complete ? rebound(from, frame(5,.14,.12), frame(-2,-.025,0),
+      frame(1,.035,.04), frame(-.5,-.008,0), frame(0,0,0)) :
+      [{...from, easing:'ease-out'}, frame(0,0,0)];
+    const animation = field.animate(frames, {duration:complete ? reboundDuration : 110});
+    const result = {animation, bounds:effect.bounds, complete, action:complete && effect.action};
+    impacts.set(field, result);
     animation.onfinish = () => {
-      if (impacts.get(field)?.animation === animation) impacts.delete(field);
+      if (impacts.get(field) !== result) return;
+      impacts.delete(field);
+      if (result.action && field.isConnected && field.getClientRects().length &&
+          !field.closest(':disabled,[aria-disabled=true],[inert],[hidden]') &&
+          (!document.querySelector('dialog[open]:not(#dlgExecTimer)') || field.closest('dialog[open]'))) result.action();
     };
+  }
+
+  function afterImpact(field, action) {
+    const effect = impacts.get(field);
+    if (!effect) return action();
+    if (effect.complete === false) return;
+    effect.action ||= action;
   }
 
   function press(event) {
@@ -95,12 +120,10 @@
     if (!keyboard && (!event.isPrimary || event.button !== 0)) return;
     cancelledClick = null;
     release();
-    const target = event.target.closest(
-      'button,a[href],input:not([type=hidden]),textarea,summary,label,[role=button],[role=tab],[role=switch],[role=menuitem],' +
-      '.clickable,.stats-timeline-item,.stats-chart-point,[data-stats-summary-link],.analysis-link,.set-edit-input,.exercise-card-name'
-    );
+    const target = event.target.closest(interactive);
+    if (target?.matches('.exercise-card--full-sets') && event.target.closest('.session-card-sets')) return;
     const field = target?.matches('label') ? target.control : target;
-    if (!field || field.closest(':disabled,[aria-disabled=true],[inert],.select-source,.list-card__handle')) return;
+    if (!field || impacts.get(field)?.action || field.closest(':disabled,[aria-disabled=true],[inert],.select-source,.list-card__handle')) return;
     if (keyboard && field.matches('textarea,input:not([type=checkbox],[type=radio],[type=button],[type=submit])')) return;
     impacts.get(field)?.animation.cancel();
     impacts.delete(field);
@@ -132,12 +155,24 @@
     }, {capture:true, passive:true});
   }
   document.addEventListener('click', event => {
-    if (!event.isTrusted || !cancelledClick || !event.detail) return;
-    const hit = cancelledClick;
-    cancelledClick = null;
-    if (!hit.contains(event.target)) return;
+    if (!event.isTrusted) return; // Includes our single replay and existing programmatic shortcuts.
+    if (cancelledClick && event.detail) {
+      const hit = cancelledClick;
+      cancelledClick = null;
+      if (hit.contains(event.target)) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        return;
+      }
+    }
+    const field = event.target.closest(interactive);
+    if (!field || field.matches(immediate) || !field.click) return;
+    const effect = impacts.get(field);
+    // Enter may activate on keydown. Space and pointer clicks arrive after release.
+    if (!effect || (!effect.complete && !(held?.field === field && held.key))) return;
     event.preventDefault();
     event.stopImmediatePropagation();
+    afterImpact(field, () => field.click());
   }, true);
   document.addEventListener('keydown', press, true);
   document.addEventListener('keyup', event => { if (held?.key === event.key) release(true); }, true);
@@ -263,9 +298,12 @@
         if (e.target !== menu) close();
       }, {capture:true, signal});
       wrapper.closest('dialog')?.addEventListener('close', () => close(), {signal});
-      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        menu.animate([{opacity:0,transform:'scale(.94,.8)'},{opacity:1,transform:'scale(1)'}],
-          {duration:200, easing:'ease-out'});
+      if (!motion.matches) {
+        // Keep the edge at the trigger fixed. Limit overshoot even for a tall menu.
+        const height = Math.max(1,menu.offsetHeight);
+        const reveal = delta => ({opacity:1, transform:'scaleY(' + (1 + delta / height) + ')'});
+        menu.animate(rebound({opacity:0,transform:'scaleY(.65)'}, reveal(4), reveal(-2),
+          reveal(1), reveal(-.5), reveal(0)), {duration:reboundDuration});
       }
       const current = menu.querySelector('[aria-pressed=true]');
       current?.focus({preventScroll:true});
@@ -359,6 +397,6 @@
       }
     };
   }
-  (window.App.components ||= {}).controls={cancelledRelease:event => cancelledReleases.has(event),sequence,palette,superset,editKey,actionBadge,confirmBadge:actionBadge,metricControl,bindSelect,disclosure};
+  (window.App.components ||= {}).controls={afterImpact,cancelledRelease:event => cancelledReleases.has(event),sequence,palette,superset,editKey,actionBadge,confirmBadge:actionBadge,metricControl,bindSelect,disclosure};
   document.querySelectorAll('button.btn, button.modal-context-action.is-danger').forEach(actionBadge);
 })();

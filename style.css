@@ -3205,6 +3205,8 @@ input[type="number"]{ -moz-appearance:textfield; }
 }
 
 .stats-chart-point {
+    transform-box:fill-box;
+    transform-origin:center;
     cursor: pointer;
     fill: var(--surface-card);
     stroke: var(--black);
@@ -3536,7 +3538,7 @@ input[type="number"]{ -moz-appearance:textfield; }
     background: var(--emphase);
     transition: transform 120ms ease;
 }
-.exec-symmetry-toggle:checked::after { transform: translateX(20px); }
+.exec-symmetry-toggle:checked::after { transform: translateX(20px); background:var(--surface-card) }
 .exec-symmetry-toggle:focus-visible { outline: 2px solid var(--focusedBord); outline-offset: 3px; }
 .exec-symmetry-field .symmetry-asymmetric { color: var(--ink-secondary); }
 .exec-symmetry-field .symmetry-symmetric { font-weight: var(--fw-strong); }
@@ -3803,3 +3805,8 @@ button:disabled .action-disc {background:var(--darker_grey);color:var(--bodyBack
 .analysis-labels { height:auto; text-align:center }
 .analysis-session .session-card-set-cell { display:grid; place-items:center; font-size:var(--fs-set-meta) }
 .analysis-session .session-card-set-cell--orm { border-color:transparent }
+
+@media (prefers-reduced-motion: reduce) {
+  .app-check::after, .exec-symmetry-toggle::after, .inline-keyboard-key, .inline-keyboard-action,
+  .app-splash, .screen-sheet {transition:none}
+}
