@@ -41,7 +41,7 @@
           <h2>Actions</h2>
           ${[['major','Confirmer'],['minor','Confirmer'],['minor','Annuler'],['danger','Supprimer'],['major btn-add','Exercice'],['minor btn-add','Série']].map(([role,label])=>
             '<div class="dsPair"><button class="btn '+role+'">'+label+'</button><button disabled class="btn '+role+'">'+label+'</button></div>').join('')}
-          <p>À droite, les actions désactivées. Maintiens un bouton pour tester l’appui.</p>
+          <p>À droite, les actions désactivées. Maintiens un bouton pour sentir l’impact, puis relâche. Compare avec le sélecteur et les onglets.</p>
           <h2>Filtre et saisie</h2>
           <label for="dsMaterial">Matériel</label><select class="library-filter" id="dsMaterial"><option>Tout le matériel</option><option>Haltères</option><option>Barre</option></select>
           <label>Nom<input class="input" placeholder="Nom de l’exercice"></label>

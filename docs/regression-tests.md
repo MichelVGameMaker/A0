@@ -61,3 +61,7 @@ Vérifier que chaque champ source est masqué et associé à un seul bouton. Con
 ### Séance · ouverture des dialogues
 
 Le scénario `session_dialogs` passe par le menu de séance puis Partager et par la sélection d’une routine puis Ajouter. Contrôler le focus sur le titre et Annuler. Pendant une lecture lente, le partage doit rester visible et annulable. Une réponse tardive ne rouvre pas le dialogue. Sur iPhone, tester aussi un toucher rapide en bord de bouton et la réouverture après rotation.
+
+### Retour d’appui
+
+Exécuter `node scripts/check_press.cjs` puis le scénario mobile `press_feedback`. Maintenir « Routine » au-delà de 135 ms et vérifier la compression persistante. Sortir de la cible puis relâcher sans ouvrir la bibliothèque. Vérifier aussi un appui rapide, deux appuis rapprochés, la touche Espace, l’annulation par défilement et une sortie de touche du clavier de séries sans saisie. Rejouer les ouvertures de modales et de listes.

@@ -2,6 +2,10 @@
 
 Historique synthétique à partir de la refonte récente. Pour chaque livraison, ajouter en tête le changement visible, les parcours touchés et les protections importantes. La version désigne le cache applicatif.
 
+## v56
+
+L’effet « impact fonte » comprime les commandes dès l’appui, maintient la pression et revient à la taille initiale au relâchement. Trois intensités distinguent les actions principales, la navigation et les champs. Un glissement hors du bouton annule l’action, y compris sur le clavier de séries.
+
 ## v55
 
 Le partage s’ouvre dès le clic, avant la lecture des séances. Annuler reste disponible pendant le chargement et une erreur de lecture est signalée. Les dialogues standard, dont l’ajout de routine, placent le focus sur le titre et ignorent les hauteurs d’écran nulles. La compression démarre au clic pour garder la cible immobile pendant le toucher.

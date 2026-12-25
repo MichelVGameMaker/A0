@@ -274,23 +274,31 @@ def planning(page):
         expect(header).to_have_attribute("aria-expanded","false")
 
 def press_feedback(page):
-    day = page.locator("#screenSessions .day-cell.selected").first
-    pulse = """el => {
-        const r=el.getBoundingClientRect()
-        el.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,isPrimary:true,
-            clientX:r.left+r.width/2,clientY:r.top+r.height/2}))
-        const pulses=()=>el.getAnimations().filter(a=>a.effect.getKeyframes().some(k=>k.scale))
-        if (pulses().length) throw Error("La cible bouge avant le clic")
-        el.addEventListener('click',e=>e.stopImmediatePropagation(),{capture:true,once:true})
-        el.click()
-        const animations=pulses()
-        animations.forEach(a=>a.finish())
-        return animations.length
-    }"""
+    button = page.locator("#btnAddRoutines")
+    button.scroll_into_view_if_needed()
+    box = button.bounding_box()
+    x, y = box["x"]+box["width"]/2, box["y"]+box["height"]/2
+    page.mouse.move(x, y)
     page.emulate_media(reduced_motion="reduce")
-    assert day.evaluate(pulse)==0
+    page.mouse.down()
+    expect(button).to_have_css("scale", "none")
+    page.mouse.move(x, box["y"]-10)
+    page.mouse.up()
     page.emulate_media(reduced_motion="no-preference")
-    assert day.evaluate(pulse)==1
+    page.mouse.move(x, y)
+    page.mouse.down()
+    assert button.evaluate("""async el => {
+        const a = el.getAnimations().find(a=>a.effect.getKeyframes().some(k=>k.scale))
+        if (!a) return false
+        await a.finished
+        const rect=el.getBoundingClientRect()
+        return Math.abs(rect.height/el.offsetHeight-.91)<.01 && Math.abs(rect.width/el.offsetWidth-.981)<.01
+    }""")
+    page.mouse.move(x, box["y"]-10)
+    expect(button).to_have_css("scale","none")
+    page.mouse.up()
+    expect(page.locator("#screenSessions")).to_be_visible()
+    expect(page.locator("#screenRoutineList")).to_be_hidden()
 
 def gallery(page):
     page.evaluate("openDesign.click()")

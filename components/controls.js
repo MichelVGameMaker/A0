@@ -39,32 +39,113 @@
     button.replaceChildren(title,amount,window.A0Icons.icon('ChevronDown',16));
     button.classList.toggle('is-modified',Boolean(Number(value)));
   }
-  // Wait for activation so a moving hit target cannot interrupt a touch.
-  const pulses = new WeakMap();
+  // Visual feedback never dispatches an action. Keep the original bounds through release.
+  const impacts = new WeakMap();
+  const cancelledReleases = new WeakSet();
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  let held = null;
+  let cancelledClick = null;
+
+  function impact(field, bounds) {
+    if (motion.matches || !field.animate) return;
+    const strength = field.matches('.major,.inline-keyboard-key,.inline-keyboard-action,[data-action=confirm]') ? 1 :
+      field.matches('input,textarea,select,.metric-control-button,.metric-control-option,.tag,.day-cell,.stats-toggle-btn,[role=tab],[role=switch],.dsGroup button') ? .5 : .75;
+    const frame = (drop, compression, shade) => ({
+      translate:'0 ' + drop * strength + 'px',
+      scale:(1 - compression * strength * 3 / 14) + ' ' + (1 - compression * strength),
+      filter:'brightness(' + (1 - shade * strength) + ')'
+    });
+    const rest = frame(0,0,0);
+    const peak = frame(3,.14,.12);
+    const animation = field.animate([
+      {...rest, easing:'ease-in'},
+      {...frame(3,0,.04), offset:55/135, easing:'ease-out'},
+      {...peak, offset:90/135, easing:'ease-out'},
+      frame(2,.09,.06)
+    ], {duration:135, fill:'forwards'});
+    impacts.set(field, {animation, bounds, peak});
+  }
+
+  function release(complete = false) {
+    if (!held) return;
+    const {field} = held;
+    held = null;
+    const effect = impacts.get(field);
+    if (!effect) return;
+    const css = getComputedStyle(field);
+    const from = {translate:css.translate, scale:css.scale, filter:css.filter};
+    // A quick tap still reaches impact, without delaying the native action.
+    const remaining = complete ? Math.max(0, 90 - effect.animation.currentTime) : 0;
+    effect.animation.cancel();
+    impacts.delete(field);
+    if (motion.matches || !field.isConnected || !field.offsetWidth) return;
+    const duration = remaining + 110;
+    const frames = [from];
+    if (remaining) frames.push({...effect.peak, offset:remaining / duration});
+    frames[frames.length - 1].easing = 'cubic-bezier(.2,.8,.3,1)';
+    frames.push({translate:'0px', scale:'1', filter:'brightness(1)'});
+    const animation = field.animate(frames, {duration});
+    impacts.set(field, {animation, bounds:effect.bounds});
+    animation.onfinish = () => {
+      if (impacts.get(field)?.animation === animation) impacts.delete(field);
+    };
+  }
+
   function press(event) {
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const field = event.target.closest(
-      'button,a[href],input:not([type=hidden]),textarea,summary,[role=button],[role=tab],[role=switch],[role=menuitem],' +
+    const keyboard = event.type === 'keydown';
+    if (keyboard && (event.repeat || !['Enter',' '].includes(event.key))) return;
+    if (!keyboard && (!event.isPrimary || event.button !== 0)) return;
+    cancelledClick = null;
+    release();
+    const target = event.target.closest(
+      'button,a[href],input:not([type=hidden]),textarea,summary,label,[role=button],[role=tab],[role=switch],[role=menuitem],' +
       '.clickable,.stats-timeline-item,.stats-chart-point,[data-stats-summary-link],.analysis-link,.set-edit-input,.exercise-card-name'
     );
-    if (!field?.animate || field.closest(':disabled,[aria-disabled=true],[inert],.select-source')) return;
-    pulses.get(field)?.cancel();
-    const rect = field.getBoundingClientRect();
-    if (!rect.width || !rect.height) return;
-    // Keep the contact point fixed, including presses at the edge of a small key.
-    const origin = !event.detail || event.clientX < rect.left || event.clientX > rect.right ||
-      event.clientY < rect.top || event.clientY > rect.bottom ? 'center' :
-      (event.clientX - rect.left) + 'px ' + (event.clientY - rect.top) + 'px';
-    const depth = rect.width > 120 ? '.98 .93' : '.92';
-    const pulse = field.animate([
-      {scale:'1',transformOrigin:origin,easing:'ease-out'},
-      {scale:depth,transformOrigin:origin,offset:.36,easing:'cubic-bezier(.2,.8,.3,1)'},
-      {scale:'1',transformOrigin:origin}
-    ], {duration:165});
-    pulses.set(field,pulse);
-    pulse.onfinish = () => { if (pulses.get(field) === pulse) pulses.delete(field); };
+    const field = target?.matches('label') ? target.control : target;
+    if (!field || field.closest(':disabled,[aria-disabled=true],[inert],.select-source,.list-card__handle')) return;
+    if (keyboard && field.matches('textarea,input:not([type=checkbox],[type=radio],[type=button],[type=submit])')) return;
+    impacts.get(field)?.animation.cancel();
+    impacts.delete(field);
+    const bounds = field.getBoundingClientRect();
+    if (!bounds.width || !bounds.height) return;
+    const hit = field === target ? field.closest('label') || field : target;
+    held = {field, hit, bounds:hit === field ? bounds : hit.getBoundingClientRect(), key:event.key, id:event.pointerId};
+    if (!keyboard && field.matches('button') && field.isConnected && event.isTrusted) {
+      try { field.setPointerCapture?.(event.pointerId); }
+      catch (error) { if (error.name !== 'NotFoundError') throw error; }
+    }
+    impact(field, bounds);
   }
-  document.addEventListener('click', press, {capture:true, passive:true});
+
+  function track(event) {
+    if (!held || event.pointerId !== held.id) return;
+    const {left,right,top,bottom} = held.bounds;
+    const outside = event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom;
+    if (outside || event.type === 'pointercancel') {
+      cancelledClick = held.hit;
+      release();
+    } else if (event.type === 'pointerup') release(true);
+  }
+  document.addEventListener('pointerdown', press, {capture:true, passive:true});
+  for (const type of ['pointermove','pointercancel','pointerup']) {
+    document.addEventListener(type, event => {
+      track(event);
+      if (type === 'pointerup' && cancelledClick?.contains(event.target)) cancelledReleases.add(event);
+    }, {capture:true, passive:true});
+  }
+  document.addEventListener('click', event => {
+    if (!event.isTrusted || !cancelledClick || !event.detail) return;
+    const hit = cancelledClick;
+    cancelledClick = null;
+    if (!hit.contains(event.target)) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+  }, true);
+  document.addEventListener('keydown', press, true);
+  document.addEventListener('keyup', event => { if (held?.key === event.key) release(true); }, true);
+  document.addEventListener('focusout', event => { if (held?.key && held.field === event.target) release(); });
+  window.addEventListener('blur', () => release());
+  document.addEventListener('visibilitychange', () => release());
 
   let nextMenuId = 0;
 
@@ -85,12 +166,7 @@
 
     let listeners;
     function place() {
-      // Measure at rest without cutting short a fast tap's feedback.
-      const pulse = pulses.get(button);
-      const time = pulse?.currentTime;
-      if (time != null) pulse.currentTime = 0;
-      const rect = button.getBoundingClientRect();
-      if (time != null) pulse.currentTime = time;
+      const rect = impacts.get(button)?.bounds || button.getBoundingClientRect();
       const viewport = window.visualViewport;
       const left = (viewport?.offsetLeft || 0) + 8;
       const top = (viewport?.offsetTop || 0) + 8;
@@ -285,6 +361,6 @@
       }
     };
   }
-  (window.App.components ||= {}).controls={sequence,palette,superset,editKey,actionBadge,confirmBadge:actionBadge,metricControl,bindSelect,disclosure};
+  (window.App.components ||= {}).controls={cancelledRelease:event => cancelledReleases.has(event),sequence,palette,superset,editKey,actionBadge,confirmBadge:actionBadge,metricControl,bindSelect,disclosure};
   document.querySelectorAll('button.btn, button.modal-context-action.is-danger').forEach(actionBadge);
 })();

@@ -836,6 +836,10 @@
                     return;
                 }
                 event.preventDefault();
+                if (window.App.components.controls.cancelledRelease(event)) {
+                    clearPressed();
+                    return;
+                }
                 void triggerRelease();
             });
             button.addEventListener('pointercancel', clearPressed);
