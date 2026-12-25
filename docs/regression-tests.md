@@ -44,6 +44,10 @@ Pour la carte graphique v45, vérifier dans la fiche et la vue intégrée que le
 
 Le contrôle mobile lance aussi scripts/check_update.py avec un vrai service worker sur une origine locale isolée à 390 px. Vérifier le refus d’une installation interrompue, la reprise après corruption du CSS et du script de démarrage, puis la lecture hors ligne d’une séance fictive et du stockage local.
 
+## Statistiques v58
+
+À chaque largeur mobile, vérifier que les lignes Séances et Séries restent entièrement dans les cartes Volume. Dans la galerie et sur Muscle, vérifier la moyenne avant le pourcentage, la jauge remplie à 138 % et l’absence de dénominateur.
+
 ## Statistiques v47
 
 Exécuter `node scripts/check_stats.cjs` pour les règles RPE et les séances de même date. Le scénario `statistics` de `scripts/check_mobile.py` contrôle les trois niveaux, les cibles de période, le cumul des dépliages et le retour. Sur iPhone vérifier aussi les noms longs, le maintien de la période pendant le défilement, la sélection d’une semaine partielle, la restauration après retour, le passage à une période vide et la réouverture hors ligne.

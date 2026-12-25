@@ -536,6 +536,14 @@ def statistics(page):
     for width in WIDTHS:
         page.set_viewport_size({"width":width,"height":700})
         assert root.evaluate("el=>el.scrollWidth<=el.clientWidth")
+        assert links.evaluate_all("""cards => cards.length > 0 && cards.every(card => {
+            const box = card.getBoundingClientRect();
+            const lines = [...card.querySelectorAll('.analysis-result')];
+            return lines.length === 2 && lines.every(line =>
+                line.getBoundingClientRect().bottom <= box.bottom &&
+                line.scrollWidth <= line.clientWidth + 1 &&
+                line.querySelector('.analysis-gauge').offsetWidth > 0);
+        })""")
         assert root.locator("#volumeRangeTags .tag").evaluate_all(
             "xs=>xs.length===6 && xs.every(x=>x.offsetHeight>=44 && x.offsetWidth>=44)")
     links.first.tap()

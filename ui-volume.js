@@ -157,6 +157,7 @@
         return result;
     }
 
+    A.components.volumeSummary = summary;
     function summary(title, counts, targets, range) {
         const box = node('span','analysis-summary');
         box.append(node('strong','analysis-title',title));
@@ -166,10 +167,14 @@
         ]) {
             const target = weekly * range.targetDays / 7;
             const line = node('span','analysis-result');
+            const percent = target > 0 ? Math.round(100 * done / target) : null;
+            const gauge = node('span','analysis-gauge');
+            gauge.setAttribute('aria-hidden','true');
+            if (percent == null) gauge.hidden = true;
+            else gauge.style.setProperty('--attainment', Math.min(100, percent) + '%');
             line.append(node('span','',label), node('strong','',String(done)),
-                node('span','',target > 0 ? '/ ' + display(target) : '/ —'),
-                node('span','',target > 0 ? Math.round(100 * done / target) + ' %' : '—'),
-                node('span','',display(done * 7 / Math.max(7,range.days)) + '/sem'));
+                node('span','',display(done * 7 / Math.max(7,range.days)) + '/sem'),
+                node('span','',percent == null ? '—' : percent + ' %'), gauge);
             box.append(line);
         }
         return box;
@@ -207,7 +212,7 @@
         for (const control of [prev, up, next]) control.hidden = !level;
         if (!level) {
             body.append(node('div','analysis-note', 'Muscle principal · RPE ≥ ' + display(A.getMinTrackedRpe()) +
-                ' · réalisé / objectif · moyenne par semaine'));
+                ' · % de l’objectif'));
             if (!muscles.length) body.append(node('div','empty','Aucun muscle suivi. Choisis tes objectifs.'));
             for (const key of muscles) {
                 const [primary] = groups(key, range);

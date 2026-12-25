@@ -1659,7 +1659,8 @@ select.select-source,.metric-control[hidden] {display:none!important}
 .exercise-card--full-sets .list-card__row{gap:0}
 .exercise-card--full-sets .list-card__start{width:100%}
 .exercise-card--full-sets .list-card__end:empty{display:none}
-.exercise-card--full-sets .exercise-card-text{
+.exercise-card--full-sets .exercise-card-text,
+.analysis-link .exercise-card-text{
   display:flex;
   -webkit-line-clamp:unset;
   -webkit-box-orient:initial;
@@ -3757,7 +3758,7 @@ button:disabled .action-disc {background:var(--darker_grey);color:var(--bodyBack
 .analysis-content > .btn { margin-top:8px }
 .analysis-content [hidden],.analysis-nav [hidden] { display:none !important }
 #analysisBody,.analysis-summary { display:flex; flex-direction:column; gap:6px; min-width:0 }
-.analysis-summary { flex:1; width:100%; gap:4px }
+.analysis-summary { flex:1 1 auto; width:100%; gap:4px }
 .analysis-title { font:var(--type-card); overflow-wrap:anywhere }
 .analysis-note,.analysis-result,.analysis-facts,.analysis-labels { color:var(--ink-secondary); font-size:var(--fs-small); font-weight:var(--weight-medium) }
 .analysis-link { padding:8px; cursor:pointer }
@@ -3765,7 +3766,23 @@ button:disabled .action-disc {background:var(--darker_grey);color:var(--bodyBack
 .analysis-link .list-card__end { min-width:0 }
 .analysis-link:focus-visible,.analysis-choice:focus-visible,.analysis-nav button:focus-visible { outline:2px solid var(--accent-dark); outline-offset:-3px }
 .analysis-link:active { background:var(--surface-selected) }
-.analysis-result { display:grid; grid-template-columns:1.15fr .7fr 1fr 1fr 1.2fr; align-items:baseline; gap:2px; text-align:right }
+.analysis-result {
+  display:grid;
+  grid-template-columns:1.25fr .85fr 1.5fr 1.15fr minmax(24px, 1.25fr);
+  align-items:baseline;
+  gap:4px;
+  text-align:right;
+  white-space:nowrap;
+  font-variant-numeric:tabular-nums;
+}
+.analysis-gauge {
+  --attainment:0%;
+  align-self:center;
+  height:6px;
+  margin-left:4px;
+  border-radius:var(--set-cell-radius);
+  background:linear-gradient(to right, var(--accent-dark) var(--attainment), var(--edge-card) var(--attainment));
+}
 .analysis-result > :first-child { text-align:left }
 .analysis-result strong,.analysis-facts strong { font:var(--type-card); color:var(--black) }
 .analysis-card { padding:8px; margin-bottom:2px }

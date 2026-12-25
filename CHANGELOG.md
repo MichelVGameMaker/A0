@@ -2,6 +2,10 @@
 
 Historique synthétique à partir de la refonte récente. Pour chaque livraison, ajouter en tête le changement visible, les parcours touchés et les protections importantes. La version désigne le cache applicatif.
 
+## v58
+
+Les cartes Volume adaptent leur hauteur au titre et aux deux lignes de résultats. Volume et Muscle affichent le nombre réalisé, la moyenne hebdomadaire et le pourcentage accompagné d’une jauge. Les objectifs et leurs calculs sont conservés.
+
 ## v57
 
 Les commandes restent comprimées pendant l’appui. La chute et les deux rebonds amortis démarrent au relâchement. Sortir de la cible annule le geste sans secousse.

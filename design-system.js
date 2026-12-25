@@ -124,6 +124,7 @@
           <h2>Statistiques</h2>
           <div class="analysis-period tags mono" id="dsAnalysisPeriod" role="group" aria-label="Période d’analyse"></div>
           <p>Volume, Muscle et Exercice · période commune sous le titre. Série en lecture seule avec 1RM en dernière colonne.</p>
+          <div id="dsVolumeSummary" class="stats-chart-card analysis-card"></div>
           <div id="dsAnalysisRow" class="analysis-session"></div>
         </section>
       </div>
@@ -148,6 +149,8 @@
     }});
     periods.setSelection('3 m.');
     window.App.components.analysisPeriods(find('#dsAnalysisPeriod')).setSelection('Sem');
+    find('#dsVolumeSummary').append(window.App.components.volumeSummary('Biceps',
+      {sessions:11, sets:31}, {targetSessions:2, targetSets:10}, {days:28, targetDays:28}));
     find('#dsAnalysisRow').append(setRow.card({done:true,reps:10,weight:30,rpe:8,rest:90},0,
       {readOnly:true,orm:window.App.calculateOrm(30,10)}));
     const modal = window.App.components.modalDialog.bind(find('.modal-standard')).open;
