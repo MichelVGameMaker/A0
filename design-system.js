@@ -143,12 +143,12 @@
       find('.dsScroll').scrollTop = 0;
     };
     pages.onchange();
-    const periods = new window.App.TagGroup(find('#dsChartPeriods'), {mode:'mono', columns:4, items:['1 m.','3 m.','6 m.','12 m.'], onChange:([value])=>{
-      const paths = {'1 m.':'M32 150L158 135L284 60','3 m.':'M32 150L95 120L158 135L221 75L284 60','6 m.':'M32 170L95 145L158 100L221 115L284 60','12 m.':'M32 180L95 160L158 120L221 85L284 60'};
+    const periods = window.App.components.periodTags(find('#dsChartPeriods'), ['1 m.','3 m.','12 m.'], ([value])=>{
+      const paths = {'1 m.':'M32 150L158 135L284 60','3 m.':'M32 150L95 120L158 135L221 75L284 60','custom':'M32 170L95 145L158 100L221 115L284 60','12 m.':'M32 180L95 160L158 120L221 85L284 60'};
       find('#dsChartLine').setAttribute('d',paths[value]);
-    }});
+    }, true);
     periods.setSelection('3 m.');
-    window.App.components.analysisPeriods(find('#dsAnalysisPeriod')).setSelection('Sem');
+    window.App.components.analysisPeriods(find('#dsAnalysisPeriod'), null, true).setSelection('Sem');
     find('#dsVolumeSummary').append(window.App.components.volumeSummary('Biceps',
       {sessions:11, sets:31}, {targetSessions:2, targetSets:10}, {days:28, targetDays:28}));
     find('#dsAnalysisRow').append(setRow.card({done:true,reps:10,weight:30,rpe:8,rest:90},0,

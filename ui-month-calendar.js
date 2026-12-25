@@ -11,6 +11,28 @@
     const prev = document.getElementById('calPrev');
     const next = document.getElementById('calNext');
 
+    const prompt = document.getElementById('calPrompt');
+    const confirm = document.getElementById('calConfirm');
+    const dateLabel = date => date.toLocaleDateString('fr-FR');
+    const localKey = date => [date.getFullYear(), date.getMonth()+1, date.getDate()]
+        .map(n => String(n).padStart(2,'0')).join('-');
+
+    // Keep calendar days local, including across daylight saving transitions.
+    A.periodWindow = keys => {
+        if (!Array.isArray(keys) || keys.length !== 2) return null;
+        const [start,end] = keys.map(key => new Date(key + 'T00:00:00'));
+        if (!(start <= end) || localKey(start) !== keys[0] || localKey(end) !== keys[1]) return null;
+        const days = 1 + Math.round((end - start) / 86400000);
+        return {start, end, until:A.addDays(end,1), days, targetDays:days, config:{days}};
+    };
+    const periodLabel = (start,end) => +start === +end ? dateLabel(start) : dateLabel(start) + ' – ' + dateLabel(end);
+    confirm.onclick = () => {
+        if (!dialog.open || !view.period || !view.end) return;
+        const {start,end,onSelect} = view;
+        dialog.close();
+        onSelect([localKey(start),localKey(end)]);
+    };
+
     A.openCalendar = () => open(A.calendarMonth || A.activeDate, A.activeDate, false, async date => {
         A.activeDate = date;
         A.currentAnchor = A.startOfWeek(date);
@@ -20,24 +42,27 @@
     });
 
     A.openCalendarPicker = (options = {}) => {
+        if (options.mode === 'period') {
+            return open(normalizeDate(options.baseDate), null, true, options.onSelect, true, options.demo);
+        }
         const selected = normalizeDate(options.selectedDate || options.date);
         const base = !pickerMonth || options.resetMonth ? options.baseDate || selected : pickerMonth;
         return open(normalizeDate(base), selected, true, options.onSelect);
     };
 
-    async function open(base, selected, picker, onSelect) {
+    async function open(base, selected, picker, onSelect, period = false, demo = false) {
         const context = { year:base.getFullYear(), month:base.getMonth(), annual:false,
-            selected, picker, onSelect, today:A.today() };
+            selected, picker, onSelect, period, start:null, end:null, today:A.today() };
         view = context;
         // One snapshot per opening, shared by both grids and all navigation.
-        const [sessions, activity, plan] = await Promise.all([
+        const [sessions, activity, plan] = demo ? [[], [], null] : await Promise.all([
             db.listSessionDates(), db.listSessionDatesWithActivity(), db.getActivePlan()
         ]);
         if (context !== view) return;
         context.done = new Set(sessions.map(item => item.date));
         context.activity = new Set(activity.map(item => item.date));
         context.plan = plan;
-        if (plan && !plan.startDate) {
+        if (!period && plan && !plan.startDate) {
             plan.startDate = A.ymd(context.today);
             await db.put('plans', plan);
         }
@@ -62,8 +87,10 @@
         view.year = base.getFullYear();
         view.month = base.getMonth();
         view.annual = false;
-        if (view.picker) pickerMonth = base;
-        else A.calendarMonth = base;
+        if (!view.period) {
+            if (view.picker) pickerMonth = base;
+            else A.calendarMonth = base;
+        }
         render();
     }
 
@@ -97,10 +124,14 @@
         button.textContent = label;
         const matches = other => date.getFullYear() === other.getFullYear() &&
             date.getMonth() === other.getMonth() && (view.annual || date.getDate() === other.getDate());
-        const selected = matches(view.selected);
+        const selected = view.period
+            ? Boolean((view.start && matches(view.start)) || (view.end && matches(view.end)))
+            : matches(view.selected);
+        const inside = !selected && view.end && date > view.start && date < view.end;
+        button.classList.toggle('in-period', Boolean(inside));
         if (matches(view.today)) button.setAttribute('aria-current','date');
         button.classList.toggle('selected', selected);
-        button.setAttribute('aria-pressed', String(selected));
+        button.setAttribute('aria-pressed', String(selected || Boolean(inside)));
         button.classList.toggle('has-session', done);
         button.classList.toggle('planned', planned);
         if (done && planned) {
@@ -114,7 +145,11 @@
     }
 
     function render() {
-        const {year, month, annual} = view;
+        const {year, month, annual, period, start, end} = view;
+        confirm.hidden = prompt.hidden = !period;
+        confirm.disabled = !end;
+        prompt.textContent = !period ? '' : !start ? 'Choisis une première date'
+            : end ? periodLabel(start,end) : dateLabel(start) + ' · Choisis la seconde date';
         const first = new Date(year, month, 1);
         title.textContent = annual ? String(year) : first.toLocaleDateString('fr-FR',{month:'long',year:'numeric'});
         title.disabled = annual;
@@ -153,16 +188,59 @@
                 const date = new Date(year,month,day);
                 const {done, planned} = status(date);
                 const button = cell(String(day), date, done, planned, async () => {
+                    if (view.period) {
+                        if (!view.start || view.end) {
+                            view.start = date;
+                            view.end = null;
+                        } else {
+                            [view.start,view.end] = date < view.start ? [date,view.start] : [view.start,date];
+                        }
+                        render();
+                        calendar.querySelector('[data-date="' + localKey(date) + '"]')?.focus({preventScroll:true});
+                        return;
+                    }
                     if (view.picker) pickerMonth = first;
                     await view.onSelect?.(date);
                     dialog.close();
                 });
+                button.dataset.date = localKey(date);
                 if (day === 1) button.style.gridColumnStart = String(start+1);
                 grid.append(button);
             }
         }
         calendar.replaceChildren(grid);
     }
+
+    // All statistics entry points share the same pending action and confirmed label.
+    A.components.periodTags = (host, items, onChange, demo = false) => {
+        let dates;
+        const caption = document.createElement('span');
+        caption.className = 'period-caption';
+        caption.hidden = true;
+        const tags = new A.TagGroup(host, {
+            mode:'mono', columns:items.length + 1,
+            items:[...items, {value:'custom', label:'Calendrier', ariaLabel:'Calendrier', icon:'CalendarDays',
+                action:() => A.openCalendarPicker({
+                    mode:'period', demo, baseDate:A.periodWindow(dates)?.end || A.today(),
+                    onSelect:keys => apply('custom',keys)
+                })
+            }],
+            onChange:([key]) => apply(key)
+        });
+        host.append(caption);
+        function setSelection(key, keys) {
+            dates = keys;
+            tags.setSelection(key);
+            const range = key === 'custom' && A.periodWindow(keys);
+            caption.hidden = !range;
+            caption.textContent = range ? periodLabel(range.start,range.end) : '';
+        }
+        function apply(key, keys) {
+            setSelection(key,keys);
+            onChange?.([key],keys);
+        }
+        return {setSelection};
+    };
 
     function normalizeDate(value) {
         if (value instanceof Date && !Number.isNaN(value.getTime())) {

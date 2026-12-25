@@ -59,7 +59,7 @@
   </script>
   <!-- Manifest + CSS -->
   <link rel="manifest" href="./manifest.webmanifest" />
-  <link rel="stylesheet" href="style.css?v=58" />
+  <link rel="stylesheet" href="style.css?v=59" />
 <link rel="stylesheet" href="design-system.css?v=54">
 </head>
 
@@ -1723,9 +1723,11 @@
         <button id="calTitle" class="lbl" type="button" aria-live="polite" aria-controls="bigCalendar">Calendrier</button>
         <button id="calNext" class="btn icon-action" aria-label="Mois suivant"><i data-lucide="ChevronRight" data-size="20"></i></button>
     </div>
+    <div id="calPrompt" class="details centered" role="status" hidden></div>
     <div id="bigCalendar" class="big-calendar"></div>
-    <div class="modal-footer">
+    <div class="modal-footer modal-actions">
         <button id="dlgClose" class="btn minor" type="button">Fermer</button>
+        <button id="calConfirm" class="btn major" type="button" disabled hidden>Confirmer</button>
     </div>
 </dialog>
 <!-- ==================== -->
@@ -1742,12 +1744,12 @@
 <script src="components/controls.js?v=57"></script>
 <script src="components/list-card.js?v=34"></script>
 <script src="components/set-row.js?v=47"></script>
-<script src="components/tag-group.js?v=44"></script>
+<script src="components/tag-group.js?v=59"></script>
 <script src="components/set-editor.js?v=56"></script>
 <script src="components/modal-dialog.js?v=55"></script>
 <script src="components/confirm-dialog.js?v=49"></script>
 <script src="ui-week-strip.js?v=38"></script>
-<script src="ui-month-calendar.js?v=49"></script>
+<script src="ui-month-calendar.js?v=59"></script>
 <script src="ui-session.js?v=49"></script>
 <script src="ui-exercise-read.js?v=49"></script>
 <script src="ui-exercise-edit.js?v=49"></script>
@@ -1762,12 +1764,12 @@
 <script src="ui-settings.js?v=55"></script>
 <script src="ui-admin.js"></script>
 <script src="ui-fithero-mapping.js?v=39"></script>
-<script src="ui-volume.js?v=58"></script>
-<script src="ui-stats.js?v=47"></script>
+<script src="ui-volume.js?v=59"></script>
+<script src="ui-stats.js?v=59"></script>
 <script src="ui-session-execution-edit.js?v=49"></script>
 <script src="github-sync.js?v=27"></script>
 <script src="ui-coach.js?v=52"></script>
-<script src="design-system.js?v=58"></script>
+<script src="design-system.js?v=59"></script>
 <script src="init.js?v=49"></script>
 
 <!-- ==================== -->

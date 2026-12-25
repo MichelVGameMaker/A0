@@ -44,6 +44,10 @@ Pour la carte graphique v45, vérifier dans la fiche et la vue intégrée que le
 
 Le contrôle mobile lance aussi scripts/check_update.py avec un vrai service worker sur une origine locale isolée à 390 px. Vérifier le refus d’une installation interrompue, la reprise après corruption du CSS et du script de démarrage, puis la lecture hors ligne d’une séance fictive et du stockage local.
 
+## Calendrier v59
+
+Vérifier le pied gauche en sélection simple, les deux actions en mode période, l’ordre inversé entre deux mois, une seule journée, la réouverture et l’annulation. Contrôler le maintien des dates après navigation, modification des objectifs et rechargement. Comparer les jours passés à l’heure d’été et à l’heure d’hiver.
+
 ## Statistiques v58
 
 À chaque largeur mobile, vérifier que les lignes Séances et Séries restent entièrement dans les cartes Volume. Dans la galerie et sur Muscle, vérifier la moyenne avant le pourcentage, la jauge remplie à 138 % et l’absence de dénominateur.

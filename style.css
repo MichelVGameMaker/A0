@@ -2022,8 +2022,12 @@ select.select-source,.metric-control[hidden] {display:none!important}
     color:var(--labelColor);cursor:pointer;
 }
 #calTitle:disabled {opacity:1;cursor:default}
-#dlgCalendar .modal-footer {display:flex;justify-content:flex-end}
-#dlgClose {width:50%}
+#dlgCalendar .modal-actions {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+#dlgCalendar .modal-actions .btn {width:100%}
+#calConfirm[hidden], #calPrompt[hidden] {display:none}
+#calPrompt {padding-top:4px}
+#bigCalendar .day-cell.in-period {background:var(--surface-selected);color:var(--accent-dark);border-color:var(--emphase)}
+.period-caption {flex-basis:100%;text-align:center;font:var(--type-control);color:var(--accent-dark);padding-top:4px}
 .big-calendar {padding-block:var(--gap);touch-action:pan-y}
 .month-grid {
     display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:var(--gap);

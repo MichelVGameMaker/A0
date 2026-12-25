@@ -48,7 +48,9 @@ Le titre mensuel ouvre l’année. Les flèches et le balayage suivent la vue ac
 
 L’entrée ouvre Volume. Toucher une ligne descend vers Muscle puis Exercice. Toucher le titre ou Retour restaure le niveau parent et sa position. Les flèches suivent les lignes disponibles, sans boucle. Le raccourci « Tous les exercices » maintient l’accès à la bibliothèque de performances.
 
-La période commune propose semaine et mois en cours, puis 28, 91, 182 et 365 jours, aujourd’hui compris. La semaine choisie sur le graphique filtre seulement la liste Muscle et son ordre de navigation. Effacer, changer de période ou de muscle l’annule.
+La période commune propose semaine et mois en cours, puis 28, 91 et 365 jours, aujourd’hui compris, puis Calendrier. Une ancienne préférence de six mois revient à Sem. La fiche Exercice propose 1, 3 et 12 mois puis Calendrier.
+
+Dans Calendrier, choisir deux jours dans un ordre quelconque. Les deux bornes sont incluses. Deux appuis sur le même jour sélectionnent ce seul jour. Le troisième appui recommence la sélection. Les changements de mois et d’année conservent le choix en cours. Seul Confirmer applique la période. Fermer et Échap conservent la période initiale et la date de Séance. La semaine choisie sur le graphique filtre seulement la liste Muscle et son ordre de navigation. Effacer, changer de période ou de muscle l’annule.
 
 Dans Exercice, toucher une séance ou son point la place en tête et ouvre ses séries. Retoucher ou désélectionner rétablit l’ordre antéchronologique. Le chevron gère les ouvertures manuelles indépendamment. Conserver la sélection au changement de KPI et au repli. Au changement de période, retirer uniquement les séances sorties de la fenêtre. Un exercice sans séance garde un retour explicite. Changer d’exercice annule sélection et ouvertures.
 

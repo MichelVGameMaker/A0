@@ -90,7 +90,6 @@
     const RANGE_OPTIONS = [
         { key: '1M', label: '1 m.', days: 30 },
         { key: '3M', label: '3 m.', days: 91 },
-        { key: '6M', label: '6 m.', days: 182 },
         { key: '12M', label: '12 m.', days: 365 }
     ];
 
@@ -855,20 +854,14 @@
             state.activeMetric = key;
             onChange();
         });
-        const range = new A.TagGroup(rangeContainer, {
-            mode: 'mono',
-            columns: 4,
-            items: RANGE_OPTIONS.map(({ key, label, days }) => ({
-                value: key,
-                label,
-                ariaLabel: `Afficher les ${days} derniers jours`
-            })),
-            onChange: ([key]) => {
-                state.activeRange = key;
-                onChange();
-            }
+        const range = A.components.periodTags(rangeContainer, RANGE_OPTIONS.map(({key,label,days}) => ({
+            value:key, label, ariaLabel:'Afficher les ' + days + ' derniers jours'
+        })), ([key], dates) => {
+            state.activeRange = key;
+            state.dates = dates;
+            onChange();
         });
-        range.setSelection(state.activeRange);
+        range.setSelection(state.activeRange, state.dates);
         return { metric, range };
     }
 
@@ -877,7 +870,7 @@
     }
 
     function renderRangeTags() {
-        statsTagGroups?.range.setSelection(state.activeRange);
+        statsTagGroups?.range.setSelection(state.activeRange, state.dates);
     }
 
     function updateExerciseSummary(element) {
@@ -886,8 +879,7 @@
             element.textContent = '';
             return;
         }
-        const cutoff = computeRangeCutoff(RANGE_MAP[state.activeRange]);
-        const usage = (state.usageByExercise.get(exercise.id) || []).filter(e => !cutoff || e.dateObj >= cutoff);
+        const usage = inRange(state.usageByExercise.get(exercise.id) || []);
         if (!usage.length) {
             element.textContent = 'Aucune séance enregistrée pour cet exercice.';
             return;
@@ -938,13 +930,9 @@
             return;
         }
         const metricDefinition = METRIC_MAP[state.activeMetric] || METRIC_DEFINITIONS[0];
-        const rangeDefinition = RANGE_MAP[state.activeRange] || RANGE_OPTIONS[0];
-        const cutoff = computeRangeCutoff(rangeDefinition);
-        const filtered = includeSelectedUsage(
-            cutoff ? usage.filter((entry) => entry.dateObj >= cutoff) : [...usage],
-            usage,
-            context.selectedDateKey
-        );
+        const custom = state.activeRange === 'custom';
+        const rangeDefinition = custom ? A.periodWindow(state.dates).config : RANGE_MAP[state.activeRange];
+        const filtered = includeSelectedUsage(inRange(usage), usage, custom ? null : context.selectedDateKey);
         const data = series(filtered, state.activeMetric);
         if (!data.length) {
             statsChartEmpty.hidden = false;
@@ -1597,9 +1585,7 @@
             statsTimeline.appendChild(buildTimelineEmpty());
             return;
         }
-        const rangeDefinition = RANGE_MAP[state.activeRange] || RANGE_OPTIONS[0];
-        const cutoff = computeRangeCutoff(rangeDefinition);
-        const filtered = cutoff ? usage.filter((entry) => entry.dateObj >= cutoff) : [...usage];
+        const filtered = inRange(usage);
         if (!filtered.length) {
             const message = usage.length ? 'Aucune séance sur la période sélectionnée.' : 'Aucune séance enregistrée.';
             statsTimeline.appendChild(buildTimelineEmpty(message));
@@ -1717,6 +1703,15 @@
             refs.tabSessions.classList.add('active');
         }
         switchScreen('screenSessions');
+    }
+
+    function inRange(usage) {
+        if (state.activeRange === 'custom') {
+            const {start,until} = A.periodWindow(state.dates);
+            return usage.filter(entry => entry.dateObj >= start && entry.dateObj < until);
+        }
+        const cutoff = computeRangeCutoff(RANGE_MAP[state.activeRange]);
+        return usage.filter(entry => !cutoff || entry.dateObj >= cutoff);
     }
 
     function computeRangeCutoff(range) {

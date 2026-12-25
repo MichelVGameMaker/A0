@@ -9,7 +9,6 @@
         { label: 'Mois', type: 'month' },
         { label: '1 m.', days: 28 },
         { label: '3 m.', days: 91 },
-        { label: '6 m.', days: 182 },
         { label: '12 m.', days: 365 }
     ];
     const RANGE_BY_LABEL = new Map(RANGE_OPTIONS.map((option) => [option.label, option]));
@@ -21,7 +20,6 @@
         ['mois', 'Mois'],
         ['1m', '1 m.'],
         ['3m', '3 m.'],
-        ['6m', '6 m.'],
         ['12m', '12 m.'],
         ['1an', '12 m.']
     ]);
@@ -73,9 +71,8 @@
         return element;
     }
 
-    A.components.analysisPeriods = (host, change) => new A.TagGroup(host, {
-        mode:'mono', columns:6, items:RANGE_OPTIONS.map(item => item.label), onChange:change
-    });
+    A.components.analysisPeriods = (host, change, demo) =>
+        A.components.periodTags(host, RANGE_OPTIONS.map(item => item.label), change, demo);
     document.addEventListener('DOMContentLoaded', () => {
         A.components.modalDialog.bind($('dlgVolumeEdit'), { onConfirm: saveEditDialog });
         $('btnVolumeEdit').onclick = openEditDialog;
@@ -84,8 +81,9 @@
             view.level--;
             render(positions[view.level]);
         };
-        period = A.components.analysisPeriods($('volumeRangeTags'), ([range]) => {
+        period = A.components.analysisPeriods($('volumeRangeTags'), ([range], dates) => {
             settings.range = range;
+            settings.dates = dates;
             saveSettings(settings);
             view.week = null;
             render(0);
@@ -103,7 +101,7 @@
         $('volumeRangeTags').inert = false;
         snapshot = data;
         settings = loadSettings();
-        period.setSelection(settings.range);
+        period.setSelection(settings.range, settings.dates);
         for (const level of [1, 2]) {
             folded[level] = localStorage.getItem(preference('folded', level)) === 'true';
             const key = localStorage.getItem(preference('metric', level));
@@ -453,7 +451,7 @@
             if (parsed && typeof parsed === 'object' && parsed.items && typeof parsed.items === 'object') {
                 return {
                     ...parsed,
-                    range: getRangeLabel(parsed.range)
+                    range: parsed.range === 'custom' && A.periodWindow(parsed.dates) ? 'custom' : getRangeLabel(parsed.range)
                 };
             }
         } catch (error) {
@@ -530,7 +528,7 @@
         }
 
         const rows = Array.from(volumeEditList.querySelectorAll('.volume-edit-row'));
-        const nextSettings = { items: {}, range: settings.range };
+        const nextSettings = { ...settings, items: {} };
         rows.forEach((row) => {
             const key = row.dataset.key;
             const checkbox = row.querySelector('.volume-edit-check');
@@ -596,6 +594,7 @@
     }
 
     function getRangeWindow(rangeLabel, referenceDate = null) {
+        if (rangeLabel === 'custom') return A.periodWindow(settings.dates);
         const config = RANGE_BY_LABEL.get(getRangeLabel(rangeLabel)) || RANGE_BY_LABEL.get(DEFAULT_RANGE_LABEL);
         const today = referenceDate instanceof Date ? referenceDate : A.today();
         let start = today;

@@ -117,7 +117,8 @@
                 tag.className = 'tag';
                 const detail = this.itemDetails.get(key);
                 const label = String(detail?.label ?? key);
-                tag.textContent = label;
+                if (detail?.icon) tag.append(window.A0Icons.icon(detail.icon,20));
+                else tag.textContent = label;
                 tag.title = label;
                 if (detail?.ariaLabel != null) {
                     tag.setAttribute('aria-label', String(detail.ariaLabel));
@@ -143,6 +144,9 @@
             if (!value) {
                 return;
             }
+            // An action may defer selection until a dialog confirms, even on a repeated tap.
+            const action = this.itemDetails.get(value)?.action;
+            if (action) return action();
             if (this.mode === 'mono') {
                 if (this.selection.has(value)) {
                     return;

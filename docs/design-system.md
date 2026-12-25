@@ -1,6 +1,6 @@
 # A0 · Design System v1.1
 
-**Statut — déploiement des composants partagés, cache v57.** Le catalogue est accessible dans Réglages → Développement → Design System. Les exemples sont locaux, fictifs et réinitialisés à chaque ouverture.
+**Statut — déploiement des composants partagés, cache v59.** Le catalogue est accessible dans Réglages → Développement → Design System. Les exemples sont locaux, fictifs et réinitialisés à chaque ouverture.
 
 ## Répertoire de composants
 
@@ -38,7 +38,7 @@ Pour un nouveau commentaire, reprendre le dialogue de séance, son cycle d’ouv
 
 ## Calendrier
 
-Le titre du mois ouvre une grille de douze mois sur deux colonnes. Les deux vues ont six rangées et le même pied avec « Fermer » en bouton mineur sur la moitié droite. Les flèches et le balayage suivent la période affichée. Seul le choix du jour valide la date. La sélection et le triangle du jour courant sont indépendants. Les ronds plein et vide peuvent coexister dans un mois qui contient des séances réalisées et prévues.
+Le titre du mois ouvre une grille de douze mois sur deux colonnes. Les deux vues ont six rangées et le même pied avec « Fermer » en bouton mineur sur la moitié gauche. En mode période, « Confirmer » occupe la moitié droite et reste désactivé avant le deuxième choix. Les flèches et le balayage suivent la période affichée. En mode normal, seul le choix du jour valide la date. En mode période, les bornes reprennent le style sélectionné et les jours intermédiaires son fond avec un contour plus fin. La sélection et le triangle du jour courant sont indépendants. Les ronds plein et vide peuvent coexister dans un mois qui contient des séances réalisées et prévues.
 
 ## Objectif
 
@@ -192,6 +192,10 @@ Les indicateurs et périodes réutilisent les Tags mono et leurs états CSS comm
 ## Carte graphique — v45
 
 Les quatre périodes sont intégrées sous le graphique, dans la même carte de contenu, avec un retrait latéral et inférieur de 12 px. Réutiliser `App.TagGroup` en mode mono à quatre colonnes et les classes `stats-chart-card` et `stats-chart-periods`. La vue intégrée clone la carte entière une seule fois. La rubrique Graphiques de la galerie illustre cette composition sur données fictives.
+
+## Sélecteurs de période v59
+
+`App.components.periodTags` partage le dernier tag Calendrier entre les deux configurations et la galerie. `App.TagGroup` accepte une icône Lucide et une action différée pour ouvrir le calendrier même si ce tag est déjà actif. Les autres tags gardent leur fonctionnement. Le libellé sous les tags indique les dates confirmées. La galerie utilise des données fictives.
 
 ## Statistiques v47
 

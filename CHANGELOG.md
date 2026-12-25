@@ -2,6 +2,10 @@
 
 Historique synthétique à partir de la refonte récente. Pour chaque livraison, ajouter en tête le changement visible, les parcours touchés et les protections importantes. La version désigne le cache applicatif.
 
+## v59
+
+Calendrier remplace 6 mois après le choix 12 mois. Deux appuis délimitent une période inclusive, puis Confirmer applique le choix. Fermer est à gauche dans les deux modes. Les trois niveaux de Statistiques conservent les dates validées.
+
 ## v58
 
 Les cartes Volume adaptent leur hauteur au titre et aux deux lignes de résultats. Volume et Muscle affichent le nombre réalisé, la moyenne hebdomadaire et le pourcentage accompagné d’une jauge. Les objectifs et leurs calculs sont conservés.
