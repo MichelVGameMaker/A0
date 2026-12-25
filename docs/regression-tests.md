@@ -79,3 +79,7 @@ Exécuter `node scripts/check_press.cjs` puis le scénario mobile `press_feedbac
 ### Synchronisation au relâchement · v61
 
 Exécuter `node scripts/check_press.cjs` et le scénario mobile `press_feedback`. Dans le calendrier, le menu principal, les onglets, les tags, le sélecteur et la galerie, maintenir puis relâcher. Vérifier le départ du contour ou du fond à 40 ms et la fin avec le rebond à 220 ms. Sortir de la cible et vérifier l’absence de sélection. Tester aussi la désélection multiple, le mode de mouvement réduit et deux appuis rapides sur la même date en mode période.
+
+### Dates et tags · v62
+
+Dans la semaine et la modale du calendrier, ralentir le chargement de séance. Dès la fin du rebond, seule la nouvelle date doit rester sélectionnée, sans retour de couleur sur l’ancienne. Dans « Boutons et saisie », parcourir les quatre tags mono puis retoucher le dernier. Vérifier qu’un seul reste actif et que les choix multiples restent indépendants.

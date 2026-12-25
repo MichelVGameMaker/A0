@@ -187,6 +187,35 @@ for (const top of [40,750]) {
 }
 console.log('A0 · déclenchement unique, annulation, clavier, cibles retirées, sélecteurs haut/bas et réduction des animations vérifiés');
 
+// The action takes over both painted cells before any asynchronous loading.
+motion.matches=false;
+const before = button('.day-cell'), after = button('.day-cell');
+const group = {querySelector:()=>before,querySelectorAll:()=>[before]};
+for (const day of [before,after]) {
+  day.classList = new Set();
+  day.classList.remove = day.classList.delete;
+  day.setAttribute = (key,value)=>day[key]=value;
+  day.parentElement = group;
+}
+before.classList.add('selected');
+const closest = after.closest.bind(after);
+after.closest = selector=>selector==='.week-strip,.month-grid' ? group : closest(selector);
+after.click = () => {
+  assert.equal(after.dataset.release,'on');
+  assert.equal(before.dataset.release,'off');
+  window.App.components.controls.selectDay(after);
+};
+send('pointerdown',after);
+send('pointerup',after);
+send('click',after);
+assert(before.classList.has('selected'));
+after.last.onfinish();
+assert.equal(after.dataset.release,undefined);
+assert.equal(before.dataset.release,undefined);
+assert(after.classList.has('selected') && !before.classList.has('selected'));
+assert.equal(after['aria-pressed'],'true');
+assert.equal(before['aria-pressed'],'false');
+
 // A period tap must not detach the cell whose release is still running.
 function calendarNode() {
   return {

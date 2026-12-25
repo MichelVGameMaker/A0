@@ -336,8 +336,16 @@ def press_feedback(page):
             timing.endTime===bounce.effect.getComputedTiming().endTime &&
             !el.classList.contains('selected') && el.dataset.release==='on'
     }""")
-    day.evaluate("el=>el.getAnimations().forEach(a=>a.finish())")
+    day.evaluate("""el=>{
+        window.newDay=el
+        window.oldDay=document.querySelector('#weekStrip .selected')
+        App.populateRoutineSelect=()=>new Promise(()=>{})
+        el.getAnimations().forEach(a=>a.finish())
+    }""")
     page.wait_for_function("!document.querySelector('#weekStrip [data-release]')")
+    assert page.evaluate("""newDay.matches('.selected[aria-pressed=true]') &&
+        oldDay.matches('[aria-pressed=false]:not(.selected)') &&
+        getComputedStyle(newDay).boxShadow !== 'none' && getComputedStyle(oldDay).boxShadow === 'none'""")
     page.reload()
     expect(page.locator("#screenSessions .day-cell.selected").first).to_be_visible()
 
@@ -367,6 +375,16 @@ def gallery(page):
             field.focus()
             expect(field).to_have_css("background-color","rgb(255, 255, 255)")
         if width == 390:
+            mono = root.locator("#dsMono")
+            expect(mono.locator(".tag")).to_have_count(4)
+            for index in (1, 2, 3, 0, 0):
+                tag = mono.locator(".tag").nth(index)
+                tag.tap()
+                expect(tag).to_have_attribute("aria-pressed", "true")
+                expect(mono.locator("[data-release]")).to_have_count(0)
+                expect(mono.locator(".selected")).to_have_count(1)
+            root.locator("#dsMulti .tag").first.tap()
+            expect(root.locator("#dsMulti .selected")).to_have_count(2)
             material = root.locator("#dsMaterialButton")
             source = root.locator("#dsMaterial")
             for count in (14, 30):

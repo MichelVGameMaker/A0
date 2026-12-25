@@ -57,8 +57,10 @@
           <label class="dsOption"><input class="app-check" name="dsSource" type="radio">Séance précédente</label>
           <h2>Exécution</h2>
           <label class="dsOption"><input class="exec-symmetry-toggle" type="checkbox" role="switch" checked>Symétrique</label>
+          <h2>Matériel · choix unique</h2>
+          <div id="dsMono" class="tags mono" role="group" aria-label="Matériel · choix unique"></div>
           <h2>Matériel · choix multiples</h2>
-          <div class="dsGroup dsMulti">${['Barre','Haltères','Banc'].map((n,i)=>'<button class="tag" aria-pressed="'+(i===1)+'">'+n+'</button>').join('')}</div>
+          <div id="dsMulti" class="tags" role="group" aria-label="Matériel · choix multiples"></div>
         </section>
         <section>
           <h2>Onglets</h2>
@@ -141,6 +143,12 @@
       find('.dsScroll').scrollTop = 0;
     };
     pages.onchange();
+    new window.App.TagGroup(find('#dsMono'), {
+      mode:'mono', columns:4, items:['Barre','Banc','Câble','Tapis']
+    });
+    new window.App.TagGroup(find('#dsMulti'), {
+      mode:'multi', columns:3, items:['Barre','Haltères','Banc']
+    }).setSelection('Haltères');
     const periods = window.App.components.periodTags(find('#dsChartPeriods'), ['1 m.','3 m.','12 m.'], ([value])=>{
       const paths = {'1 m.':'M32 150L158 135L284 60','3 m.':'M32 150L95 120L158 135L221 75L284 60','custom':'M32 170L95 145L158 100L221 115L284 60','12 m.':'M32 180L95 160L158 120L221 85L284 60'};
       find('#dsChartLine').setAttribute('d',paths[value]);
@@ -187,9 +195,8 @@
       group.onclick = e=>{
         const b = e.target.closest('button');
         if(!b) return;
-        const multi = group.classList.contains('dsMulti');
-        if(!multi) group.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed','false'));
-        b.setAttribute('aria-pressed',String(b.getAttribute('aria-pressed')!=='true'));
+        group.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed','false'));
+        b.setAttribute('aria-pressed','true');
         if(group.nextElementSibling?.id==='dsScale') scale(b===group.firstElementChild);
       };
     });

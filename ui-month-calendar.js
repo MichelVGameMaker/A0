@@ -211,6 +211,8 @@
                         button.focus({preventScroll:true});
                         return;
                     }
+                    view.selected = date;
+                    A.components.controls.selectDay(button);
                     if (view.picker) pickerMonth = first;
                     await view.onSelect?.(date);
                     dialog.close();

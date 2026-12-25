@@ -130,11 +130,13 @@
             } else if (planned && isFuture) {
                 button.classList.add('planned');
             }
+            button.setAttribute('aria-pressed', String(Boolean(isSelected)));
             if (isSelected) {
                 button.classList.add('selected');
             }
 
             button.addEventListener('click', async () => {
+                A.components.controls.selectDay(button);
                 A.activeDate = date;
                 A.currentAnchor = A.startOfWeek(date);
                 await A.populateRoutineSelect();

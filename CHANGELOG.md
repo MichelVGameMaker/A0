@@ -2,6 +2,10 @@
 
 Historique synthétique à partir de la refonte récente. Pour chaque livraison, ajouter en tête le changement visible, les parcours touchés et les protections importantes. La version désigne le cache applicatif.
 
+## v62
+
+Dans « Boutons et saisie », un exemple de choix unique entre quatre tags complète le choix multiple. La semaine et le calendrier appliquent la nouvelle date avant le chargement de séance pour éviter le flash de fin de rebond.
+
 ## v61
 
 La couleur et le contour de sélection démarrent 40 ms après le relâchement et finissent avec le rebond à 220 ms. Les actions différées conservent leur rythme. Le calendrier de période actualise ses jours sur place pour préserver l’animation et les appuis rapprochés.

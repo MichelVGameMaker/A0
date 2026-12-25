@@ -92,7 +92,7 @@
     }
     if (!target) return;
     const live = field.matches('input,[data-immediate],.stats-chart-point');
-    const toggle = target.matches('.superset-item,.analysis-session,.list-card,#navMenu,[data-tag-mode=multi] .tag,.dsMulti button');
+    const toggle = target.matches('.superset-item,.analysis-session,.list-card,#navMenu,[data-tag-mode=multi] .tag');
     const selected = toggle && target.matches('.selected,.is-selected,[aria-pressed=true],[aria-expanded=true]');
     target.dataset.release = live ? 'live' : selected ? 'off' : 'on';
     // Fade the previous choice in the same group, without changing its logical state.
@@ -135,11 +135,26 @@
     animation.onfinish = () => {
       if (impacts.get(field) !== result) return;
       impacts.delete(field);
-      clearPreview?.();
-      if (result.action && field.isConnected && field.getClientRects().length &&
-          !field.closest(':disabled,[aria-disabled=true],[inert],[hidden]') &&
-          (!document.querySelector('dialog[open]:not(#dlgExecTimer)') || field.closest('dialog[open]'))) result.action();
+      try {
+        if (result.action && field.isConnected && field.getClientRects().length &&
+            !field.closest(':disabled,[aria-disabled=true],[inert],[hidden]') &&
+            (!document.querySelector('dialog[open]:not(#dlgExecTimer)') || field.closest('dialog[open]'))) result.action();
+      } finally {
+        clearPreview?.();
+      }
     };
+  }
+
+  // Commit a single day before the first await, while the release preview still covers both cells.
+  function selectDay(button) {
+    const group = button.closest('.week-strip,.month-grid');
+    for (const day of group.querySelectorAll('.day-cell.selected')) {
+      if (day === button) continue;
+      day.classList.remove('selected');
+      day.setAttribute('aria-pressed','false');
+    }
+    button.classList.add('selected');
+    button.setAttribute('aria-pressed','true');
   }
 
   function afterImpact(field, action) {
@@ -434,6 +449,6 @@
       }
     };
   }
-  (window.App.components ||= {}).controls={afterImpact,cancelledRelease:event => cancelledReleases.has(event),sequence,palette,superset,editKey,actionBadge,confirmBadge:actionBadge,metricControl,bindSelect,disclosure};
+  (window.App.components ||= {}).controls={selectDay,afterImpact,cancelledRelease:event => cancelledReleases.has(event),sequence,palette,superset,editKey,actionBadge,confirmBadge:actionBadge,metricControl,bindSelect,disclosure};
   document.querySelectorAll('button.btn, button.modal-context-action.is-danger').forEach(actionBadge);
 })();
