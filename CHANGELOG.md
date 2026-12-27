@@ -2,6 +2,10 @@
 
 Historique synthétique à partir de la refonte récente. Pour chaque livraison, ajouter en tête le changement visible, les parcours touchés et les protections importantes. La version désigne le cache applicatif.
 
+## v66
+
+Coach regroupe Bilan, Santé, Semaine et Questionnaire. Les comparaisons détaillées restent dans Statistiques. Les nouveaux bilans affichent décisions, cycle, objectifs et journées dépliables avec les séries locales correspondantes. Les anciens fichiers restent lisibles. Marche et cardio hors marche sont facultatifs dans le questionnaire et consultables dans Santé.
+
 ## v65
 
 Coach → Questionnaire affiche chaque note sur deux lignes de six puis cinq touches identiques. Sommeil et fatigue sont directement accessibles. La grille Douleurs ouvre une fiche par zone avec navigation par flèches. Disponibilités et commentaire partagent le même dialogue. Les changements restent dans le brouillon jusqu’à la synchronisation.

@@ -58,3 +58,11 @@ Dans `ui-coach.js`, la semaine civile se termine le dimanche à Paris. Les sept 
 Le document garde les champs du protocole (date, sommeil, fatigue, douleurs avec intensite/evolution/note, disponibilites, commentaire). Le contexte, le côté et les précisions restent dans note. L’application ajoute planning (date, minutes, salle), contraintes et validatedAt en UTC. Les anciens fichiers restent lisibles. Seuls les choix interprétables de J−7 sont proposés, les textes libres restent vides. Une intensité nulle ne nécessite aucune évolution. La validation confirme les notes, les huit zones et les sept jours.
 
 L’agent vérifie le dimanche à 19 h le fichier de ce dimanche, puis le relit avant le bilan du lundi à 7 h. Il ne demande que les éléments obligatoires absents. Aucune présélection ni aucun brouillon local ne vaut réponse.
+
+### Coach · Bilan et semaine v66
+
+Les rapports conservent le format de base. Le champ status vaut preliminary ou final. Les anciens bilans portant la mention « bilan anticipé » sans statut restent identifiables. La date du fichier est celle du lundi du plan. Le sélecteur conserve les anciens rapports. Actualiser relit main même si la date n’a pas changé.
+
+Bilan présente signals (label, level, text), cycle (phase, focus, start, review), goals (label, baseline, current, target, next), observations et detail. Semaine utilise actions si ses sept dates se suivent depuis le lundi du rapport. Chaque entrée donne title, minutes, place, text, short et exercises (name, dose, exercise_id). Sinon, les anciennes cartes restent lisibles. Les séries locales cochées sont rapprochées uniquement par date civile à Paris et identifiant exact. Ce rapprochement ne valide ni la charge ni la variante. Aucune séance n’est créée ou modifiée.
+
+Questionnaire ajoute marcheMinutes et cardioMinutes (hors marche). Ces entiers facultatifs concernent la semaine écoulée. Les champs repartent vides chaque semaine, null reste distinct de zéro. Santé les représente en minutes dans le sélecteur d’historique.

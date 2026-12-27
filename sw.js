@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'v65';
+const CACHE_VERSION = 'v66';
 const CACHE_NAME = `a0-cache-${CACHE_VERSION}`;
 const CORE_ASSETS = [
   './',
@@ -40,7 +40,7 @@ const CORE_ASSETS = [
   './ui-stats.js?v=63',
   './ui-session-execution-edit.js?v=63',
   './github-sync.js?v=64',
-  './ui-coach.js?v=65',
+  './ui-coach.js?v=66',
   './init.js?v=63',
   './data/exercices.json',
   './icons/icon-192.png',

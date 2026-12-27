@@ -20,9 +20,57 @@
         add(box,'h3',title);
         add(box,'p',text);
     }
+    function fold(title,subtitle,open=false) {
+        const panel = add(body,'article');
+        const header = add(panel,'button');
+        const content = add(header,'span',null,'meso-card__content');
+        add(content,'strong',title);
+        if (subtitle) add(content,'span',subtitle,'analysis-note');
+        const detail = add(panel,'div');
+        detail.id = 'coach-detail-'+body.childElementCount;
+        function expand(on) {
+            A.components.controls.disclosure(header,detail.id,on,content);
+            detail.hidden = !on;
+        }
+        header.onclick = () => expand(detail.hidden);
+        expand(open);
+        return detail;
+    }
+    function showWeek(days) {
+        const today = day(Date.now());
+        const first = days.find(d=>d.date>=today && d.minutes>0) || days.find(d=>d.minutes>0);
+        const targets = [];
+        for (const d of days) {
+            const heading = new Date(d.date+'T12:00:00Z').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'short',timeZone:'Europe/Paris'});
+            const panel = fold((d.date===today?'Aujourd’hui · ':'')+heading+(d.minutes?' · '+d.minutes+' min':''),
+                [d.title,d.place].filter(Boolean).join(' · '), d===first || d.date===today);
+            add(panel,'p',d.text);
+            for (const ex of Array.isArray(d.exercises)?d.exercises:[]) {
+                if (!ex?.name) continue;
+                const line=add(panel,'p');
+                add(line,'strong',ex.name);
+                if (ex.dose) add(line,'span','\n'+ex.dose);
+                if (ex.exercise_id && d.date<=today) targets.push([line,d.date,ex.exercise_id]);
+            }
+            if (d.short) add(panel,'p','Version courte · '+d.short);
+        }
+        if (!targets.length) return;
+        db.getAll('sessions').then(sessions=>{
+            for (const [line,key,id] of targets) {
+                if (!line.isConnected) continue;
+                let done=0;
+                for (const s of sessions) {
+                    if (!Number.isFinite(Date.parse(s.date)) || day(s.date)!==key) continue;
+                    for (const ex of s.exercises || []) if (ex.exercise_id===id)
+                        done+=(ex.sets || []).filter(t=>t.done===true).length;
+                }
+                if (done) add(line,'small','Séries enregistrées dans A0 ce jour · '+done);
+            }
+        }).catch(()=>{});
+    }
     function render() {
         tabs.forEach(t => t.setAttribute('aria-pressed',String(t.dataset.view === view)));
-        const live = view === 'health' || view === 'progress' || view === 'questionnaire';
+        const live = view === 'health' || view === 'questionnaire';
         date.hidden = live || !date.options.length;
         A.components.controls.bindSelect(date);
         status.hidden = live;
@@ -31,7 +79,7 @@
         body.dataset.view = view;
         if (live) {
             const panel = add(body,'div');
-            const renderLive = {health, progress, questionnaire}[view];
+            const renderLive = {health, questionnaire}[view];
             renderLive(panel).catch(() => {
                 panel.textContent = 'Lecture impossible. Utilise le bouton Actualiser.';
             });
@@ -42,8 +90,12 @@
             return;
         }
         const hero = add(body,'article',null,'coach-hero');
-        add(hero,'small',report.period);
-        add(hero,'h2',view === 'summary' ? report.summary : 'Ton plan d’action');
+        const early=report.status==='preliminary' || (!report.status && /bilan anticipé/i.test(report.period));
+        const dated=report.actions.length===7 && report.actions.every((a,i)=>a.date===shift(report.date,i));
+        const week=view==='actions' && dated;
+        add(hero,'small',week?'Du '+short(report.date)+' au '+short(shift(report.date,6)):report.period);
+        if (early) add(hero,'small','Bilan anticipé · à confirmer lundi');
+        add(hero,'h2',view === 'summary' ? report.summary : week?'Ta semaine':'Ton plan d’action');
         if (view === 'summary') {
             const metrics = add(hero,'div',null,'coach-metrics');
             for (const [value,name] of [[report.sessions,'Séances'],[report.sets,'Séries réalisées']]) {
@@ -51,7 +103,30 @@
                 add(stat,'strong',value);
                 add(stat,'span',name);
             }
-            if (report.actions.length) add(hero,'p',report.actions[0].title+' · '+report.actions[0].text);
+            add(body,'button',dated?'Voir ma semaine':'Voir le plan d’action','btn major full').onclick = () => select('actions');
+            if (Array.isArray(report.signals) && report.signals.length) {
+                const signals=box(body,'Décisions de la semaine');
+                const levels={green:'🟢 Maintenir le cap',orange:'🟠 Ajuster',red:'🔴 Priorité',gray:'⚪ À préciser'};
+                for (const item of report.signals) {
+                    if (!item?.label || !item.text) continue;
+                    const line=add(signals,'p');
+                    add(line,'strong',item.label+' · '+(levels[item.level] || levels.gray));
+                    add(line,'span','\n'+item.text);
+                }
+            }
+            if (report.cycle?.phase) {
+                const c=report.cycle;
+                const plan=box(body,'Cycle · '+c.phase);
+                add(plan,'p',c.focus);
+                if (c.start && c.review) add(plan,'small','Début '+c.start+' · Prochain point '+c.review);
+                for (const g of Array.isArray(report.goals)?report.goals:[]) {
+                    if (!g?.label) continue;
+                    const line=add(plan,'p');
+                    add(line,'strong',g.label);
+                    add(line,'span','\nDépart · '+g.baseline+'\nActuel · '+g.current+'\nCible · '+g.target+'\n'+g.next);
+                }
+            }
+            if (!dated && report.actions.length) add(hero,'p',report.actions[0].title+' · '+report.actions[0].text);
             for (const [title,lines] of [['Réussites',report.wins],['Points de vigilance',report.alerts]]) {
                 if (!Array.isArray(lines)) continue;
                 const notes = lines.filter(v=>typeof v==='string' && v.trim());
@@ -60,10 +135,14 @@
                     for (const note of notes) add(section,'p',note);
                 }
             }
-            const list = add(body,'article');
-            add(list,'h3','À retenir');
+            const list = dated ? box(body,'Ce qui change et pourquoi') : fold('Observations du bilan','');
             for (const note of report.observations) add(list,'p',note);
-            add(body,'button','Voir le plan d’action','btn major full').onclick = () => select('actions');
+            if (Array.isArray(report.detail) && report.detail.length) {
+                const detail=fold('Chiffres et comparaisons','');
+                for (const item of report.detail) add(detail,'p',item);
+            }
+        } else if (dated) {
+            showWeek(report.actions);
         } else {
             report.actions.forEach((action,i) => card((i+1) + '. ' + action.title, action.text));
         }
@@ -145,7 +224,7 @@
     };
     date.onchange = () => refresh(date.value);
     get('Refresh').onclick = () => {
-        if (view === 'health' || view === 'progress' || view === 'questionnaire') {
+        if (view === 'health' || view === 'questionnaire') {
             body.dataset.view = '';
             render();
         } else refresh();
@@ -181,105 +260,6 @@
         }
     }
 
-    async function progress(panel) {
-        const [sessions,library] = await Promise.all([db.getAll('sessions'),db.getAll('exercises')]);
-        const muscles = new Map(library.map(ex => [ex.id,ex.muscle]));
-        const names = {lats:'Grand dorsal','upper back':'Haut du dos',spine:'Lombaires',traps:'Trapèzes',
-            delts:'Épaules',shoulders:'Épaules',chest:'Pectoraux',pectorals:'Pectoraux',quads:'Quadriceps',
-            hamstrings:'Ischio-jambiers',glutes:'Fessiers',calves:'Mollets',abs:'Abdominaux',forearms:'Avant-bras'};
-        const rows = [];
-        const today = day(Date.now());
-        for (const session of sessions) {
-            if (!Number.isFinite(Date.parse(session.date))) continue;
-            const key = day(session.date);
-            if (key > today) continue;
-            for (const ex of session.exercises || []) {
-                const sets = (ex.sets || []).filter(t => t.done === true);
-                if (!sets.length) continue;
-                const id = ex.exercise_id || ex.exercise_name;
-                const raw = muscles.get(id) || 'Autres';
-                const muscle = names[raw] || raw.charAt(0).toUpperCase()+raw.slice(1);
-                const type = A.effectiveTrainingType(session,ex);
-                const variant = JSON.stringify([id,session.location,ex.is_asymmetric,type,ex.weight_unit]);
-                const {setCount} = A.stats.computeMetrics(sets);
-                rows.push({key,id,muscle,variant,sets,setCount,ex,type,place:session.location});
-            }
-        }
-        rows.sort((a,b) => b.key.localeCompare(a.key));
-        if (!rows.length) {
-            box(panel,'Aucune série réalisée sur cet appareil.');
-            return;
-        }
-        const groups = [...new Set(rows.map(r => r.muscle))].sort((a,b) => a.localeCompare(b,'fr'));
-        const group = choice(panel,'Muscle principal',[['','Tous les muscles'],...groups.map(g=>[g,g])]);
-        const detail = add(panel,'div');
-        group.onchange = () => {
-            detail.replaceChildren();
-            const filtered = rows.filter(r=>!group.value || group.value === r.muscle);
-            const exercises = new Map(filtered.map(r => [r.id,r.ex.exercise_name || r.ex.name || r.id]));
-            const exercise = choice(detail,'Exercice',[['','Tous les exercices'],...exercises]);
-            const results = add(detail,'div');
-            exercise.onchange = () => {
-                results.replaceChildren();
-                const data = filtered.filter(r=>!exercise.value || exercise.value===r.id);
-                const points = Array.from({length:8},(_,i) => {
-                    const start = shift(today,i*7-55);
-                    const end = shift(start,7);
-                    return [start,data.reduce((sum,r)=>sum+(r.key>=start && r.key<end ? r.setCount : 0),0)];
-                });
-                const count = part => part.reduce((n,p)=>n+p[1],0);
-                const total = count(points.slice(4)), old = count(points.slice(0,4));
-                const volume = box(results,total+' séries sur 28 jours');
-                add(volume,'p',old+' sur les 28 jours précédents.');
-                bars(volume,points,Math.max(1,...points.map(p=>p[1])));
-                add(volume,'small','Séries efficaces par tranche de 7 jours · date de début');
-                if (!exercise.value) {
-                    const list = box(results,'Exercices · 28 derniers jours');
-                    const counts = new Map();
-                    for (const r of data) if (r.key>=shift(today,-27)) counts.set(r.id,(counts.get(r.id)||0)+r.setCount);
-                    if (!counts.size) add(list,'p','Aucune série récente. Choisis un exercice pour consulter son historique.');
-                    for (const [id,n] of [...counts].sort((a,b)=>b[1]-a[1])) {
-                        const link = add(list,'button',null,'coach-row');
-                        add(link,'span',exercises.get(id));
-                        add(link,'b',String(n)).append(A0Icons.icon('ChevronRight', 16));
-                        link.onclick = () => { exercise.value=id; exercise.dispatchEvent(new Event('change')); detail.scrollIntoView({block:'nearest'}); };
-                    }
-                    return;
-                }
-                const latest = data[0];
-                const weights = [...new Set(latest.sets.filter(s=>s.weight>0 && s.reps>0 && !s.time && !s.distance).map(s=>s.weight))];
-                if (weights.length) {
-                    const ref = box(results,'Repère à charge identique');
-                    const unit = latest.ex.weight_unit || 'kg';
-                    const load = choice(ref,'Charge de la dernière séance',weights.sort((a,b)=>b-a).map(w=>[w,number(w)+' '+unit]));
-                    const chart = add(ref,'div');
-                    load.onchange = () => {
-                        chart.replaceChildren();
-                        const samples = data.filter(r=>r.variant===latest.variant).map(r=>[r.key,
-                            Math.max(0,...r.sets.filter(s=>Number(s.weight)===Number(load.value) && !s.time && !s.distance).map(s=>Number(s.reps)||0))
-                        ]).filter(p=>p[1]>0);
-                        const best = samples.reduce((a,b)=>a[1]>=b[1]?a:b);
-                        add(chart,'p','Meilleure série · '+samples[0][1]+' rép. le '+short(latest.key)+'. Maximum enregistré · '+best[1]+' le '+label(best[0])+'.');
-                        if (samples.length>1) bars(chart,samples.slice(0,6).reverse(),best[1]);
-                        add(chart,'small','Même lieu, mode et type enregistrés. Les champs absents, le RPE et les changements de technique limitent la comparaison.');
-                    };
-                    load.onchange();
-                }
-                const list = box(results,'Dernières séances');
-                for (const r of data.slice(0,6)) {
-                    const mode = r.ex.is_asymmetric == null ? '' : r.ex.is_asymmetric ? 'Unilatéral' : 'Simultané';
-                    const line = add(list,'p');
-                    add(line,'strong',[label(r.key),A.locationText(r.place),mode,A.trainingTypeLabel(r.type)].filter(Boolean).join(' · '));
-                    const series = r.sets.map(s=>[s.weight!=null ? s.weight+' '+(r.ex.weight_unit||'kg') : '', s.reps!=null ? s.reps+' rép.' : '',s.time ? s.time+' s' : '',s.distance ? s.distance+' '+(r.ex.distance_unit||'') : '',s.rpe ? 'RPE '+number(s.rpe) : ''].filter(Boolean).join(' · '));
-                    add(line,'span','\n'+series.join('\n'));
-                }
-            };
-            exercise.onchange();
-        };
-        group.onchange();
-        add(panel,'small','Données locales au '+label(today)+'. Les périodes sans série enregistrée affichent 0.');
-    }
-
     const zones = {epaule_gauche:'Épaule gauche',epaule_droite:'Épaule droite',
         omoplate_droite:'Omoplate droite',coude_droit:'Coude droit',biceps_droit:'Biceps droit',
         lombaires:'Lombaires',genou:'Genou',hanche:'Hanche'};
@@ -313,11 +293,17 @@
             const last = values.at(-1);
             if (!last) return;
             const recovery = box(area,'Suivi du '+label(last.date));
-            const field = choice(recovery,'Historique',[['sommeil','Sommeil'],['fatigue','Fatigue'],...Object.entries(zones)]);
+            const field = choice(recovery,'Historique',[['sommeil','Sommeil'],['fatigue','Fatigue'],...Object.entries(zones),...Object.entries(activities)]);
             const chart = add(recovery,'div');
             field.onchange = () => {
                 chart.replaceChildren();
-                bars(chart,values.map(v=>[v.date,v[field.value]]),10);
+                const points=values.map(v=>[v.date,v[field.value]]);
+                if (Object.hasOwn(activities,field.value)) {
+                    bars(chart,points,Math.max(1,...points.map(p=>p[1]??0)));
+                    add(chart,'small','Minutes par semaine · — indique une réponse manquante.');
+                    return;
+                }
+                bars(chart,points,10);
                 add(chart,'small','Note sur 10 · — indique une réponse manquante.');
             };
             field.onchange();
@@ -339,11 +325,12 @@
                 .sort((a,b)=>a.name.localeCompare(b.name)).slice(-8);
             const next = await Promise.all(files.map(async file=>{
                 const date = file.name.slice(0,10);
-                const found = values.find(v=>v.date===date && file.sha && v.sha===file.sha);
+                const found = values.find(v=>Object.hasOwn(v,'marcheMinutes') && v.date===date && file.sha && v.sha===file.sha);
                 if (found) return found;
                 const data = await A.readCoach(date,'checkins');
                 if (data?.date!==date) throw new Error();
                 const row = {date,sha:file.sha,sommeil:score(data.sommeil),fatigue:score(data.fatigue)};
+                for (const k of Object.keys(activities)) row[k]=minutesOf(data[k]);
                 for (const k of Object.keys(zones)) row[k]=score(data.douleurs?.[k]?.intensite);
                 return row;
             }));
@@ -362,6 +349,8 @@
     const contexts = ['Certains mouvements spécifiques en musculation','De nombreux mouvements en musculation',
         'Certains gestes de la vie quotidienne','Nombreux gestes de la vie quotidienne','Au repos ou la nuit'];
     const sides = ['Gauche','Droit','Les deux'];
+    const activities = {marcheMinutes:'Marche',cardioMinutes:'Cardio hors marche'};
+    const minutesOf = n => Number.isInteger(n) && n>=0 && n<=10080 ? n : null;
     const rating = v => Number.isInteger(v) ? score(v) : null;
 
     // Legacy questionnaires store the schedule and pain details in French prose.
@@ -389,7 +378,8 @@
             const minutes = match ? (/non/i.test(match[1]) ? 0 : /h/i.test(match[1]) ? (match[1].includes('30') ? 90 : 60) : parseInt(match[1],10)) : null;
             return {minutes,gym:match?.[2]?.toLowerCase()==='oui'};
         });
-        return {sommeil:rating(data?.sommeil), fatigue:rating(data?.fatigue), pain, days,
+        return {marcheMinutes:previous?null:minutesOf(data?.marcheMinutes),cardioMinutes:previous?null:minutesOf(data?.cardioMinutes),
+            sommeil:rating(data?.sommeil), fatigue:rating(data?.fatigue), pain, days,
             constraints:previous ? '' : data?.contraintes ?? availability.split(/Précisions\s*:\s*/i)[1] ?? '',
             comment:previous ? '' : data?.commentaire || ''};
     }
@@ -407,7 +397,7 @@
         let disponibilites = planning.map(({date,minutes,salle},i)=>weekdays[i]+'. '+date.slice(8)+' : '+
             (minutes ? minutes+' min, salle/extérieur '+(salle?'oui':'non') : 'Non')).join(' ; ');
         if (form.constraints) disponibilites+='\nPrécisions : '+form.constraints;
-        return {date,sommeil:form.sommeil,fatigue:form.fatigue,douleurs,disponibilites,planning,
+        return {date,marcheMinutes:minutesOf(form.marcheMinutes),cardioMinutes:minutesOf(form.cardioMinutes),sommeil:form.sommeil,fatigue:form.fatigue,douleurs,disponibilites,planning,
             contraintes:form.constraints,commentaire:form.comment || null,validatedAt:new Date().toISOString()};
     }
 
@@ -424,6 +414,7 @@
             const p=data.douleurs?.[k];
             add(recap,'p',[name+' · '+(p?.intensite??'—')+'/10',evolution[p?.evolution],p?.note].filter(Boolean).join(' · '));
         }
+        for (const [k,name] of Object.entries(activities)) if (minutesOf(data[k])!=null) add(recap,'p',name+' · '+data[k]+' min');
         add(recap,'p',data.disponibilites);
         if (data.commentaire) add(recap,'p',data.commentaire);
     }
@@ -496,7 +487,7 @@
             const valid=remote && !dirty && p.total===17;
             state.textContent=(valid?'Validé':dirty || remote?'En cours':'À compléter')+' · '+p.total+'/17 réponses';
             summaries.forEach(fn=>fn(p));
-            send.disabled=busy || valid || p.total!==17 || !connected;
+            send.disabled=busy || valid || p.total!==17 || !connected || amounts.some(i=>!i.validity.valid);
             zero.disabled=Object.values(form.pain).every(p=>p.value!=null);
             send.textContent=busy?'Synchronisation…':conflict && remote?'Remplacer la version GitHub':'Valider et synchroniser';
         }
@@ -662,6 +653,21 @@
             gym.onchange=()=>{d.gym=gym.checked;changed();};
         });
         note(schedule,'Autres contraintes',form,'constraints');
+        const activity=page('activity','Marche et cardio');
+        const amounts=[];
+        entry(fields,'activity','Marche et cardio',()=>Object.entries(activities).filter(([k])=>form[k]!=null)
+            .map(([k,name])=>name+' '+form[k]+' min').join(' · ') || 'Facultatif');
+        add(activity,'span','Minutes sur la semaine écoulée. Laisse vide si tu ne sais pas.','analysis-note');
+        for (const [k,name] of Object.entries(activities)) {
+            const wrap=add(activity,'label',name+' (min)','analysis-note');
+            const input=add(wrap,'input',null,'input');
+            Object.assign(input,{type:'number',inputMode:'numeric',min:'0',max:'10080',step:'1',value:form[k]??''});
+            amounts.push(input);
+            input.oninput=()=>{
+                form[k]=minutesOf(input.valueAsNumber);
+                changed();
+            };
+        }
         const comment=page('comment','Commentaire libre');
         entry(fields,'comment','Commentaire libre',()=>form.comment?'Renseigné':'Facultatif');
         note(comment,'Remarques pour le coach',form,'comment');

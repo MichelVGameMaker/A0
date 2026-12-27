@@ -1,6 +1,6 @@
 # A0 · Design System v1.1
 
-**Statut — déploiement des composants partagés, cache v65.** Le catalogue est accessible dans Réglages → Développement → Design System. Les exemples sont locaux, fictifs et réinitialisés à chaque ouverture.
+**Statut — déploiement des composants partagés, cache v66.** Le catalogue est accessible dans Réglages → Développement → Design System. Les exemples sont locaux, fictifs et réinitialisés à chaque ouverture.
 
 ## Répertoire de composants
 
@@ -218,3 +218,5 @@ La règle v45 des quatre périodes dans la carte reste applicable à la fiche et
 Réutiliser les onglets du Coach, le sélecteur d’historique de Santé, `textarea.input` et les confirmations communes. Les cartes de navigation de Statistiques et du Coach partagent `listCard.link` (chevron, focus et activation clavier). Le dialogue unique utilise `modalDialog.bind` avec `autoSave:true` pour la saisie enregistrée au fil des changements. Fermer conserve le brouillon. Les dialogues à validation explicite gardent leurs deux actions. Pour naviguer entre zones, reprendre `controls.sequence` des séances.
 
 `App.TagGroup.rating` affiche de 0 à 5 puis de 6 à 10 dans six colonnes fixes. La dernière ligne est alignée à gauche. Voir la galerie Boutons et saisie. Les notes utilisent le mode mono de `App.TagGroup` avec `allowEmpty:true` pour éviter de choisir 0 à la place de l’utilisateur. Le défaut des autres écrans reste le premier choix. La variante `.app-check.tick` conserve le radio natif et la coche commune sur fond blanc pour la grille de durées. Voir la galerie Boutons et saisie. Les libellés de contexte restent lisibles une fois cochés. Sur les écrans étroits, la grille peut défiler horizontalement pour conserver les cibles de 44 px.
+
+Dans Coach → Semaine, les journées réutilisent controls.disclosure de Mésocycle. Les indicateurs associent symbole et libellé explicite. Les minutes d’activité utilisent les champs numériques input des objectifs de Statistiques dans le dialogue du questionnaire.

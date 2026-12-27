@@ -107,8 +107,15 @@ def check_coach(browser):
     expect(page.locator('.checkin-grid input[type=checkbox]').last).to_be_disabled()
     page.locator('#coachBody dialog [data-action=cancel]').tap()
     send=page.get_by_text('Valider et synchroniser',exact=True)
+    open_section('activity')
+    amounts=page.locator('#checkin-activity input')
+    amounts.first.fill('45')
+    amounts.last.fill('0')
+    page.locator('#coachBody dialog [data-action=cancel]').tap()
     send.tap()
+    assert page.locator('.coach-tabs [data-view=progress]').count()==0
     expect(page.get_by_text('Questionnaire disponible pour le coach.')).to_be_visible()
+    assert writes[0]['marcheMinutes']==45 and writes[0]['cardioMinutes']==0
     assert writes[0]['sommeil']==0 and writes[0]['planning'][0]['salle']
     assert 'Escalier' in writes[0]['douleurs']['genou']['note']
     assert 'Certains mouvements spécifiques' in writes[0]['douleurs']['genou']['note']
@@ -149,6 +156,36 @@ def check_coach(browser):
     expect(page.locator('.checkin-grid input[type=radio]').nth(5)).to_be_checked()
     page.locator('#coachBody select').select_option(index=1,force=True)
     expect(page.get_by_text('Ancienne remarque')).to_be_visible()
+    assert not errors,errors
+    page.evaluate("""async()=>{
+        const dates=['2020-12-28','2020-12-29','2020-12-30','2020-12-31','2021-01-01','2021-01-02','2021-01-03'];
+        const demo={date:dates[0],period:'Semaine test',sessions:1,sets:2,summary:'Exemple',observations:['Analyse'],
+            cycle:{phase:'Repérage',focus:'Régularité'},goals:[{label:'Dos',baseline:'A',current:'B',target:'C',next:'D'}],
+            signals:[{label:'Charge',level:'gray',text:'Donnée absente'}],
+            actions:dates.map(date=>({date,title:'Séance',minutes:20,text:'Facile',short:'Option',
+                exercises:[{name:'Tirage',exercise_id:'demo',dose:'2 × 8'}]}))};
+        await db.saveSession({id:'20201228',date:dates[0],exercises:[{exercise_id:'demo',sets:[{done:true},{done:false}]}]});
+        App.readCoach=async date=>date?demo:[{name:demo.date+'.json',type:'file'}];
+        App.openCoach();
+    }""")
+    expect(page.get_by_text('Charge · ⚪ À préciser')).to_be_visible()
+    page.get_by_text('Voir ma semaine').tap()
+    days=page.locator('#coachBody [aria-expanded]')
+    expect(days).to_have_count(7)
+    expect(page.get_by_text('Séries enregistrées dans A0 ce jour · 1')).to_be_visible()
+    days.last.tap()
+    expect(days.last).to_have_attribute('aria-expanded','true')
+    for width in WIDTHS:
+        page.set_viewport_size({'width':width,'height':844})
+        assert page.locator('.coach-wrap').evaluate('e=>e.scrollWidth<=e.clientWidth'),width
+    page.evaluate("""()=>{
+        App.readCoach=async date=>date?{date,period:'Bilan anticipé',summary:'Ancien',sessions:1,sets:1,
+          actions:[{title:'Test',text:'Ancienne action'}],observations:['Test']}:[{name:'2020-12-28.json',type:'file'}];
+        App.openCoach();
+    }""")
+    expect(page.get_by_text('Bilan anticipé · à confirmer lundi')).to_be_visible()
+    page.get_by_text('Voir le plan d’action').tap()
+    expect(page.get_by_text('Ancienne action',exact=True)).to_be_visible()
     assert not errors,errors
     page.close()
 
