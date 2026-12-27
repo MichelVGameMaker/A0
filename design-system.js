@@ -210,7 +210,12 @@
         if(!b) return;
         group.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed','false'));
         b.setAttribute('aria-pressed','true');
-        if(group.nextElementSibling?.id==='dsScale') scale(b===group.firstElementChild);
+        if(group.nextElementSibling?.id==='dsScale') {
+          const done = b===group.firstElementChild;
+          const previous = find('#dsScale').firstElementChild;
+          scale(done);
+          if(done && previous.classList.contains('exec-set-planned')) setRow.completed(find('#dsScale').firstElementChild);
+        }
       };
     });
     function card(target,title,nav=false) {
@@ -238,7 +243,11 @@
         add.className = 'btn minor btn-add full';
         add.textContent = 'Série';
         add.setAttribute('aria-label','Ajouter une série');
-        add.onclick = () => rows.append(series(8,rows.children.length,false));
+        add.onclick = () => {
+          const row = series(8,rows.children.length,false);
+          rows.append(row);
+          setRow.added(row);
+        };
         card.append(description,rows,add);
       }
       find(target).append(card);

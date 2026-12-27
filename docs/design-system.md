@@ -1,6 +1,6 @@
 # A0 · Design System v1.1
 
-**Statut — déploiement des composants partagés, cache v66.** Le catalogue est accessible dans Réglages → Développement → Design System. Les exemples sont locaux, fictifs et réinitialisés à chaque ouverture.
+**Statut — déploiement des composants partagés, cache v67.** Le catalogue est accessible dans Réglages → Développement → Design System. Les exemples sont locaux, fictifs et réinitialisés à chaque ouverture.
 
 ## Répertoire de composants
 
@@ -29,6 +29,10 @@ Pour régler un pourcentage depuis une nouvelle carte, reprendre `controls.metri
 Pour un nouveau commentaire, reprendre le dialogue de séance, son cycle d’ouverture et sa zone multiligne. Conserver la validation métier dans l’écran. Tester aussi le commentaire de séance si le dialogue commun évolue.
 
 ## Séance et routine
+
+- Préparer les cartes et leurs historiques hors écran, puis remplacer la liste en une seule opération. Seul le rendu correspondant à la dernière date demandée peut être affiché. Les cartes partagent les mêmes séances de référence pendant ce rendu et affichent la dernière occurrence disponible. Les calculs de records et de médailles restent dans l’éditeur.
+- `controls.playRebound` mutualise la chute, l’impact et les rebonds amortis sur 220 ms. `modalDialog.show` agrandit la modale depuis 83 % de sa largeur et 70 % de sa hauteur, en conservant son centrage. Le sélecteur conserve son ouverture ancrée. La réduction des animations désactive ces effets.
+- Appeler `setRow.added` uniquement après ajout explicite, sur la nouvelle ligne de séance ou de routine. `setRow.completed` souligne une seule fois le passage de prévue à réalisée. Les deux effets laissent le clavier et le chronomètre disponibles. Dans la galerie, essayer « Série » sur la carte et passer de « Prévues » à « Réalisées » pour voir l’emphase sur la première ligne.
 
 - Le calendrier et les informations de séance restent dépliés. Les sélecteurs vides indiquent « Lieu » et « Type de séance ».
 - « + Série » reste mineur dans les cartes et les deux éditeurs. Les indicateurs sous les séries gagnent 2 px avec la suppression de leur marge supérieure négative.

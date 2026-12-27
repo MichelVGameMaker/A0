@@ -489,7 +489,21 @@ def series_keyboard(page):
         const sets=[8,10,12].map((reps,i)=>({pos:i+1,reps,weight:25,rest:80,rpe:8,done:false}))
         await db.put('exercises',{id:'x',name:'Test'})
         await db.put('routines',{id:'test',name:'Test',moves:[{id:'m',exerciseId:'x',exerciseName:'Test',sets}]})
-        await db.saveSession({date,exercises:[{id:'s',exercise_name:'Test',exercise_id:'x',sets}]})
+        const sample={id:'s',exercise_name:'Test',exercise_id:'x',sets}
+        await db.saveSession({date,exercises:[sample,{...sample,id:'s2',exercise_id:'x2'}]})
+        const paints=[]
+        const observer=new MutationObserver(records=>paints.push(...records.map(r=>r.addedNodes.length)))
+        observer.observe(sessionList,{childList:true})
+        const animate=Element.prototype.animate
+        window.setEffects=[]
+        Element.prototype.animate=function(frames,options){
+            if(this.matches('.set-row')) setEffects.push([this.dataset.index,frames[0].opacity===0?'add':'done'])
+            return animate.call(this,frames,options)
+        }
+        await App.renderSession()
+        observer.disconnect()
+        if(paints.join()!=='2' || setEffects.length) throw Error('Affichage progressif de la séance')
+        await db.saveSession({date,exercises:[sample]})
         await App.openExecEdit({currentId:'s',dateKey:date,focusSetIndex:0,focusField:'reps'})
     }""")
     rows=page.locator("#execSets .exec-set-row")
@@ -503,12 +517,14 @@ def series_keyboard(page):
     page.locator("#execAddSet").tap()
     expect(rows).to_have_count(4)
     selected(3)
+    assert page.evaluate("setEffects") == [["3","add"]]
     expect(page.locator("#navBack")).to_have_attribute("aria-label","Retour à Séance")
     delete()
     rows.first.locator(".exec-reps-cell").tap()
     selected(0)
     tap("fait")
     expect(page.locator("#execSets .exec-set-executed")).to_have_count(1)
+    assert page.evaluate("setEffects") == [["3","add"],["0","done"]]
     tap("Suivant")
     selected(1)
     expect(page.locator("#execSets .exec-set-planned")).to_have_count(2)
@@ -558,6 +574,7 @@ def calendar(page):
         page.set_viewport_size({"width":width,"height":568})
         page.locator("#btnDateNav").tap()
         expect(title).to_have_text("décembre 2026")
+        dialog.evaluate("async el=>{await Promise.all(el.getAnimations().map(a=>a.finished))}")
         size=dialog.bounding_box()
         footer=close.bounding_box()
         assert footer["x"] < width/2 and 0 <= width/2 - footer["x"] - footer["width"] <= 8

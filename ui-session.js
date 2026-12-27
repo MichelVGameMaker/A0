@@ -394,29 +394,20 @@
      * Rend la séance du jour.
      * @returns {Promise<void>} Promesse résolue après affichage.
      */
+    let sessionRender = 0;
     A.renderSession = async function renderSession() {
-        const { todayLabel, sessionList } = assertRefs();
-        todayLabel.textContent = A.fmtUI(A.activeDate);
-        A.updateSessionTabDisplay?.();
-        await updateSessionNavigation();
-        clearDetailsPopover();
-
+        const generation = ++sessionRender;
         const key = A.ymd(A.activeDate);
-        const session = await db.getSession(key);
-        updateSessionEditButtons(session);
-        updateSessionCommentsPreview(session);
-        updateSessionInstructionsPreview(await resolveSessionInstructionsText(session));
-        A.populateTrainingLocationSelect(refs.sessionLocation, session?.location);
-        A.populateTrainingTypeSelect(refs.sessionTrainingType, session?.training_type);
-        updateSessionDurationPreview(session);
-        sessionList.innerHTML = '';
-        if (!(session?.exercises?.length)) {
-            sessionList.innerHTML = '<div class="empty">Aucun exercice pour cette date.</div>';
-            restoreSessionScroll();
-            return;
-        }
-
-        for (const exercise of session.exercises) {
+        const stale = () => generation !== sessionRender || key !== A.ymd(A.activeDate);
+        const { todayLabel, sessionList } = assertRefs();
+        clearDetailsPopover();
+        const [session] = await Promise.all([db.getSession(key), updateSessionNavigation()]);
+        if (stale()) return;
+        const instructions = await resolveSessionInstructionsText(session);
+        if (stale()) return;
+        const cards = document.createDocumentFragment();
+        const history = {};
+        for (const exercise of session?.exercises || []) {
             const structure = listCard.createStructure({
                 cardClass: 'exercise-card--full-sets'
             });
@@ -455,8 +446,9 @@
             sets.sort((a, b) => (a?.pos ?? 0) - (b?.pos ?? 0));
             const meta =
                 typeof A.buildSessionExerciseMeta === 'function'
-                    ? await A.buildSessionExerciseMeta(exercise, sets, { dateKey: key })
+                    ? await A.buildSessionExerciseMeta(exercise, sets, { dateKey: key, history })
                     : { goalsByPos: new Map(), activeHistoryLabel: 'Historique', activeHistorySets: [] };
+            if (stale()) return;
             const detailsButton = document.createElement('button');
             detailsButton.type = 'button';
             detailsButton.className = 'exercise-card-menu-button';
@@ -482,8 +474,24 @@
             card.setAttribute('aria-label', exerciseName);
             attachSessionCardPressHandlers(card);
 
-            sessionList.appendChild(card);
+            cards.appendChild(card);
         }
+        if (stale()) return;
+        todayLabel.textContent = A.fmtUI(A.activeDate);
+        A.updateSessionTabDisplay?.();
+        updateSessionEditButtons(session);
+        updateSessionCommentsPreview(session);
+        updateSessionInstructionsPreview(instructions);
+        A.populateTrainingLocationSelect(refs.sessionLocation, session?.location);
+        A.populateTrainingTypeSelect(refs.sessionTrainingType, session?.training_type);
+        updateSessionDurationPreview(session);
+        if (!cards.childElementCount) {
+            const empty = document.createElement('div');
+            empty.className = 'empty';
+            empty.textContent = 'Aucun exercice pour cette date.';
+            cards.appendChild(empty);
+        }
+        sessionList.replaceChildren(cards);
         restoreSessionScroll();
     };
 
@@ -558,6 +566,7 @@
                 ? await A.buildSessionExerciseMeta(exercise, sets, { dateKey })
                 : { goalsByPos: new Map(), medalsByPos: new Map(), activeHistorySets: [], activeHistoryLabel: 'Historique' };
         await renderSessionCardSets({ exercise, setsWrapper, dateKey, meta });
+        A.components.setRow.added(setsWrapper.querySelectorAll('.set-row')[sets.length - 1]);
         return true;
     }
 

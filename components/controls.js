@@ -51,6 +51,12 @@
       end
     ];
   }
+  // Shared impact timing for selector, dialog and set feedback.
+  function playRebound(element, frames) {
+    if (motion.matches || !element?.animate) return;
+    return element.animate(rebound(...frames), {duration:reboundDuration});
+  }
+
   const interactive = 'button,a[href],input:not([type=hidden]),textarea,summary,label,[role=button],[role=tab],[role=switch],[role=menuitem],' +
     '.clickable,.stats-timeline-item,.stats-chart-point,[data-stats-summary-link],.analysis-link,.set-edit-input,.exercise-card-name,' +
     '.exec-meta-cell:not(:empty),.exercise-card--full-sets';
@@ -354,8 +360,8 @@
         // Keep the edge at the trigger fixed. Limit overshoot even for a tall menu.
         const height = Math.max(1,menu.offsetHeight);
         const reveal = delta => ({opacity:1, transform:'scaleY(' + (1 + delta / height) + ')'});
-        menu.animate(rebound({opacity:0,transform:'scaleY(.65)'}, reveal(4), reveal(-2),
-          reveal(1), reveal(-.5), reveal(0)), {duration:reboundDuration});
+        playRebound(menu, [{opacity:0,transform:'scaleY(.65)'}, reveal(4), reveal(-2),
+          reveal(1), reveal(-.5), reveal(0)]);
       }
       const current = menu.querySelector('[aria-pressed=true]');
       current?.focus({preventScroll:true});
@@ -449,6 +455,6 @@
       }
     };
   }
-  (window.App.components ||= {}).controls={selectDay,afterImpact,cancelledRelease:event => cancelledReleases.has(event),sequence,palette,superset,editKey,actionBadge,confirmBadge:actionBadge,metricControl,bindSelect,disclosure};
+  (window.App.components ||= {}).controls={playRebound,selectDay,afterImpact,cancelledRelease:event => cancelledReleases.has(event),sequence,palette,superset,editKey,actionBadge,confirmBadge:actionBadge,metricControl,bindSelect,disclosure};
   document.querySelectorAll('button.btn, button.modal-context-action.is-danger').forEach(actionBadge);
 })();

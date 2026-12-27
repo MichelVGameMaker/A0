@@ -2,6 +2,10 @@
 
 Historique synthétique à partir de la refonte récente. Pour chaque livraison, ajouter en tête le changement visible, les parcours touchés et les protections importantes. La version désigne le cache applicatif.
 
+## v67
+
+La séance affiche toutes ses cartes ensemble et partage leurs lectures d’historique. Les modales grandissent avec un impact amorti. La nouvelle série se déplie et le passage à « Fait » souligne brièvement la ligne. Le mode de mouvement réduit conserve un affichage immédiat.
+
 ## v66
 
 Coach regroupe Bilan, Santé, Semaine et Questionnaire. Les comparaisons détaillées restent dans Statistiques. Les nouveaux bilans affichent décisions, cycle, objectifs et journées dépliables avec les séries locales correspondantes. Les anciens fichiers restent lisibles. Marche et cardio hors marche sont facultatifs dans le questionnaire et consultables dans Santé.

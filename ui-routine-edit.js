@@ -1032,6 +1032,7 @@
             renderExerciseStatsLine(statsLine, move?.sets);
         }
         renderRoutineCardSets(move, setsWrapper);
+        A.components.setRow.added(setsWrapper.querySelectorAll('.set-row')[move.sets.length - 1]);
         return true;
     }
 

@@ -16,6 +16,11 @@ const prefs = context.window.App.preferences;
 (async () => {
     await db.init();
     assert.equal(db.persistent(), false);
+    await db.saveSession({date:'2025-01-03',exercises:[{exercise_id:'snapshot',sets:[{done:true,reps:9}]}]});
+    const [snapshot] = await db.listSessionDates({includeSessions:true});
+    assert.equal(snapshot.session.exercises[0].sets[0].reps,9);
+    assert.deepEqual(Object.keys((await db.listSessionDates())[0]),['date']);
+    await db.del('sessions',snapshot.session.id);
     const save = (day, sets, exercise_id='x') => db.saveSession({
         date:'2026-12-' + day, exercises:[{exercise_id, sets}]
     });

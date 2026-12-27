@@ -78,5 +78,21 @@
         return row;
     }
 
-    components.setRow = { card, history, editor: (set, index, routine) => create(set, index, { routine, editor: true }) };
+    function added(row) {
+        const frame = (y, scale, opacity = 1) => ({ translate: '0 ' + y + 'px', scale: '1 ' + scale, opacity });
+        components.controls.playRebound(row, [
+            frame(-8, .55, 0), frame(2, .94), frame(-1, 1.04),
+            frame(.5, .98), frame(0, 1.01), frame(0, 1)
+        ]);
+    }
+
+    function completed(row) {
+        const frame = (height, light) => ({ scale: '1 ' + height, filter: 'brightness(' + light + ')' });
+        components.controls.playRebound(row, [
+            frame(1, 1), frame(.94, .94), frame(1.05, 1.12),
+            frame(.98, 1), frame(1.01, 1.02), frame(1, 1)
+        ]);
+    }
+
+    components.setRow = { added, completed, card, history, editor: (set, index, routine) => create(set, index, { routine, editor: true }) };
 })();

@@ -124,13 +124,17 @@ const db = (() => {
 
     /**
      * Liste les dates disposant d'une séance.
-     * @returns {Promise<Array<{date: string}>>} Dates recensées.
+     * @param {{includeSessions?:boolean}} options Réutiliser les séances déjà lues pour l’historique.
+     * @returns {Promise<Array<{date: string, session?: object}>>} Dates recensées.
      */
-    async function listSessionDates() {
+    async function listSessionDates({includeSessions = false} = {}) {
         const all = await getAll('sessions');
         return all
             .filter((session) => hasDoneSet(session))
-            .map((session) => ({ date: normalizeDateKey(session?.id || session?.date) }))
+            .map(session => {
+                const date = normalizeDateKey(session?.id || session?.date);
+                return includeSessions ? { date, session } : { date };
+            })
             .filter((entry) => entry.date);
     }
 

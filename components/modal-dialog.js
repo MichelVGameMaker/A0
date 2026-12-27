@@ -11,6 +11,16 @@
         dialog.showModal();
         const body = dialog.querySelector('.modal-body');
         if (body) body.scrollTop = 0;
+        // The selector menu has its own anchored reveal. Preserve each dialog's CSS centering.
+        if (!dialog.matches('.metric-control-menu')) {
+            const frame = (y, w, h) => ({
+                transform: `translateY(${y}px) scale(${w},${h})`, composite: 'add'
+            });
+            components.controls.playRebound(dialog, [
+                frame(-18, .83, .70), frame(4, 1.012, .98), frame(-2, .995, 1.01),
+                frame(1, 1.003, .996), frame(-.5, 1, 1.002), frame(0, 1, 1)
+            ]);
+        }
     }
 
     function bind(dialog, { onConfirm, onClose, autoSave = false } = {}) {

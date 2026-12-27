@@ -91,3 +91,7 @@ Lancer `python3 scripts/check_coach.py` avec le même Chromium que pour les cont
 Sur 320, 375, 390 et 430 px, vérifier que les onze notes tiennent sur deux lignes (6 + 5), de même largeur et de hauteur minimale 44 px. À 390 × 844, vérifier la fiche Genou sans défilement avant ouverture du clavier. Passer à Hanche puis revenir, contrôler le côté et les précisions, revenir à la grille et vérifier le résumé. Tester aussi la navigation dans Statistiques qui partage les cartes.
 
 Dans check_coach.py, contrôler aussi le zéro explicite du cardio, le total de marche, la lecture des anciens bilans anticipés, le passage d’année, les sept journées dépliables et le décompte local des seules séries réalisées. Vérifier la lisibilité à 320, 375, 390 et 430 px.
+
+### Séance et animations · v67
+
+Vérifier sur une séance à plusieurs exercices le remplacement unique de la liste sans animation des séries existantes. Changer rapidement de date et contrôler la dernière séance et les historiques. Essayer les modales de partage, d’ajout de routine et du calendrier, puis une liste dans une modale. Vérifier le centrage, les actions et le focus. Ajouter une série sur les cartes et dans les deux éditeurs, puis depuis le chronomètre. Seule la nouvelle ligne se déplie. Passer à Fait, modifier une valeur sans nouvelle emphase, puis repasser à Prévu. Refaire avec les animations réduites.

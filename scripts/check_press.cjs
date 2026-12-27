@@ -216,6 +216,35 @@ assert(after.classList.has('selected') && !before.classList.has('selected'));
 assert.equal(after['aria-pressed'],'true');
 assert.equal(before['aria-pressed'],'false');
 
+// Dialogs and rows reuse the actual rebound clock. Selector dialogs retain their own reveal.
+for (const file of ['modal-dialog','set-row']) {
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../components/'+file+'.js'),'utf8'), {window,document});
+}
+for (const reduced of [false,true]) {
+  motion.matches=reduced;
+  const dialog = Object.assign(button('.modal'), {querySelector:()=>null,showModal(){this.open=true;}});
+  const menu = {...dialog, matches:selector=>selector==='.metric-control-menu'};
+  const added = button('.set-row'), done = button('.set-row');
+  const {modalDialog,setRow} = window.App.components;
+  modalDialog.show(dialog);
+  modalDialog.show(menu);
+  assert(dialog.open && menu.open && !menu.last);
+  setRow.added(added);
+  setRow.completed(done);
+  for (const element of [dialog,added,done]) {
+    if (reduced) assert(!element.last);
+    else {
+      assert.equal(element.last.options.duration,220);
+      assert.deepEqual(Array.from(element.last.frames,f=>f.offset),[undefined,.30,.55,.75,.90,undefined]);
+    }
+  }
+  if (!reduced) {
+    assert(dialog.last.frames.every(f=>f.composite==='add'));
+    assert.equal(added.last.frames[0].opacity,0);
+    assert.equal(done.last.frames.at(-1).filter,'brightness(1)');
+  }
+}
+
 // A period tap must not detach the cell whose release is still running.
 function calendarNode() {
   return {

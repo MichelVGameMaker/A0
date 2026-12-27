@@ -721,6 +721,7 @@
         };
         scheduleSave();
         renderSets();
+        A.components.setRow.added(refs.routineMoveSets.lastElementChild);
     }
 
     function removeSet(index, selectReplacement = false) {

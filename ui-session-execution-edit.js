@@ -56,7 +56,7 @@
     };
     A.getSessionMedalIconMap = () => medalIconMap;
     A.buildSessionExerciseMeta = async function buildSessionExerciseMeta(exercise, currentSets = [], options = {}) {
-        return buildSetMeta(exercise, currentSets, options);
+        return buildSetMeta(exercise, currentSets, { ...options, cardOnly: true });
     };
     let inlineEditor = null;
     const inlineKeyboard = A.components?.inlineKeyboard || A.components?.createInlineKeyboard?.();
@@ -833,7 +833,7 @@
         exercise.sets = normalized;
     }
 
-    async function renderSets() {
+    async function renderSets(completedIndex = -1) {
         const exercise = getExercise();
         const { execSets, execMetaToggle, execSetsLayout } = assertRefs();
         ensureInlineEditor()?.close();
@@ -863,7 +863,9 @@
             execSets.appendChild(empty);
         } else {
             sets.forEach((set, index) => {
-                execSets.appendChild(renderSetRow(set, index, sets.length, meta));
+                const row = renderSetRow(set, index, sets.length, meta);
+                execSets.appendChild(row);
+                if (index === completedIndex) A.components.setRow.completed(row);
             });
         }
         if (state.pendingFocus) {
@@ -1617,21 +1619,23 @@
         const { dateKey = state.dateKey } = options;
         const exerciseId = exercise?.exercise_id;
         const weightUnit = exercise?.weight_unit === 'imperial' ? 'lb' : 'kg';
-        const historySessions = await collectPreviousSessionsForHistory(exerciseId, dateKey, 6);
+        // Cards only use the last history column, never editor records, medals or cursor.
+        const historySessions = await collectPreviousSessionsForHistory(exerciseId, dateKey, options.cardOnly ? 1 : 6, options.history);
         const sessionCount = historySessions.length;
-        if (state.historyCursor >= sessionCount) {
+        if (!options.cardOnly && state.historyCursor >= sessionCount) {
             state.historyCursor = 0;
         }
-        const activeHistory = historySessions[state.historyCursor] || null;
+        const activeHistory = historySessions[options.cardOnly ? 0 : state.historyCursor] || null;
         const previousSets = Array.isArray(activeHistory?.exercise?.sets) ? [...activeHistory.exercise.sets] : [];
         previousSets.sort((a, b) => safeInt(a?.pos, 0) - safeInt(b?.pos, 0));
         const historyByPos = buildHistorySetMap(previousSets);
+        const activeHistoryLabel = formatDateKeyForMeta(activeHistory?.date);
+        if (options.cardOnly) return {historyByPos, activeHistoryLabel};
         const goalsByPos = buildHistorySetMap(previousSets);
         const previousAllSets = await collectPreviousExerciseSets(exerciseId, dateKey);
         const recordByPos = buildRecordSetMap(previousAllSets);
         const medalsByPos = await buildMedalMap(exerciseId, currentSets, dateKey, previousAllSets);
         const historyDetailsByPos = buildHistoryDetailsMap(previousAllSets, weightUnit);
-        const activeHistoryLabel = activeHistory?.date ? formatDateKeyForMeta(activeHistory.date) : 'Historique';
         state.historyLabel = activeHistoryLabel;
         state.historySessionCount = sessionCount;
         return {
@@ -1834,18 +1838,15 @@
         return String(normalized);
     }
 
-    async function collectPreviousSessionsForHistory(exerciseId, dateKey = state.dateKey, limit = 6) {
+    async function collectPreviousSessionsForHistory(exerciseId, dateKey = state.dateKey, limit = 6, cache = {}) {
         if (!exerciseId || !dateKey) {
             return [];
         }
-        const sessions = await db.listSessionDates();
-        const previousDates = sessions
-            .map((entry) => entry.date)
-            .filter((date) => date && date < dateKey)
-            .sort((a, b) => b.localeCompare(a));
+        // Share one IndexedDB snapshot across the cards of a single render.
+        cache.entries ??= (await db.listSessionDates({includeSessions:true}))
+            .filter(entry => entry.date < dateKey).sort((a,b) => b.date.localeCompare(a.date));
         const results = [];
-        for (const date of previousDates) {
-            const session = await db.getSession(date);
+        for (const {date, session} of cache.entries) {
             const exercise = Array.isArray(session?.exercises)
                 ? session.exercises.find((item) => item.exercise_id === exerciseId)
                 : null;
@@ -2061,7 +2062,9 @@
         if (emptyState) {
             emptyState.remove();
         }
-        execSets.appendChild(renderSetRow(sets[index], index, sets.length, meta));
+        const row = renderSetRow(sets[index], index, sets.length, meta);
+        execSets.appendChild(row);
+        A.components.setRow.added(row);
         refreshExecSetOrderUI(execSets);
         await refreshSetMetaFrom(Math.max(0, index - 1), meta);
         if (state.pendingFocus) {
@@ -2132,6 +2135,7 @@
         }
         const shouldRender = options.render !== false;
         const nextDone = options.done ?? sets[index].done ?? false;
+        const completed = nextDone && !sets[index].done;
         const rest = Math.max(0, safeInt(values.rest, getDefaultRest()));
         updateLastRestDuration(rest);
         const reps = safePositiveInt(values.reps);
@@ -2154,10 +2158,17 @@
         };
         hydrateSetIdentifiers(exercise, sets);
         exercise.sets = sets;
-        await persistSession(shouldRender);
+        await persistSession(shouldRender, completed ? index : -1);
+        if (completed && !shouldRender && exercise === getExercise()) {
+            const row = refs.execSets.querySelector(`.exec-set-row[data-index="${index}"]`);
+            if (row) {
+                row.classList.replace('exec-set-planned', 'exec-set-executed');
+                A.components.setRow.completed(row);
+            }
+        }
     }
 
-    async function persistSession(shouldRender = true) {
+    async function persistSession(shouldRender = true, completedIndex = -1) {
         if (!state.session) {
             return;
         }
@@ -2165,7 +2176,7 @@
         await db.saveSession(state.session);
         state.draft = false;
         if (shouldRender) {
-            void renderSets();
+            void renderSets(completedIndex);
         }
     }
 
