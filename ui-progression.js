@@ -440,8 +440,6 @@
         refs.screenRoutineList = document.getElementById('screenRoutineList');
         refs.screenRoutineEdit = document.getElementById('screenRoutineEdit');
         refs.screenRoutineMoveEdit = document.getElementById('screenRoutineMoveEdit');
-        refs.screenStatExercises = document.getElementById('screenStatExercises');
-        refs.screenStatExercisesDetail = document.getElementById('screenStatExercisesDetail');
         refs.screenSettings = document.getElementById('screenSettings');
         refs.screenAdmin = document.getElementById('screenAdmin');
         refs.screenStatMuscles = document.getElementById('screenStatMuscles');
@@ -488,8 +486,6 @@
             screenRoutineList,
             screenRoutineEdit,
             screenRoutineMoveEdit,
-            screenStatExercises,
-            screenStatExercisesDetail,
             screenSettings,
             screenAdmin,
             screenStatMuscles,
@@ -514,8 +510,6 @@
             screenRoutineList,
             screenRoutineEdit,
             screenRoutineMoveEdit,
-            screenStatExercises,
-            screenStatExercisesDetail,
             screenSettings,
             screenAdmin,
             screenStatMuscles,

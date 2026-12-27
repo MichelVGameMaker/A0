@@ -200,7 +200,8 @@
                 const muscle = names[raw] || raw.charAt(0).toUpperCase()+raw.slice(1);
                 const type = A.effectiveTrainingType(session,ex);
                 const variant = JSON.stringify([id,session.location,ex.is_asymmetric,type,ex.weight_unit]);
-                rows.push({key,id,muscle,variant,sets,ex,type,place:session.location});
+                const {setCount} = A.stats.computeMetrics(sets);
+                rows.push({key,id,muscle,variant,sets,setCount,ex,type,place:session.location});
             }
         }
         rows.sort((a,b) => b.key.localeCompare(a.key));
@@ -223,18 +224,18 @@
                 const points = Array.from({length:8},(_,i) => {
                     const start = shift(today,i*7-55);
                     const end = shift(start,7);
-                    return [start,data.reduce((sum,r)=>sum+(r.key>=start && r.key<end ? r.sets.length : 0),0)];
+                    return [start,data.reduce((sum,r)=>sum+(r.key>=start && r.key<end ? r.setCount : 0),0)];
                 });
                 const count = part => part.reduce((n,p)=>n+p[1],0);
                 const total = count(points.slice(4)), old = count(points.slice(0,4));
                 const volume = box(results,total+' séries sur 28 jours');
                 add(volume,'p',old+' sur les 28 jours précédents.');
                 bars(volume,points,Math.max(1,...points.map(p=>p[1])));
-                add(volume,'small','Séries réalisées par tranche de 7 jours · date de début');
+                add(volume,'small','Séries efficaces par tranche de 7 jours · date de début');
                 if (!exercise.value) {
                     const list = box(results,'Exercices · 28 derniers jours');
                     const counts = new Map();
-                    for (const r of data) if (r.key>=shift(today,-27)) counts.set(r.id,(counts.get(r.id)||0)+r.sets.length);
+                    for (const r of data) if (r.key>=shift(today,-27)) counts.set(r.id,(counts.get(r.id)||0)+r.setCount);
                     if (!counts.size) add(list,'p','Aucune série récente. Choisis un exercice pour consulter son historique.');
                     for (const [id,n] of [...counts].sort((a,b)=>b[1]-a[1])) {
                         const link = add(list,'button',null,'coach-row');

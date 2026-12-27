@@ -2,6 +2,10 @@
 
 Historique synthétique à partir de la refonte récente. Pour chaque livraison, ajouter en tête le changement visible, les parcours touchés et les protections importantes. La version désigne le cache applicatif.
 
+## v63
+
+Statistiques affiche les dates et les objectifs chiffrés. Le réalisé et les moyennes excluent les jours futurs, l’objectif couvre toute la période. Les séries et séries par semaine suivent le seuil RPE, y compris dans la fiche et le Coach. Les graphiques de séances et de séries utilisent des barres. Suppression du raccourci Tous les exercices et de la liste Performance. Les fiches et les séries détaillées restent accessibles.
+
 ## v62
 
 Dans « Boutons et saisie », un exemple de choix unique entre quatre tags complète le choix multiple. La semaine et le calendrier appliquent la nouvelle date avant le chargement de séance pour éviter le flash de fin de rebond.

@@ -78,8 +78,6 @@
         refs.screenExecEdit = document.getElementById('screenExecEdit');
         refs.screenRoutineEdit = document.getElementById('screenRoutineEdit');
         refs.screenRoutineMoveEdit = document.getElementById('screenRoutineMoveEdit');
-        refs.screenStatExercises = document.getElementById('screenStatExercises');
-        refs.screenStatExercisesDetail = document.getElementById('screenStatExercisesDetail');
         refs.screenSettings = document.getElementById('screenSettings');
         refs.screenStatMuscles = document.getElementById('screenStatMuscles');
         refs.screenStatMusclesDetail = document.getElementById('screenStatMusclesDetail');
@@ -870,8 +868,6 @@
         const {
             screenRoutineEdit,
             screenRoutineMoveEdit,
-            screenStatExercises,
-            screenStatExercisesDetail,
             screenSettings,
             screenStatMuscles,
             screenStatMusclesDetail,
@@ -886,8 +882,6 @@
             screenExecEdit,
             screenRoutineEdit,
             screenRoutineMoveEdit,
-            screenStatExercises,
-            screenStatExercisesDetail,
             screenSettings,
             screenStatMuscles,
             screenStatMusclesDetail,

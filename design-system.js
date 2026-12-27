@@ -152,11 +152,20 @@
     const periods = window.App.components.periodTags(find('#dsChartPeriods'), ['1 m.','3 m.','12 m.'], ([value])=>{
       const paths = {'1 m.':'M32 150L158 135L284 60','3 m.':'M32 150L95 120L158 135L221 75L284 60','custom':'M32 170L95 145L158 100L221 115L284 60','12 m.':'M32 180L95 160L158 120L221 85L284 60'};
       find('#dsChartLine').setAttribute('d',paths[value]);
-    }, true);
+    }, true, value => window.App.analysisWindow({days:{'1 m.':30,'3 m.':91,'12 m.':365}[value]}));
     periods.setSelection('3 m.');
     window.App.components.analysisPeriods(find('#dsAnalysisPeriod'), null, true).setSelection('Sem');
     find('#dsVolumeSummary').append(window.App.components.volumeSummary('Biceps',
-      {sessions:11, sets:31}, {targetSessions:2, targetSets:10}, {days:28, targetDays:28}));
+      {sessions:11, sets:31}, {targetSessions:2, targetSets:10}, {observedDays:28, targetDays:28}));
+    const chart = document.createElement('div');
+    chart.className = 'stats-chart';
+    chart.setAttribute('role','img');
+    find('#dsVolumeSummary').append(chart);
+    const start = window.App.addDays(window.App.startOfWeek(window.App.today()), -28);
+    const range = window.App.analysisWindow(null, start, window.App.addDays(start,27));
+    window.App.stats.plot({statsChart:chart, range, rangeDefinition:range.config,
+      metricDefinition:{key:'sets',label:'Séries'}, usage:[],
+      data:[6,10,7,8].map((value,i)=>({value,date:window.App.addDays(start,i*7)}))});
     find('#dsAnalysisRow').append(setRow.card({done:true,reps:10,weight:30,rpe:8,rest:90},0,
       {readOnly:true,orm:window.App.calculateOrm(30,10)}));
     const modal = window.App.components.modalDialog.bind(find('.modal-standard')).open;

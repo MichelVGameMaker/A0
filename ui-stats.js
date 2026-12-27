@@ -1,11 +1,6 @@
 // ui-stats.js — écrans de statistiques des exercices
 (() => {
     const A = window.App;
-    const listCard = A?.components?.listCard;
-    if (!listCard) {
-        throw new Error('ui-stats: composant listCard manquant.');
-    }
-
     /* STATE */
     const refs = {};
     let refsResolved = false;
@@ -20,9 +15,6 @@
     const goalDialog = {
         wired: false
     };
-    const STATS_SECTION_KEY = 'statsSection';
-    const DEFAULT_STATS_SECTION = 'volume';
-
     const METRIC_DEFINITIONS = [
         {
             key: 'orm',
@@ -113,53 +105,12 @@
     document.addEventListener('DOMContentLoaded', () => {
         ensureRefs();
         wireEvents();
-        updateStatsToggle(getStatsSection());
     });
 
     /* ACTIONS */
-    A.openStatsList = async function openStatsList() {
-        ensureRefs();
-        setStatsSection('performance');
-        highlightStatsTab();
-        await loadData(true);
-        state.activeExercise = null;
-        renderExerciseList();
-        switchScreen('screenStatExercises');
-    };
-
-    A.openExerciseStats = async function openExerciseStats(exerciseId, options = {}) {
-        const { callerScreen = 'screenStatExercises', rangeKey } = options || {};
-        if (!exerciseId) {
-            return;
-        }
-        if (rangeKey && RANGE_MAP[rangeKey]) {
-            state.activeRange = rangeKey;
-        }
-        ensureRefs();
-        highlightStatsTab();
-        await A.openExerciseRead({ currentId: exerciseId, callerScreen, tab: 'stats' });
-    };
-
     A.invalidateStatsCache = function invalidateStatsCache() {
         state.exercises = [];
         state.usageByExercise.clear();
-    };
-
-    A.setStatsSection = function setStatsSectionPublic(section) {
-        return setStatsSection(section);
-    };
-
-    A.getStatsSection = function getStatsSectionPublic() {
-        return getStatsSection();
-    };
-
-    A.openStatsSection = async function openStatsSection(section) {
-        const target = normalizeStatsSection(section || DEFAULT_STATS_SECTION);
-        if (target === 'performance') {
-            await A.openStatsList();
-            return;
-        }
-        await A.openVolume?.();
     };
 
     A.renderExerciseStatsEmbedded = async function renderExerciseStatsEmbedded(exerciseId, options = {}) {
@@ -187,15 +138,12 @@
         refs.screenRoutineList = document.getElementById('screenRoutineList');
         refs.screenRoutineEdit = document.getElementById('screenRoutineEdit');
         refs.screenRoutineMoveEdit = document.getElementById('screenRoutineMoveEdit');
-        refs.screenStatExercises = document.getElementById('screenStatExercises');
-        refs.screenStatExercisesDetail = document.getElementById('screenStatExercisesDetail');
         refs.screenSettings = document.getElementById('screenSettings');
         refs.screenStatMuscles = document.getElementById('screenStatMuscles');
         refs.screenStatMusclesDetail = document.getElementById('screenStatMusclesDetail');
         refs.screenPreferences = document.getElementById('screenPreferences');
         refs.screenData = document.getElementById('screenData');
         refs.screenMeso = document.getElementById('screenMeso');
-        refs.statsExerciseList = document.getElementById('statsExerciseList');
         refs.statsExerciseTitle = document.getElementById('statsExerciseTitle');
         refs.statsExerciseSubtitle = document.getElementById('statsExerciseSubtitle');
         refs.statsChart = document.getElementById('statsChart');
@@ -228,8 +176,6 @@
     function assertStatsRefs() {
         ensureRefs();
         const required = [
-            'screenStatExercises',
-            'statsExerciseList',
             'statsExerciseTitle',
             'statsExerciseSubtitle',
             'statsChart',
@@ -267,12 +213,6 @@
                 void openHistoryForSummary(summary.dataset.selectedDateKey || null);
                 return;
             }
-            const button = event.target.closest('[data-stats-section]');
-            if (!button) {
-                return;
-            }
-            const nextSection = normalizeStatsSection(button.getAttribute('data-stats-section'));
-            void A.openStatsSection?.(nextSection);
         });
         wireGoalDialogEvents();
     }
@@ -286,6 +226,7 @@
         const sessions = Array.isArray(sessionsRaw) ? sessionsRaw : [];
 
         const usageMap = new Map();
+        const tomorrow = A.addDays(A.today(), 1);
         sessions.forEach((session) => {
             const { exercises: executed } = session || {};
             const date = resolveSessionDate(session);
@@ -293,7 +234,7 @@
                 return;
             }
             const dateObj = parseDate(date);
-            if (!dateObj) return;
+            if (!dateObj || dateObj >= tomorrow) return;
             const byExercise = new Map();
             for (const item of executed) {
                 const key = item?.exercise_id;
@@ -342,61 +283,6 @@
 
         state.exercises = enriched;
         state.usageByExercise = usageMap;
-    }
-
-    function renderExerciseList() {
-        const { statsExerciseList } = assertStatsRefs();
-        statsExerciseList.innerHTML = '';
-        if (!state.exercises.length) {
-            const empty = document.createElement('div');
-            empty.className = 'empty';
-            empty.textContent = 'Aucun exercice disponible.';
-            statsExerciseList.appendChild(empty);
-            return;
-        }
-        state.exercises.forEach((exercise) => {
-            statsExerciseList.appendChild(renderExerciseCard(exercise));
-        });
-    }
-
-    function renderExerciseCard(exercise) {
-        const structure = listCard.createStructure({ clickable: true, role: 'button' });
-        const { card, start, body, end } = structure;
-        card.setAttribute('aria-label', `${exercise?.name || 'Exercice'} — voir les statistiques`);
-
-        const handle = listCard.createHandle();
-        start.insertBefore(handle, body);
-
-        const title = document.createElement('div');
-        title.className = 'element';
-        title.textContent = exercise?.name || 'Exercice';
-
-        const details = document.createElement('div');
-        details.className = 'details';
-        details.textContent = buildExerciseDetails(exercise);
-
-        body.append(title, details);
-
-        const chevron = listCard.createIcon('▶︎');
-        end.appendChild(chevron);
-
-        card.addEventListener('click', () => {
-            A.openExerciseStats(exercise?.id);
-        });
-
-        return card;
-    }
-
-    function buildExerciseDetails(exercise) {
-        if (!exercise?.usageCount) {
-            return 'Jamais réalisé pour le moment.';
-        }
-        const count = exercise.usageCount;
-        const usage = state.usageByExercise.get(exercise.id) || [];
-        const last = usage[usage.length - 1];
-        const sessionLabel = count > 1 ? 'séances' : 'séance';
-        const lastLabel = last?.dateObj ? A.fmtUI(last.dateObj) : '—';
-        return `${count} ${sessionLabel} • Dernière : ${lastLabel}`;
     }
 
     function renderExerciseDetail() {
@@ -567,30 +453,6 @@
                 statsGoalOrmStartValue.dataset.userEdited = 'true';
             });
         }
-    }
-
-    function normalizeStatsSection(value) {
-        return value === 'performance' ? 'performance' : DEFAULT_STATS_SECTION;
-    }
-
-    function getStatsSection() {
-        return normalizeStatsSection(localStorage.getItem(STATS_SECTION_KEY));
-    }
-
-    function setStatsSection(section) {
-        const next = normalizeStatsSection(section);
-        localStorage.setItem(STATS_SECTION_KEY, next);
-        updateStatsToggle(next);
-        return next;
-    }
-
-    function updateStatsToggle(activeSection) {
-        const current = normalizeStatsSection(activeSection);
-        document.querySelectorAll('[data-stats-section]').forEach((button) => {
-            const isActive = button.getAttribute('data-stats-section') === current;
-            button.classList.toggle('is-active', isActive);
-            button.setAttribute('aria-pressed', isActive ? 'true' : 'false');
-        });
     }
 
     function openGoalDialog() {
@@ -860,7 +722,7 @@
             state.activeRange = key;
             state.dates = dates;
             onChange();
-        });
+        }, false, key => A.analysisWindow(RANGE_MAP[key]));
         range.setSelection(state.activeRange, state.dates);
         return { metric, range };
     }
@@ -905,7 +767,7 @@
             return;
         }
         const usage = state.usageByExercise.get(exercise.id) || [];
-        const count = usage.length;
+        const count = inRange(usage).length;
         const sessionLabel = count > 1 ? 'séances' : 'séance';
         element.textContent = `${count} ${sessionLabel}`;
     }
@@ -931,7 +793,7 @@
         }
         const metricDefinition = METRIC_MAP[state.activeMetric] || METRIC_DEFINITIONS[0];
         const custom = state.activeRange === 'custom';
-        const rangeDefinition = custom ? A.periodWindow(state.dates).config : RANGE_MAP[state.activeRange];
+        const range = exerciseRange();
         const filtered = includeSelectedUsage(inRange(usage), usage, custom ? null : context.selectedDateKey);
         const data = series(filtered, state.activeMetric);
         if (!data.length) {
@@ -942,7 +804,7 @@
         statsChartEmpty.hidden = true;
         statsChartEmpty.textContent = 'Aucune donnée enregistrée.';
         plot({ ...context, statsChart, statsExerciseSubtitle, exercise, usage, data,
-            metricDefinition, rangeDefinition });
+            metricDefinition, rangeDefinition:range.config, range });
     }
 
     function plot(context) {
@@ -952,18 +814,26 @@
         const goalMarkers = buildGoalMarkers(key, exercise, usage);
         const goalValues = collectGoalValues(goalMarkers);
         const maxValue = Math.max(...data.map((item) => item.value), ...goalValues, 0);
-        const yTicks = computeYAxisTicks(maxValue);
+        const weekly = key === 'sets' || key === 'sessions';
+        const bars = weekly || key === 'setsWeek';
+        const yTicks = bars && maxValue <= 5
+            ? Array.from({length:Math.ceil(maxValue)+1}, (_,i) => i)
+            : computeYAxisTicks(maxValue);
         const chartMax = yTicks[yTicks.length - 1] || maxValue || 1;
         const width = Math.max(1, statsChart.clientWidth || statsChart.parentElement?.clientWidth || 320);
         const height = 240;
         const padding = { top: 16, right: 16, bottom: 40, left: 56 };
         const innerWidth = Math.max(1, width - padding.left - padding.right);
         const innerHeight = Math.max(1, height - padding.top - padding.bottom);
-        const firstDate = data[0].date;
-        const lastDate = data[data.length - 1].date;
+        const {range} = context;
+        const future = range && range.end > range.observedEnd;
+        const firstDate = weekly || future ? range.start : data[0].date;
+        const lastDate = weekly || future ? range.end : data[data.length - 1].date;
+        const weekCount = weekly ? 1 + Math.round((A.startOfWeek(lastDate) - A.startOfWeek(firstDate)) / (7 * DAY_MS)) : 0;
         const duration = Math.max(1, lastDate.getTime() - firstDate.getTime());
-        const points = data.map((item) => {
-            const ratioX = data.length === 1 ? 0.5 : (item.date.getTime() - firstDate.getTime()) / duration;
+        const points = data.map((item, index) => {
+            const ratioX = weekly ? (index + 0.5) / weekCount
+                : +firstDate === +lastDate ? 0.5 : (item.date - firstDate) / duration;
             const x = padding.left + ratioX * innerWidth;
             const ratioY = chartMax > 0 ? item.value / chartMax : 0;
             const y = padding.top + (1 - ratioY) * innerHeight;
@@ -976,7 +846,7 @@
             if (end > i + 1) {
                 const left = i ? (points[i-1].x + points[i].x) / 2 : padding.left;
                 const right = end < points.length ? (points[end-1].x + points[end].x) / 2 : padding.left + innerWidth;
-                const center = end - i === points.length ? padding.left + innerWidth / 2 : points[i].x;
+                const center = !future && end - i === points.length ? padding.left + innerWidth / 2 : points[i].x;
                 const gap = Math.min(44, (right - left) / (end - i - 1));
                 const span = (end - i - 1) * gap;
                 const start = Math.max(left, Math.min(center - span / 2, right - span));
@@ -984,7 +854,7 @@
             }
             i = end;
         }
-        const pathData = points
+        const pathData = bars ? null : points
             .map((point, index) => `${index === 0 ? 'M' : 'L'} ${point.x.toFixed(2)} ${point.y.toFixed(2)}`)
             .join(' ');
 
@@ -1061,18 +931,20 @@
             tickLabel.textContent = formatXAxisTick(tick.date, rangeDefinition);
             tickLabel.setAttribute('x', tick.x.toFixed(2));
             tickLabel.setAttribute('y', (yAxisPosition + 20).toFixed(2));
-            tickLabel.setAttribute('text-anchor', 'middle');
+            tickLabel.setAttribute('text-anchor', tick.x > width - 40 ? 'end' : 'middle');
             tickLabel.setAttribute('class', 'stats-axis-tick stats-axis-tick-x');
             xAxisLabelsGroup.appendChild(tickLabel);
         });
 
         svg.appendChild(xAxisLabelsGroup);
 
-        const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-        path.setAttribute('d', pathData);
-        path.setAttribute('fill', 'none');
-        path.setAttribute('class', 'stats-chart-line');
-        svg.appendChild(path);
+        if (!bars) {
+            const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+            path.setAttribute('d', pathData);
+            path.setAttribute('fill', 'none');
+            path.setAttribute('class', 'stats-chart-line');
+            svg.appendChild(path);
+        }
 
         const focusGroup = document.createElementNS('http://www.w3.org/2000/svg', 'g');
         focusGroup.setAttribute('class', 'stats-chart-focus');
@@ -1118,6 +990,8 @@
                 return null;
             }
             const chartX = ((clientX - rect.left) / rect.width) * width;
+            if (weekly && points.length < weekCount && chartX >= padding.left + innerWidth * points.length / weekCount) return null;
+            if (!weekly && future && chartX > points.at(-1).x + 12) return null;
             let closest = points[0];
             let minDistance = Math.abs(points[0].x - chartX);
             for (let i = 1; i < points.length; i += 1) {
@@ -1178,15 +1052,29 @@
             svg.addEventListener('pointerleave', clearFocus);
         }
 
-        points.forEach((point) => {
-            const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-            circle.setAttribute('cx', point.x.toFixed(2));
-            circle.setAttribute('cy', point.y.toFixed(2));
-            circle.setAttribute('r', '5');
-            circle.setAttribute('class', 'stats-chart-point');
-            if (point.partial) circle.classList.add('is-partial');
-            point.element = circle;
-            svg.appendChild(circle);
+        points.forEach((point, index) => {
+            const mark = document.createElementNS('http://www.w3.org/2000/svg', bars ? 'rect' : 'circle');
+            mark.setAttribute('class', 'stats-chart-point');
+            if (bars) {
+                const spacing = weekly ? innerWidth / weekCount : Math.min(
+                    point.x - (points[index-1]?.x ?? -Infinity),
+                    (points[index+1]?.x ?? Infinity) - point.x);
+                const barWidth = Math.min(32, spacing * 0.68);
+                const barHeight = Math.max(2, yAxisPosition - point.y);
+                mark.classList.add('stats-chart-bar');
+                mark.setAttribute('x', point.x - barWidth / 2);
+                mark.setAttribute('width', barWidth);
+                mark.setAttribute('y', yAxisPosition - barHeight);
+                mark.setAttribute('height', barHeight);
+                mark.setAttribute('rx', Math.min(3, barWidth / 4));
+            } else {
+                mark.setAttribute('cx', point.x.toFixed(2));
+                mark.setAttribute('cy', point.y.toFixed(2));
+                mark.setAttribute('r', '5');
+            }
+            if (point.partial) mark.classList.add('is-partial');
+            point.element = mark;
+            svg.appendChild(mark);
         });
 
         const selectedPoint = onSelect ? points.find(p => p.id === selectedId) : findSelectedChartPoint(points, context.selectedDateKey);
@@ -1543,7 +1431,7 @@
             return [];
         }
         if (A.ymd(firstDate) === A.ymd(lastDate)) return [{date:firstDate, x:padding.left + innerWidth / 2}];
-        const tickCount = Math.min(innerWidth < 260 ? 3 : 4, 1 + Math.ceil((lastDate - firstDate) / DAY_MS));
+        const tickCount = Math.min(innerWidth < 310 ? 3 : 4, 1 + Math.ceil((lastDate - firstDate) / DAY_MS));
         const firstTime = firstDate.getTime();
         const lastTime = Math.max(firstTime, lastDate.getTime());
         const duration = Math.max(0, lastTime - firstTime);
@@ -1705,23 +1593,13 @@
         switchScreen('screenSessions');
     }
 
-    function inRange(usage) {
-        if (state.activeRange === 'custom') {
-            const {start,until} = A.periodWindow(state.dates);
-            return usage.filter(entry => entry.dateObj >= start && entry.dateObj < until);
-        }
-        const cutoff = computeRangeCutoff(RANGE_MAP[state.activeRange]);
-        return usage.filter(entry => !cutoff || entry.dateObj >= cutoff);
+    function exerciseRange() {
+        return state.activeRange === 'custom' ? A.periodWindow(state.dates) : A.analysisWindow(RANGE_MAP[state.activeRange]);
     }
 
-    function computeRangeCutoff(range) {
-        if (!range || !Number.isFinite(range.days)) {
-            return null;
-        }
-        const now = new Date();
-        now.setHours(0, 0, 0, 0);
-        const cutoff = A.addDays(now, 1 - range.days);
-        return cutoff;
+    function inRange(usage) {
+        const {start, until} = exerciseRange();
+        return usage.filter(entry => entry.dateObj >= start && entry.dateObj < until);
     }
 
     function estimate(set, adjusted = false) {
@@ -1735,14 +1613,13 @@
 
     function computeMetrics(sets) {
         const m = { reps: 0, volume: 0, weight: null, orm: null, tenrm: null, tenrmReal: null,
-            setCount: 0, stimulating: 0, avgRpe: null, rpeSum: 0, rpeCount: 0 };
+            setCount: 0, avgRpe: null, rpeSum: 0, rpeCount: 0 };
         const threshold = A.getMinTrackedRpe();
         function maximum(key, value) {
             if (Number.isFinite(value) && (m[key] == null || value > m[key])) m[key] = value;
         }
         for (const set of sets) {
             if (set?.done !== true) continue;
-            m.setCount++;
             const reps = parseNumber(set.reps);
             const weight = parseNumber(set.weight);
             const rpe = parseNumber(set.rpe);
@@ -1751,15 +1628,15 @@
             maximum('tenrm', estimate(set, true));
             if (reps === 10 && weight > 0) maximum('tenrmReal', weight);
             if (!Number.isFinite(rpe) || rpe < threshold) continue;
-            m.stimulating++;
+            m.setCount++;
             m.rpeSum += rpe;
             if (reps > 0) {
                 m.reps += reps;
                 if (weight > 0) m.volume += reps * weight;
             }
         }
-        m.rpeCount = m.stimulating;
-        m.avgRpe = m.stimulating ? m.rpeSum / m.stimulating : null;
+        m.rpeCount = m.setCount;
+        m.avgRpe = m.setCount ? m.rpeSum / m.setCount : null;
         return m;
     }
 
@@ -1875,13 +1752,6 @@
 
     function getLatestEntryForMetric(usage, metricKey) {
         return usage.findLast(entry => metricKey === 'setsWeek' || Number.isFinite(entry.metrics[metricKey]));
-    }
-
-    function highlightStatsTab() {
-        document.querySelectorAll('.tabbar .tab').forEach((button) => button.classList.remove('active'));
-        if (refs.tabStats) {
-            refs.tabStats.classList.add('active');
-        }
     }
 
     function switchScreen(target) {

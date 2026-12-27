@@ -48,9 +48,9 @@ Le contrôle mobile lance aussi scripts/check_update.py avec un vrai service wor
 
 Vérifier le pied gauche en sélection simple, les deux actions en mode période, l’ordre inversé entre deux mois, une seule journée, la réouverture et l’annulation. Contrôler le maintien des dates après navigation, modification des objectifs et rechargement. Comparer les jours passés à l’heure d’été et à l’heure d’hiver.
 
-## Statistiques v58
+## Statistiques v63
 
-À chaque largeur mobile, vérifier que les lignes Séances et Séries restent entièrement dans les cartes Volume. Dans la galerie et sur Muscle, vérifier la moyenne avant le pourcentage, la jauge remplie à 138 % et l’absence de dénominateur.
+À chaque largeur mobile, vérifier que les lignes Séances et Séries restent entièrement dans les cartes Volume. Dans la galerie et sur Muscle, vérifier la moyenne avant le pourcentage, la cible à droite et les barres sélectionnables sur Muscle. Vérifier 10 séries en 7 jours sur 28 dont 21 futurs (10/sem, 25 %, Obj. 40), puis 6 en 3 jours sur 7 (6/sem, 60 %, Obj. 10). Les semaines futures restent vides et une séance anticipée ne doit modifier aucun indicateur.
 
 ## Statistiques v47
 

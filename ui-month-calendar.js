@@ -22,8 +22,27 @@
         if (!Array.isArray(keys) || keys.length !== 2) return null;
         const [start,end] = keys.map(key => new Date(key + 'T00:00:00'));
         if (!(start <= end) || localKey(start) !== keys[0] || localKey(end) !== keys[1]) return null;
-        const days = 1 + Math.round((end - start) / 86400000);
-        return {start, end, until:A.addDays(end,1), days, targetDays:days, config:{days}};
+        return A.analysisWindow(null, start, end);
+    };
+
+    // Les objectifs couvrent toute la période. Les réalisations s'arrêtent ce soir.
+    A.analysisWindow = (config, start, end) => {
+        const today = A.today();
+        if (config?.type === 'week') {
+            start = A.startOfWeek(today);
+            end = A.addDays(start, 6);
+        } else if (config?.type === 'month') {
+            start = new Date(today.getFullYear(), today.getMonth(), 1);
+            end = new Date(today.getFullYear(), today.getMonth() + 1, 0);
+        } else if (config) {
+            start = A.addDays(today, 1 - config.days);
+            end = today;
+        }
+        const duration = last => Math.max(0, 1 + Math.round((last - start) / 86400000));
+        const days = duration(end);
+        const observedEnd = end < today ? end : today;
+        return {start, end, days, targetDays:days, observedDays:duration(observedEnd),
+            observedEnd, until:A.addDays(observedEnd,1), config:{...config,days}};
     };
     const periodLabel = (start,end) => +start === +end ? dateLabel(start) : dateLabel(start) + ' – ' + dateLabel(end);
     confirm.onclick = () => {
@@ -227,7 +246,7 @@
     }
 
     // All statistics entry points share the same pending action and confirmed label.
-    A.components.periodTags = (host, items, onChange, demo = false) => {
+    A.components.periodTags = (host, items, onChange, demo = false, standardRange) => {
         let dates;
         const caption = document.createElement('span');
         caption.className = 'period-caption';
@@ -246,7 +265,7 @@
         function setSelection(key, keys) {
             dates = keys;
             tags.setSelection(key);
-            const range = key === 'custom' && A.periodWindow(keys);
+            const range = key === 'custom' ? A.periodWindow(keys) : standardRange?.(key);
             caption.hidden = !range;
             caption.textContent = range ? periodLabel(range.start,range.end) : '';
         }

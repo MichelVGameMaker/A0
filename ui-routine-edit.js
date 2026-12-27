@@ -90,8 +90,6 @@
         refs.screenRoutineList = document.getElementById('screenRoutineList');
         refs.screenRoutineEdit = document.getElementById('screenRoutineEdit');
         refs.screenRoutineMoveEdit = document.getElementById('screenRoutineMoveEdit');
-        refs.screenStatExercises = document.getElementById('screenStatExercises');
-        refs.screenStatExercisesDetail = document.getElementById('screenStatExercisesDetail');
         refs.screenSettings = document.getElementById('screenSettings');
         refs.screenStatMuscles = document.getElementById('screenStatMuscles');
         refs.screenStatMusclesDetail = document.getElementById('screenStatMusclesDetail');
@@ -1540,7 +1538,6 @@
             screenProgression,
             screenFitHeroMapping
         } = assertRefs();
-        const { screenStatExercises, screenStatExercisesDetail } = refs;
         const map = {
             screenSessions,
             screenExercises,
@@ -1550,8 +1547,6 @@
             screenRoutineEdit,
             screenRoutineList,
             screenRoutineMoveEdit,
-            screenStatExercises,
-            screenStatExercisesDetail,
             screenSettings,
             screenStatMuscles,
             screenStatMusclesDetail,

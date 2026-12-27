@@ -172,7 +172,7 @@ def library_selector(page):
 
 def session_dialogs(page):
     page.evaluate("""async () => {
-        await db.put('routines',{id:'demo',name:'Routine test',moves:[]})
+        await db.put('routines',{id:'demo',name:'Routine contrôle A0',moves:[]})
         window.originalDates=db.listSessionDatesWithActivity
         db.listSessionDatesWithActivity=()=>new Promise(resolve=>window.finishDates=resolve)
     }""")
@@ -193,7 +193,7 @@ def session_dialogs(page):
     share.locator("#shareSessionsCancel").tap()
     expect(share).to_be_hidden()
     page.locator("#btnAddRoutines").tap()
-    row = page.locator("#routineCatalog .clickable").filter(has_text="Routine test")
+    row = page.locator("#routineCatalog .clickable").filter(has_text="Routine contrôle A0")
     if not row.locator("input").is_checked():
         row.tap()
     page.locator("#btnAddSelectedRoutines").tap()
@@ -202,6 +202,8 @@ def session_dialogs(page):
     expect(routine.locator(".modal-title")).to_be_focused()
     expect(routine.locator("#routineAddModeTemplate")).to_be_checked()
     routine.locator("#routineAddModeCancel").tap()
+    expect(routine).to_be_hidden()
+    expect(page.locator("#routineCatalog")).to_be_hidden()
     expect(page.locator("#screenSessions")).to_be_visible()
 
 def dialogs(page):
@@ -214,6 +216,7 @@ def dialogs(page):
     }""")
     page.evaluate("App.openData()")
     expect(page.locator("#navBack")).to_have_attribute("aria-label","Retour à Réglages")
+    page.evaluate("App.openAdmin()")
     downloads = []
     page.on("download", lambda file: downloads.append(file.suggested_filename))
     page.locator("#btnDataExportExercises").click()
@@ -339,6 +342,7 @@ def press_feedback(page):
     day.evaluate("""el=>{
         window.newDay=el
         window.oldDay=document.querySelector('#weekStrip .selected')
+        oldDay.getAnimations().forEach(a=>a.finish())
         App.populateRoutineSelect=()=>new Promise(()=>{})
         el.getAnimations().forEach(a=>a.finish())
     }""")
@@ -363,6 +367,8 @@ def gallery(page):
         for i, label in enumerate(root.locator("#dsPages option").all_text_contents()):
             show(label)
             assert root.locator(".dsScroll").evaluate("el=>el.scrollWidth<=el.clientWidth+1"), (width,i)
+        expect(root.locator("#dsVolumeSummary .stats-chart-bar")).to_have_count(4)
+        expect(root.locator("#dsVolumeSummary .analysis-goal")).to_have_count(2)
         show("Couleurs et typographie")
         assert "NaN" not in root.inner_text()
         show("Boutons et saisie")
@@ -627,7 +633,8 @@ def statistics(page):
     page.goto("https://a0.invalid/")
     expect(page.locator("#screenSessions .day-cell.selected").first).to_be_visible()
     page.evaluate("""async () => {
-        const date = App.ymd(App.today());
+        localStorage.removeItem('volumeSettings');
+        const date = App.today().toLocaleDateString('sv-SE');
         const set = (reps,weight,rpe) => ({done:true,reps,weight,rpe,rest:75});
         await db.put('exercises',{id:'stat-a',name:'Curl incliné aux haltères sur banc',muscle:'biceps'});
         await db.put('exercises',{id:'stat-b',name:'Rowing',muscle:'lats',secondaryMuscles:['biceps']});
@@ -641,6 +648,8 @@ def statistics(page):
     root = page.locator("#screenStatMuscles")
     links = root.locator(".analysis-link")
     expect(links.first).to_contain_text("Biceps")
+    expect(page.locator("#analysisLibrary,#screenStatExercises")).to_have_count(0)
+    expect(root.locator(".period-caption")).to_be_visible()
     for width in WIDTHS:
         page.set_viewport_size({"width":width,"height":700})
         assert root.evaluate("el=>el.scrollWidth<=el.clientWidth")
@@ -650,7 +659,8 @@ def statistics(page):
             return lines.length === 2 && lines.every(line =>
                 line.getBoundingClientRect().bottom <= box.bottom &&
                 line.scrollWidth <= line.clientWidth + 1 &&
-                line.querySelector('.analysis-gauge').offsetWidth > 0);
+                line.querySelector('.analysis-goal').getBoundingClientRect().right <= box.right &&
+                line.querySelector('.analysis-goal').textContent.startsWith('Obj. '));
         })""")
         assert root.locator("#volumeRangeTags .tag").evaluate_all(
             "xs=>xs.length===6 && xs.every(x=>x.offsetHeight>=44 && x.offsetWidth>=44)")
@@ -658,13 +668,26 @@ def statistics(page):
     expect(page.locator("#navBack")).to_have_attribute("aria-label","Retour à Statistiques")
     expect(root.locator("#analysisPrev")).to_be_disabled()
     expect(links).to_have_count(2)
+    expect(links.first).to_contain_text('2 séances · 1 série')
+    expect(root.locator('rect.stats-chart-bar')).to_have_count(1)
+    root.locator(".analysis-card [data-value=sessions]").tap()
+    expect(root.locator(".analysis-card .selected")).to_have_text("Séances")
+    expect(root.locator('rect.stats-chart-bar')).to_have_count(1)
+    expect(root.locator('.stats-chart-line')).to_have_count(0)
     root.locator("#volumeRangeTags [data-value='3 m.']").tap()
+    expect(root.locator("#volumeRangeTags .selected")).to_have_text("3 m.")
     links.first.tap()
     expect(root.locator(".analysis-card .tag")).to_have_count(8)
     root.locator(".analysis-card [data-value=volume]").tap()
+    expect(root.locator(".analysis-card .selected")).to_have_text("Volume")
     rows = root.locator(".analysis-session")
     expect(rows).to_have_count(2)
+    root.locator(".analysis-card [data-value=setsWeek]").tap()
+    expect(root.locator('rect.stats-chart-bar')).to_have_count(2)
+    root.locator(".analysis-card [data-value=volume]").tap()
+    expect(root.locator(".analysis-card .selected")).to_have_text("Volume")
     rows.first.locator(".analysis-expand").tap()
+    expect(root.locator(".set-row")).to_have_count(1)
     points = root.locator(".stats-chart-point")
     expect(points).to_have_count(2)
     points.first.tap()
@@ -673,6 +696,7 @@ def statistics(page):
     expect(root.locator(".set-row")).to_have_count(3)
     expect(root.locator(".set-row button")).to_have_count(0)
     root.locator(".analysis-card .meso-card__header").tap()
+    expect(root.locator("#analysisPlot")).to_be_hidden()
     root.locator(".analysis-card [data-value=weight]").tap()
     expect(rows.first.locator(".analysis-title")).to_have_text("25 kg")
     rows.first.locator(".analysis-choice").tap()
@@ -684,6 +708,68 @@ def statistics(page):
     expect(root.locator("#analysisUp")).to_contain_text("Biceps")
     root.locator("#analysisUp").tap()
     expect(root.locator("#volumeRangeTags .selected")).to_have_text("3 m.")
+
+
+def future_statistics(page):
+    page.goto("https://a0.invalid/")
+    expect(page.locator("#screenSessions .day-cell.selected").first).to_be_visible()
+    page.evaluate("""async () => {
+        App.today = () => new Date(2026,11,27);
+        const sets = Array.from({length:10}, () => ({done:true, reps:8, weight:20, rpe:7}));
+        await db.put('exercises',{id:'stat-date',name:'Curl test',muscle:'calves'});
+        for (const date of ['2026-12-27','2026-12-28']) {
+            await db.put('sessions',{id:'test-'+date,date,exercises:[{exercise_id:'stat-date',sets}]});
+        }
+        localStorage.setItem('volumeSettings', JSON.stringify({range:'custom',
+            dates:['2026-12-21','2027-01-17'],items:{calves:{selected:true,targetSessions:2,targetSets:10}}}));
+        localStorage.setItem('stats.1.metric','sets');
+        localStorage.setItem('stats.2.metric','setsWeek');
+        localStorage.setItem('stats.2.folded','false');
+        await App.openVolume();
+    }""")
+    root = page.locator("#screenStatMuscles")
+    line = root.locator(".analysis-result").nth(1)
+    expect(line.locator(":scope > *")).to_have_text(["Séries","10","10/sem","25 %","Obj. 40"])
+    root.locator(".analysis-link").first.tap()
+    bars = root.locator("rect.stats-chart-bar")
+    expect(bars).to_have_count(1)
+    assert bars.first.evaluate("el=>el.x.baseVal.value < el.ownerSVGElement.viewBox.baseVal.width/2")
+    root.locator(".analysis-link").first.tap()
+    expect(root.locator(".analysis-session")).to_have_count(1)
+    expect(bars).to_have_count(1)
+    assert page.evaluate("""() => {
+        App.today = () => new Date(2026,11,23);
+        const week = App.analysisWindow({type:'week'});
+        const month = App.analysisWindow({type:'month'});
+        const future = App.periodWindow(['2026-12-24','2026-12-30']);
+        const summary = App.components.volumeSummary('',{sets:6,sessions:1},{targetSets:10,targetSessions:2},week);
+        const values = [...summary.lastChild.children].map(el=>el.textContent);
+        return week.observedDays===3 && week.days===7 && month.days===31 && month.observedDays===23
+            && future.observedDays===0 && values[2]==='6/sem' && values[3]==='60 %';
+    }""")
+    root.locator('#volumeRangeTags [data-value=Sem]').tap()
+    expect(root.locator('.period-caption')).to_have_text('21/12/2026 – 27/12/2026')
+    expect(root.locator(".analysis-session")).to_have_count(0)
+    page.evaluate("""async () => {
+        const settings = JSON.parse(localStorage.getItem('volumeSettings'));
+        settings.dates = ['2026-12-24','2026-12-27'];
+        settings.range = 'custom';
+        localStorage.setItem('volumeSettings', JSON.stringify(settings));
+        await App.openVolume();
+    }""")
+    root.locator('.analysis-link').first.tap()
+    expect(root.locator('#analysisPlot')).to_be_visible()
+    expect(root.locator('.stats-chart-point')).to_have_count(0)
+    expect(root.locator('.analysis-link')).to_have_count(0)
+    page.evaluate("""async () => {
+        App.today = () => new Date(2026,11,27);
+        await App.openExerciseRead({currentId:'stat-date',callerScreen:'screenExercises',tab:'stats'});
+    }""")
+    embedded = page.locator('#execEditTabStats')
+    expect(embedded.locator('.period-caption')).to_be_visible()
+    embedded.locator('[data-value=setsWeek]').tap()
+    expect(embedded.locator('rect.stats-chart-bar')).to_have_count(1)
+    expect(embedded.locator('.stats-subtitle')).to_contain_text('10 séries')
 
 
 def main():
@@ -725,6 +811,7 @@ def main():
         calendar(page)
         series_keyboard(page)
         statistics(page)
+        future_statistics(page)
         assert not errors, errors
         from check_update import check_update
         check_update(browser)

@@ -72,11 +72,10 @@
     }
 
     A.components.analysisPeriods = (host, change, demo) =>
-        A.components.periodTags(host, RANGE_OPTIONS.map(item => item.label), change, demo);
+        A.components.periodTags(host, RANGE_OPTIONS.map(item => item.label), change, demo, getRangeWindow);
     document.addEventListener('DOMContentLoaded', () => {
         A.components.modalDialog.bind($('dlgVolumeEdit'), { onConfirm: saveEditDialog });
         $('btnVolumeEdit').onclick = openEditDialog;
-        $('analysisLibrary').onclick = () => A.openStatsList();
         up.onclick = () => {
             view.level--;
             render(positions[view.level]);
@@ -92,7 +91,7 @@
 
     A.renderVolumeScreen = async () => {
         const request = ++generation;
-        for (const control of [prev, up, next, $('btnVolumeEdit'), $('analysisLibrary')]) control.hidden = true;
+        for (const control of [prev, up, next, $('btnVolumeEdit')]) control.hidden = true;
         $('analysisRoot').hidden = false;
         $('volumeRangeTags').inert = true;
         body.replaceChildren(node('div','analysis-note','Chargement…'));
@@ -135,8 +134,8 @@
         const ids = new Set();
         let sets = 0;
         for (const { id, metrics } of entries) {
-            if (metrics.stimulating) ids.add(id);
-            sets += metrics.stimulating;
+            if (metrics.setCount) ids.add(id);
+            sets += metrics.setCount;
         }
         return { sessions: ids.size, sets };
     }
@@ -158,7 +157,7 @@
     A.components.volumeSummary = summary;
     function summary(title, counts, targets, range) {
         const box = node('span','analysis-summary');
-        box.append(node('strong','analysis-title',title));
+        if (title) box.append(node('strong','analysis-title',title));
         for (const [label, done, weekly] of [
             ['Séances', counts.sessions, targets.targetSessions],
             ['Séries', counts.sets, targets.targetSets]
@@ -166,13 +165,10 @@
             const target = weekly * range.targetDays / 7;
             const line = node('span','analysis-result');
             const percent = target > 0 ? Math.round(100 * done / target) : null;
-            const gauge = node('span','analysis-gauge');
-            gauge.setAttribute('aria-hidden','true');
-            if (percent == null) gauge.hidden = true;
-            else gauge.style.setProperty('--attainment', Math.min(100, percent) + '%');
+            const goal = node('span','analysis-goal',percent == null ? '—' : 'Obj. ' + display(target));
             line.append(node('span','',label), node('strong','',String(done)),
-                node('span','',display(done * 7 / Math.max(7,range.days)) + '/sem'),
-                node('span','',percent == null ? '—' : percent + ' %'), gauge);
+                node('span','',display(done * 7 / Math.max(7,range.observedDays)) + '/sem'),
+                node('span','',percent == null ? '—' : percent + ' %'), goal);
             box.append(line);
         }
         return box;
@@ -205,12 +201,10 @@
             : null;
         const sessionFocus = focus?.closest('.analysis-session')?.querySelector('[aria-controls]')?.getAttribute('aria-controls');
         body.replaceChildren();
-        for (const id of ['analysisRoot','btnVolumeEdit','analysisLibrary']) $(id).hidden = !!level;
+        for (const id of ['analysisRoot','btnVolumeEdit']) $(id).hidden = !!level;
         up.dataset.backTarget = level === 1 ? 'screenStatMuscles' : '';
         for (const control of [prev, up, next]) control.hidden = !level;
         if (!level) {
-            body.append(node('div','analysis-note', 'Muscle principal · RPE ≥ ' + display(A.getMinTrackedRpe()) +
-                ' · % de l’objectif'));
             if (!muscles.length) body.append(node('div','empty','Aucun muscle suivi. Choisis tes objectifs.'));
             for (const key of muscles) {
                 const [primary] = groups(key, range);
@@ -280,10 +274,10 @@
         chart.setAttribute('role','img');
         panel.append(chart);
         A.stats.plot({statsChart:chart, data:points, metricDefinition:definition,
-            rangeDefinition:range.config, exercise:level === 2 ? exercise : null, usage:entries, onSelect:select,
+            range, rangeDefinition:range.config, exercise:level === 2 ? exercise : null, usage:entries, onSelect:select,
             selectedId:level === 1 ? view.week : view.session});
         if (points.some(p => p.partial)) {
-            panel.append(node('div','analysis-note','Points en pointillés · semaines partielles, sans extrapolation'));
+            panel.append(node('div','analysis-note','Contour en pointillés · semaines partielles, sans extrapolation'));
         }
     }
 
@@ -302,11 +296,11 @@
             weeks.get(id).push(entry);
         }
         const points = [];
-        for (let date = A.startOfWeek(range.start); date <= range.end; date = A.addDays(date,7)) {
+        for (let date = A.startOfWeek(range.start); range.observedDays > 0 && date <= range.observedEnd; date = A.addDays(date,7)) {
             const id = A.ymd(date);
             const end = A.addDays(date,6);
             const counts = totals(weeks.get(id) || []);
-            points.push({id, date, value:counts[key], partial:date < range.start || end > range.end,
+            points.push({id, date, value:counts[key], partial:date < range.start || end > range.observedEnd,
                 label:day(date < range.start ? range.start : date) + ' – ' + day(end > range.end ? range.end : end)});
         }
         const select = id => {
@@ -314,12 +308,12 @@
             render();
         };
         const label = muscleMetrics.find(item => item.value === key).label;
-        chartCard(summary('Muscle principal · RPE ≥ ' + display(A.getMinTrackedRpe()), totals(primary),
+        chartCard(summary('', totals(primary),
             settings.items[view.muscle], range), points, {key,label}, range, select);
         const selected = points.find(p => p.id === view.week);
         if (selected) clearChoice(selected.label + ' · ' + selected.value + ' ' + label.toLowerCase() +
             ' · Effacer', () => select(selected.id));
-        body.append(node('div','analysis-note','Exercices · toutes les séances et séries réalisées'));
+        body.append(node('div','analysis-note','Exercices · séries efficaces'));
         if (!lists.flat().length) body.append(node('div','empty','Aucun exercice réalisé sur cet intervalle.'));
         lists.forEach((list, i) => {
             if (!list.length) return;
@@ -347,7 +341,7 @@
         if (key === 'setsWeek') {
             points.forEach(point => {
                 const monday = A.startOfWeek(point.date);
-                point.partial = monday < range.start || A.addDays(monday,6) > range.end;
+                point.partial = monday < range.start || A.addDays(monday,6) > range.observedEnd;
             });
         }
         const ids = new Set(entries.map(e => e.id));
@@ -365,7 +359,7 @@
             return;
         }
         if (selected) clearChoice('Désélectionner la séance', () => selectSession(selected.id));
-        body.append(node('div','analysis-note','Répétitions, volume et RPE moyen · RPE ≥ ' + display(A.getMinTrackedRpe())));
+        body.append(node('div','analysis-note','Séries, répétitions, volume et RPE moyen · RPE ≥ ' + display(A.getMinTrackedRpe())));
         const ordered = [...entries].reverse();
         if (selected) ordered.unshift(...ordered.splice(ordered.indexOf(selected),1));
         for (const entry of ordered) body.append(sessionRow(entry, values.get(entry.id)));
@@ -586,28 +580,8 @@
         return String(value || '').trim().toLowerCase();
     }
 
-    function getMonthLength(date) {
-        if (!(date instanceof Date)) {
-            return 30;
-        }
-        return new Date(date.getFullYear(), date.getMonth() + 1, 0).getDate();
-    }
-
-    function getRangeWindow(rangeLabel, referenceDate = null) {
+    function getRangeWindow(rangeLabel) {
         if (rangeLabel === 'custom') return A.periodWindow(settings.dates);
-        const config = RANGE_BY_LABEL.get(getRangeLabel(rangeLabel)) || RANGE_BY_LABEL.get(DEFAULT_RANGE_LABEL);
-        const today = referenceDate instanceof Date ? referenceDate : A.today();
-        let start = today;
-        const end = today;
-        if (config?.type === 'week') {
-            start = A.startOfWeek(today);
-        } else if (config?.type === 'month') {
-            start = new Date(today.getFullYear(), today.getMonth(), 1);
-        } else {
-            start = A.addDays(today, -((config?.days || 7) - 1));
-        }
-        const days = 1 + Math.round((end - start) / 86400000);
-        const targetDays = config.type === 'month' ? getMonthLength(today) : config.days || 7;
-        return {config, start, end, until:A.addDays(end, 1), days, targetDays};
+        return A.analysisWindow(RANGE_BY_LABEL.get(getRangeLabel(rangeLabel)));
     }
 })();

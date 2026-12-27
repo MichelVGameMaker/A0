@@ -98,8 +98,6 @@
             screenRoutineEdit,
             screenRoutineMoveEdit,
             screenRoutineList,
-            screenStatExercises,
-            screenStatExercisesDetail,
             screenSettings,
             screenPreferences,
             screenData,
@@ -131,8 +129,6 @@
         const sectionByScreen = new Map([
             ['screenCoach', 'tabCoach'],
             ['screenSessions', 'tabSessions'],
-            ['screenStatExercises', 'tabStats'],
-            ['screenStatExercisesDetail', 'tabStats'],
             ['screenStatMuscles', 'tabStats'],
             ['screenStatMusclesDetail', 'tabStats'],
             ['screenPlanning', 'tabPlanning'],
@@ -238,7 +234,7 @@
         tabStats?.addEventListener('click', async () => {
             prepareNavigation();
             setActiveTab('tabStats');
-            await A.openStatsSection?.();
+            await A.openVolume();
         });
         tabPlanning?.addEventListener('click', async () => {
             prepareNavigation();
@@ -257,8 +253,6 @@
         screenRoutineEdit?.setAttribute('data-screen', 'routine');
         screenRoutineMoveEdit?.setAttribute('data-screen', 'routineMove');
         screenRoutineList?.setAttribute('data-screen', 'routineList');
-        screenStatExercises?.setAttribute('data-screen', 'stat-exercises');
-        screenStatExercisesDetail?.setAttribute('data-screen', 'stat-exercises-detail');
         screenSettings?.setAttribute('data-screen', 'settings');
         screenPreferences?.setAttribute('data-screen', 'preferences');
         screenData?.setAttribute('data-screen', 'data');
@@ -347,8 +341,6 @@
         refs.screenRoutineMoveEdit = document.getElementById('screenRoutineMoveEdit');
         refs.screenRoutineList = document.getElementById('screenRoutineList');
         refs.screenExecEdit = document.getElementById('screenExecEdit');
-        refs.screenStatExercises = document.getElementById('screenStatExercises');
-        refs.screenStatExercisesDetail = document.getElementById('screenStatExercisesDetail');
         refs.screenStatMuscles = document.getElementById('screenStatMuscles');
         refs.screenStatMusclesDetail = document.getElementById('screenStatMusclesDetail');
         refs.screenSettings = document.getElementById('screenSettings');
@@ -405,8 +397,6 @@
             screenRoutineMoveEdit,
             screenExecEdit,
             screenRoutineList,
-            screenStatExercises,
-            screenStatExercisesDetail,
             screenStatMuscles,
             screenStatMusclesDetail,
             screenSettings,
@@ -445,12 +435,6 @@
         }
         if (screenRoutineList) {
             screenRoutineList.hidden = which !== 'routineList';
-        }
-        if (screenStatExercises) {
-            screenStatExercises.hidden = which !== 'stat-exercises';
-        }
-        if (screenStatExercisesDetail) {
-            screenStatExercisesDetail.hidden = which !== 'stat-exercises-detail';
         }
         if (screenStatMuscles) {
             screenStatMuscles.hidden = which !== 'stat-muscles';
