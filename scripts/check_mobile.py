@@ -372,9 +372,9 @@ def gallery(page):
         show("Couleurs et typographie")
         assert "NaN" not in root.inner_text()
         show("Boutons et saisie")
-        expect(root.locator(".dsOption:visible")).to_have_count(6)
+        expect(root.locator(".dsOption:visible")).to_have_count(8)
         expect(root.locator("#dsPages option").filter(has_text="Cases et options")).to_have_count(0)
-        expect(root.locator(".dsOption input.app-check[type=radio]")).to_have_count(3)
+        expect(root.locator(".dsOption input.app-check[type=radio]")).to_have_count(5)
         expect(root.locator(".dsOption .exec-symmetry-toggle")).to_be_visible()
         for selector in ("input.input:not([aria-invalid])","textarea.input"):
             field = root.locator(selector).first

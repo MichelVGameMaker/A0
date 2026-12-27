@@ -65,17 +65,48 @@
         } finally { clearTimeout(timeout); }
     }
 
+    async function verifyRepo(request) {
+        const repo = await request();
+        if (repo.private !== true || String(repo.id) !== '1503537708')
+            throw new Stop('Dépôt privé attendu introuvable. Accès bloqué.');
+    }
+
+    async function coachRequest() {
+        const cfg = await config();
+        if (!cfg) return;
+        const controller = new AbortController();
+        const request = (path, body) => api(cfg.token, controller, path, body);
+        await verifyRepo(request);
+        return request;
+    }
+
     // Read-only access restricted to dated Coach documents.
-    A.readCoach = async (date, folder = 'reports') => {
+    A.readCoach = async (date, folder = 'reports', versioned = false) => {
         if (!['reports','checkins'].includes(folder)) throw new Error();
         if (date && !/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new Error();
-        const cfg = await config();
-        if (!cfg) return undefined;
+        const request = await coachRequest();
+        if (!request) return undefined;
         const path = '/contents/' + folder + (date ? '/' + date + '.json' : '');
-        const result = await api(cfg.token, new AbortController(), path + '?ref=main');
+        const result = await request(path + '?ref=main');
         if (!result || !date) return result;
         const bytes = Uint8Array.from(atob(result.content), c => c.charCodeAt(0));
-        return JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));
+        const data = JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));
+        if (versioned && (!result.sha || data?.date !== date)) throw new Error();
+        return versioned ? {data, sha:result.sha} : data;
+    };
+
+    A.saveCheckin = async (data, sha) => {
+        const date = data.date;
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || new Date(date).getUTCDay() !== 0 || !data.validatedAt) throw new Error();
+        const request = await coachRequest();
+        if (!request) throw new Stop('Connecte GitHub dans Réglages → Données.');
+        // Creation omits sha. GitHub refuses a stale revision or an unexpected existing file.
+        const result = await request('/contents/checkins/' + date + '.json', {
+            message:'Coach · Questionnaire du ' + date, branch:'main', sha:sha || undefined,
+            content:encode(JSON.stringify(data,null,2) + '\n')
+        });
+        if (!result?.content?.sha) throw new Error();
+        return result.content.sha;
     };
 
     function encode(text) {
@@ -164,8 +195,7 @@
             }
             if (controller.stopped) return;
             if (candidate || groups.size) {
-                const repo = await request();
-                if (repo.private !== true || String(repo.id) !== '1503537708') throw new Stop('Dépôt privé attendu introuvable. Envoi bloqué.');
+                await verifyRepo(request);
                 if (controller.stopped) return;
                 if (candidate) {
                     await config(cfg);
@@ -212,7 +242,7 @@
         settings = null;
         el('Key').value = '';
         await config(null);
-        A.clearCoach?.();
+        A.clearCoach?.(true);
         display('Jeton oublié sur cet appareil.');
     };
     A.startSync = async () => {

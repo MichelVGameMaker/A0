@@ -83,3 +83,7 @@ Exécuter `node scripts/check_press.cjs` et le scénario mobile `press_feedback`
 ### Dates et tags · v62
 
 Dans la semaine et la modale du calendrier, ralentir le chargement de séance. Dès la fin du rebond, seule la nouvelle date doit rester sélectionnée, sans retour de couleur sur l’ancienne. Dans « Boutons et saisie », parcourir les quatre tags mono puis retoucher le dernier. Vérifier qu’un seul reste actif et que les choix multiples restent indépendants.
+
+### Coach · Questionnaire
+
+Lancer `python3 scripts/check_coach.py` avec le même Chromium que pour les contrôles mobiles. Les requêtes GitHub sont simulées. Vérifier séparément la reprise du brouillon, une note nulle, les douleurs, le jour indisponible, la confirmation de remplacement, le refus sur conflit et le blocage si le dépôt devient public. Sur iPhone, vérifier le défilement de la grille, la saisie multiligne et les changements de semaine à Paris.

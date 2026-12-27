@@ -4,13 +4,14 @@
     class TagGroup {
         /**
          * @param {HTMLElement} container
-         * @param {{ mode?: 'mono'|'multi', columns?: number, items?: Iterable<string|{value: string, label?: string, ariaLabel?: string}>, onChange?: (values: string[]) => void }} [options]
+         * @param {{ mode?: 'mono'|'multi', columns?: number, allowEmpty?: boolean, items?: Iterable<string|{value: string, label?: string, ariaLabel?: string}>, onChange?: (values: string[]) => void }} [options]
          */
         constructor(container, options = {}) {
             if (!container) {
                 throw new Error('TagGroup requires a valid container element');
             }
             this.container = container;
+            this.allowEmpty = options.allowEmpty === true;
             this.mode = options.mode === 'mono' ? 'mono' : 'multi';
             this.columns = Math.max(1, Number.parseInt(options.columns ?? 1, 10) || 1);
             this.onChange = typeof options.onChange === 'function' ? options.onChange : null;
@@ -173,7 +174,7 @@
         }
 
         ensureMonoSelection() {
-            if (this.mode !== 'mono') {
+            if (this.allowEmpty || this.mode !== 'mono') {
                 return;
             }
             if (this.selection.size === 0 && this.items.length > 0) {

@@ -1,0 +1,130 @@
+"""Coach — origine isolée et dépôt entièrement simulé."""
+import base64
+import json
+import os
+from urllib.parse import urlsplit
+from playwright.sync_api import sync_playwright, expect
+from check_mobile import local_only, WIDTHS
+
+
+def check_coach(browser):
+    page = browser.new_page(viewport={"width":390,"height":844},service_workers="block",has_touch=True)
+    page.set_default_timeout(4500)
+    page.route("**/*",local_only)
+    errors, writes = [], []
+    page.on("pageerror",lambda e: errors.append(str(e)))
+    private = True
+    def github(route):
+        req = route.request
+        path = urlsplit(req.url).path.split('A0-Data')[-1]
+        if not path:
+            return route.fulfill(json={"private":private,"id":1503537708})
+        assert private
+        if req.method == 'PUT':
+            payload = req.post_data_json
+            data = json.loads(base64.b64decode(payload['content']))
+            assert path == '/contents/checkins/'+data['date']+'.json' and payload['branch']=='main'
+            if writes:
+                assert payload['sha']=='v1'
+                return route.fulfill(status=409,json={})
+            assert 'sha' not in payload
+            writes.append(data)
+            return route.fulfill(json={"content":{"sha":"v1"}})
+        if path.endswith('.json'):
+            if not writes or not path.endswith(writes[0]['date']+'.json'):
+                return route.fulfill(status=404,json={})
+            return route.fulfill(json={"sha":"v1","content":base64.b64encode(json.dumps(writes[0]).encode()).decode()})
+        route.fulfill(json=[])
+    page.route("https://api.github.com/**",github)
+    page.goto("https://a0.invalid/")
+    expect(page.locator("#screenSessions .day-cell.selected").first).to_be_visible()
+    page.evaluate("""() => new Promise(resolve=>{
+        const req=indexedDB.open('A0-sync',1)
+        req.onsuccess=()=>{
+            const tx=req.result.transaction('settings','readwrite')
+            tx.objectStore('settings').put({token:'fake',auto:false,from:''},'github')
+            tx.oncomplete=()=>resolve()
+        }
+    })""")
+    page.locator('#navMenu').tap()
+    page.locator('#tabCoach').tap()
+    page.locator('.coach-tabs [data-view=questionnaire]').tap()
+    def open_section(section):
+        page.locator('[aria-controls=checkin-'+section+']').tap()
+    def mark(section,value):
+        page.locator('#checkin-'+section+' [data-value="'+str(value)+'"]').first.tap()
+    expect(page.locator('#checkin-sommeil .selected')).to_have_count(0)
+    mark('sommeil',0)
+    before=page.locator("#checkin-sommeil").element_handle()
+    page.locator('#coachRefresh').tap()
+    page.wait_for_function("el=>!el.isConnected",arg=before)
+    expect(page.locator('#checkin-sommeil .selected')).to_have_text('0')
+    open_section('fatigue')
+    mark('fatigue',6)
+    open_section('pain')
+    open_section('genou')
+    mark('genou',3)
+    mark('genou','Gauche')
+    mark('genou','nouvelle')
+    page.locator('#checkin-genou .checkin-option').first.tap()
+    page.locator('#checkin-genou textarea').fill('Escalier')
+    page.get_by_text('Aucune douleur ailleurs',exact=True).tap()
+    open_section('days')
+    for width in WIDTHS:
+        page.set_viewport_size({"width":width,"height":844})
+        assert page.locator('.coach-wrap').evaluate('e=>e.scrollWidth<=e.clientWidth'),width
+    for i in range(7):
+        page.locator('.checkin-grid input[type=radio]').nth(5*i+(4 if i<6 else 0)).tap()
+    page.locator('.checkin-grid input[type=checkbox]').first.tap()
+    expect(page.locator('.checkin-grid input[type=checkbox]').last).to_be_disabled()
+    send=page.get_by_text('Valider et synchroniser',exact=True)
+    send.tap()
+    expect(page.get_by_text('Questionnaire disponible pour le coach.')).to_be_visible()
+    assert writes[0]['sommeil']==0 and writes[0]['planning'][0]['salle']
+    assert 'Escalier' in writes[0]['douleurs']['genou']['note']
+    assert writes[0]['douleurs']['hanche']['intensite']==0
+    before=page.locator("#checkin-sommeil").element_handle()
+    page.locator('#coachRefresh').tap()
+    page.wait_for_function("el=>!el.isConnected",arg=before)
+    expect(page.get_by_text('Validé · 17/17 réponses')).to_be_visible()
+    mark('sommeil',9)
+    send.tap()
+    page.locator('#dlgConfirm .danger').tap()
+    expect(page.get_by_text('Envoi non confirmé.',exact=False)).to_be_visible()
+    assert len(writes)==1 and not errors,errors
+    private=False
+    assert page.evaluate("()=>App.readCoach(null,'checkins').then(()=>false,()=>true)")
+    # Previous Sunday, legacy format. Free comments must not carry over.
+    page.evaluate("""() => {
+        for(const k of Object.keys(localStorage)) if(k.startsWith('a0.coach.draft.')) localStorage.removeItem(k);
+        let current;
+        App.readCoach=async (date,folder,versioned)=>{
+            if (versioned) { current=date; return null }
+            const prior=new Date(Date.parse(current)-7*86400000).toISOString().slice(0,10)
+            if(!date) return [{type:'file',name:prior+'.json'}]
+            if(date!==prior) return null
+            return {date,sommeil:0,fatigue:5,commentaire:'Ancienne remarque',
+                douleurs:{genou:{intensite:3,evolution:'stable',note:'Côté : gauche. Contextes : Au repos ou la nuit. Précisions : Test'}},
+                disponibilites:'Lun. 21 : 90 min, salle/extérieur oui ; Mar. 22 : Non'}
+        }
+    }""")
+    page.locator('#coachRefresh').tap()
+    expect(page.get_by_text('Prérempli avec',exact=False)).to_be_visible()
+    expect(page.locator('#checkin-sommeil .selected')).to_have_text('0')
+    expect(page.locator('#checkin-genou textarea')).to_have_value('')
+    expect(page.locator('#checkin-genou input').last).to_be_checked()
+    expect(page.locator('#checkin-comment textarea')).to_have_value('')
+    expect(page.locator('.checkin-grid input[type=radio]').nth(4)).to_be_checked()
+    expect(page.locator('.checkin-grid input[type=checkbox]').first).to_be_checked()
+    expect(page.locator('.checkin-grid input[type=radio]').nth(5)).to_be_checked()
+    page.locator('#coachBody select').select_option(index=1,force=True)
+    expect(page.get_by_text('Ancienne remarque')).to_be_visible()
+    assert not errors,errors
+    page.close()
+
+
+if __name__ == '__main__':
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch(executable_path=os.getenv("A0_CHROMIUM"))
+        check_coach(browser)
+        browser.close()

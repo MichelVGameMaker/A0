@@ -3823,3 +3823,23 @@ button:disabled .action-disc {background:var(--darker_grey);color:var(--bodyBack
   .app-check::after, .exec-symmetry-toggle::after, .inline-keyboard-key, .inline-keyboard-action,
   .app-splash, .screen-sheet {transition:none}
 }
+
+/* Choix unique avec coche, pour les matrices de durées. */
+.app-check.tick[type=radio] {background:var(--surface-card)}
+.app-check.tick[type=radio]:checked {box-shadow:none}
+.app-check.tick[type=radio]::after {
+  content:"";background:var(--emphase);
+  -webkit-mask:var(--lucide-check) center/contain no-repeat;
+  mask:var(--lucide-check) center/contain no-repeat;
+}
+.coach-tabs {flex-wrap:wrap}
+.coach-tabs button {min-width:max-content;flex-grow:1}
+.checkin-fields:not([hidden]) {display:grid;grid-template-columns:minmax(0,1fr);gap:var(--gap)}
+.checkin-option {display:flex;align-items:center;gap:var(--gap);min-height:var(--control-h)}
+.checkin-grid {
+  display:grid;grid-template-columns:minmax(var(--control-h),1fr) repeat(6,var(--control-h));
+  align-items:center;text-align:center;font-size:var(--fs-small);
+  overflow-x:auto;
+}
+.checkin-grid label {display:grid;place-items:center;min-height:var(--control-h)}
+.checkin-grid > :nth-child(7n+1) {min-width:var(--control-h)}

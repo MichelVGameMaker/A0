@@ -48,3 +48,13 @@ La période reste dans `volumeSettings.range`. Les clés locales `stats.1.*` et 
 ## Listes de choix · v52
 
 `components/controls.js` associe un seul sélecteur à chaque champ via `bindSelect`. Le champ source conserve les valeurs et gestionnaires métier. Le bouton affiche le libellé et l’icône portée par `option.dataset.icon`. Seul un changement utilisateur déclenche `input` puis `change`. Les changements de visibilité, de disponibilité ou d’options synchronisent le bouton. Pour les valeurs assignées par script, rappeler `bindSelect` ou `App.updateValueState`. Aucun changement de schéma.
+
+### Coach · Questionnaire du dimanche
+
+Dans `ui-coach.js`, la semaine civile se termine le dimanche à Paris. Les sept disponibilités vont du lundi suivant au dimanche inclus. Le brouillon local `a0.coach.draft.AAAA-MM-JJ` conserve sa révision de départ. La déconnexion explicite le supprime. Il ne fait partie ni des exports ni des envois automatiques de séances. Les semaines précédentes restent consultables en lecture seule sur GitHub.
+
+`github-sync.js` partage le coffre, le contrôle du dépôt privé, le client et l’encodage avec les séances. La lecture versionnée de `checkins/AAAA-MM-JJ.json` fournit le SHA nécessaire à la modification sur main. Une création sans SHA ne peut remplacer un fichier existant. Après conflit, actualiser et vérifier la version distante avant de choisir de reprendre GitHub ou de confirmer le remplacement.
+
+Le document garde les champs du protocole (date, sommeil, fatigue, douleurs avec intensite/evolution/note, disponibilites, commentaire). Le contexte, le côté et les précisions restent dans note. L’application ajoute planning (date, minutes, salle), contraintes et validatedAt en UTC. Les anciens fichiers restent lisibles. Seuls les choix interprétables de J−7 sont proposés, les textes libres restent vides. Une intensité nulle ne nécessite aucune évolution. La validation confirme les notes, les huit zones et les sept jours.
+
+L’agent vérifie le dimanche à 19 h le fichier de ce dimanche, puis le relit avant le bilan du lundi à 7 h. Il ne demande que les éléments obligatoires absents. Aucune présélection ni aucun brouillon local ne vaut réponse.

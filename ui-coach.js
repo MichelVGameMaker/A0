@@ -22,7 +22,7 @@
     }
     function render() {
         tabs.forEach(t => t.setAttribute('aria-pressed',String(t.dataset.view === view)));
-        const live = view === 'health' || view === 'progress';
+        const live = view === 'health' || view === 'progress' || view === 'questionnaire';
         date.hidden = live || !date.options.length;
         A.components.controls.bindSelect(date);
         status.hidden = live;
@@ -31,7 +31,7 @@
         body.dataset.view = view;
         if (live) {
             const panel = add(body,'div');
-            const renderLive = view === 'health' ? health : progress;
+            const renderLive = {health, progress, questionnaire}[view];
             renderLive(panel).catch(() => {
                 panel.textContent = 'Lecture impossible. Utilise le bouton Actualiser.';
             });
@@ -123,7 +123,8 @@
                 (report ? ' Bilan conservé du ' + label(report.date) + '.' : ' Utilise le bouton Actualiser.');
         }
     }
-    A.clearCoach = () => {
+    A.clearCoach = (disconnect = false) => {
+        if (disconnect) Object.keys(localStorage).filter(k=>k.startsWith(draftPrefix)).forEach(k=>localStorage.removeItem(k));
         generation++;
         localStorage.removeItem(cacheKey);
         localStorage.removeItem('a0.coach.health');
@@ -144,7 +145,7 @@
     };
     date.onchange = () => refresh(date.value);
     get('Refresh').onclick = () => {
-        if (view === 'health' || view === 'progress') {
+        if (view === 'health' || view === 'progress' || view === 'questionnaire') {
             body.dataset.view = '';
             render();
         } else refresh();
@@ -300,7 +301,7 @@
             }
         }
         if (!notes.querySelector('p')) add(notes,'p','Aucun commentaire ni arrêt pour douleur ou prudence renseigné.');
-        add(panel,'small','Questionnaire du dimanche à 19 h dans ChatGPT · Bilan du lundi à 7 h. Seuls les questionnaires enregistrés sur GitHub sont affichés.');
+        add(panel,'small','Questionnaire dans Coach · Relance le dimanche à 19 h si nécessaire · Bilan du lundi à 7 h. Seuls les questionnaires enregistrés sur GitHub sont affichés.');
         const cache = 'a0.coach.health';
         let values = [];
         try {
@@ -352,5 +353,287 @@
             info.textContent = values.length ? '' : 'En attente du premier questionnaire.';
             try { localStorage.setItem(cache,JSON.stringify(values)); } catch {}
         } catch { info.textContent = values.length ? 'Actualisation impossible · Dernières notes en mémoire.' : 'Questionnaires indisponibles. Utilise le bouton Actualiser.'; }
+    }
+
+    const draftPrefix = 'a0.coach.draft.';
+    const weekdays = ['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'];
+    const lengths = [0,20,40,60,90];
+    const evolution = {mieux:'Amélioration',stable:'Stable',pire:'Aggravation',nouvelle:'Nouvelle douleur'};
+    const contexts = ['Certains mouvements spécifiques en musculation','De nombreux mouvements en musculation',
+        'Certains gestes de la vie quotidienne','Nombreux gestes de la vie quotidienne','Au repos ou la nuit'];
+    const sides = ['Gauche','Droit','Les deux'];
+    const rating = v => Number.isInteger(v) ? score(v) : null;
+
+    // Legacy questionnaires store the schedule and pain details in French prose.
+    function answers(data, previous) {
+        const pain = {};
+        for (const key of Object.keys(zones)) {
+            const item = data?.douleurs?.[key] || {};
+            const note = String(item.note || '');
+            const parts = note.split(/Précisions\s*:\s*/i);
+            const description = parts[0].toLowerCase();
+            const side = description.match(/côté\s*:\s*(gauche|droite?|les deux)/)?.[1];
+            pain[key] = {
+                value:rating(item.intensite), change:Object.hasOwn(evolution,item.evolution) ? item.evolution : null,
+                when:contexts.filter(c=>description.includes(c.toLowerCase())),
+                side:sides.find(s=>s.toLowerCase()===side?.replace('droite','droit')) || null,
+                note:previous ? '' : parts[1] ?? (/^(Côté|Contextes)\s*:/i.test(note) ? '' : note)
+            };
+        }
+        const availability = String(data?.disponibilites || '');
+        const days = weekdays.map((name,i)=>{
+            const saved = data?.planning?.[i];
+            if (lengths.includes(saved?.minutes)) return {minutes:saved.minutes,gym:saved.salle===true};
+            const line = availability.split(/[;\n]/).find(s=>new RegExp('\\b'+name+'\\b','i').test(s));
+            const match = line?.match(/:\s*(non|90 min|60 min|40 min|20 min|1\s*h\s*30|1\s*h\b)(?:,?\s*salle\/extérieur\s*(oui|non))?/i);
+            const minutes = match ? (/non/i.test(match[1]) ? 0 : /h/i.test(match[1]) ? (match[1].includes('30') ? 90 : 60) : parseInt(match[1],10)) : null;
+            return {minutes,gym:match?.[2]?.toLowerCase()==='oui'};
+        });
+        return {sommeil:rating(data?.sommeil), fatigue:rating(data?.fatigue), pain, days,
+            constraints:previous ? '' : data?.contraintes ?? availability.split(/Précisions\s*:\s*/i)[1] ?? '',
+            comment:previous ? '' : data?.commentaire || ''};
+    }
+
+    function documentFor(date, form) {
+        const douleurs = {};
+        for (const [key,p] of Object.entries(form.pain)) {
+            const notes = [];
+            if (p.value && p.side) notes.push('Côté : '+p.side+'.');
+            if (p.value) notes.push('Contextes : '+(p.when.join(', ') || 'non précisés')+'.');
+            if (p.note) notes.push('Précisions : '+p.note);
+            douleurs[key]={intensite:p.value,evolution:p.value ? p.change : null,note:notes.join(' ') || null};
+        }
+        const planning = form.days.map(({minutes,gym},i)=>({date:shift(date,i+1),minutes,salle:minutes ? gym : null}));
+        let disponibilites = planning.map(({date,minutes,salle},i)=>weekdays[i]+'. '+date.slice(8)+' : '+
+            (minutes ? minutes+' min, salle/extérieur '+(salle?'oui':'non') : 'Non')).join(' ; ');
+        if (form.constraints) disponibilites+='\nPrécisions : '+form.constraints;
+        return {date,sommeil:form.sommeil,fatigue:form.fatigue,douleurs,disponibilites,planning,
+            contraintes:form.constraints,commentaire:form.comment || null,validatedAt:new Date().toISOString()};
+    }
+
+    function progressOf(form) {
+        const count = Object.values(form.pain).filter(p=>p.value===0 || (p.value && p.change)).length;
+        const days = form.days.filter(d=>lengths.includes(d.minutes)).length;
+        return {count,days,total:count+days+Number(form.sommeil!=null)+Number(form.fatigue!=null)};
+    }
+
+    function showAnswers(target,data,title) {
+        const recap=box(target,title);
+        add(recap,'p','Sommeil '+(data.sommeil??'—')+'/10 · Fatigue '+(data.fatigue??'—')+'/10');
+        for (const [k,name] of Object.entries(zones)) {
+            const p=data.douleurs?.[k];
+            add(recap,'p',[name+' · '+(p?.intensite??'—')+'/10',evolution[p?.evolution],p?.note].filter(Boolean).join(' · '));
+        }
+        add(recap,'p',data.disponibilites);
+        if (data.commentaire) add(recap,'p',data.commentaire);
+    }
+
+    async function questionnaire(panel) {
+        const today = day(Date.now());
+        const sunday = shift(today,(7-new Date(today).getUTCDay())%7);
+        const key = draftPrefix+sunday;
+        const info = add(panel,'small','Lecture du questionnaire…');
+        info.setAttribute('role','status');
+        let draft, remote, previous, files, warning='', connected=false;
+        try { draft=JSON.parse(localStorage.getItem(key)); } catch { warning='Stockage local indisponible.'; }
+        try {
+            remote=await A.readCoach(sunday,'checkins',true);
+            connected=remote!==undefined;
+            if (connected) {
+                files=await A.readCoach(null,'checkins');
+                if (!remote && !draft) previous=await A.readCoach(shift(sunday,-7),'checkins');
+            } else warning='Connecte GitHub dans Réglages → Données pour envoyer tes réponses.';
+        } catch { warning='Lecture GitHub impossible. Actualise à la reconnexion.'; }
+        if (!panel.isConnected) return;
+        let base=remote?.sha ?? null;
+        let conflict=Boolean(draft && connected && draft.base!==base);
+        const form=draft?.form || answers(remote?.data || previous,!remote);
+        let dirty=!!draft, busy=false;
+        info.textContent=warning || (conflict ? 'La version GitHub a changé. Ton brouillon est conservé.' :
+            previous ? 'Prérempli avec tes réponses de la semaine dernière. Vérifie avant de valider.' : '');
+        const history=(files||[]).filter(f=>f.type==='file' && /^\d{4}-\d{2}-\d{2}\.json$/.test(f.name) && f.name.slice(0,10)<sunday)
+            .map(f=>f.name.slice(0,10)).sort().reverse();
+        const current=add(panel,'div');
+        const archive=add(panel,'div');
+        if (history.length) {
+            const select=choice(panel,'Semaine',[[sunday,'Dimanche '+label(sunday)],...history.map(d=>[d,label(d)])]);
+            panel.insertBefore(select.parentElement,current);
+            select.onchange=async()=>{
+                const d=select.value;
+                current.hidden=d!==sunday;
+                archive.replaceChildren();
+                if (d===sunday) return;
+                const target=add(archive,'div','Lecture…');
+                try {
+                    const data=await A.readCoach(d,'checkins');
+                    if (data?.date!==d) throw new Error();
+                    target.replaceChildren();
+                    showAnswers(target,data,'Historique · '+label(d));
+                } catch { target.textContent='Historique indisponible.'; }
+            };
+        }
+        const header=box(current,'Semaine du '+short(shift(sunday,-6))+' au '+short(sunday));
+        const state=add(header,'p');
+        const synced=add(header,'small');
+        if (remote?.data.validatedAt) synced.textContent='Synchronisé le '+new Date(remote.data.validatedAt).toLocaleString('fr-FR');
+        if (conflict && remote) {
+            const comparison=add(current,'div',null,'checkin-comparison');
+            showAnswers(comparison,remote.data,'Version GitHub · '+label(sunday));
+            const restore=add(comparison,'button','Reprendre la version GitHub','btn minor full');
+            restore.onclick=async()=>{
+                if (!await A.components.confirmDialog.confirm({title:'Abandonner ce brouillon ?',message:'Les réponses GitHub seront conservées.',variant:'danger',confirmLabel:'Abandonner'})) return;
+                localStorage.removeItem(key);
+                get('Refresh').click();
+            };
+        }
+        const fields=add(current,'div');
+        const summaries=[];
+        const send=add(current,'button','Valider et synchroniser','btn major full');
+        const result=add(current,'small');
+        result.setAttribute('role','status');
+        function update() {
+            const p=progressOf(form);
+            const valid=remote && !dirty && p.total===17;
+            state.textContent=(valid?'Validé':dirty || remote?'En cours':'À compléter')+' · '+p.total+'/17 réponses';
+            summaries.forEach(fn=>fn(p));
+            send.disabled=busy || valid || p.total!==17 || !connected;
+            zero.disabled=Object.values(form.pain).every(p=>p.value!=null);
+            send.textContent=busy?'Synchronisation…':conflict && remote?'Remplacer la version GitHub':'Valider et synchroniser';
+        }
+        function changed() {
+            dirty=true;
+            result.textContent='';
+            try { localStorage.setItem(key,JSON.stringify({form,base:draft ? draft.base : base})); }
+            catch { info.textContent='Brouillon non enregistré. Stockage local indisponible.'; }
+            update();
+        }
+        function section(parent,id,title,summary,open=false) {
+            const block=add(parent,parent===fields?'article':'div');
+            const button=add(block,'button');
+            const content=add(button,'span',null,'meso-card__content');
+            add(content,'strong',title);
+            const value=add(content,'span');
+            summaries.push(p=>value.textContent=summary(p));
+            const detail=add(block,'div',null,'checkin-fields');
+            detail.id='checkin-'+id;
+            function toggle(expanded) {
+                detail.hidden=!expanded;
+                A.components.controls.disclosure(button,detail.id,expanded,content);
+            }
+            button.onclick=()=>toggle(detail.hidden);
+            toggle(open);
+            return detail;
+        }
+        function tags(root,name,items,selected,columns,set) {
+            const group=add(root,'div');
+            group.setAttribute('role','group');
+            group.setAttribute('aria-label',name);
+            const tags=new A.TagGroup(group,{items,columns,mode:'mono',allowEmpty:true,onChange:([v])=>{set(v);changed();}});
+            tags.setSelection(selected);
+            return tags;
+        }
+        function note(root,name,obj,prop) {
+            const wrap=add(root,'label',name+' (facultatif)');
+            const field=add(wrap,'textarea',null,'input');
+            field.rows=2;
+            field.value=obj[prop];
+            field.oninput=()=>{obj[prop]=field.value;changed();};
+        }
+        const marks=Array.from({length:11},(_,i)=>String(i));
+        const summary=v=>v==null?'À renseigner':v+'/10';
+        for (const [k,title,hint] of [['sommeil','Sommeil','0 · Très mauvais — 10 · Excellent'],['fatigue','Fatigue générale','0 · Aucune fatigue — 10 · Épuisé']]) {
+            const root=section(fields,k,title,()=>summary(form[k]),k==='sommeil');
+            add(root,'small',hint);
+            tags(root,title,marks,form[k],5,v=>form[k]=Number(v));
+        }
+        const pain=section(fields,'pain','Douleurs',p=>p.count+'/8 zones');
+        add(pain,'small','Intensité maximale cette semaine · 0 aucune · 1–3 légère · 4–6 modérée · 7–9 forte · 10 pire imaginable');
+        const zero=add(pain,'button','Aucune douleur ailleurs','btn minor full');
+        add(pain,'small','Ce bouton met à zéro les zones sans note. Vérifie les notes préremplies.');
+        const clear=[];
+        zero.onclick=()=>{clear.forEach(fn=>fn());changed();};
+        for (const [k,name] of Object.entries(zones)) {
+            const p=form.pain[k];
+            const root=section(pain,k,name,()=>summary(p.value)+(p.value && p.change?' · '+evolution[p.change]:''));
+            const details=document.createElement('div');
+            details.className='checkin-fields';
+            details.hidden=!p.value;
+            const intensity=tags(root,name,marks,p.value,5,v=>{p.value=Number(v);details.hidden=!p.value;});
+            clear.push(()=>{if (p.value==null) { p.value=0; intensity.setSelection(0); }});
+            root.append(details);
+            if (k==='genou'||k==='hanche') tags(details,'Côté',sides.map(v=>({value:v,label:k==='hanche'&&v==='Droit'?'Droite':v})),p.side,3,v=>p.side=v);
+            add(details,'strong','Quand la douleur se manifeste-t-elle ?');
+            const checks=contexts.map((c,i)=>{
+                const line=add(details,'label',null,'checkin-option');
+                const input=add(line,'input',null,'app-check');
+                input.type='checkbox';
+                input.checked=p.when.includes(c);
+                line.append(c);
+                input.onchange=()=>{
+                    if (input.checked && i<4) checks[i^1].checked=false;
+                    p.when=contexts.filter((_,j)=>checks[j].checked);
+                    changed();
+                };
+                return input;
+            });
+            add(details,'strong','Évolution');
+            tags(details,'Évolution',Object.entries(evolution).map(([value,label])=>({value,label})),p.change,1,v=>p.change=v);
+            note(root,'Précisions',p,'note');
+        }
+        const schedule=section(fields,'days','Disponibilités',p=>p.days+'/7 jours · '+short(shift(sunday,1))+' au '+short(shift(sunday,7)));
+        add(schedule,'small','Quel(s) jour(s) seras-tu disponible ? Coche Salle si tu peux aller à la salle ou sortir.');
+        const grid=add(schedule,'div',null,'checkin-grid');
+        for (const t of ['Jour','Non','20′','40′','1 h','1 h 30','Salle']) add(grid,'strong',t);
+        form.days.forEach((d,i)=>{
+            const name=weekdays[i]+' '+shift(sunday,i+1).slice(8);
+            add(grid,'span',name);
+            function option(type,title,checked) {
+                const input=add(add(grid,'label'),'input',null,type==='radio'?'app-check tick':'app-check');
+                input.type=type;
+                input.setAttribute('aria-label',name+' · '+title);
+                input.name='availability-'+i;
+                input.checked=checked;
+                return input;
+            }
+            lengths.forEach(t=>{
+                const radio=option('radio',t?t+' min':'Non',d.minutes===t);
+                radio.onchange=()=>{
+                    d.minutes=t;
+                    gym.disabled=!t;
+                    if (!t) gym.checked=d.gym=false;
+                    changed();
+                };
+            });
+            const gym=option('checkbox','Salle ou extérieur',d.gym);
+            gym.disabled=d.minutes===0;
+            gym.onchange=()=>{d.gym=gym.checked;changed();};
+        });
+        note(schedule,'Autres contraintes',form,'constraints');
+        note(section(fields,'comment','Commentaire libre',()=>form.comment?'Renseigné':'Facultatif'),'Remarques pour le coach',form,'comment');
+        send.onclick=async()=>{
+            if (busy || send.disabled) return;
+            if (remote && !await A.components.confirmDialog.confirm({title:'Modifier le questionnaire du '+short(sunday)+' ?',
+                message:'Les réponses synchronisées seront remplacées par cette saisie.',confirmLabel:'Remplacer',variant:'danger'})) return;
+            busy=fields.inert=true;
+            update();
+            try {
+                const data=documentFor(sunday,form);
+                const sha=await A.saveCheckin(data,base);
+                if (!panel.isConnected) return;
+                localStorage.removeItem(key);
+                draft=null;
+                remote={data,sha};
+                base=sha;
+                conflict=false;
+                current.querySelector('.checkin-comparison')?.remove();
+                dirty=false;
+                info.textContent='';
+                synced.textContent='Synchronisé le '+new Date(data.validatedAt).toLocaleString('fr-FR');
+                result.textContent='Questionnaire disponible pour le coach.';
+            } catch {
+                result.textContent='Envoi non confirmé. Actualise pour vérifier la version GitHub avant de réessayer.';
+            } finally { busy=fields.inert=false;update(); }
+        };
+        update();
     }
 })();

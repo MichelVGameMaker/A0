@@ -53,6 +53,8 @@
           <label class="dsOption"><input type="checkbox" class="app-check">Élévations latérales</label>
           <h2>Ajouter une routine · choix unique</h2>
           <label class="dsOption"><input class="app-check" name="dsSource" type="radio" checked>Template</label>
+          <label class="dsOption"><input class="app-check tick" name="dsDuration" type="radio" checked>20 min</label>
+          <label class="dsOption"><input class="app-check tick" name="dsDuration" type="radio">40 min</label>
           <label class="dsOption"><input class="app-check" name="dsSource" type="radio">RPE / 1RM</label>
           <label class="dsOption"><input class="app-check" name="dsSource" type="radio">Séance précédente</label>
           <h2>Exécution</h2>

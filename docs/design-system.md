@@ -1,6 +1,6 @@
 # A0 · Design System v1.1
 
-**Statut — déploiement des composants partagés, cache v62.** Le catalogue est accessible dans Réglages → Développement → Design System. Les exemples sont locaux, fictifs et réinitialisés à chaque ouverture.
+**Statut — déploiement des composants partagés, cache v64.** Le catalogue est accessible dans Réglages → Développement → Design System. Les exemples sont locaux, fictifs et réinitialisés à chaque ouverture.
 
 ## Répertoire de composants
 
@@ -212,3 +212,7 @@ La règle v45 des quatre périodes dans la carte reste applicable à la fiche et
 - `controls.disclosure`, `stats-chart-card`, les tags mono et le SVG de la fiche composent la carte. La sélection par identifiant étend le repérage du point le plus proche. `App.stats.plot` utilise des barres pour les séances, séries et séries par semaine. Le contour en pointillés signale une semaine incomplète. Les autres indicateurs gardent la courbe.
 - La séance reprend `exercise-history-session`. Sélection et dépliage ont deux cibles distinctes. Le mode `setRow.card({…}, index, {readOnly:true, orm})` remplace l’historique par le 1RM sans action de saisie. La galerie montre cette variante.
 - Le seuil RPE utilise `controls.metricControl` de Mésocycle. Les valeurs vont de 5 à 10 par demi-point.
+
+### Questionnaire du Coach
+
+Réutiliser les onglets et cartes du Coach, `controls.disclosure` de Mésocycle, le sélecteur d’historique de Santé, `textarea.input` et les confirmations communes. Les notes utilisent le mode mono de `App.TagGroup` avec `allowEmpty:true` pour éviter de choisir 0 à la place de l’utilisateur. Le défaut des autres écrans reste le premier choix. La variante `.app-check.tick` conserve le radio natif et la coche commune sur fond blanc pour la grille de durées. Voir la galerie Boutons et saisie. Les libellés de contexte restent lisibles une fois cochés. Sur les écrans étroits, la grille peut défiler horizontalement pour conserver les cibles de 44 px.

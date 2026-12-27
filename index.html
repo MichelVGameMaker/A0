@@ -59,7 +59,7 @@
   </script>
   <!-- Manifest + CSS -->
   <link rel="manifest" href="./manifest.webmanifest" />
-  <link rel="stylesheet" href="style.css?v=63" />
+  <link rel="stylesheet" href="style.css?v=64" />
 <link rel="stylesheet" href="design-system.css?v=61">
 </head>
 
@@ -1076,7 +1076,7 @@
                 <summary>Synchronisation GitHub <small id="syncBadge">Désactivée</small></summary>
                 <div class="syncBody">
                     <strong>MichelVGameMaker / A0-Data · privé</strong>
-                    <p>Envoi des séances et commentaires vers GitHub. Les suppressions locales ne sont pas répercutées. Les versions envoyées restent dans l’historique Git.</p>
+                    <p>Envoi des séances et commentaires vers GitHub. Les questionnaires du Coach sont envoyés à la validation. La déconnexion efface leurs brouillons locaux. Les suppressions locales ne sont pas répercutées. Les versions envoyées restent dans l’historique Git.</p>
                     <div id="syncSetup">
                         <a href="https://github.com/settings/personal-access-tokens/new?name=A0-Sync&amp;contents=write" target="_blank" rel="noopener noreferrer">Créer un jeton GitHub limité</a>
                         <p>Choisis « Only select repositories » → A0-Data uniquement, puis « Contents » → « Read and write ». Utilise un appareil personnel. Le jeton est conservé dans ce navigateur et accessible aux scripts du même domaine.</p>
@@ -1164,6 +1164,7 @@
                 <button aria-pressed="false" data-view="progress">Progression</button>
                 <button aria-pressed="false" data-view="health">Santé</button>
                 <button aria-pressed="false" data-view="actions">Actions</button>
+                <button aria-pressed="false" data-view="questionnaire">Questionnaire</button>
             </div>
             <div id="coachBody"></div>
             <p id="coachStatus" role="status"></p>
@@ -1718,7 +1719,7 @@
 <script src="components/controls.js?v=62"></script>
 <script src="components/list-card.js?v=34"></script>
 <script src="components/set-row.js?v=47"></script>
-<script src="components/tag-group.js?v=59"></script>
+<script src="components/tag-group.js?v=64"></script>
 <script src="components/set-editor.js?v=56"></script>
 <script src="components/modal-dialog.js?v=55"></script>
 <script src="components/confirm-dialog.js?v=49"></script>
@@ -1741,9 +1742,9 @@
 <script src="ui-volume.js?v=63"></script>
 <script src="ui-stats.js?v=63"></script>
 <script src="ui-session-execution-edit.js?v=63"></script>
-<script src="github-sync.js?v=27"></script>
-<script src="ui-coach.js?v=63"></script>
-<script src="design-system.js?v=63"></script>
+<script src="github-sync.js?v=64"></script>
+<script src="ui-coach.js?v=64"></script>
+<script src="design-system.js?v=64"></script>
 <script src="init.js?v=63"></script>
 
 <!-- ==================== -->

@@ -2,6 +2,10 @@
 
 Historique synthétique à partir de la refonte récente. Pour chaque livraison, ajouter en tête le changement visible, les parcours touchés et les protections importantes. La version désigne le cache applicatif.
 
+## v64
+
+Coach → Questionnaire permet de préparer le point du dimanche, de reprendre un brouillon local et de synchroniser les réponses validées dans A0-Data. Les choix de la semaine précédente sont proposés et les anciens questionnaires restent consultables. La mise à jour vérifie la révision GitHub et exige confirmation pour remplacer une réponse.
+
 ## v63
 
 Statistiques affiche les dates et les objectifs chiffrés. Le réalisé et les moyennes excluent les jours futurs, l’objectif couvre toute la période. Les séries et séries par semaine suivent le seuil RPE, y compris dans la fiche et le Coach. Les graphiques de séances et de séries utilisent des barres. Suppression du raccourci Tous les exercices et de la liste Performance. Les fiches et les séries détaillées restent accessibles.

@@ -1,11 +1,11 @@
-const CACHE_VERSION = 'v63';
+const CACHE_VERSION = 'v64';
 const CACHE_NAME = `a0-cache-${CACHE_VERSION}`;
 const CORE_ASSETS = [
   './',
   './index.html',
-  './style.css?v=63',
+  './style.css?v=64',
   './design-system.css?v=61',
-  './design-system.js?v=63',
+  './design-system.js?v=64',
   './manifest.webmanifest',
   './components/lucide.js?v=52',
   './cfg.js',
@@ -16,7 +16,7 @@ const CORE_ASSETS = [
   './components/controls.js?v=62',
   './components/list-card.js?v=34',
   './components/set-row.js?v=47',
-  './components/tag-group.js?v=59',
+  './components/tag-group.js?v=64',
   './components/set-editor.js?v=56',
   './components/modal-dialog.js?v=55',
   './components/confirm-dialog.js?v=49',
@@ -39,8 +39,8 @@ const CORE_ASSETS = [
   './ui-volume.js?v=63',
   './ui-stats.js?v=63',
   './ui-session-execution-edit.js?v=63',
-  './github-sync.js?v=27',
-  './ui-coach.js?v=63',
+  './github-sync.js?v=64',
+  './ui-coach.js?v=64',
   './init.js?v=63',
   './data/exercices.json',
   './icons/icon-192.png',
@@ -49,7 +49,7 @@ const CORE_ASSETS = [
 const ASSETS = [
   './',
   './index.html',
-  './style.css?v=63',
+  './style.css?v=64',
   './data/exercices.json',
   './data/media/01qpYSe.gif',
   './data/media/03lzqwk.gif',
