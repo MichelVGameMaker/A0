@@ -95,3 +95,7 @@ Dans check_coach.py, contrôler aussi le zéro explicite du cardio, le total de 
 ### Séance et animations · v67
 
 Vérifier sur une séance à plusieurs exercices le remplacement unique de la liste sans animation des séries existantes. Changer rapidement de date et contrôler la dernière séance et les historiques. Essayer les modales de partage, d’ajout de routine et du calendrier, puis une liste dans une modale. Vérifier le centrage, les actions et le focus. Ajouter une série sur les cartes et dans les deux éditeurs, puis depuis le chronomètre. Seule la nouvelle ligne se déplie. Passer à Fait, modifier une valeur sans nouvelle emphase, puis repasser à Prévu. Refaire avec les animations réduites.
+
+### Validation de série · v68
+
+Avec `node scripts/check_press.cjs`, vérifier les 440 ms, la vibration unique, sa préférence après rechargement, la galerie silencieuse et le refus de vibration. Sur appareil compatible, désactiver la vibration de validation et vérifier que l’alerte de fin de repos reste présente. Sans API, vérifier la mention « Navigateur incompatible » et le maintien de l’emphase visuelle.

@@ -2,6 +2,10 @@
 
 Historique synthétique à partir de la refonte récente. Pour chaque livraison, ajouter en tête le changement visible, les parcours touchés et les protections importantes. La version désigne le cache applicatif.
 
+## v68
+
+Le passage à « Fait » souligne la série pendant 440 ms avec un contour turquoise et un rebond plus marqué. Sur les appareils compatibles, une impulsion de 45 ms se désactive dans Réglages → Préférences. L’alerte de fin de repos reste indépendante.
+
 ## v67
 
 La séance affiche toutes ses cartes ensemble et partage leurs lectures d’historique. Les modales grandissent avec un impact amorti. La nouvelle série se déplie et le passage à « Fait » souligne brièvement la ligne. Le mode de mouvement réduit conserve un affichage immédiat.

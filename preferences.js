@@ -4,6 +4,7 @@
     /* STATE */
     const STORAGE_KEY = 'a0.preferences';
     const DEFAULTS = {
+        setVibration: true,
         restDefaultEnabled: true,
         restDefaultDuration: 90,
         lastRestDuration: 90,
@@ -81,6 +82,12 @@
     preferences.getAll = function getAll() {
         const data = ensureLoaded();
         return { ...data };
+    };
+
+    preferences.getSetVibration = () => ensureLoaded().setVibration !== false;
+    preferences.setSetVibration = enabled => {
+        ensureLoaded().setVibration = Boolean(enabled);
+        persist();
     };
 
     preferences.getRestDefaultEnabled = function getRestDefaultEnabled() {

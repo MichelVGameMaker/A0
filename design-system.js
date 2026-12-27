@@ -214,7 +214,7 @@
           const done = b===group.firstElementChild;
           const previous = find('#dsScale').firstElementChild;
           scale(done);
-          if(done && previous.classList.contains('exec-set-planned')) setRow.completed(find('#dsScale').firstElementChild);
+          if(done && previous.classList.contains('exec-set-planned')) setRow.completed(find('#dsScale').firstElementChild, {preview:true});
         }
       };
     });

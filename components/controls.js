@@ -52,9 +52,19 @@
     ];
   }
   // Shared impact timing for selector, dialog and set feedback.
-  function playRebound(element, frames) {
+  function playRebound(element, frames, duration = reboundDuration) {
     if (motion.matches || !element?.animate) return;
-    return element.animate(rebound(...frames), {duration:reboundDuration});
+    return element.animate(rebound(...frames), {duration});
+  }
+
+  function canVibrate() {
+    return typeof window.navigator?.vibrate === 'function';
+  }
+
+  function vibrate(ms) {
+    if (!canVibrate()) return;
+    try { window.navigator.vibrate(ms); }
+    catch { /* A device policy must never interrupt the timer or the set. */ }
   }
 
   const interactive = 'button,a[href],input:not([type=hidden]),textarea,summary,label,[role=button],[role=tab],[role=switch],[role=menuitem],' +
@@ -455,6 +465,6 @@
       }
     };
   }
-  (window.App.components ||= {}).controls={playRebound,selectDay,afterImpact,cancelledRelease:event => cancelledReleases.has(event),sequence,palette,superset,editKey,actionBadge,confirmBadge:actionBadge,metricControl,bindSelect,disclosure};
+  (window.App.components ||= {}).controls={canVibrate,vibrate,playRebound,selectDay,afterImpact,cancelledRelease:event => cancelledReleases.has(event),sequence,palette,superset,editKey,actionBadge,confirmBadge:actionBadge,metricControl,bindSelect,disclosure};
   document.querySelectorAll('button.btn, button.modal-context-action.is-danger').forEach(actionBadge);
 })();

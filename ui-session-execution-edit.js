@@ -3348,12 +3348,8 @@
             updateTimerUI();
             return;
         }
-        if (previousRemain > 0 && timer.remainSec <= 0 && navigator.vibrate) {
-            try {
-                navigator.vibrate(200);
-            } catch {
-                /* ignore */
-            }
+        if (previousRemain > 0 && timer.remainSec <= 0) {
+            A.components.controls.vibrate(200);
         }
         updateTimerUI();
     }

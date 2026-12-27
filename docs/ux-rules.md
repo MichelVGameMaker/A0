@@ -29,6 +29,8 @@ La [charte](design-system.md) porte les dimensions, couleurs et typographies. Ce
 
 Conserver les quatre groupes d’ajustement dans le clavier. Les actions dépendent du mode et du contexte. Éviter de filtrer les sélections programmatiques en bloquant les clics tactiles parasites.
 
+Dans Réglages → Préférences, « Vibration sur ‹ Fait › » est activée par défaut si le navigateur expose la vibration. Le choix reste local et indépendant de l’alerte de fin de repos. Un navigateur incompatible affiche la commande désactivée. Seule la transition de prévue à réalisée déclenche l’impulsion.
+
 ## Ajout et valeurs de série
 
 Dans les deux éditeurs, « + Série » fait partie de la saisie. Préserver le clavier et sélectionner les répétitions de la nouvelle ligne. Pour chaque champ réglé sur « Dernière séance », chercher la série de même rang du même exercice avant la date travaillée, du plus récent au plus ancien. Une valeur nulle ou absente poursuit la recherche, zéro est valide. À défaut, prendre le champ de la dernière série en cours puis la préférence par défaut. Les autres sources restent indépendantes. Le code de motif `reps_reached` s’affiche « Objectif atteint ».

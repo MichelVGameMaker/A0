@@ -86,12 +86,18 @@
         ]);
     }
 
-    function completed(row) {
-        const frame = (height, light) => ({ scale: '1 ' + height, filter: 'brightness(' + light + ')' });
+    function completed(row, {preview = false} = {}) {
+        if (!preview && A.preferences.getSetVibration()) components.controls.vibrate(45);
+        // Keep the RPE cells readable while the accent follows the impact and fades.
+        const frame = (scale, y, light, ring, tint) => ({
+            scale, translate: '0 ' + y + 'px', filter: 'brightness(' + light + ')',
+            boxShadow: `inset 0 0 0 ${ring}px var(--emphase), inset 0 0 0 var(--set-row-height) color-mix(in srgb, var(--emphase) ${tint}%, transparent)`
+        });
+        const rest = frame('1 1', 0, 1, 0, 0);
         components.controls.playRebound(row, [
-            frame(1, 1), frame(.94, .94), frame(1.05, 1.12),
-            frame(.98, 1), frame(1.01, 1.02), frame(1, 1)
-        ]);
+            {...rest}, frame('.96 .85', 3, .92, 3, 32), frame('1 1.10', -2, 1.04, 3, 24),
+            frame('.99 .97', 1, 1, 2, 16), frame('1 1.02', 0, 1, 1, 8), rest
+        ], 440);
     }
 
     components.setRow = { added, completed, card, history, editor: (set, index, routine) => create(set, index, { routine, editor: true }) };

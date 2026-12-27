@@ -15,6 +15,11 @@
             minutes: $('prefRestMinutes'), seconds: $('prefRestSeconds')
         };
         const modals = A.components.modalDialog;
+        const vibration = $('prefSetVibration');
+        vibration.disabled = !A.components.controls.canVibrate();
+        vibration.checked = !vibration.disabled && A.preferences.getSetVibration();
+        if (vibration.disabled) $('prefVibrationDetail').textContent = 'Navigateur incompatible';
+        vibration.onchange = () => A.preferences.setSetVibration(vibration.checked);
         $('statsThreshold').append(A.components.controls.metricControl({
             label: 'Séries stimulantes · RPE ≥', value: A.getMinTrackedRpe(),
             options: Array.from({length: 11}, (_, i) => 5 + i / 2),

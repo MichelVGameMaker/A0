@@ -220,6 +220,16 @@ assert.equal(before['aria-pressed'],'false');
 for (const file of ['modal-dialog','set-row']) {
   vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../components/'+file+'.js'),'utf8'), {window,document});
 }
+const vibrationCalls = [];
+window.navigator = {vibrate:ms=>vibrationCalls.push(ms)};
+const storage = new Map();
+function loadPreferences() {
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../preferences.js'),'utf8'), {
+    window, localStorage:{getItem:key=>storage.get(key), setItem:(key,value)=>storage.set(key,value)}
+  });
+  return window.App.preferences;
+}
+assert.equal(loadPreferences().getSetVibration(),true);
 for (const reduced of [false,true]) {
   motion.matches=reduced;
   const dialog = Object.assign(button('.modal'), {querySelector:()=>null,showModal(){this.open=true;}});
@@ -234,7 +244,7 @@ for (const reduced of [false,true]) {
   for (const element of [dialog,added,done]) {
     if (reduced) assert(!element.last);
     else {
-      assert.equal(element.last.options.duration,220);
+      assert.equal(element.last.options.duration,element===done ? 440 : 220);
       assert.deepEqual(Array.from(element.last.frames,f=>f.offset),[undefined,.30,.55,.75,.90,undefined]);
     }
   }
@@ -242,8 +252,29 @@ for (const reduced of [false,true]) {
     assert(dialog.last.frames.every(f=>f.composite==='add'));
     assert.equal(added.last.frames[0].opacity,0);
     assert.equal(done.last.frames.at(-1).filter,'brightness(1)');
+    assert(done.last.frames[1].boxShadow.includes('3px var(--emphase)'));
+    assert.equal(done.last.frames.at(-1).scale,'1 1');
   }
 }
+
+assert.deepEqual(vibrationCalls,[45,45]);
+const {setRow,controls} = window.App.components;
+setRow.completed(button('.set-row'), {preview:true});
+window.App.preferences.setSetVibration(false);
+assert.equal(loadPreferences().getSetVibration(),false);
+motion.matches=false;
+const silent = button('.set-row');
+setRow.completed(silent);
+assert(silent.last);
+controls.vibrate(200);
+assert.deepEqual(vibrationCalls,[45,45,200]);
+window.App.preferences.setSetVibration(true);
+delete window.navigator.vibrate;
+assert(!controls.canVibrate());
+setRow.completed(button('.set-row'));
+window.navigator.vibrate = ()=>{throw Error('refused')};
+setRow.completed(button('.set-row'));
+console.log('A0 · emphase, vibration, préférence persistante, aperçu et navigateur incompatible vérifiés');
 
 // A period tap must not detach the cell whose release is still running.
 function calendarNode() {
