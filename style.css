@@ -3580,7 +3580,7 @@ input[type="number"]{ -moz-appearance:textfield; }
 .coach-tabs { padding:4px; background:var(--coach-tabs); border-radius:14px }
 .coach-tabs button { flex:1; min-height:40px; border:0; border-radius:11px; background:transparent; color:inherit; font:var(--type-control) }
 .coach-tabs [aria-pressed=true]:where(:not([data-release=off])) { background:white; box-shadow:0 1px 5px var(--coach-shadow) }
-#coachBody article { background:white; border-radius:18px; padding:18px; margin:14px 0; overflow-wrap:anywhere }
+#coachBody article:not(.list-card) { background:white; border-radius:18px; padding:18px; margin:14px 0; overflow-wrap:anywhere }
 #coachBody .coach-hero { background:var(--coach-hero); color:white }
 .coach-hero small { color:var(--coach-highlight); font-weight:var(--weight-semibold) }
 #coachBody h2 { font-size:var(--fs-key); margin:10px 0 0; line-height:1.32 }
@@ -3835,7 +3835,15 @@ button:disabled .action-disc {background:var(--darker_grey);color:var(--bodyBack
 .coach-tabs {flex-wrap:wrap}
 .coach-tabs button {min-width:max-content;flex-grow:1}
 .checkin-fields:not([hidden]) {display:grid;grid-template-columns:minmax(0,1fr);gap:var(--gap)}
-.checkin-option {display:flex;align-items:center;gap:var(--gap);min-height:var(--control-h)}
+.rating-scale.tags {display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
+.rating-scale.tags .tag {max-width:none;width:100%;padding-inline:0}
+.checkin-fields .tag {padding-inline:2px;white-space:normal;overflow-wrap:anywhere}
+.checkin-zones {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--gap)}
+.checkin-zones .list-card {display:grid;align-content:center}
+.checkin-zones .analysis-title {font:var(--type-control)}
+.checkin-fields .analysis-note {display:block}
+.checkin-fields textarea.input {width:100%}
+.checkin-fields .modal-header .btn[hidden] {display:none}
 .checkin-grid {
   display:grid;grid-template-columns:minmax(var(--control-h),1fr) repeat(6,var(--control-h));
   align-items:center;text-align:center;font-size:var(--fs-small);
@@ -3843,3 +3851,6 @@ button:disabled .action-disc {background:var(--darker_grey);color:var(--bodyBack
 }
 .checkin-grid label {display:grid;place-items:center;min-height:var(--control-h)}
 .checkin-grid > :nth-child(7n+1) {min-width:var(--control-h)}
+.checkin-contexts.tags {display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) minmax(0,.72fr)}
+.checkin-contexts.tags .tag {max-width:none;width:100%}
+.checkin-contexts.tags .tag:last-child {grid-column:3;grid-row:1/3;height:100%}

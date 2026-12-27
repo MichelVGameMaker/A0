@@ -2,6 +2,10 @@
 
 Historique synthétique à partir de la refonte récente. Pour chaque livraison, ajouter en tête le changement visible, les parcours touchés et les protections importantes. La version désigne le cache applicatif.
 
+## v65
+
+Coach → Questionnaire affiche chaque note sur deux lignes de six puis cinq touches identiques. Sommeil et fatigue sont directement accessibles. La grille Douleurs ouvre une fiche par zone avec navigation par flèches. Disponibilités et commentaire partagent le même dialogue. Les changements restent dans le brouillon jusqu’à la synchronisation.
+
 ## v64
 
 Coach → Questionnaire permet de préparer le point du dimanche, de reprendre un brouillon local et de synchroniser les réponses validées dans A0-Data. Les choix de la semaine précédente sont proposés et les anciens questionnaires restent consultables. La mise à jour vérifie la révision GitHub et exige confirmation pour remplacer une réponse.

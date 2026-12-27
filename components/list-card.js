@@ -160,7 +160,25 @@
         return String(value ?? '').replace(/\p{L}/u, letter => letter.toLocaleUpperCase('fr-FR'));
     }
 
+    function link(content, action) {
+        const { card, body, end } = createStructure({
+            clickable:true, role:'button', startClass:'list-card__start--solo', cardClass:'analysis-link'
+        });
+        body.append(content);
+        end.append(A0Icons.icon('ChevronRight'));
+        card.tabIndex = 0;
+        card.onclick = action;
+        card.onkeydown = event => {
+            if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                card.click();
+            }
+        };
+        return card;
+    }
+
     components.listCard = {
+        link,
         exerciseTitle,
         bindSetAreaFallback,
         createStructure,

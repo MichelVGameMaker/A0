@@ -55,3 +55,7 @@ Dans Calendrier, choisir deux jours dans un ordre quelconque. Les deux bornes so
 Dans Exercice, toucher une séance, sa barre ou son point la place en tête et ouvre ses séries. Retoucher ou désélectionner rétablit l’ordre antéchronologique. Le chevron gère les ouvertures manuelles indépendamment. Conserver la sélection au changement de KPI et au repli. Au changement de période, retirer uniquement les séances sorties de la fenêtre. Un exercice sans séance garde un retour explicite. Changer d’exercice annule sélection et ouvertures.
 
 Le repli laisse la synthèse visible aux deux niveaux. Seul Exercice conserve les tags de KPI repliés car ils pilotent la liste.
+
+## Coach · Questionnaire
+
+Le sommeil et la fatigue se saisissent directement. Ouvrir Douleurs pour voir les huit zones sur deux colonnes. Les flèches parcourent les fiches sans boucler. « Toutes les zones » revient à la grille. Les tags des circonstances acceptent plusieurs contextes, avec un seul degré par type de geste. La fermeture conserve les changements locaux. Seul « Valider et synchroniser » envoie le questionnaire.

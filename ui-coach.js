@@ -486,7 +486,7 @@
                 get('Refresh').click();
             };
         }
-        const fields=add(current,'div');
+        const fields=add(current,'div',null,'checkin-fields');
         const summaries=[];
         const send=add(current,'button','Valider et synchroniser','btn major full');
         const result=add(current,'small');
@@ -507,80 +507,133 @@
             catch { info.textContent='Brouillon non enregistré. Stockage local indisponible.'; }
             update();
         }
-        function section(parent,id,title,summary,open=false) {
-            const block=add(parent,parent===fields?'article':'div');
-            const button=add(block,'button');
-            const content=add(button,'span',null,'meso-card__content');
-            add(content,'strong',title);
-            const value=add(content,'span');
-            summaries.push(p=>value.textContent=summary(p));
-            const detail=add(block,'div',null,'checkin-fields');
-            detail.id='checkin-'+id;
-            function toggle(expanded) {
-                detail.hidden=!expanded;
-                A.components.controls.disclosure(button,detail.id,expanded,content);
-            }
-            button.onclick=()=>toggle(detail.hidden);
-            toggle(open);
-            return detail;
-        }
-        function tags(root,name,items,selected,columns,set) {
-            const group=add(root,'div');
-            group.setAttribute('role','group');
-            group.setAttribute('aria-label',name);
-            const tags=new A.TagGroup(group,{items,columns,mode:'mono',allowEmpty:true,onChange:([v])=>{set(v);changed();}});
-            tags.setSelection(selected);
-            return tags;
-        }
         function note(root,name,obj,prop) {
-            const wrap=add(root,'label',name+' (facultatif)');
+            const wrap=add(root,'label',name+' (facultatif)','analysis-note');
             const field=add(wrap,'textarea',null,'input');
-            field.rows=2;
+            field.rows=prop==='note'?1:2;
             field.value=obj[prop];
             field.oninput=()=>{obj[prop]=field.value;changed();};
         }
-        const marks=Array.from({length:11},(_,i)=>String(i));
-        const summary=v=>v==null?'À renseigner':v+'/10';
-        for (const [k,title,hint] of [['sommeil','Sommeil','0 · Très mauvais — 10 · Excellent'],['fatigue','Fatigue générale','0 · Aucune fatigue — 10 · Épuisé']]) {
-            const root=section(fields,k,title,()=>summary(form[k]),k==='sommeil');
-            add(root,'small',hint);
-            tags(root,title,marks,form[k],5,v=>form[k]=Number(v));
+        function rating(root,name,obj,key,after) {
+            const group=add(root,'div');
+            group.setAttribute('role','group');
+            group.setAttribute('aria-label',name+' sur 10');
+            return A.TagGroup.rating(group,obj[key],v=>{obj[key]=v;after?.();changed();});
         }
-        const pain=section(fields,'pain','Douleurs',p=>p.count+'/8 zones');
-        add(pain,'small','Intensité maximale cette semaine · 0 aucune · 1–3 légère · 4–6 modérée · 7–9 forte · 10 pire imaginable');
+        const scores=add(fields,'article',null,'list-card checkin-fields');
+        for (const [k,title,hint] of [['sommeil','Sommeil','0 · Très mauvais — 10 · Excellent'],['fatigue','Fatigue générale','0 · Aucune fatigue — 10 · Épuisé']]) {
+            const root=add(scores,'div',null,'checkin-fields');
+            root.id='checkin-'+k;
+            add(root,'strong',title);
+            add(root,'span',hint,'analysis-note');
+            rating(root,title,form,k);
+        }
+
+        // One dialog keeps the field nodes and the draft alive across zone changes.
+        const dialog=add(fields,'dialog',null,'modal modal-fixed modal-centered modal-standard');
+        dialog.setAttribute('aria-labelledby','checkin-title');
+        const layout=add(dialog,'form',null,'modal-form');
+        const head=add(layout,'div',null,'modal-header');
+        function arrow(direction,label) {
+            const button=add(head,'button',null,'btn icon-action');
+            button.type='button';
+            button.setAttribute('aria-label',label);
+            button.append(A0Icons.icon(direction));
+            return button;
+        }
+        const prev=arrow('ChevronLeft','Zone précédente');
+        const title=add(head,'div',null,'title modal-title');
+        title.id='checkin-title';
+        const next=arrow('ChevronRight','Zone suivante');
+        const scroll=add(layout,'div',null,'modal-body');
+        const actions=add(add(layout,'div',null,'modal-footer'),'div',null,'modal-actions');
+        const back=add(actions,'button','Toutes les zones','btn minor');
+        back.type='button';
+        back.onclick=()=>show('pain');
+        const close=add(actions,'button','Fermer','btn minor');
+        close.type='button';
+        close.dataset.action='cancel';
+        const modal=A.components.modalDialog.bind(dialog,{autoSave:true});
+        const keys=Object.keys(zones);
+        const navigate=A.components.controls.sequence(prev,next,show);
+        const pages=new Map();
+        function page(id,label) {
+            const root=add(scroll,'div',null,'checkin-fields');
+            root.id='checkin-'+id;
+            root.hidden=true;
+            pages.set(id,{root,label});
+            return root;
+        }
+        function show(id) {
+            const index=keys.indexOf(id);
+            for (const [key,item] of pages) item.root.hidden=key!==id;
+            title.textContent=pages.get(id).label+(index<0?'':' · '+(index+1)+'/8');
+            back.hidden=prev.hidden=next.hidden=index<0;
+            navigate(keys[index-1],index<0?null:keys[index+1]);
+            if (!dialog.open) modal.open();
+            else title.focus({preventScroll:true});
+            scroll.scrollTop=0;
+        }
+        function entry(parent,id,name,summary) {
+            const content=add(parent,'div',null,'analysis-summary');
+            add(content,'span',name,'analysis-title');
+            const value=add(content,'span',null,'analysis-note');
+            summaries.push(p=>value.textContent=summary(p));
+            const card=A.components.listCard.link(content,()=>show(id));
+            card.setAttribute('aria-controls','checkin-'+id);
+            if (parent===fields) card.setAttribute('aria-haspopup','dialog');
+            parent.append(card);
+        }
+        const pain=page('pain','Douleurs');
+        entry(fields,'pain','Douleurs',p=>p.count+'/8 zones renseignées');
+        const matrix=add(pain,'div',null,'checkin-zones');
         const zero=add(pain,'button','Aucune douleur ailleurs','btn minor full');
-        add(pain,'small','Ce bouton met à zéro les zones sans note. Vérifie les notes préremplies.');
+        zero.type='button';
+        add(pain,'span','Met à zéro les zones sans note. Vérifie les notes préremplies.','analysis-note');
         const clear=[];
         zero.onclick=()=>{clear.forEach(fn=>fn());changed();};
+        const shortContexts=['Muscu · certains','Muscu · nombreux','Quotidien · certains','Quotidien · nombreux','Repos ou nuit'];
         for (const [k,name] of Object.entries(zones)) {
             const p=form.pain[k];
-            const root=section(pain,k,name,()=>summary(p.value)+(p.value && p.change?' · '+evolution[p.change]:''));
+            entry(matrix,k,name,()=>p.value==null?'À renseigner':p.value+'/10'+(p.value?' · '+(evolution[p.change]||'Évolution ?'):''));
+            const root=page(k,name);
+            add(root,'span','Maximum cette semaine · 0 aucune · 1–3 légère · 4–6 modérée · 7–9 forte · 10 pire imaginable','analysis-note');
             const details=document.createElement('div');
             details.className='checkin-fields';
             details.hidden=!p.value;
-            const intensity=tags(root,name,marks,p.value,5,v=>{p.value=Number(v);details.hidden=!p.value;});
+            const intensity=rating(root,name,p,'value',()=>details.hidden=!p.value);
             clear.push(()=>{if (p.value==null) { p.value=0; intensity.setSelection(0); }});
             root.append(details);
-            if (k==='genou'||k==='hanche') tags(details,'Côté',sides.map(v=>({value:v,label:k==='hanche'&&v==='Droit'?'Droite':v})),p.side,3,v=>p.side=v);
-            add(details,'strong','Quand la douleur se manifeste-t-elle ?');
-            const checks=contexts.map((c,i)=>{
-                const line=add(details,'label',null,'checkin-option');
-                const input=add(line,'input',null,'app-check');
-                input.type='checkbox';
-                input.checked=p.when.includes(c);
-                line.append(c);
-                input.onchange=()=>{
-                    if (input.checked && i<4) checks[i^1].checked=false;
-                    p.when=contexts.filter((_,j)=>checks[j].checked);
+            function choices(label,items,prop,columns) {
+                const group=add(details,'div');
+                group.setAttribute('role','group');
+                group.setAttribute('aria-label',label);
+                const multi=prop==='when';
+                if (multi) group.classList.add('checkin-contexts');
+                const tags=new A.TagGroup(group,{items,columns,mode:multi?'multi':'mono',allowEmpty:true,onChange:values=>{
+                    if (multi) {
+                        const added=values.find(v=>!p.when.includes(v));
+                        const i=contexts.indexOf(added);
+                        if (i>=0 && i<4) values=values.filter(v=>v!==contexts[i^1]);
+                        tags.setSelection(values);
+                    }
+                    p[prop]=multi?values:values[0];
                     changed();
-                };
-                return input;
-            });
+                }});
+                tags.setSelection(p[prop]);
+            }
+            if (k==='genou'||k==='hanche') choices('Côté',sides.map(v=>({value:v,label:k==='hanche'&&v==='Droit'?'Droite':v})),'side',3);
             add(details,'strong','Évolution');
-            tags(details,'Évolution',Object.entries(evolution).map(([value,label])=>({value,label})),p.change,1,v=>p.change=v);
+            choices('Évolution',Object.entries(evolution).map(([value,label])=>({value,label})),'change',2);
+            add(details,'strong','Quand apparaît la douleur ?');
+            choices('Circonstances',contexts.map((value,i)=>({value,label:shortContexts[i],ariaLabel:value})),'when',2);
             note(root,'Précisions',p,'note');
         }
-        const schedule=section(fields,'days','Disponibilités',p=>p.days+'/7 jours · '+short(shift(sunday,1))+' au '+short(shift(sunday,7)));
+        const schedule=page('days','Disponibilités · '+short(shift(sunday,1))+' au '+short(shift(sunday,7)));
+        entry(fields,'days','Disponibilités',p=>{
+            const minutes=form.days.reduce((total,d)=>total+(d.minutes||0),0);
+            return p.days<7?p.days+'/7 jours renseignés':form.days.filter(d=>d.minutes).length+' j · '+Math.floor(minutes/60)+' h '+String(minutes%60).padStart(2,'0');
+        });
         add(schedule,'small','Quel(s) jour(s) seras-tu disponible ? Coche Salle si tu peux aller à la salle ou sortir.');
         const grid=add(schedule,'div',null,'checkin-grid');
         for (const t of ['Jour','Non','20′','40′','1 h','1 h 30','Salle']) add(grid,'strong',t);
@@ -609,7 +662,9 @@
             gym.onchange=()=>{d.gym=gym.checked;changed();};
         });
         note(schedule,'Autres contraintes',form,'constraints');
-        note(section(fields,'comment','Commentaire libre',()=>form.comment?'Renseigné':'Facultatif'),'Remarques pour le coach',form,'comment');
+        const comment=page('comment','Commentaire libre');
+        entry(fields,'comment','Commentaire libre',()=>form.comment?'Renseigné':'Facultatif');
+        note(comment,'Remarques pour le coach',form,'comment');
         send.onclick=async()=>{
             if (busy || send.disabled) return;
             if (remote && !await A.components.confirmDialog.confirm({title:'Modifier le questionnaire du '+short(sunday)+' ?',

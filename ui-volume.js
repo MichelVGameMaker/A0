@@ -174,22 +174,7 @@
         return box;
     }
 
-    function link(content, action) {
-        const { card, body, end } = A.components.listCard.createStructure({
-            clickable:true, role:'button', startClass:'list-card__start--solo', cardClass:'analysis-link'
-        });
-        body.append(content);
-        end.append(A0Icons.icon('ChevronRight'));
-        card.tabIndex = 0;
-        card.onclick = action;
-        card.onkeydown = event => {
-            if (event.key === 'Enter' || event.key === ' ') {
-                event.preventDefault();
-                card.click();
-            }
-        };
-        return card;
-    }
+    const link = A.components.listCard.link;
 
     function render(top = scroll.scrollTop) {
         const range = getRangeWindow(settings.range);

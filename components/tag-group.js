@@ -186,5 +186,17 @@
         }
     }
 
+    // Six fixed columns keep the final five scores the same width.
+    TagGroup.rating = (root, value, onChange) => {
+        root.classList.add('rating-scale');
+        const group = new TagGroup(root, {
+            mode:'mono', columns:6, allowEmpty:true,
+            items:Array.from({length:11}, (_,i)=>String(i)),
+            onChange:([v])=>onChange(Number(v))
+        });
+        group.setSelection(value);
+        return group;
+    };
+
     A.TagGroup = TagGroup;
 })();

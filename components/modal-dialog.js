@@ -13,13 +13,13 @@
         if (body) body.scrollTop = 0;
     }
 
-    function bind(dialog, { onConfirm, onClose } = {}) {
+    function bind(dialog, { onConfirm, onClose, autoSave = false } = {}) {
         if (!dialog) return;
         if (bindings.has(dialog)) return bindings.get(dialog);
         const form = dialog.querySelector('.modal-form');
         const cancel = dialog.querySelector('[data-action="cancel"]');
         const confirm = dialog.querySelector('[data-action="confirm"]');
-        if (!form || !cancel || !confirm) throw new Error('Structure de dialogue standard incomplète : ' + dialog.id);
+        if (!form || !cancel || (!autoSave && !confirm)) throw new Error('Structure de dialogue standard incomplète : ' + dialog.id);
         const title = dialog.querySelector('.modal-title');
         if (title && !dialog.querySelector('[autofocus]')) {
             title.tabIndex = -1;
@@ -56,10 +56,10 @@
         }
 
         cancel.addEventListener('click', dismiss);
-        confirm.addEventListener('click', accept);
+        confirm?.addEventListener('click', accept);
         form.addEventListener('submit', event => {
             event.preventDefault();
-            void accept();
+            if (!autoSave) void accept();
         });
         dialog.addEventListener('cancel', event => {
             event.preventDefault();
