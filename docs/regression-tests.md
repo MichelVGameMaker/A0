@@ -105,3 +105,7 @@ Avec `node scripts/check_press.cjs`, vérifier les 440 ms, la vibration unique, 
 ### Changement de statut · v69
 
 Avec le clavier en séance, enchaîner Fait, Prévu et Fait sur une série existante. Vérifier la coche de 900 ms, le rebond de 440 ms et le chronomètre lié à chaque validation. Contrôler que les mêmes lignes DOM restent en place, que l’historique choisi reste visible et que Prévu retire la coche. Répéter avec les animations réduites pour vérifier le repère fixe.
+
+## Analyse de séance v71
+
+Exécuter `node scripts/check_stats.cjs` et le scénario `session_analysis` de `scripts/check_mobile.py`. Contrôler une première séance, les trois records, une référence de lieu différent, les rangs mixtes, le filtre RPE, les dates futures, les cartes dépliables et le retour. Sur iPhone vérifier le défilement à une main et la fermeture hors ligne.

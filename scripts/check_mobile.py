@@ -821,6 +821,50 @@ def future_statistics(page):
     assert embedded.locator('.stats-axis-line').first.evaluate("el=>el.x1.baseVal.value < 56")
 
 
+def session_analysis(page):
+    page.goto("https://a0.invalid/")
+    expect(page.locator("#screenSessions .day-cell.selected").first).to_be_visible()
+    page.evaluate("""async () => {
+        App.today=()=>new Date(2026,11,28)
+        App.activeDate=App.today()
+        const set=(weight,reps,rpe=8,done=true)=>({weight,reps,rpe,done})
+        const ex=(id,sets)=>({exercise_id:id,exercise_name:id,sets})
+        for (const [offset,location,sets] of [
+            [-14,'gym',[set(50,9),set(40,8)]],
+            [-7,'home',[set(55,6)]],
+            [0,'gym',[set(60,10),set(40,10),set(100,10,9,false)]],
+            [1,'gym',[set(90,10)]]]) {
+            const date=App.sessionISO(App.addDays(App.activeDate,offset))
+            const exercises=[ex('Développé couché',sets)]
+            if(!offset) exercises.push(ex('Curl incliné',[set(12,10,6)]))
+            await db.saveSession({date,location,exercises})
+        }
+        await App.renderSession()
+    }""")
+    page.locator('#btnSessionEditFull').tap()
+    page.locator('#sessionAnalysis').tap()
+    dialog = page.locator('#dlgSessionAnalysis')
+    expect(dialog).to_be_visible()
+    cards=dialog.locator('article')
+    expect(cards).to_have_count(2)
+    expect(cards.first.locator('.report-medal')).to_have_count(3)
+    expect(cards.first).to_contain_text('En progression')
+    expect(cards.last).to_contain_text('Première séance')
+    expect(cards.last.locator('.report-medal')).to_have_count(0)
+    expect(dialog.locator('.report-totals')).to_contain_text('2 séries efficaces')
+    cards.first.locator('button').tap()
+    expect(cards.first.locator('button')).to_have_attribute('aria-expanded','true')
+    expect(cards.first).to_contain_text('60 kg (+5 kg)')
+    expect(cards.first).to_contain_text('14 déc 26')
+    expect(cards.first).to_contain_text('50 kg × 9 rép. → 60 kg × 10 rép.')
+    for width in WIDTHS:
+        page.set_viewport_size({'width':width,'height':700})
+        assert dialog.locator('.modal-body').evaluate('el=>el.scrollWidth<=el.clientWidth+1')
+    dialog.get_by_role('button',name='Fermer').tap()
+    expect(dialog).to_be_hidden()
+    expect(page.locator('#screenSessions')).to_be_visible()
+
+
 def main():
     errors = []
     with sync_playwright() as pw:
@@ -861,6 +905,7 @@ def main():
         series_keyboard(page)
         statistics(page)
         future_statistics(page)
+        session_analysis(page)
         assert not errors, errors
         from check_update import check_update
         check_update(browser)

@@ -61,3 +61,7 @@ Le repli laisse la synthèse visible aux deux niveaux. Seul Exercice conserve le
 ## Coach · Questionnaire
 
 Le sommeil et la fatigue se saisissent directement. Ouvrir Douleurs pour voir les huit zones sur deux colonnes. Les flèches parcourent les fiches sans boucler. « Toutes les zones » revient à la grille. Les tags des circonstances acceptent plusieurs contextes, avec un seul degré par type de geste. La fermeture conserve les changements locaux. Seul « Valider et synchroniser » envoie le questionnaire.
+
+## Séance · Analyse
+
+Dans le menu « … », Analyse ouvre le bilan local de la date affichée. Les jours futurs sont désactivés. Le bilan distingue absence de séries réalisées, première séance et absence de référence comparable. Déplier chaque exercice indépendamment pour lire la date de référence, les indicateurs et les séries de même rang. Les flèches indiquent la variation. Fermer ramène à la séance sans modification.

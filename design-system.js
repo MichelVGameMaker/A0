@@ -129,6 +129,8 @@
           <div class="analysis-period tags mono" id="dsAnalysisPeriod" role="group" aria-label="Période d’analyse"></div>
           <p>Volume, Muscle et Exercice · période commune sous le titre. Série en lecture seule avec 1RM en dernière colonne.</p>
           <div id="dsVolumeSummary" class="stats-chart-card analysis-card"></div>
+          <h2>Analyse de séance</h2>
+          <div id="dsSessionReport"></div>
           <div id="dsAnalysisRow" class="analysis-session"></div>
         </section>
       </div>
@@ -174,6 +176,10 @@
     window.App.stats.plot({statsChart:chart, range, rangeDefinition:range.config,
       metricDefinition:{key:'sets',label:'Séries'}, usage:[],
       data:[6,10,7,8].map((value,i)=>({value,date:window.App.addDays(start,i*7)}))});
+    const demoSession = weight => ({exercises:[{exercise_id:'demo', exercise_name:'Développé couché',
+      sets:[{pos:1,done:true,reps:8,weight,rpe:8}]}]});
+    window.App.components.renderSessionReport(find('#dsSessionReport'),window.App.stats.sessionReport(
+      demoSession(62), [{date:'2026-12-07',session:demoSession(60)}],'2026-12-14'),new Date(2026,11,14));
     find('#dsAnalysisRow').append(setRow.card({done:true,reps:10,weight:30,rpe:8,rest:90},0,
       {readOnly:true,orm:window.App.calculateOrm(30,10)}));
     const modal = window.App.components.modalDialog.bind(find('.modal-standard')).open;

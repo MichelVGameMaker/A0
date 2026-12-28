@@ -59,7 +59,7 @@
   </script>
   <!-- Manifest + CSS -->
   <link rel="manifest" href="./manifest.webmanifest" />
-  <link rel="stylesheet" href="style.css?v=70" />
+  <link rel="stylesheet" href="style.css?v=71" />
 <link rel="stylesheet" href="design-system.css?v=61">
 </head>
 
@@ -1608,8 +1608,19 @@
 <!-- ==================== -->
 
 <!-- ========== Séance : méta séance ========== -->
+<dialog id="dlgSessionAnalysis" class="modal modal-fixed modal-centered modal-standard" aria-labelledby="sessionAnalysisTitle">
+    <form method="dialog" class="modal-form">
+        <div class="modal-header"><div class="title modal-title" id="sessionAnalysisTitle">Analyse de la séance</div></div>
+        <div class="modal-body" id="sessionAnalysisBody" aria-live="polite"></div>
+        <div class="modal-footer"><div class="modal-actions">
+            <button type="button" class="btn minor" data-action="cancel">Fermer</button>
+        </div></div>
+    </form>
+</dialog>
+
 <dialog id="dlgSessionEditor" class="modal modal-context">
     <form method="dialog" class="modal-context-form">
+        <button id="sessionAnalysis" class="modal-context-action" type="button"><i data-lucide="ChartLine" data-size="20"></i>Analyse</button>
         <button id="sessionShare" class="modal-context-action" type="button"><i data-lucide="ArrowUp" data-size="20"></i>Partager</button>
         <button id="sessionCreateRoutine" class="modal-context-action" type="button"><i data-lucide="Plus" data-size="20"></i>Créer routine</button>
         <button id="sessionDelete" class="modal-context-action is-danger" type="button"><i data-lucide="Trash2" data-size="20"></i>Supprimer</button>
@@ -1736,7 +1747,7 @@
 <script src="components/confirm-dialog.js?v=49"></script>
 <script src="ui-week-strip.js?v=62"></script>
 <script src="ui-month-calendar.js?v=63"></script>
-<script src="ui-session.js?v=67"></script>
+<script src="ui-session.js?v=71"></script>
 <script src="ui-exercise-read.js?v=63"></script>
 <script src="ui-exercise-edit.js?v=63"></script>
 <script src="ui-exercises-list.js?v=63"></script>
@@ -1751,11 +1762,11 @@
 <script src="ui-admin.js?v=63"></script>
 <script src="ui-fithero-mapping.js?v=63"></script>
 <script src="ui-volume.js?v=70"></script>
-<script src="ui-stats.js?v=70"></script>
-<script src="ui-session-execution-edit.js?v=69"></script>
+<script src="ui-stats.js?v=71"></script>
+<script src="ui-session-execution-edit.js?v=71"></script>
 <script src="github-sync.js?v=64"></script>
 <script src="ui-coach.js?v=66"></script>
-<script src="design-system.js?v=70"></script>
+<script src="design-system.js?v=71"></script>
 <script src="init.js?v=63"></script>
 
 <!-- ==================== -->

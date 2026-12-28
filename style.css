@@ -3843,6 +3843,13 @@ button:disabled .action-disc {background:var(--darker_grey);color:var(--bodyBack
 .stats-chart-bar.is-partial { fill:var(--surface-selected); stroke-dasharray:4 2 }
 .analysis-result > :first-child { text-align:left }
 .analysis-result strong,.analysis-facts strong { font:var(--type-card); color:var(--black) }
+.report-totals {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--gap)}
+.report-totals strong {color:var(--black)}
+.report-medal {display:flex;align-items:center;gap:4px;overflow-wrap:anywhere}
+.report-medal svg {flex:none}
+#sessionAnalysisBody .analysis-card {margin-bottom:var(--gap)}
+#sessionAnalysisBody .analysis-line {padding-block:4px;flex-wrap:wrap}
+#sessionAnalysisBody .analysis-line strong {color:var(--black);overflow-wrap:anywhere}
 .analysis-card { padding:8px; margin-bottom:2px }
 .analysis-card .tags { margin-top:6px }
 .analysis-card .stats-chart-point.is-partial { stroke-dasharray:4 2 }

@@ -1,6 +1,6 @@
 # A0 · Design System v1.1
 
-**Statut — déploiement des composants partagés, cache v70.** Le catalogue est accessible dans Réglages → Développement → Design System. Les exemples sont locaux, fictifs et réinitialisés à chaque ouverture.
+**Statut — déploiement des composants partagés, cache v71.** Le catalogue est accessible dans Réglages → Développement → Design System. Les exemples sont locaux, fictifs et réinitialisés à chaque ouverture.
 
 ## Répertoire de composants
 
@@ -225,3 +225,7 @@ Réutiliser les onglets du Coach, le sélecteur d’historique de Santé, `texta
 `App.TagGroup.rating` affiche de 0 à 5 puis de 6 à 10 dans six colonnes fixes. La dernière ligne est alignée à gauche. Voir la galerie Boutons et saisie. Les notes utilisent le mode mono de `App.TagGroup` avec `allowEmpty:true` pour éviter de choisir 0 à la place de l’utilisateur. Le défaut des autres écrans reste le premier choix. La variante `.app-check.tick` conserve le radio natif et la coche commune sur fond blanc pour la grille de durées. Voir la galerie Boutons et saisie. Les libellés de contexte restent lisibles une fois cochés. Sur les écrans étroits, la grille peut défiler horizontalement pour conserver les cibles de 44 px.
 
 Dans Coach → Semaine, les journées réutilisent controls.disclosure de Mésocycle. Les indicateurs associent symbole et libellé explicite. Les minutes d’activité utilisent les champs numériques input des objectifs de Statistiques dans le dialogue du questionnaire.
+
+## Bilan de séance v71
+
+`modal-context-action` et `modalDialog.bind` en mode fermeture seule reprennent le menu et la modale standard. `App.components.renderSessionReport` assemble les cartes de Statistiques, `controls.disclosure` et les icônes de `getSessionMedalIconMap`. La galerie Graphiques partage ce rendu avec des données fictives. Conserver le bouton Fermer accessible pendant le défilement.

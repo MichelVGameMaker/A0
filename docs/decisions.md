@@ -35,3 +35,11 @@ Le nombre de séries, les répétitions, le volume de charge et le RPE moyen uti
 La variation compare la valeur affichée à la mesure précédente disponible sur le graphique, en unités du KPI et avec la même précision. La première valeur sert de référence. Deux séances de même date restent distinctes. Pour Série/sem, comparer uniquement deux semaines civiles complètes consécutives avec des données. Signaler une semaine partielle ou une référence absente.
 
 Une valeur par séance calculable. « Série/sem » reporte à chaque séance le nombre total de séries efficaces de son exercice du lundi au dimanche dans la fenêtre. Les valeurs manquantes sont représentées par un tiret sans faux point à zéro. La fiche indépendante conserve son mois glissant de 30 jours et ses quatre périodes.
+
+## Analyse de séance v71
+
+Seules les séries faites entrent dans le bilan. Les séries efficaces, le volume et le RPE moyen suivent le seuil des Statistiques. Les volumes en kg et lb restent séparés.
+
+Les records de charge, de 1RM et de répétitions à charge identique utilisent toutes les séances strictement antérieures pour le même exercice, la même catégorie et la même unité. Le bilan exige une référence mesurée, y compris pour les répétitions à une charge nouvelle. L’éditeur garde ses médailles habituelles. La première séance établit une référence.
+
+La progression compare les séries de même rang de la dernière séance avec le même lieu, la même symétrie et le même type effectif. Charge ou répétitions doivent augmenter sans diminution de l’autre. Appliquer la règle inverse pour un recul. Une charge en hausse avec moins de répétitions ou une absence de données comparables ne donne aucun verdict. Une hausse et une baisse sur des rangs distincts donnent un résultat mixte. L’évolution de l’effort utilise la moyenne des écarts de RPE moyen des exercices comparables renseignés des deux côtés.

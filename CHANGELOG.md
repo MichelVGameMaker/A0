@@ -2,6 +2,10 @@
 
 Historique synthétique à partir de la refonte récente. Pour chaque livraison, ajouter en tête le changement visible, les parcours touchés et les protections importantes. La version désigne le cache applicatif.
 
+## v71
+
+Séance → … → Analyse ouvre un bilan local des séries efficaces, du volume, du RPE et des records. Les cartes dépliables distinguent les records historiques de la progression à rang identique face à la dernière séance comparable. Les nouveaux exercices restent sans record. Galerie et tests actualisés.
+
 ## v70
 
 Volume et Muscle affichent le réalisé, la moyenne par semaine et l’objectif de période sur trois colonnes. Les graphiques d’exercice démarrent à gauche et adaptent leur marge aux graduations. Le résumé compare la valeur sélectionnée à la mesure précédente disponible. Les séries hebdomadaires se comparent entre semaines complètes consécutives. Galerie Graphiques et tests actualisés.

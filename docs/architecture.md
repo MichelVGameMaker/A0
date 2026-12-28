@@ -66,3 +66,7 @@ Les rapports conservent le format de base. Le champ status vaut preliminary ou f
 Bilan présente signals (label, level, text), cycle (phase, focus, start, review), goals (label, baseline, current, target, next), observations et detail. Semaine utilise actions si ses sept dates se suivent depuis le lundi du rapport. Chaque entrée donne title, minutes, place, text, short et exercises (name, dose, exercise_id). Sinon, les anciennes cartes restent lisibles. Les séries locales cochées sont rapprochées uniquement par date civile à Paris et identifiant exact. Ce rapprochement ne valide ni la charge ni la variante. Aucune séance n’est créée ou modifiée.
 
 Questionnaire ajoute marcheMinutes et cardioMinutes (hors marche). Ces entiers facultatifs concernent la semaine écoulée. Les champs repartent vides chaque semaine, null reste distinct de zéro. Santé les représente en minutes dans le sélecteur d’historique.
+
+## Analyse de séance v71
+
+Le menu de Séance ouvre le dialogue en lecture seule. `ui-session.js` lit la séance et appelle une fois `db.listSessionDates({includeSessions:true})`. `App.stats.sessionReport` regroupe les passages de chaque exercice par variante. Il réutilise `computeMetrics`, `estimate` et le calcul des médailles `App.evaluateMedals` extrait de l’éditeur. Aucun bilan enregistré ni transfert réseau. Le rendu ignore les réponses tardives après fermeture ou réouverture.

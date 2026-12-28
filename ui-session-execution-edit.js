@@ -1623,7 +1623,7 @@
         const goalsByPos = buildHistorySetMap(previousSets);
         const previousAllSets = await collectPreviousExerciseSets(exerciseId, dateKey);
         const recordByPos = buildRecordSetMap(previousAllSets);
-        const medalsByPos = await buildMedalMap(exerciseId, currentSets, dateKey, previousAllSets);
+        const {medalsByPos} = A.evaluateMedals(currentSets, previousAllSets);
         const historyDetailsByPos = buildHistoryDetailsMap(previousAllSets, weightUnit);
         state.historyLabel = activeHistoryLabel;
         state.historySessionCount = sessionCount;
@@ -1700,10 +1700,9 @@
         return map;
     }
 
-    async function buildMedalMap(exerciseId, currentSets = [], dateKey = state.dateKey, previousSetsOverride = null) {
-        const previousSets = Array.isArray(previousSetsOverride)
-            ? previousSetsOverride
-            : await collectPreviousExerciseSets(exerciseId, dateKey);
+    // Le bilan exige une référence mesurée pour annoncer un record.
+    A.evaluateMedals = function evaluateMedals(currentSets, previousSets, requireBaseline = false) {
+        const records = [];
         if (!previousSets.length) {
             const medalsByPos = new Map();
             (Array.isArray(currentSets) ? currentSets : []).forEach((set, index) => {
@@ -1714,7 +1713,7 @@
                 }
                 medalsByPos.set(pos, medals);
             });
-            return medalsByPos;
+            return {medalsByPos,records};
         }
         let maxWeight = 0;
         let maxOrm = 0;
@@ -1759,7 +1758,9 @@
         const ormWinner = best(set => resolveSetOrm(set.orm), maxOrm);
         const repsWinner = best(set => {
             const weight = sanitizeWeight(set.weight), reps = safePositiveInt(set.reps);
-            return weight != null && reps > (maxRepsByWeight.get(normalizeWeightKey(weight)) ?? 0) ? reps : null;
+            if (weight == null) return null;
+            const prior = maxRepsByWeight.get(normalizeWeightKey(weight));
+            return reps > (prior ?? (requireBaseline ? Infinity : 0)) ? reps : null;
         }, 0);
         const medalsByPos = new Map();
         (Array.isArray(currentSets) ? currentSets : []).forEach((set, index) => {
@@ -1772,9 +1773,18 @@
                 medalsByPos.set(pos, medals);
                 return;
             }
-            if (pos === weightWinner) medals.push('weight');
-            if (pos === ormWinner) medals.push('orm');
-            if (pos === repsWinner) medals.push('reps');
+            if (pos === weightWinner && (!requireBaseline || maxWeight > 0)) {
+                medals.push('weight');
+                records.push({key:'weight',value:weight,prior:maxWeight});
+            }
+            if (pos === ormWinner && (!requireBaseline || maxOrm > 0)) {
+                medals.push('orm');
+                records.push({key:'orm',value:set.orm,prior:maxOrm});
+            }
+            if (pos === repsWinner) {
+                medals.push('reps');
+                records.push({key:'reps',value:reps,prior:maxRepsByWeight.get(normalizeWeightKey(weight)),weight});
+            }
             const bestAtPos = bestByPos.get(pos);
             if (
                 bestAtPos &&
@@ -1785,8 +1795,8 @@
             }
             medalsByPos.set(pos, medals.slice(0, 3));
         });
-        return medalsByPos;
-    }
+        return {medalsByPos,records};
+    };
 
     async function collectPreviousExerciseSets(exerciseId, dateKey = state.dateKey) {
         if (!exerciseId || !dateKey) {

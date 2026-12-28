@@ -93,7 +93,7 @@
     const DAY_MS = 24 * 60 * 60 * 1000;
 
     A.stats = {
-        computeMetrics, estimate, metricTags, series, plot, formatMetricValue, getWeekKey, comparison, renderMetricSummary,
+        sessionReport, computeMetrics, estimate, metricTags, series, plot, formatMetricValue, getWeekKey, comparison, renderMetricSummary,
         metrics: METRIC_MAP,
         async snapshot() {
             await loadData(true);
@@ -1614,6 +1614,99 @@
         if (!(set.weight > 0 && set.reps > 0)) return null;
         if (!adjusted) return A.calculateOrm(set.weight, set.reps);
         return A.calculateOrmWithRpe(set.weight, set.reps, set.rpe);
+    }
+
+    // Une lecture de l'historique pour tous les exercices de la séance.
+    function sessionReport(session, history, dateKey) {
+        const unit = ex => ex.weight_unit === 'imperial' ? 'lb' : 'kg';
+        const identity = ex => JSON.stringify([ex.exercise_id || ex.exercise_name, unit(ex), ex.category || 'weight_reps']);
+        const variant = (s, ex) => JSON.stringify([identity(ex), s.location || null,
+            ex.is_asymmetric ?? null, A.effectiveTrainingType(s,ex)]);
+        function groups(s, filter) {
+            const map = new Map();
+            for (const ex of s.exercises || []) {
+                if (filter && !filter.has(identity(ex))) continue;
+                const key = variant(s,ex);
+                if (!Array.isArray(ex.sets)) continue;
+                const group = map.get(key) || {ex,sets:[],offset:0};
+                for (const [i,set] of ex.sets.entries()) {
+                    if (set?.done !== true) continue;
+                    group.sets.push({...set, rank:group.offset + Number(set.pos ?? i+1),
+                        pos:group.sets.length+1, orm:estimate(set)});
+                }
+                group.offset += ex.sets.length;
+                if (group.sets.length) map.set(key,group);
+            }
+            return map;
+        }
+        const current = groups(session);
+        const past = new Map(), references = new Map();
+        const needed = new Set([...current.values()].map(item => identity(item.ex)));
+        for (const {date,session:s} of history.filter(row => row.date < dateKey)
+            .sort((a,b) => b.date.localeCompare(a.date))) {
+            for (const [key,{ex,sets}] of groups(s,needed)) {
+                const id = identity(ex);
+                if (!past.has(id)) past.set(id,[]);
+                past.get(id).push(...sets);
+                if (current.has(key) && !references.has(key)) references.set(key,{
+                    date:typeof s.date === 'string' && s.date.includes('T') && Number.isFinite(Date.parse(s.date))
+                        ? new Date(s.date) : new Date(date+'T12:00:00'), sets
+                });
+            }
+        }
+        const items = [];
+        for (const [key,{ex,sets}] of current) {
+            const previous = past.get(identity(ex)) || [];
+            const ref = references.get(key);
+            const {records} = A.evaluateMedals(sets,previous,true);
+            const rows = sets.map(set => {
+                const prior = ref?.sets.find(other => other.rank === set.rank);
+                let change = null;
+                const weighted = row => row.weight != null && row.weight !== '';
+                if (prior && set.reps > 0 && prior.reps > 0 && weighted(set) === weighted(prior)) {
+                    const load = Number(set.weight || 0) - Number(prior.weight || 0);
+                    const reps = set.reps - prior.reps;
+                    if (Number.isFinite(load) && (load === 0 || reps === 0 || Math.sign(load) === Math.sign(reps))) {
+                        change = Math.sign(load || reps);
+                    }
+                }
+                return {set,prior,change};
+            });
+            const up = rows.filter(r => r.change === 1).length;
+            const down = rows.filter(r => r.change === -1).length;
+            const count = rows.filter(r => r.change !== null).length;
+            const status = !previous.length ? 'Première séance' : !ref ? 'Sans séance comparable'
+                : !count ? 'Sans série comparable' : up && down ? 'Résultats mixtes'
+                : up ? 'En progression' : down ? 'En recul' : 'Stable';
+            items.push({name:ex.exercise_name || ex.exercise_id, unit:unit(ex), rows, records,
+                metrics:computeMetrics(sets), before:ref && computeMetrics(ref.sets), date:ref?.date,
+                status, up, down, count});
+        }
+        const metrics = computeMetrics([...current.values()].flatMap(item => item.sets));
+        const comparable = items.filter(item => item.count);
+        const progressing = comparable.filter(item => item.up && !item.down);
+        const records = items.reduce((n,item) => n + item.records.length,0);
+        const best = progressing.slice().sort((a,b) => b.records.length-a.records.length || b.up-a.up)[0];
+        let conclusion = comparable.length
+            ? 'Progression sur ' + progressing.length + ' des ' + comparable.length + ' exercices comparables.'
+            : 'Aucune comparaison possible avec les séances précédentes.';
+        if (best) {
+            const name = best.name;
+            const focus = name + ' progresse sur ' + best.up + ' série' + (best.up>1?'s':'') + ' sur ' + best.count + '.';
+            conclusion = comparable.length === 1 ? focus : conclusion + ' ' + focus;
+        } else if (comparable.length) {
+            const declines = comparable.filter(item => item.down && !item.up);
+            if (declines.length) conclusion = 'En recul · ' + declines.map(item => item.name).join(', ') + '.';
+            else conclusion = comparable.some(item => item.down) ? 'Les résultats varient selon les séries.' : 'Performances stables.';
+        }
+        const first = items.filter(item => item.status === 'Première séance').length;
+        if (first) conclusion += first === 1 ? ' Un nouvel exercice.' : ' ' + first + ' nouveaux exercices.';
+        const paired = comparable.filter(item => item.metrics.avgRpe != null && item.before.avgRpe != null);
+        if (paired.length) {
+            const delta = paired.reduce((n,item) => n+item.metrics.avgRpe-item.before.avgRpe,0)/paired.length;
+            conclusion += ' Effort moyen ' + (Math.abs(delta)<0.05 ? 'stable' : delta>0 ? 'en hausse' : 'en baisse') + '.';
+        }
+        return {items, metrics, records, conclusion};
     }
 
     function computeMetrics(sets) {

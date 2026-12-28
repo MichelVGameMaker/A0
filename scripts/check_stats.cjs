@@ -49,3 +49,41 @@ assert.equal(comparison(sample,3,'orm'), '');
 sample[1].value = 5.5;
 assert.equal(comparison(sample,1,'avgRpe'), '−0,5 point vs 07/12');
 console.log('A0 · calculs des séances, seuil et totaux hebdomadaires vérifiés');
+
+// Les records utilisent tout le passé, les progrès seulement la dernière variante comparable.
+require('../ui-session-execution-edit.js');
+const {sessionReport} = window.App.stats;
+const workout = (sets, location='gym', extra={}) => ({
+    location, training_type:'strength', exercises:[{exercise_id:'A',exercise_name:'Curl',sets,...extra}]
+});
+const earlier = (date, session) => ({date,session});
+const report = (current, past) => sessionReport(current,past,'2026-12-28');
+const reference = workout([set(9,20,8),set(8,18,8)]);
+const past = [
+    earlier('2026-12-24',workout([set(6,22,8)],'home')),
+    earlier('2026-12-21',reference),
+    earlier('2026-12-26',workout([set(1,10,8)],'gym',{is_asymmetric:true})),
+    earlier('2026-12-27',workout([set(1,10,8)],'gym',{training_type:'activation'})),
+    earlier('2026-12-28',workout([set(20,99,10)])),
+    earlier('2026-12-29',workout([set(20,99,10)]))
+];
+const snapshot = JSON.stringify(past);
+const current = workout([set(10,24,8),set(10,18,6),set(15,100,10,false)]);
+const result = report(current,past);
+assert.equal(result.records,3);
+assert.equal(result.items[0].up,2);
+assert.equal(result.items[0].records.find(r=>r.key==='weight').prior,22);
+assert.equal(result.items[0].before.volume,324);
+assert.equal(result.metrics.volume,240);
+assert.equal(result.metrics.setCount,1);
+assert.equal(report(current,[]).records,0);
+assert.equal(report(current,[]).items[0].status,'Première séance');
+assert.equal(report(workout([set(9,21,8)]),past).items[0].records.some(r=>r.key==='reps'),false);
+assert.equal(report(workout([set(9,21,8)],'gym',{weight_unit:'imperial'}),past).records,0);
+assert.equal(report(workout([set(8,21,8)]),past).items[0].count,0);
+assert.equal(report(workout([set(9,20,8)]),past).items[0].status,'Stable');
+assert.equal(report(workout([set(8,20,8)]),past).items[0].status,'En recul');
+assert.equal(report(workout([set(10,20,8),set(7,18,8)]),past).items[0].status,'Résultats mixtes');
+assert.equal(report(workout([set(1,10,6,false)]),past).items.length,0);
+assert.equal(JSON.stringify(past),snapshot);
+console.log('A0 · records et comparaisons de séance vérifiés');

@@ -1552,6 +1552,102 @@
         }
     }
 
+    function renderSessionReport(host, report, date) {
+        const node = (tag, cls, text = '') => {
+            const el = document.createElement(tag);
+            el.className = cls;
+            el.textContent = text;
+            return el;
+        };
+        const number = n => n == null ? '—' : n.toLocaleString('fr-FR',{maximumFractionDigits:1});
+        const diff = (value, prior, unit = '') => {
+            if (value == null || prior == null) return '';
+            const d = (Math.round(value*10)-Math.round(prior*10))/10;
+            return d === 0 ? ' (stable)' : ' (' + (d>0?'+':'') + number(d) + unit + ')';
+        };
+        const {items,metrics,records,conclusion} = report;
+        host.replaceChildren();
+        const summary = node('div','stats-chart-card analysis-card analysis-summary');
+        summary.append(node('strong','analysis-title',formatSessionDateLabel(date)));
+        host.append(summary);
+        if (!items.length) {
+            summary.append(node('span','analysis-note','Aucune série réalisée à cette date.'));
+            return;
+        }
+        const totals = node('div','report-totals');
+        for (const [label,value] of [['exercice'+(items.length>1?'s':''),items.length],['record'+(records>1?'s':''),records],
+            ['série'+(metrics.setCount>1?'s efficaces':' efficace'),metrics.setCount],['RPE moyen',number(metrics.avgRpe)]]) {
+            const fact = node('span','analysis-note',label);
+            fact.prepend(node('strong','analysis-title',value + ' '));
+            totals.append(fact);
+        }
+        const volumes = new Map();
+        for (const item of items) {
+            if (item.metrics.weight != null) volumes.set(item.unit,(volumes.get(item.unit) || 0) + item.metrics.volume);
+        }
+        summary.append(totals);
+        if (volumes.size) {
+            const loads = [...volumes].map(([unit,value]) => number(value)+' '+unit);
+            summary.append(node('span','analysis-note','Volume · ' + loads.join(' et ')));
+        }
+        summary.append(node('span','analysis-note','Séries, volume et RPE moyen · RPE ≥ ' + number(A.getMinTrackedRpe())),
+            node('span','analysis-change',listCard.exerciseTitle(conclusion)));
+        const badges = A.getSessionMedalIconMap();
+        items.forEach((item,index) => {
+            const card = node('article','stats-chart-card analysis-card');
+            const button = node('button','');
+            const title = node('span','analysis-summary');
+            const heading = node('strong','analysis-title',listCard.exerciseTitle(item.name));
+            const status = node('span','analysis-note',item.status);
+            if (item.count) status.append(' · ' + item.up + '/' + item.count + ' en hausse');
+            title.append(heading,status);
+            for (const record of item.records) {
+                const medal = badges[record.key];
+                const line = node('span','report-medal analysis-change');
+                const detail = record.key === 'reps' ? 'Rép. à ' + number(record.weight) + ' ' + item.unit
+                    : record.key === 'orm' ? '1RM' : 'Charge';
+                const unit = record.key === 'reps' ? '' : ' ' + item.unit;
+                line.append(A0Icons.icon(medal.icon,16), 'Record ' + detail + ' · ' + number(record.value) + unit +
+                    diff(record.value,record.prior,unit));
+                title.append(line);
+            }
+            const panel = node('div','');
+            panel.id = host.id + '-exercise-' + index;
+            const fold = open => {
+                panel.hidden = !open;
+                A.components.controls.disclosure(button,panel.id,open,title);
+            };
+            fold(false);
+            button.onclick = () => fold(panel.hidden);
+            const {metrics:m,before,unit} = item;
+            if (before) panel.append(node('p','analysis-note','Comparaison avec le ' + A.fmtUI(item.date)));
+            function detail(label, value) {
+                const line = node('div','analysis-line analysis-note');
+                line.append(node('span','',label),node('strong','',value));
+                panel.append(line);
+            }
+            detail('Séries efficaces', m.setCount + diff(m.setCount,before?.setCount));
+            if (m.orm != null) detail('1RM estimé',number(m.orm)+' '+unit+diff(m.orm,before?.orm,' '+unit));
+            if (m.weight != null) detail('Volume',number(m.volume)+' '+unit+diff(m.volume,before?.volume,' '+unit));
+            detail('RPE moyen',number(m.avgRpe)+diff(m.avgRpe,before?.avgRpe));
+            const performance = set => {
+                if (set.reps > 0) return (set.weight > 0 ? number(+set.weight)+' '+unit+' × ' : '') + set.reps + ' rép.';
+                if (set.time > 0) return number(+set.time)+' s';
+                if (set.distance > 0) return 'Distance ' + number(+set.distance);
+                return '—';
+            };
+            panel.append(node('p','analysis-note',before ? 'Séries · précédente → actuelle' : 'Séries réalisées'));
+            item.rows.forEach(({set,prior,change}) => {
+                const text = (prior ? performance(prior)+' → ' : '') + performance(set);
+                const marker = change === 1 ? ' ↑' : change === -1 ? ' ↓' : change === 0 ? ' =' : '';
+                detail('N° '+set.rank,text + marker);
+            });
+            card.append(button,panel);
+            host.append(card);
+        });
+    }
+    A.components.renderSessionReport = renderSessionReport;
+
     function wireSessionEditor() {
         const {
             btnSessionEdit,
@@ -1608,6 +1704,27 @@
             void deleteSessionFromEditor();
         });
 
+        const reportDialog = document.getElementById('dlgSessionAnalysis');
+        const reportBody = document.getElementById('sessionAnalysisBody');
+        const reportController = A.components.modalDialog.bind(reportDialog,{autoSave:true});
+        let request = 0;
+        document.getElementById('sessionAnalysis').onclick = async () => {
+            const generation = ++request;
+            const date = new Date(A.activeDate);
+            const key = A.ymd(date);
+            closeSessionEditorDialog();
+            reportBody.textContent = 'Analyse en cours…';
+            reportController.open();
+            try {
+                await A.waitForSessionMetadata?.();
+                const [session, history] = await Promise.all([db.getSession(key), db.listSessionDates({includeSessions:true})]);
+                if (!reportDialog.open || generation !== request) return;
+                renderSessionReport(reportBody,A.stats.sessionReport(session || {},history,key),date);
+            } catch (error) {
+                if (generation === request) reportBody.textContent = 'Impossible de lire la séance. Réessaie depuis le menu.';
+                console.error(error);
+            }
+        };
         sessionShare?.addEventListener('click', () => {
             closeSessionEditorDialog();
             void A.openShareSessionsDialog?.();
@@ -1713,6 +1830,7 @@
             sessionEditorTitle.textContent = formatSessionDateLabel(date);
         }
         const session = await ensureSessionForDate(date);
+        document.getElementById('sessionAnalysis').disabled = date > A.today() && A.ymd(date) !== A.ymd(A.today());
         sessionEditorState.session = session;
         if (sessionCreateRoutine) {
             const hasExercises = Array.isArray(session.exercises) && session.exercises.length > 0;
