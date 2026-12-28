@@ -841,13 +841,18 @@ def session_analysis(page):
         }
         await App.renderSession()
     }""")
-    analysis = page.locator('#screenSessions > header #sessionAnalysis')
+    analysis = page.locator('#screenSessions .session-comments-header > #sessionAnalysis')
     expect(analysis).to_have_accessible_name('Analyse de la séance · 3 records')
     for width in WIDTHS:
         page.set_viewport_size({'width':width,'height':700})
         box = analysis.bounding_box()
         assert box['width'] >= 44 and box['height'] >= 44
-        assert box['x'] + box['width'] <= page.locator('#btnSessionPrev').bounding_box()['x'] + 1
+        more = page.locator('#sessionAnalysis + #btnSessionEditFull').bounding_box()
+        assert more['width'] >= 44 and more['height'] >= 44
+        assert abs(box['y'] - more['y']) <= 1
+        assert box['x'] + box['width'] <= more['x'] and more['x'] + more['width'] <= width
+        comments = page.locator('#btnSessionComments').bounding_box()
+        assert comments['width'] >= 44 and comments['x'] + comments['width'] <= box['x']
     expect(page.locator('#dlgSessionEditor #sessionAnalysis')).to_have_count(0)
     analysis.tap()
     dialog = page.locator('#dlgSessionAnalysis')

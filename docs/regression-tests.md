@@ -113,4 +113,4 @@ Exécuter `node scripts/check_stats.cjs` et le scénario `session_analysis` de `
 Vérifier que trois records passent avant deux, même si les gains sont plus faibles. Pour deux exercices ayant autant de records, vérifier le meilleur gain relatif, puis la stabilité des égalités et des exercices sans record. Placer un exercice inédit en tête de la séance pour vérifier son déplacement dans le bilan uniquement.
 
 
-Depuis la première ligne, ouvrir directement Analyse. Vérifier la cible de 44 px, la séparation avec la flèche précédente, les icônes selon le [bilan](ux-rules.md#séance--analyse), puis la désactivation sur une date future et la restauration au retour.
+Sur la ligne des commentaires, ouvrir directement Analyse. Vérifier les cibles de 44 px, l’alignement juste avant « … » sans chevauchement, les icônes selon le [bilan](ux-rules.md#séance--analyse), puis la désactivation sur une date future et la restauration au retour.

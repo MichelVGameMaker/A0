@@ -2,6 +2,10 @@
 
 Historique synthétique à partir de la refonte récente. Pour chaque livraison, ajouter en tête le changement visible, les parcours touchés et les protections importantes. La version désigne le cache applicatif.
 
+## v74
+
+Dans Séance, Analyse se trouve sur la ligne des commentaires, juste avant « … ». L’icône conserve son indication du bilan.
+
 ## v73
 
 Séance ouvre désormais Analyse en un geste à gauche de la date. L’icône indique les records ou la tendance des séries comparables. L’action quitte le menu « … » et reste désactivée pour les jours futurs.
