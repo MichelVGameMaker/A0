@@ -836,7 +836,7 @@ def session_analysis(page):
             [1,'gym',[set(90,10)]]]) {
             const date=App.sessionISO(App.addDays(App.activeDate,offset))
             const exercises=[ex('Développé couché',sets)]
-            if(!offset) exercises.push(ex('Curl incliné',[set(12,10,6)]))
+            if(!offset) exercises.unshift(ex('Curl incliné',[set(12,10,6)]))
             await db.saveSession({date,location,exercises})
         }
         await App.renderSession()
@@ -847,6 +847,7 @@ def session_analysis(page):
     expect(dialog).to_be_visible()
     cards=dialog.locator('article')
     expect(cards).to_have_count(2)
+    expect(cards.first).to_contain_text('Développé couché')
     expect(cards.first.locator('.report-medal')).to_have_count(3)
     expect(cards.first).to_contain_text('En progression')
     expect(cards.last).to_contain_text('Première séance')

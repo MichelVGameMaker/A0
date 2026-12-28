@@ -2,6 +2,10 @@
 
 Historique synthétique à partir de la refonte récente. Pour chaque livraison, ajouter en tête le changement visible, les parcours touchés et les protections importantes. La version désigne le cache applicatif.
 
+## v72
+
+Dans Séance → Analyse, les exercices apparaissent par nombre décroissant de records, puis par meilleure progression relative sur un record. Les égalités conservent l’ordre de la séance.
+
 ## v71
 
 Séance → … → Analyse ouvre un bilan local des séries efficaces, du volume, du RPE et des records. Les cartes dépliables distinguent les records historiques de la progression à rang identique face à la dernière séance comparable. Les nouveaux exercices restent sans record. Galerie et tests actualisés.

@@ -1706,6 +1706,10 @@
             const delta = paired.reduce((n,item) => n+item.metrics.avgRpe-item.before.avgRpe,0)/paired.length;
             conclusion += ' Effort moyen ' + (Math.abs(delta)<0.05 ? 'stable' : delta>0 ? 'en hausse' : 'en baisse') + '.';
         }
+        // Seules les cartes du bilan changent d’ordre. Le tri stable préserve les égalités.
+        const bestGain = item => Math.max(0, ...item.records.map(({value,prior}) =>
+            prior > 0 ? value / prior - 1 : 0));
+        items.sort((a,b) => b.records.length - a.records.length || bestGain(b) - bestGain(a));
         return {items, metrics, records, conclusion};
     }
 

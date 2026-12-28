@@ -65,3 +65,5 @@ Le sommeil et la fatigue se saisissent directement. Ouvrir Douleurs pour voir le
 ## Séance · Analyse
 
 Dans le menu « … », Analyse ouvre le bilan local de la date affichée. Les jours futurs sont désactivés. Le bilan distingue absence de séries réalisées, première séance et absence de référence comparable. Déplier chaque exercice indépendamment pour lire la date de référence, les indicateurs et les séries de même rang. Les flèches indiquent la variation. Fermer ramène à la séance sans modification.
+
+Les cartes du bilan sont classées par nombre de records décroissant. À nombre égal, le plus grand gain relatif sur un record passe en premier (nouvelle valeur divisée par l’ancien record, moins un). À égalité ou sans record, conserver l’ordre de la séance. Le tri ne modifie ni la séance enregistrée ni sa conclusion.

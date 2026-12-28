@@ -87,3 +87,17 @@ assert.equal(report(workout([set(10,20,8),set(7,18,8)]),past).items[0].status,'R
 assert.equal(report(workout([set(1,10,6,false)]),past).items.length,0);
 assert.equal(JSON.stringify(past),snapshot);
 console.log('A0 · records et comparaisons de séance vérifiés');
+
+// Les records priment sur l'amplitude du gain. Les égalités sont stables.
+const exercises = values => ({exercises:values.map(([id,reps,kg]) => ({
+    exercise_id:id, exercise_name:id, sets:[set(reps,kg,8)]
+}))});
+const ordered = exercises([['Z',10,20],['B',10,22],['D',10,26],['C',10,26],['A',11,21],['Y',10,20]]);
+ordered.exercises[4].sets.push(set(11,20,8));
+const original = JSON.stringify(ordered);
+const old = exercises(ordered.exercises.map(ex => [ex.exercise_id,10,20]));
+const ranked = report(ordered,[earlier('2026-12-21',old)]);
+assert.deepEqual(ranked.items.map(item => item.records.length),[3,2,2,2,0,0]);
+assert.deepEqual(ranked.items.map(item => item.name),['A','D','C','B','Z','Y']);
+assert.equal(JSON.stringify(ordered),original);
+console.log('A0 · classement des records et stabilité des égalités vérifiés');

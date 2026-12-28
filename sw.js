@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'v71';
+const CACHE_VERSION = 'v72';
 const CACHE_NAME = `a0-cache-${CACHE_VERSION}`;
 const CORE_ASSETS = [
   './',
@@ -37,7 +37,7 @@ const CORE_ASSETS = [
   './ui-admin.js?v=63',
   './ui-fithero-mapping.js?v=63',
   './ui-volume.js?v=70',
-  './ui-stats.js?v=71',
+  './ui-stats.js?v=72',
   './ui-session-execution-edit.js?v=71',
   './github-sync.js?v=64',
   './ui-coach.js?v=66',
