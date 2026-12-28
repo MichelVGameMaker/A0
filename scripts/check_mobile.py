@@ -841,8 +841,15 @@ def session_analysis(page):
         }
         await App.renderSession()
     }""")
-    page.locator('#btnSessionEditFull').tap()
-    page.locator('#sessionAnalysis').tap()
+    analysis = page.locator('#screenSessions > header #sessionAnalysis')
+    expect(analysis).to_have_accessible_name('Analyse de la séance · 3 records')
+    for width in WIDTHS:
+        page.set_viewport_size({'width':width,'height':700})
+        box = analysis.bounding_box()
+        assert box['width'] >= 44 and box['height'] >= 44
+        assert box['x'] + box['width'] <= page.locator('#btnSessionPrev').bounding_box()['x'] + 1
+    expect(page.locator('#dlgSessionEditor #sessionAnalysis')).to_have_count(0)
+    analysis.tap()
     dialog = page.locator('#dlgSessionAnalysis')
     expect(dialog).to_be_visible()
     cards=dialog.locator('article')
@@ -864,6 +871,28 @@ def session_analysis(page):
     dialog.get_by_role('button',name='Fermer').tap()
     expect(dialog).to_be_hidden()
     expect(page.locator('#screenSessions')).to_be_visible()
+
+    for offset, label in [(-14,'Sans comparaison'), (1,None), (0,'3 records')]:
+        page.evaluate("async n=>{App.activeDate=App.addDays(App.today(),n); await App.renderSession()}", offset)
+        if label:
+            expect(analysis).to_be_enabled()
+            expect(analysis).to_have_accessible_name('Analyse de la séance · ' + label)
+        else:
+            expect(analysis).to_be_disabled()
+
+    # Un ancien maximum évite de confondre tendance et record.
+    for reps, label, icon in [([10,10],'Stable','ChartLine'), ([11,10],'En progression','ArrowUp'),
+                              ([9,10],'En recul','ArrowDown'), ([11,9],'Résultats mixtes','ChartLine')]:
+        page.evaluate("""async reps => {
+            for (const [offset,values] of [[-2,[15,15]],[-1,[10,10]],[0,reps]]) {
+                const date=App.sessionISO(App.addDays(App.today(),offset))
+                const sets=values.map(reps=>({weight:25,reps,rpe:8,done:true}))
+                await db.saveSession({date,exercises:[{exercise_id:'Row',exercise_name:'Row',sets}]})
+            }
+            await App.renderSession()
+        }""", reps)
+        expect(analysis).to_have_accessible_name('Analyse de la séance · ' + label)
+        assert analysis.evaluate('(el,icon)=>el.firstElementChild.isEqualNode(A0Icons.icon(icon))', icon)
 
 
 def main():

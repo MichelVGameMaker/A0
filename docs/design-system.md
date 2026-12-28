@@ -1,6 +1,6 @@
 # A0 · Design System v1.1
 
-**Statut — déploiement des composants partagés, cache v72.** Le catalogue est accessible dans Réglages → Développement → Design System. Les exemples sont locaux, fictifs et réinitialisés à chaque ouverture.
+**Statut — déploiement des composants partagés, cache v73.** Le catalogue est accessible dans Réglages → Développement → Design System. Les exemples sont locaux, fictifs et réinitialisés à chaque ouverture.
 
 ## Répertoire de composants
 
@@ -9,7 +9,7 @@ Choisir selon le geste attendu. Reprendre ensemble la présentation, la sémanti
 | Besoin | À reprendre | Exemple à consulter |
 |---|---|---|
 | Action ordinaire, ajout ou confirmation | `.btn` avec `.major`, `.minor` ou `.danger`. Ajouter `.btn-add` pour un ajout ou `controls.actionBadge` pour Confirmer, Annuler et Supprimer. Largeur indépendante. | `index.html`, `components/confirm-dialog.js` |
-| Icône seule, retour, détails | `.btn.icon-action`, `A0Icons.icon` et nom accessible | `#execBack` |
+| Icône seule, retour, détails | `.btn.icon-action`, `A0Icons.icon` et nom accessible | `#execBack`, `#sessionAnalysis` (icône et nom selon le [bilan](ux-rules.md#séance--analyse)) |
 | Liste de choix simple | `controls.bindSelect` raccorde le champ à `controls.metricControl`. | Bibliothèques, lieu de séance, Coach |
 | Valeur ouvrant une liste | `controls.metricControl` avec libellé, valeurs, format et sélection fournis par l’écran | `ui-meso.js`, `ui-progression.js` |
 | Déplier une carte | `controls.disclosure` sur l’en-tête entier. L’écran pilote l’ouverture du panneau et actualise l’état. | `ui-meso.js` |

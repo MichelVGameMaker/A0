@@ -2,6 +2,10 @@
 
 Historique synthétique à partir de la refonte récente. Pour chaque livraison, ajouter en tête le changement visible, les parcours touchés et les protections importantes. La version désigne le cache applicatif.
 
+## v73
+
+Séance ouvre désormais Analyse en un geste à gauche de la date. L’icône indique les records ou la tendance des séries comparables. L’action quitte le menu « … » et reste désactivée pour les jours futurs.
+
 ## v72
 
 Dans Séance → Analyse, les exercices apparaissent par nombre décroissant de records, puis par meilleure progression relative sur un record. Les égalités conservent l’ordre de la séance.

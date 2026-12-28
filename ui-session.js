@@ -59,6 +59,7 @@
                 const session = await ensureSessionForDate(date);
                 session[field] = value;
                 await db.saveSession(session);
+                if (A.ymd(date) === A.ymd(A.activeDate)) void A.renderSession();
             }).catch(async error => {
                 console.error('Impossible de sauvegarder les informations de séance.', error);
                 alert('Les informations de séance n’ont pas été enregistrées.');
@@ -394,12 +395,36 @@
      * Rend la séance du jour.
      * @returns {Promise<void>} Promesse résolue après affichage.
      */
+    function updateAnalysisButton(key, report) {
+        const button = document.getElementById('sessionAnalysis');
+        button.disabled = key > A.ymd(A.today());
+        let icon = 'ChartLine';
+        let label = 'Analyse de la séance';
+        if (report?.records) {
+            icon = 'Trophy';
+            label += ' · ' + report.records + (report.records === 1 ? ' record' : ' records');
+        } else if (report?.items.length) {
+            const up = report.items.some(item => item.up);
+            const down = report.items.some(item => item.down);
+            if (up !== down) icon = up ? 'ArrowUp' : 'ArrowDown';
+            label += up && down ? ' · Résultats mixtes' : up ? ' · En progression'
+                : down ? ' · En recul' : report.items.some(item => item.count) ? ' · Stable' : ' · Sans comparaison';
+        }
+        button.title = label;
+        button.setAttribute('aria-label', label);
+        button.replaceChildren(A0Icons.icon(icon));
+    }
+
     let sessionRender = 0;
     A.renderSession = async function renderSession() {
         const generation = ++sessionRender;
         const key = A.ymd(A.activeDate);
         const stale = () => generation !== sessionRender || key !== A.ymd(A.activeDate);
         const { todayLabel, sessionList } = assertRefs();
+        if (refs.analysisDate !== key) {
+            refs.analysisDate = key;
+            updateAnalysisButton(key);
+        }
         clearDetailsPopover();
         const [session] = await Promise.all([db.getSession(key), updateSessionNavigation()]);
         if (stale()) return;
@@ -492,6 +517,10 @@
             cards.appendChild(empty);
         }
         sessionList.replaceChildren(cards);
+        // Les cartes ont déjà chargé les séances antérieures de cette date.
+        const hasResults = session?.exercises?.some(ex => ex.sets?.some(set => set?.done === true));
+        updateAnalysisButton(key, hasResults && key <= A.ymd(A.today())
+            ? A.stats.sessionReport(session, history.entries || [], key) : null);
         restoreSessionScroll();
     };
 
@@ -1712,7 +1741,7 @@
             const generation = ++request;
             const date = new Date(A.activeDate);
             const key = A.ymd(date);
-            closeSessionEditorDialog();
+            if (key > A.ymd(A.today())) return;
             reportBody.textContent = 'Analyse en cours…';
             reportController.open();
             try {
@@ -1721,7 +1750,7 @@
                 if (!reportDialog.open || generation !== request) return;
                 renderSessionReport(reportBody,A.stats.sessionReport(session || {},history,key),date);
             } catch (error) {
-                if (generation === request) reportBody.textContent = 'Impossible de lire la séance. Réessaie depuis le menu.';
+                if (generation === request) reportBody.textContent = 'Impossible de lire la séance. Réessaie depuis l’en-tête.';
                 console.error(error);
             }
         };
@@ -1830,7 +1859,6 @@
             sessionEditorTitle.textContent = formatSessionDateLabel(date);
         }
         const session = await ensureSessionForDate(date);
-        document.getElementById('sessionAnalysis').disabled = date > A.today() && A.ymd(date) !== A.ymd(A.today());
         sessionEditorState.session = session;
         if (sessionCreateRoutine) {
             const hasExercises = Array.isArray(session.exercises) && session.exercises.length > 0;

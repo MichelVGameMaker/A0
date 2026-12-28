@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'v72';
+const CACHE_VERSION = 'v73';
 const CACHE_NAME = `a0-cache-${CACHE_VERSION}`;
 const CORE_ASSETS = [
   './',
@@ -22,7 +22,7 @@ const CORE_ASSETS = [
   './components/confirm-dialog.js?v=49',
   './ui-week-strip.js?v=62',
   './ui-month-calendar.js?v=63',
-  './ui-session.js?v=71',
+  './ui-session.js?v=73',
   './ui-exercise-read.js?v=63',
   './ui-exercise-edit.js?v=63',
   './ui-exercises-list.js?v=63',
