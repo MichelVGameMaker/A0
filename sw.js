@@ -1,9 +1,9 @@
-const CACHE_VERSION = 'v68';
+const CACHE_VERSION = 'v69';
 const CACHE_NAME = `a0-cache-${CACHE_VERSION}`;
 const CORE_ASSETS = [
   './',
   './index.html',
-  './style.css?v=65',
+  './style.css?v=69',
   './design-system.css?v=61',
   './design-system.js?v=68',
   './manifest.webmanifest',
@@ -15,7 +15,7 @@ const CORE_ASSETS = [
   './preferences.js?v=68',
   './components/controls.js?v=68',
   './components/list-card.js?v=65',
-  './components/set-row.js?v=68',
+  './components/set-row.js?v=69',
   './components/tag-group.js?v=65',
   './components/set-editor.js?v=56',
   './components/modal-dialog.js?v=67',
@@ -38,7 +38,7 @@ const CORE_ASSETS = [
   './ui-fithero-mapping.js?v=63',
   './ui-volume.js?v=65',
   './ui-stats.js?v=63',
-  './ui-session-execution-edit.js?v=68',
+  './ui-session-execution-edit.js?v=69',
   './github-sync.js?v=64',
   './ui-coach.js?v=66',
   './init.js?v=63',
@@ -49,7 +49,7 @@ const CORE_ASSETS = [
 const ASSETS = [
   './',
   './index.html',
-  './style.css?v=65',
+  './style.css?v=69',
   './data/exercices.json',
   './data/media/01qpYSe.gif',
   './data/media/03lzqwk.gif',

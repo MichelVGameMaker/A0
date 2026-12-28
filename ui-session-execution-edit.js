@@ -833,7 +833,7 @@
         exercise.sets = normalized;
     }
 
-    async function renderSets(completedIndex = -1) {
+    async function renderSets() {
         const exercise = getExercise();
         const { execSets, execMetaToggle, execSetsLayout } = assertRefs();
         ensureInlineEditor()?.close();
@@ -865,7 +865,6 @@
             sets.forEach((set, index) => {
                 const row = renderSetRow(set, index, sets.length, meta);
                 execSets.appendChild(row);
-                if (index === completedIndex) A.components.setRow.completed(row);
             });
         }
         if (state.pendingFocus) {
@@ -1197,12 +1196,7 @@
             inputs.forEach((input) => input?._update?.());
             syncRowTone();
             if (persist) {
-                const currentDone = getExercise()?.sets?.[currentIndex]?.done ?? set.done ?? false;
-                void applySetEditorResult(
-                    currentIndex,
-                    { reps: value.reps, weight: value.weight, rpe: value.rpe, rest: value.rest },
-                    { done: currentDone, render: false }
-                );
+                void applySetEditorResult(currentIndex, value);
             }
         };
 
@@ -1222,6 +1216,21 @@
                 return;
             }
             await addSet();
+        };
+
+        // A status change keeps the row, its input bindings and the current history column.
+        const commitStatus = async (done, values = value) => {
+            // saveSession normalizes exercises and sets into new objects. Compare stable keys.
+            const {dateKey, exerciseId} = state;
+            const saved = await applySetEditorResult(currentIndex, values, done);
+            const current = getExercise()?.sets?.[currentIndex];
+            if (!row.isConnected || dateKey !== state.dateKey || exerciseId !== state.exerciseId ||
+                !saved || !current || current.id !== saved.id || current.done !== done) return false;
+            updatePreview(current, { persist: false });
+            A.components.setRow.setStatus(row, done);
+            if (state.metaMode === 'medals') void refreshSetMetaFrom(0);
+            if (done) startTimer(current.rest, { setId: current.id, setIndex: currentIndex });
+            return true;
         };
 
         const buildKeyboardActions = (mode = 'input') => {
@@ -1257,26 +1266,14 @@
                 {
                     label: 'prévu',
                     className: 'inline-keyboard-action--emphase-light',
-                    onClick: async () => {
-                        await applySetEditorResult(
-                            currentIndex,
-                            { reps: value.reps, weight: value.weight, rpe: value.rpe, rest: value.rest },
-                            { done: false }
-                        );
-                    }
+                    onClick: () => commitStatus(false)
                 },
                 {
                     label: 'fait',
                     className: 'inline-keyboard-action--emphase',
                     close: false,
                     onClick: async () => {
-                        await applySetEditorResult(
-                            currentIndex,
-                            { reps: value.reps, weight: value.weight, rpe: value.rpe, rest: value.rest },
-                            { done: true, render: false }
-                        );
-                        await refreshSetMetaFrom(0);
-                        startTimer(value.rest, { setId: set.id, setIndex: currentIndex });
+                        if (!await commitStatus(true)) return;
                         inlineKeyboard?.setMode?.('timer');
                         inlineKeyboard?.refresh?.();
                     }
@@ -1353,11 +1350,7 @@
                         return;
                     }
                     const sanitized = sanitizeEditorResult(payload, value.rest);
-                    const markDone = actionId === 'save';
-                    await applySetEditorResult(currentIndex, sanitized, { done: markDone });
-                    if (markDone) {
-                        startTimer(sanitized.rest, { setId: set.id, setIndex: currentIndex });
-                    }
+                    await commitStatus(actionId === 'save', sanitized);
                 },
                 onDelete: () => removeSet(currentIndex),
                 onChange: updatePreview,
@@ -1393,13 +1386,9 @@
                 default:
                     return;
             }
-            const currentDone = getExercise()?.sets?.[currentIndex]?.done ?? set.done;
-            const markDone = currentDone;
-            await applySetEditorResult(currentIndex, next, { done: markDone, render: false });
+            await applySetEditorResult(currentIndex, next);
             updatePreview(next, { persist: false });
-            row.classList.toggle('exec-set-executed', markDone);
-            row.classList.toggle('exec-set-planned', !markDone);
-            await refreshSetMetaFrom(currentIndex);
+            if (state.metaMode === 'medals') await refreshSetMetaFrom(currentIndex);
         };
 
         const resolveKeyboardLayout = (field) => {
@@ -2026,7 +2015,7 @@
             index: sets.length - 1,
             field: 'reps'
         };
-        await persistSession(false);
+        await persistSession();
         await appendSetRow(sets.length - 1);
     }
 
@@ -2042,7 +2031,7 @@
         sets.splice(index, 1);
         refreshSetOrderMetadata(exercise, sets);
         exercise.sets = sets;
-        await persistSession(false);
+        await persistSession();
         if (selectReplacement && sets.length) {
             state.pendingFocus = { index: Math.min(index, sets.length - 1), field: 'reps' };
         }
@@ -2119,12 +2108,12 @@
         }
         refreshExecSetOrderUI(execSets);
         ensureInlineEditor()?.reposition?.(row, { position: target + 1, total: sets.length });
-        await persistSession(false);
+        await persistSession();
         await refreshSetMetaFrom(Math.min(index, target));
         return target;
     }
 
-    async function applySetEditorResult(index, values, options = {}) {
+    async function applySetEditorResult(index, values, done) {
         const exercise = getExercise();
         if (!exercise) {
             return;
@@ -2133,9 +2122,7 @@
         if (!sets[index]) {
             return;
         }
-        const shouldRender = options.render !== false;
-        const nextDone = options.done ?? sets[index].done ?? false;
-        const completed = nextDone && !sets[index].done;
+        const nextDone = done ?? sets[index].done ?? false;
         const rest = Math.max(0, safeInt(values.rest, getDefaultRest()));
         updateLastRestDuration(rest);
         const reps = safePositiveInt(values.reps);
@@ -2158,26 +2145,18 @@
         };
         hydrateSetIdentifiers(exercise, sets);
         exercise.sets = sets;
-        await persistSession(shouldRender, completed ? index : -1);
-        if (completed && !shouldRender && exercise === getExercise()) {
-            const row = refs.execSets.querySelector(`.exec-set-row[data-index="${index}"]`);
-            if (row) {
-                row.classList.replace('exec-set-planned', 'exec-set-executed');
-                A.components.setRow.completed(row);
-            }
-        }
+        const saved = sets[index];
+        await persistSession();
+        return saved;
     }
 
-    async function persistSession(shouldRender = true, completedIndex = -1) {
+    async function persistSession() {
         if (!state.session) {
             return;
         }
         if (state.draft && !getExercise()?.sets?.length) return;
         await db.saveSession(state.session);
         state.draft = false;
-        if (shouldRender) {
-            void renderSets(completedIndex);
-        }
     }
 
     function updateMoveOrderControls() {
@@ -2216,7 +2195,7 @@
         exercises.forEach((item, idx) => {
             item.sort = idx + 1;
         });
-        await persistSession(false);
+        await persistSession();
         A.storeSessionScroll?.();
         if (!syncSessionListOrder()) {
             await refreshSessionViews();
@@ -2250,7 +2229,7 @@
                 return { ...set, weight: nextWeight };
             });
         }
-        await persistSession(false);
+        await persistSession();
         if (A.closeDialog) {
             A.closeDialog(refs.dlgExecMoveEditor);
         } else {
@@ -2433,7 +2412,7 @@
         state.session.exercises.forEach((item, idx) => {
             item.sort = idx + 1;
         });
-        await persistSession(false);
+        await persistSession();
         if (A.closeDialog) {
             A.closeDialog(refs.dlgExecMoveEditor);
         } else {
@@ -2513,7 +2492,7 @@
         if (timer.attachment?.exerciseId === state.exerciseId) {
             resetTimerState();
         }
-        await persistSession(false);
+        await persistSession();
         if (!refs.screenExecEdit.hidden) await renderExerciseDuplicateTabs(exercise);
         A.storeSessionScroll?.();
         if (!syncSessionCardReplacement(previousId, exercise)) {
@@ -2686,7 +2665,7 @@
         if (!dlgExecSupersetEditor.open) A.components.modalDialog.show(dlgExecSupersetEditor);
         dlgExecSupersetEditor.onclose = () => {
             state.session.supersets = ensureSessionSupersets().filter(s => s.exerciseIds?.length >= 2);
-            void persistSession(false);
+            void persistSession();
             void refreshSessionViews();
         };
         dlgExecSupersetEditor.onclick = (event) => {
@@ -2820,7 +2799,7 @@
             (Boolean(state.routineContext) || state.callerScreen === 'screenSessions');
         if (returnsToCaller && !state.routineContext) {
             // Save the current values before reloading the session list.
-            await persistSession(false);
+            await persistSession();
         }
         inlineKeyboard?.detach?.();
         if (returnsToCaller) backToCaller();
@@ -3112,7 +3091,7 @@
         updateLastRestDuration(set.rest);
         syncAttachedSetRestInputs(set.rest, attachment);
         if (session === state.session) {
-            await persistSession(false);
+            await persistSession();
         } else {
             await db.saveSession(session);
         }
@@ -3239,7 +3218,7 @@
         updateLastRestDuration(set.rest);
         syncAttachedSetRestInputs(set.rest, attachment);
         if (session === state.session) {
-            await persistSession(false);
+            await persistSession();
         } else {
             await db.saveSession(session);
         }

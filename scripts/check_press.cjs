@@ -276,6 +276,28 @@ window.navigator.vibrate = ()=>{throw Error('refused')};
 setRow.completed(button('.set-row'));
 console.log('A0 · emphase, vibration, préférence persistante, aperçu et navigateur incompatible vérifiés');
 
+// Repeated validation must neither replay feedback nor recreate the row.
+const statusRow = button('.set-row');
+const statusClasses = new Set(['exec-set-planned']);
+statusRow.classList = {
+  contains:name=>statusClasses.has(name),
+  toggle:(name,on)=>on ? statusClasses.add(name) : statusClasses.delete(name)
+};
+window.navigator.vibrate=ms=>vibrationCalls.push(ms);
+vibrationCalls.length=0;
+setRow.setStatus(statusRow,true);
+assert(statusClasses.has('exec-set-executed') && !statusClasses.has('exec-set-planned'));
+assert.equal(statusRow.dataset.confirmed,'');
+const effect=statusRow.last;
+setRow.setStatus(statusRow,true);
+assert.equal(statusRow.last,effect);
+setRow.setStatus(statusRow,false);
+assert(statusClasses.has('exec-set-planned') && !statusClasses.has('exec-set-executed'));
+assert.equal(statusRow.dataset.confirmed,undefined);
+setRow.setStatus(statusRow,true);
+assert.notEqual(statusRow.last,effect);
+assert.deepEqual(vibrationCalls,[45,45]);
+
 // A period tap must not detach the cell whose release is still running.
 function calendarNode() {
   return {

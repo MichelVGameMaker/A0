@@ -531,9 +531,12 @@ def series_keyboard(page):
     delete()
     rows.first.locator(".exec-reps-cell").tap()
     selected(0)
+    page.evaluate("window.originalSetRows = Array.from(execSets.children)")
     tap("fait")
     expect(page.locator("#execSets .exec-set-executed")).to_have_count(1)
     assert page.evaluate("setEffects") == [["3","add"],["0","done"]]
+    assert rows.first.evaluate("""row => row===originalSetRows[0] &&
+        row.hasAttribute('data-confirmed') && getComputedStyle(row,'::after').backgroundImage!=='none'""")
     tap("Suivant")
     selected(1)
     expect(page.locator("#execSets .exec-set-planned")).to_have_count(2)
@@ -553,6 +556,15 @@ def series_keyboard(page):
     unlinked()
     tap("fermer")
     expect(keyboard).to_be_hidden()
+    page.evaluate("window.originalSetRows = Array.from(execSets.children)")
+    rows.first.locator(".exec-reps-cell").tap()
+    selected(0)
+    tap("prévu")
+    expect(keyboard).to_be_hidden()
+    expect(page.locator("#execSets .exec-set-row.exec-set-planned")).to_have_count(1)
+    assert page.evaluate("""originalSetRows.length === execSets.children.length &&
+        originalSetRows.every((el,i)=>execSets.children[i]===el) &&
+        !originalSetRows[0].hasAttribute('data-confirmed')""")
     page.evaluate("App.openRoutineMoveEdit({routineId:'test',moveId:'m',focusSetIndex:1})")
     rows=page.locator("#routineMoveSets .routine-set-row")
     selected(1)

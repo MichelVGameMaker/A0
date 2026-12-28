@@ -1754,6 +1754,40 @@ select.select-source,.metric-control[hidden] {display:none!important}
   background:var(--panelBack);
 }
 .set-row > *{min-width:0}
+
+/* Paint the confirmation above the inputs without covering the values or catching taps. */
+.set-row[data-confirmed] {position:relative}
+.set-row[data-confirmed]::before,
+.set-row[data-confirmed]::after {
+  content:"";
+  position:absolute;
+  pointer-events:none;
+  z-index:1;
+  opacity:0;
+  animation:set-confirmation 900ms ease-out;
+}
+.set-row[data-confirmed]::before {
+  inset:-1px;
+  border-radius:inherit;
+  box-shadow:inset 0 0 0 3px var(--emphase);
+  background:color-mix(in srgb,var(--emphase) 16%,transparent);
+}
+.set-row[data-confirmed]::after {
+  left:var(--set-padding-x);
+  top:50%;
+  transform:translateY(-50%);
+  width:22px;
+  height:22px;
+  border-radius:var(--set-cell-radius);
+  background:var(--accent-dark) var(--lucide-check) center/18px no-repeat;
+}
+@keyframes set-confirmation {
+  0%,60% {opacity:1}
+  100% {opacity:0}
+}
+@media (prefers-reduced-motion:reduce) {
+  .set-row[data-confirmed]::before,.set-row[data-confirmed]::after {animation-timing-function:step-end}
+}
 .set-row.exec-set-executed[data-rpe]{
   background:color-mix(in srgb, var(--rpe-bg) 26.25%, transparent);
 }

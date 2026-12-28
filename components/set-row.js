@@ -86,8 +86,18 @@
         ]);
     }
 
+    function setStatus(row, done) {
+        const wasDone = row.classList.contains('exec-set-executed');
+        row.classList.toggle('exec-set-executed', done);
+        row.classList.toggle('exec-set-planned', !done);
+        if (!done) delete row.dataset.confirmed;
+        else if (!wasDone) completed(row);
+    }
+
     function completed(row, {preview = false} = {}) {
         if (!preview && A.preferences.getSetVibration()) components.controls.vibrate(45);
+        // The confirmation is painted over the cells, including when motion is reduced.
+        row.dataset.confirmed = '';
         // Keep the RPE cells readable while the accent follows the impact and fades.
         const frame = (scale, y, light, ring, tint) => ({
             scale, translate: '0 ' + y + 'px', filter: 'brightness(' + light + ')',
@@ -100,5 +110,5 @@
         ], 440);
     }
 
-    components.setRow = { added, completed, card, history, editor: (set, index, routine) => create(set, index, { routine, editor: true }) };
+    components.setRow = { added, completed, setStatus, card, history, editor: (set, index, routine) => create(set, index, { routine, editor: true }) };
 })();

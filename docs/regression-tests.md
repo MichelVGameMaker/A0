@@ -99,3 +99,7 @@ Vérifier sur une séance à plusieurs exercices le remplacement unique de la li
 ### Validation de série · v68
 
 Avec `node scripts/check_press.cjs`, vérifier les 440 ms, la vibration unique, sa préférence après rechargement, la galerie silencieuse et le refus de vibration. Sur appareil compatible, désactiver la vibration de validation et vérifier que l’alerte de fin de repos reste présente. Sans API, vérifier la mention « Navigateur incompatible » et le maintien de l’emphase visuelle.
+
+### Changement de statut · v69
+
+Avec le clavier en séance, enchaîner Fait, Prévu et Fait sur une série existante. Vérifier la coche de 900 ms, le rebond de 440 ms et le chronomètre lié à chaque validation. Contrôler que les mêmes lignes DOM restent en place, que l’historique choisi reste visible et que Prévu retire la coche. Répéter avec les animations réduites pour vérifier le repère fixe.
