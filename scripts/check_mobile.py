@@ -378,6 +378,7 @@ def gallery(page):
             assert root.locator(".dsScroll").evaluate("el=>el.scrollWidth<=el.clientWidth+1"), (width,i)
         expect(root.locator("#dsVolumeSummary .stats-chart-bar")).to_have_count(4)
         expect(root.locator("#dsVolumeSummary .analysis-goal")).to_have_count(2)
+        expect(root.locator("#dsMetricSummary .analysis-change")).to_have_text("+2 kg vs 07/12")
         show("Couleurs et typographie")
         assert "NaN" not in root.inner_text()
         show("Boutons et saisie")
@@ -556,6 +557,8 @@ def series_keyboard(page):
     unlinked()
     tap("fermer")
     expect(keyboard).to_be_hidden()
+    expect(page.locator("#screenSessions")).to_be_visible()
+    page.evaluate("App.openExecEdit({currentId:'s',dateKey:App.ymd(App.activeDate)})")
     page.evaluate("window.originalSetRows = Array.from(execSets.children)")
     rows.first.locator(".exec-reps-cell").tap()
     selected(0)
@@ -698,7 +701,7 @@ def statistics(page):
                 line.getBoundingClientRect().bottom <= box.bottom &&
                 line.scrollWidth <= line.clientWidth + 1 &&
                 line.querySelector('.analysis-goal').getBoundingClientRect().right <= box.right &&
-                line.querySelector('.analysis-goal').textContent.startsWith('Obj. '));
+                line.querySelector('.analysis-goal').textContent.startsWith('Objectif ') && !line.textContent.includes('%'));
         })""")
         assert root.locator("#volumeRangeTags .tag").evaluate_all(
             "xs=>xs.length===6 && xs.every(x=>x.offsetHeight>=44 && x.offsetWidth>=44)")
@@ -728,7 +731,10 @@ def statistics(page):
     expect(root.locator(".set-row")).to_have_count(1)
     points = root.locator(".stats-chart-point")
     expect(points).to_have_count(2)
+    expect(root.locator(".analysis-change")).to_have_text("−160 kg vs séance préc.")
+    assert points.first.evaluate("el=>el.cx.baseVal.value < 56")
     points.first.tap()
+    expect(root.locator(".analysis-change")).to_have_text("Première mesure")
     expect(root.locator('.analysis-session.is-selected')).to_have_count(1)
     expect(rows.first.locator(".analysis-title")).to_have_text("160 kg")
     expect(root.locator(".set-row")).to_have_count(3)
@@ -767,7 +773,10 @@ def future_statistics(page):
     }""")
     root = page.locator("#screenStatMuscles")
     line = root.locator(".analysis-result").nth(1)
-    expect(line.locator(":scope > *")).to_have_text(["Séries","10","10/sem","25 %","Obj. 40"])
+    expect(line.locator(":scope > *")).to_have_text(["10 séries","10 / semaine","Objectif 40"])
+    for width in WIDTHS:
+        page.set_viewport_size({"width":width,"height":700})
+        assert line.evaluate("el=>el.scrollWidth<=el.clientWidth && !el.textContent.includes('%')")
     root.locator(".analysis-link").first.tap()
     bars = root.locator("rect.stats-chart-bar")
     expect(bars).to_have_count(1)
@@ -783,7 +792,7 @@ def future_statistics(page):
         const summary = App.components.volumeSummary('',{sets:6,sessions:1},{targetSets:10,targetSessions:2},week);
         const values = [...summary.lastChild.children].map(el=>el.textContent);
         return week.observedDays===3 && week.days===7 && month.days===31 && month.observedDays===23
-            && future.observedDays===0 && values[2]==='6/sem' && values[3]==='60 %';
+            && future.observedDays===0 && values.join('|')==='6 séries|6 / semaine|Objectif 10';
     }""")
     root.locator('#volumeRangeTags [data-value=Sem]').tap()
     expect(root.locator('.period-caption')).to_have_text('21/12/2026 – 27/12/2026')
@@ -808,6 +817,8 @@ def future_statistics(page):
     embedded.locator('[data-value=setsWeek]').tap()
     expect(embedded.locator('rect.stats-chart-bar')).to_have_count(1)
     expect(embedded.locator('.stats-subtitle')).to_contain_text('10 séries')
+    expect(embedded.locator('.analysis-change')).to_have_text('Sans semaine comparable')
+    assert embedded.locator('.stats-axis-line').first.evaluate("el=>el.x1.baseVal.value < 56")
 
 
 def main():

@@ -2,6 +2,10 @@
 
 Historique synthétique à partir de la refonte récente. Pour chaque livraison, ajouter en tête le changement visible, les parcours touchés et les protections importantes. La version désigne le cache applicatif.
 
+## v70
+
+Volume et Muscle affichent le réalisé, la moyenne par semaine et l’objectif de période sur trois colonnes. Les graphiques d’exercice démarrent à gauche et adaptent leur marge aux graduations. Le résumé compare la valeur sélectionnée à la mesure précédente disponible. Les séries hebdomadaires se comparent entre semaines complètes consécutives. Galerie Graphiques et tests actualisés.
+
 ## v69
 
 « Fait » déclenche à nouveau l’emphase et la vibration sur appareil compatible après la normalisation des données. Une coche et un contour restent visibles pendant 900 ms. « Prévu » actualise uniquement la ligne concernée, sans reconstruire la grille ni réinitialiser l’historique.

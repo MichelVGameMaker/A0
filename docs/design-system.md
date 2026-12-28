@@ -1,6 +1,6 @@
 # A0 · Design System v1.1
 
-**Statut — déploiement des composants partagés, cache v69.** Le catalogue est accessible dans Réglages → Développement → Design System. Les exemples sont locaux, fictifs et réinitialisés à chaque ouverture.
+**Statut — déploiement des composants partagés, cache v70.** Le catalogue est accessible dans Réglages → Développement → Design System. Les exemples sont locaux, fictifs et réinitialisés à chaque ouverture.
 
 ## Répertoire de composants
 
@@ -207,14 +207,15 @@ Les quatre périodes sont intégrées sous le graphique, dans la même carte de 
 
 `App.components.periodTags` partage le dernier tag Calendrier entre les deux configurations et la galerie. `App.TagGroup` accepte une icône Lucide et une action différée pour ouvrir le calendrier même si ce tag est déjà actif. Les autres tags gardent leur fonctionnement. Le libellé sous les tags indique les dates confirmées. La galerie utilise des données fictives.
 
-## Statistiques v63
+## Statistiques v70
 
 La règle v45 des quatre périodes dans la carte reste applicable à la fiche et à sa vue intégrée. Dans la section Statistiques, `analysisPeriods` configure un seul `App.TagGroup` à six choix sous l’en-tête. Le contrôle reste hors de la zone défilante. Voir la rubrique Graphiques de la galerie.
 
 - `controls.sequence` extrait le comportement des flèches de Séance. Une cible absente désactive son bouton. Le bouton central reprend `header-date-btn` et remonte dans la hiérarchie.
-- `listCard.createStructure` fournit les lignes de navigation. La synthèse commune `App.components.volumeSummary` aligne nombre réalisé, moyenne hebdomadaire, pourcentage et objectif de la période (« Obj. »). Sans objectif, afficher un tiret pour le pourcentage et la cible. Les dates restent visibles sous les tags, y compris pour les périodes prédéfinies.
+- `listCard.createStructure` fournit les lignes de navigation. La synthèse commune `App.components.volumeSummary` aligne trois colonnes. À gauche, le nombre réalisé en gras suivi de son unité. Au centre, la moyenne « / semaine ». À droite, « Objectif » et la cible de la période en accent foncé. Sans objectif, afficher « Objectif — ». Les dates restent visibles sous les tags, y compris pour les périodes prédéfinies.
 - `controls.disclosure`, `stats-chart-card`, les tags mono et le SVG de la fiche composent la carte. La sélection par identifiant étend le repérage du point le plus proche. `App.stats.plot` utilise des barres pour les séances, séries et séries par semaine. Le contour en pointillés signale une semaine incomplète. Les autres indicateurs gardent la courbe.
 - La séance reprend `exercise-history-session`. Sélection et dépliage ont deux cibles distinctes. Le mode `setRow.card({…}, index, {readOnly:true, orm})` remplace l’historique par le 1RM sans action de saisie. La galerie montre cette variante.
+- `App.stats.renderMetricSummary` partage le libellé, la date, la valeur et la comparaison entre Exercice, sa fiche et la galerie Graphiques. Conserver les gestes de repli et d’accès à l’historique. La variation signée reste neutre pour tous les KPI, y compris le RPE. La marge gauche du SVG suit la largeur des graduations.
 - Le seuil RPE utilise `controls.metricControl` de Mésocycle. Les valeurs vont de 5 à 10 par demi-point.
 
 ### Questionnaire du Coach

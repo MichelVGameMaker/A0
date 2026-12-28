@@ -3826,13 +3826,18 @@ button:disabled .action-disc {background:var(--darker_grey);color:var(--bodyBack
 .analysis-link:active { background:var(--surface-selected) }
 .analysis-result {
   display:grid;
-  grid-template-columns:1.35fr 1fr 1.6fr 1.25fr 1.65fr;
+  grid-template-columns:.9fr 1.1fr 1.1fr;
   align-items:baseline;
   gap:4px;
-  text-align:right;
-  white-space:nowrap;
+  text-align:center;
   font-variant-numeric:tabular-nums;
 }
+.analysis-result > span { min-width:0; overflow-wrap:anywhere }
+.analysis-result > :last-child { text-align:right }
+.analysis-kpi { display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 8px }
+.analysis-kpi .analysis-title { color:var(--black) }
+.analysis-change { font-size:var(--fs-small); font-weight:var(--weight-semibold); color:var(--accent-dark) }
+.stats-subtitle .analysis-kpi { justify-content:center }
 .analysis-goal { color:var(--accent-dark); font-weight:var(--weight-bold) }
 .stats-chart-bar { fill:var(--accent-dark); stroke:var(--accent-dark); stroke-width:1 }
 .stats-chart-bar.is-partial { fill:var(--surface-selected); stroke-dasharray:4 2 }

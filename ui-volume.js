@@ -159,16 +159,16 @@
         const box = node('span','analysis-summary');
         if (title) box.append(node('strong','analysis-title',title));
         for (const [label, done, weekly] of [
-            ['Séances', counts.sessions, targets.targetSessions],
-            ['Séries', counts.sets, targets.targetSets]
+            ['séance', counts.sessions, targets.targetSessions],
+            ['série', counts.sets, targets.targetSets]
         ]) {
             const target = weekly * range.targetDays / 7;
             const line = node('span','analysis-result');
-            const percent = target > 0 ? Math.round(100 * done / target) : null;
-            const goal = node('span','analysis-goal',percent == null ? '—' : 'Obj. ' + display(target));
-            line.append(node('span','',label), node('strong','',String(done)),
-                node('span','',display(done * 7 / Math.max(7,range.observedDays)) + '/sem'),
-                node('span','',percent == null ? '—' : percent + ' %'), goal);
+            const total = node('span');
+            total.append(node('strong','',String(done)), ' ' + label + (done > 1 ? 's' : ''));
+            line.append(total,
+                node('span','',display(done * 7 / Math.max(7,range.observedDays)) + ' / semaine'),
+                node('span','analysis-goal','Objectif ' + (target > 0 ? display(target) : '—')));
             box.append(line);
         }
         return box;
@@ -336,8 +336,7 @@
         const selected = entries.find(e => e.id === view.session);
         const latest = selected || entries.findLast(entry => values.has(entry.id)) || entries.at(-1);
         const headline = node('span','analysis-summary');
-        headline.append(node('span','analysis-note',definition.label + (latest ? ' · ' + A.fmtUI(latest.dateObj) : '')),
-            node('strong','analysis-title', A.stats.formatMetricValue(values.get(latest?.id),key)));
+        A.stats.renderMetricSummary(headline, definition, points, latest?.id, latest?.dateObj);
         chartCard(headline, points, definition, range, selectSession, entries);
         if (!entries.length) {
             clearChoice('Aucune séance · Retour aux exercices', () => up.click());

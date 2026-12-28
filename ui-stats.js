@@ -93,7 +93,7 @@
     const DAY_MS = 24 * 60 * 60 * 1000;
 
     A.stats = {
-        computeMetrics, estimate, metricTags, series, plot, formatMetricValue, getWeekKey,
+        computeMetrics, estimate, metricTags, series, plot, formatMetricValue, getWeekKey, comparison, renderMetricSummary,
         metrics: METRIC_MAP,
         async snapshot() {
             await loadData(true);
@@ -746,15 +746,13 @@
             element.textContent = 'Aucune séance enregistrée pour cet exercice.';
             return;
         }
-        const last = getLatestEntryForMetric(usage, state.activeMetric);
+        const points = series(usage, state.activeMetric);
+        const last = points.at(-1);
         if (!last) {
             element.textContent = 'Indicateur indisponible sur cette période.';
             return;
         }
-        const weeklySets = state.activeMetric === 'setsWeek' ? computeWeeklySetCounts(usage) : null;
-        const definition = METRIC_MAP[state.activeMetric] || METRIC_DEFINITIONS[0];
-        const metricValue = getMetricValue(last, state.activeMetric, weeklySets);
-        element.textContent = buildSummaryText(definition, metricValue, last.dateObj);
+        renderMetricSummary(element, METRIC_MAP[state.activeMetric], points, last.id, last.date, exerciseRange());
     }
 
     function updateExerciseHistoryTitle(element) {
@@ -822,18 +820,24 @@
         const chartMax = yTicks[yTicks.length - 1] || maxValue || 1;
         const width = Math.max(1, statsChart.clientWidth || statsChart.parentElement?.clientWidth || 320);
         const height = 240;
-        const padding = { top: 16, right: 16, bottom: 40, left: 56 };
+        // Réserver uniquement la largeur des graduations, y compris les grands volumes.
+        const style = getComputedStyle(statsChart);
+        const ruler = document.createElement('canvas').getContext('2d');
+        ruler.font = style.fontWeight + ' ' + style.getPropertyValue('--fs-caption').trim() + ' ' + style.fontFamily;
+        const labelWidth = Math.max(...yTicks.map(v => ruler.measureText(formatYAxisTick(v, key)).width));
+        const padding = { top:16, right:bars ? 16 : 9, bottom:40,
+            left:Math.ceil(labelWidth) + (bars && !weekly ? 21 : 12) };
         const innerWidth = Math.max(1, width - padding.left - padding.right);
         const innerHeight = Math.max(1, height - padding.top - padding.bottom);
         const {range} = context;
         const future = range && range.end > range.observedEnd;
-        const firstDate = weekly || future ? range.start : data[0].date;
+        const firstDate = weekly ? range.start : data[0].date;
         const lastDate = weekly || future ? range.end : data[data.length - 1].date;
         const weekCount = weekly ? 1 + Math.round((A.startOfWeek(lastDate) - A.startOfWeek(firstDate)) / (7 * DAY_MS)) : 0;
         const duration = Math.max(1, lastDate.getTime() - firstDate.getTime());
         const points = data.map((item, index) => {
             const ratioX = weekly ? (index + 0.5) / weekCount
-                : +firstDate === +lastDate ? 0.5 : (item.date - firstDate) / duration;
+                : (item.date - firstDate) / duration;
             const x = padding.left + ratioX * innerWidth;
             const ratioY = chartMax > 0 ? item.value / chartMax : 0;
             const y = padding.top + (1 - ratioY) * innerHeight;
@@ -846,7 +850,7 @@
             if (end > i + 1) {
                 const left = i ? (points[i-1].x + points[i].x) / 2 : padding.left;
                 const right = end < points.length ? (points[end-1].x + points[end].x) / 2 : padding.left + innerWidth;
-                const center = !future && end - i === points.length ? padding.left + innerWidth / 2 : points[i].x;
+                const center = points[i].x;
                 const gap = Math.min(44, (right - left) / (end - i - 1));
                 const span = (end - i - 1) * gap;
                 const start = Math.max(left, Math.min(center - span / 2, right - span));
@@ -916,6 +920,7 @@
         svg.appendChild(yAxisLabelsGroup);
 
         const xTicks = computeXAxisTicks(firstDate, lastDate, padding, innerWidth);
+        if (xTicks.length === 1 && weekly) xTicks[0].x = padding.left + innerWidth / 2;
         const xAxisLabelsGroup = document.createElementNS('http://www.w3.org/2000/svg', 'g');
 
         xTicks.forEach((tick) => {
@@ -931,7 +936,7 @@
             tickLabel.textContent = formatXAxisTick(tick.date, rangeDefinition);
             tickLabel.setAttribute('x', tick.x.toFixed(2));
             tickLabel.setAttribute('y', (yAxisPosition + 20).toFixed(2));
-            tickLabel.setAttribute('text-anchor', tick.x > width - 40 ? 'end' : 'middle');
+            tickLabel.setAttribute('text-anchor', tick.x < 40 ? 'start' : tick.x > width - 40 ? 'end' : 'middle');
             tickLabel.setAttribute('class', 'stats-axis-tick stats-axis-tick-x');
             xAxisLabelsGroup.appendChild(tickLabel);
         });
@@ -961,7 +966,7 @@
                 return;
             }
             const goalValue = getGoalValueAtDate(key, point.date, exercise, usage);
-            statsExerciseSubtitle.textContent = buildSummaryText(metricDefinition, point.value, point.date, goalValue);
+            renderMetricSummary(statsExerciseSubtitle, metricDefinition, data, point.id, point.date, range, goalValue);
             prepareSummaryLink(statsExerciseSubtitle, A.ymd?.(point.date) || null);
         };
 
@@ -1430,7 +1435,7 @@
         if (!(firstDate instanceof Date) || !(lastDate instanceof Date)) {
             return [];
         }
-        if (A.ymd(firstDate) === A.ymd(lastDate)) return [{date:firstDate, x:padding.left + innerWidth / 2}];
+        if (A.ymd(firstDate) === A.ymd(lastDate)) return [{date:firstDate, x:padding.left}];
         const tickCount = Math.min(innerWidth < 310 ? 3 : 4, 1 + Math.ceil((lastDate - firstDate) / DAY_MS));
         const firstTime = firstDate.getTime();
         const lastTime = Math.max(firstTime, lastDate.getTime());
@@ -1694,8 +1699,7 @@
 
     function formatKilograms(value) {
         const normalized = Number.isFinite(value) ? value : 0;
-        const rounded = Math.round(normalized * 10) / 10;
-        return `${rounded} kg`;
+        return normalized.toLocaleString('fr-FR', {maximumFractionDigits:1}) + ' kg';
     }
 
     function formatVolume(value) {
@@ -1718,8 +1722,7 @@
 
     function formatRpe(value) {
         const normalized = Number.isFinite(value) ? value : 0;
-        const rounded = Math.round(normalized * 10) / 10;
-        return `RPE ${rounded}`;
+        return 'RPE ' + normalized.toLocaleString('fr-FR', {maximumFractionDigits:1});
     }
 
     function formatNumberWithSpaces(value) {
@@ -1730,28 +1733,58 @@
             .replace(/\u00a0/g, ' ');
     }
 
-    function formatSummaryDate(dateObj) {
-        if (!(dateObj instanceof Date)) {
-            return '—';
+    // Une séance figurant plusieurs fois dans la semaine partage le même cumul.
+    function comparison(points, id, key, range) {
+        const index = points.findIndex(point => point.id === id);
+        if (index < 0) return '';
+        const current = points[index];
+        const weekly = key === 'setsWeek';
+        let previous = points[index - 1];
+        if (weekly) {
+            const start = A.startOfWeek(current.date);
+            if (current.partial || (range && (start < range.start || A.addDays(start,6) > range.observedEnd))) {
+                return 'Semaine partielle';
+            }
+            const priorWeek = getWeekKey(A.addDays(start,-7));
+            previous = points.findLast(point => getWeekKey(point.date) === priorWeek);
+            if (!previous || previous.partial || (range && A.startOfWeek(previous.date) < range.start)) {
+                return 'Sans semaine comparable';
+            }
         }
-        return dateObj
-            .toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: '2-digit' })
-            .replace(/\./g, '')
-            .replace(/\u00a0/g, ' ');
+        if (!previous) return 'Première mesure';
+        const scale = ['reps','volume','setsWeek'].includes(key) ? 1 : 10;
+        const delta = (Math.round(current.value * scale) - Math.round(previous.value * scale)) / scale;
+        const reference = weekly ? 'sem. précédente'
+            : current.date.toDateString() === previous.date.toDateString() ? 'séance préc.'
+            : previous.date.toLocaleDateString('fr-FR', {day:'2-digit', month:'2-digit',
+                year:previous.date.getFullYear() === current.date.getFullYear() ? undefined : '2-digit'});
+        const magnitude = Math.abs(delta);
+        const amount = key === 'avgRpe' ? magnitude.toLocaleString('fr-FR') + (magnitude > 1 ? ' points' : ' point')
+            : formatMetricValue(magnitude, key);
+        const change = delta === 0 ? 'Stable' : (delta > 0 ? '+' : '−') + amount;
+        return change + ' vs ' + reference;
     }
 
-    function buildSummaryText(definition, metricValue, dateObj, goalValue = null) {
-        const metricText = formatMetricValue(metricValue, state.activeMetric);
-        const dateText = formatSummaryDate(dateObj);
-        if (Number.isFinite(goalValue)) {
-            const goalText = formatMetricValue(goalValue, state.activeMetric);
-            return `${definition.label} : ${metricText} vs ${goalText} - ${dateText}`;
+    function renderMetricSummary(element, definition, points, id, date, range, goalValue) {
+        const key = definition.key;
+        const point = points.find(item => item.id === id);
+        const caption = document.createElement('span');
+        caption.className = 'analysis-note';
+        caption.textContent = definition.label + (date ? ' · ' + A.fmtUI(date) : '');
+        if (Number.isFinite(goalValue)) caption.textContent += ' · Objectif ' + formatMetricValue(goalValue,key);
+        const line = document.createElement('span');
+        line.className = 'analysis-kpi';
+        const value = document.createElement('strong');
+        value.className = 'analysis-title';
+        value.textContent = formatMetricValue(point?.value,key);
+        line.append(value);
+        if (point) {
+            const change = document.createElement('span');
+            change.className = 'analysis-change';
+            change.textContent = comparison(points,id,key,range);
+            line.append(change);
         }
-        return `${definition.label} : ${metricText} - ${dateText}`;
-    }
-
-    function getLatestEntryForMetric(usage, metricKey) {
-        return usage.findLast(entry => metricKey === 'setsWeek' || Number.isFinite(entry.metrics[metricKey]));
+        element.replaceChildren(caption,line);
     }
 
     function switchScreen(target) {

@@ -119,6 +119,7 @@
         </section>
         <section>
           <h2>Graphique et périodes</h2>
+          <div class="stats-subtitle" id="dsMetricSummary"></div>
           <div class="stats-chart-card">
             <div class="stats-chart" role="img" aria-label="Évolution fictive"><svg class="stats-chart-svg" viewBox="0 0 300 240" preserveAspectRatio="xMidYMid meet"><path class="stats-grid-line" d="M32 50H284 M32 100H284 M32 150H284"/><path class="stats-axis-line" d="M32 190H284"/><path class="stats-chart-line" id="dsChartLine" d="M32 150L95 120L158 135L221 75L284 60"/><text class="stats-axis-tick" x="32" y="210">Nov.</text><text class="stats-axis-tick" x="250" y="210">Déc.</text></svg></div>
             <div class="stats-tags-group stats-chart-periods"><div id="dsChartPeriods" class="tags mono" role="group" aria-label="Choisir la période"></div></div>
@@ -153,6 +154,9 @@
     new window.App.TagGroup(find('#dsMulti'), {
       mode:'multi', columns:3, items:['Barre','Haltères','Banc']
     }).setSelection('Haltères');
+    const demoPoints = [62,64].map((value,id)=>({id,value,date:new Date(2026,11,7+7*id)}));
+    window.App.stats.renderMetricSummary(find('#dsMetricSummary'),window.App.stats.metrics.orm,
+      demoPoints,1,demoPoints[1].date);
     const periods = window.App.components.periodTags(find('#dsChartPeriods'), ['1 m.','3 m.','12 m.'], ([value])=>{
       const paths = {'1 m.':'M32 150L158 135L284 60','3 m.':'M32 150L95 120L158 135L221 75L284 60','custom':'M32 170L95 145L158 100L221 115L284 60','12 m.':'M32 180L95 160L158 120L221 85L284 60'};
       find('#dsChartLine').setAttribute('d',paths[value]);
