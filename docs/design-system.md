@@ -1,6 +1,8 @@
 # A0 · Design System v1.1
 
-**Statut — déploiement des composants partagés, cache v83.** Le catalogue est accessible dans Réglages → Développement → Design System. Les exemples sont locaux, fictifs et réinitialisés à chaque ouverture.
+**Statut — déploiement des composants partagés, cache v84.** Le catalogue est accessible dans Réglages → Développement → Design System. Les exemples sont locaux, fictifs et réinitialisés à chaque ouverture.
+**Aperçu à valider** — Dans « Sélection et navigation », basculer entre « Actuel » et « Proposition » conserve les choix. La proposition limite le fond turquoise clair avec filet de 1 px aux tags et au jour sélectionné. Les onglets et le disque de navigation actifs utilisent un fond emphase et du contenu noir. Cet essai reste dans la galerie. Les règles des écrans restent inchangées.
+
 
 ## Répertoire de composants
 

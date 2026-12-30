@@ -81,3 +81,21 @@
 
 
 #a0Design .dsNav {--nav-safe:0px}
+
+/* Comparaison locale dans Sélection et navigation. */
+#a0Design .dsProposal :is(.tags:where(:not(#dsCompare)) .tag,.dsDays button):is([aria-pressed=true],[data-release=on]):not([data-release=off]) {
+  background:var(--surface-selected);
+  border-color:var(--emphase);
+  color:var(--selectedColor);
+  box-shadow:none;
+}
+#a0Design .dsProposal #dsChoice .tag:is([aria-pressed=true],[data-release=on]):not([data-release=off]) {
+  box-shadow:var(--selection-ring);
+}
+#a0Design .dsProposal :is(.dsPills,.dsNav) button:is([aria-pressed=true],[data-release=on]):not([data-release=off]) {
+  color:var(--black);
+}
+#a0Design .dsProposal .dsPills button:is([aria-pressed=true],[data-release=on]):not([data-release=off]),
+#a0Design .dsProposal .dsNav button:is([aria-pressed=true],[data-release=on]):not([data-release=off])::before {
+  background:var(--emphase);
+}

@@ -66,7 +66,12 @@
           <h2>Matériel · choix multiples</h2>
           <div id="dsMulti" class="tags" role="group" aria-label="Matériel · choix multiples"></div>
         </section>
-        <section>
+        <section class="dsProposal">
+          <div id="dsCompare" role="group" aria-label="Style de sélection"></div>
+          <h2>Choix unique</h2>
+          <div id="dsChoice" role="group" aria-label="Matériel"></div>
+          <h2>Choix multiples</h2>
+          <div id="dsChoices" role="group" aria-label="Accessoires"></div>
           <h2>Onglets</h2>
           <div class="dsGroup dsPills"><button aria-pressed="true">Séance</button><button aria-pressed="false">Exécution</button><button aria-pressed="false">Histo</button></div>
           <h2>Calendrier</h2>
@@ -158,6 +163,17 @@
     new window.App.TagGroup(find('#dsMulti'), {
       mode:'multi', columns:3, items:['Barre','Haltères','Banc']
     }).setSelection('Haltères');
+    const compare = find('#dsCompare');
+    new window.App.TagGroup(compare, {
+      mode:'mono', columns:2, items:['Actuel','Proposition'],
+      onChange:([style])=>compare.closest('section').classList.toggle('dsProposal',style==='Proposition')
+    }).setSelection('Proposition');
+    new window.App.TagGroup(find('#dsChoice'), {
+      mode:'mono', columns:3, items:['Barre','Banc','Câble','Tapis','Machine','Poulie']
+    });
+    new window.App.TagGroup(find('#dsChoices'), {
+      mode:'multi', columns:3, items:['Gants','Sangles','Ceinture']
+    }).setSelection(['Gants','Ceinture']);
     const demoPoints = [62,64].map((value,id)=>({id,value,date:new Date(2026,11,7+7*id)}));
     window.App.stats.renderMetricSummary(find('#dsMetricSummary'),window.App.stats.metrics.orm,
       demoPoints,1,demoPoints[1].date);

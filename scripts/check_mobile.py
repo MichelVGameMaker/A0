@@ -385,6 +385,13 @@ def gallery(page):
         expect(root.locator("#dsVolumeSummary .stats-chart-bar")).to_have_count(4)
         expect(root.locator("#dsVolumeSummary .analysis-goal")).to_have_count(2)
         expect(root.locator("#dsMetricSummary .analysis-change")).to_have_text("+2 kg vs 07/12")
+        show("Sélection et navigation")
+        for selector in ("#dsChoice .selected", "#dsChoices .selected", ".dsDays [aria-pressed=true]"):
+            expect(root.locator(selector).first).to_have_css("background-color","rgb(230, 250, 248)")
+        expect(root.locator(".dsPills [aria-pressed=true]")).to_have_css("background-color","rgb(2, 204, 186)")
+        root.locator("#dsCompare .tag").first.tap()
+        expect(root.locator("#dsChoice .selected")).to_have_css("background-color","rgb(255, 255, 255)")
+        root.locator("#dsCompare .tag").last.tap()
         show("Couleurs et typographie")
         assert "NaN" not in root.inner_text()
         show("Boutons et saisie")

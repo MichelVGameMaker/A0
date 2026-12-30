@@ -2,6 +2,10 @@
 
 Historique synthétique à partir de la refonte récente. Pour chaque livraison, ajouter en tête le changement visible, les parcours touchés et les protections importantes. La version désigne le cache applicatif.
 
+## v84
+
+- Design System · Comparaison interactive des styles de sélection et de navigation dans la galerie uniquement. Les écrans de l’application conservent leur présentation.
+
 ## v83
 
 [Tags mono](docs/design-system.md#tags-à-choix-unique) · Choix arrondis sur fond gris commun, en ligne et en grille. La symétrie et la vibration proposent deux choix explicites. Le mésocycle, la durée de planning et les années de partage utilisent le même composant. Galerie actualisée.
