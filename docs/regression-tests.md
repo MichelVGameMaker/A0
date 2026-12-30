@@ -26,6 +26,7 @@ Choisir les lignes concernées et vérifier au moins un écran déjà utilisateu
 | Zone | Manipulation | Résultat |
 |---|---|---|
 | Réglages | Lancer `scripts/check_settings.py` | Deux validations Reset avec annulation finale, seuil RPE, vibration, GitHub, retour FitHero et [import de plans](architecture.md#transfert-de-plans-et-de-routines) |
+| Instructions et commentaires | Ouvrir les quatre modales avec 844 puis 380 px de hauteur | Routine en pleine hauteur, séance en deux groupes égaux, saisie d’exercice à mi-hauteur et actions accessibles |
 | Composant partagé | Comparer galerie, ancien écran et nouvel écran | Même composant ou structure commune, mêmes états, aucun style local redondant |
 | Cartes | Nom long, détail, ajout et touches de part et d’autre de l’interligne | Bonne cible à chaque fois, nom en base inchangé |
 | Séries | Parcourir les quatre [contextes](ux-rules.md) | Repos partout, historique dans les deux contextes séance, saisie dans les éditeurs |

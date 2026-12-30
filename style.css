@@ -3540,8 +3540,25 @@ input[type="number"]{ -moz-appearance:textfield; }
 @media (max-width:360px) {
     .training-location-row {grid-template-columns:minmax(0, 1fr) minmax(0, 1.15fr)}
 }
-#dlgExecDetails .session-comment-textarea { min-height: 80px; }
-#dlgExecDetails .modal-body { min-height: 0; overflow-y: auto; }
+.bloque.note-fields {
+    margin-top: 0;
+    height: 100%;
+}
+.note-fields > .vstack {
+    display: flex;
+    flex-direction: column;
+    flex: 1 0 0;
+    min-height: 84px;
+    gap: var(--gap);
+}
+.note-fields > .vstack > * { flex-shrink: 0; }
+.note-fields :is(.session-comment-textarea, .session-comment-instructions) {
+    flex: 1 0 0;
+    min-height: var(--control-h);
+    resize: none;
+    overflow-y: auto;
+}
+.note-fields--exercise .session-comment-textarea { flex: 0 0 50%; }
 .exec-symmetry-field {
     display: flex;
     align-items: center;
@@ -3587,9 +3604,10 @@ button.list-card { width:100%; text-align:left; color:inherit; font:inherit }
 button.list-card .element, button.list-card .details { display:block }
 .a0-icon.confirm-illustration {
   display:block;
-  width:100%;
-  height:min(44dvh, 324px);
-  stroke-width:18;
+  margin-inline:auto;
+  width:50%;
+  height:min(22dvh, 162px);
+  stroke-width:9;
   color:var(--accent-dark);
 }
 .confirm-dialog--danger .confirm-illustration { color:var(--red) }

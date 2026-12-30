@@ -232,4 +232,8 @@ Dans Coach → Semaine, les journées réutilisent controls.disclosure de Mésoc
 
 ### Illustrations de confirmation
 
-`confirmDialog.confirm` accepte un nom Lucide facultatif dans `icon`. Update et Reset affichent sous le message une illustration décorative de pleine largeur, de hauteur limitée par la fenêtre. Le trait de 18 px concerne uniquement ces illustrations de grande taille. Les boutons conservent leurs icônes habituelles. Sans option, la confirmation reste textuelle. Les cartes de réglage reprennent `list-card` et ouvrent `modalDialog` comme la durée d’une répétition.
+`confirmDialog.confirm` accepte un nom Lucide facultatif dans `icon`. Update et Reset affichent sous le message une illustration décorative centrée sur la moitié de la largeur, de hauteur limitée par la fenêtre. Le trait de 9 px concerne uniquement ces illustrations de grande taille. Les boutons conservent leurs icônes habituelles. Sans option, la confirmation reste textuelle. Les cartes de réglage reprennent `list-card` et ouvrent `modalDialog` comme la durée d’une répétition.
+
+### Hauteur des zones de texte
+
+Dans le corps de la modale standard, `note-fields` répartit la hauteur disponible entre les groupes, libellés compris. Les instructions de routine occupent tout le groupe. Dans Commentaire de séance, instructions et commentaires disposent chacun d’une moitié et défilent indépendamment. Avec `note-fields--exercise`, la zone de saisie occupe 50 % de la hauteur utile. Sur écran court, le corps défile pour garder les contrôles accessibles et les actions en place.

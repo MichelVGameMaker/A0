@@ -16,7 +16,9 @@ with sync_playwright() as pw:
     tap("#btnSettingsApplication")
     tap("#btnSettingsUpdate")
     expect(page.locator("#dlgConfirm .confirm-illustration")).to_be_visible()
-    expect(page.locator("#dlgConfirm .confirm-illustration")).to_have_css("stroke-width", "18px")
+    expect(page.locator("#dlgConfirm .confirm-illustration")).to_have_css("stroke-width", "9px")
+    assert page.locator("#dlgConfirm .confirm-illustration").evaluate(
+        "svg => Math.abs(svg.clientWidth * 2 - svg.previousElementSibling.offsetWidth) <= 1 && svg.clientHeight <= 162")
     tap("#dlgConfirm [data-action=cancel]")
     expect(page.locator("#dlgConfirm")).not_to_be_visible()
     tap("#btnSettingsReset")

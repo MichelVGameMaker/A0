@@ -469,6 +469,31 @@ def gallery(page):
     root.locator("[data-back]").click()
     expect(root).to_be_hidden()
 
+def note_dialogs(page):
+    original = page.viewport_size
+    for height in (844, 380):
+        page.set_viewport_size({"width":390, "height":height})
+        for name in ("RoutineDetails", "SessionComment", "ExecDetails", "RoutineMoveDetails"):
+            dialog = page.locator("#dlg" + name)
+            dialog.evaluate("d => App.components.modalDialog.open(d)")
+            dialog.locator("textarea").focus()
+            assert dialog.evaluate("""d => {
+                const group = d.querySelector('.note-fields');
+                const field = group.querySelector('textarea');
+                const stacks = [...group.children];
+                const fits = block => {
+                    const last = block.lastElementChild;
+                    return Math.abs(last.getBoundingClientRect().bottom - block.getBoundingClientRect().bottom) < 2;
+                };
+                if (group.classList.contains('note-fields--exercise'))
+                    return Math.abs(field.offsetHeight * 2 - group.clientHeight) <= 1;
+                return stacks.every(fits) && stacks.every(s => s.offsetHeight === stacks[0].offsetHeight)
+                    && fits(group);
+            }"""), (name, height)
+            dialog.locator('[data-action=cancel]').click()
+            expect(dialog).not_to_be_visible()
+    page.set_viewport_size(original)
+
 def series_keyboard(page):
     page.goto("https://a0.invalid/")
     expect(page.locator("#screenSessions .day-cell.selected").first).to_be_visible()
@@ -928,6 +953,7 @@ def main():
         navigation(page)
         library_selector(page)
         session_dialogs(page)
+        note_dialogs(page)
         dialogs(page)
         planning(page)
         gallery(page)

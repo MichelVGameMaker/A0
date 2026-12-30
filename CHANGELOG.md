@@ -2,6 +2,10 @@
 
 Historique synthétique à partir de la refonte récente. Pour chaque livraison, ajouter en tête le changement visible, les parcours touchés et les protections importantes. La version désigne le cache applicatif.
 
+## v81
+
+Les illustrations Update et Reset passent à demi-taille. Les [champs de texte](docs/design-system.md#hauteur-des-zones-de-texte) des routines, séances et exercices suivent la hauteur disponible dans la modale.
+
 ## v80
 
 Réglages · Trait des grandes illustrations Update et Reset triplé, de 6 à 18 px.
