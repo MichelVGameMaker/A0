@@ -2,6 +2,10 @@
 
 Historique synthétique à partir de la refonte récente. Pour chaque livraison, ajouter en tête le changement visible, les parcours touchés et les protections importantes. La version désigne le cache applicatif.
 
+## v80
+
+Réglages · Trait des grandes illustrations Update et Reset triplé, de 6 à 18 px.
+
 ## v79
 
 Réglages · Reset en dernier avec deux confirmations, illustrations Lucide pour Update et Reset. Les cartes RPE, vibration et synchronisation ouvrent des modales. [Plans et routines](docs/architecture.md#transfert-de-plans-et-de-routines) passent dans Données, les commandes FitHero dans Admin.

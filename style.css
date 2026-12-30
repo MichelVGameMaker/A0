@@ -3589,7 +3589,7 @@ button.list-card .element, button.list-card .details { display:block }
   display:block;
   width:100%;
   height:min(44dvh, 324px);
-  stroke-width:6;
+  stroke-width:18;
   color:var(--accent-dark);
 }
 .confirm-dialog--danger .confirm-illustration { color:var(--red) }

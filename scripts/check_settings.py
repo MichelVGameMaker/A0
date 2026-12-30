@@ -16,6 +16,7 @@ with sync_playwright() as pw:
     tap("#btnSettingsApplication")
     tap("#btnSettingsUpdate")
     expect(page.locator("#dlgConfirm .confirm-illustration")).to_be_visible()
+    expect(page.locator("#dlgConfirm .confirm-illustration")).to_have_css("stroke-width", "18px")
     tap("#dlgConfirm [data-action=cancel]")
     expect(page.locator("#dlgConfirm")).not_to_be_visible()
     tap("#btnSettingsReset")

@@ -232,4 +232,4 @@ Dans Coach → Semaine, les journées réutilisent controls.disclosure de Mésoc
 
 ### Illustrations de confirmation
 
-`confirmDialog.confirm` accepte un nom Lucide facultatif dans `icon`. Update et Reset affichent sous le message une illustration décorative de pleine largeur, de hauteur limitée par la fenêtre. Le trait de 6 px concerne uniquement ces illustrations de grande taille. Les boutons conservent leurs icônes habituelles. Sans option, la confirmation reste textuelle. Les cartes de réglage reprennent `list-card` et ouvrent `modalDialog` comme la durée d’une répétition.
+`confirmDialog.confirm` accepte un nom Lucide facultatif dans `icon`. Update et Reset affichent sous le message une illustration décorative de pleine largeur, de hauteur limitée par la fenêtre. Le trait de 18 px concerne uniquement ces illustrations de grande taille. Les boutons conservent leurs icônes habituelles. Sans option, la confirmation reste textuelle. Les cartes de réglage reprennent `list-card` et ouvrent `modalDialog` comme la durée d’une répétition.
