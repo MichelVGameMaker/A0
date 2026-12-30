@@ -1016,7 +1016,7 @@
         if (cache?.has(exerciseId)) {
             return cache.get(exerciseId);
         }
-        const baseDate = new Date(dateKey);
+        const baseDate = A.parseSessionDate(dateKey);
         const thresholdKey = Number.isNaN(baseDate.getTime())
             ? null
             : A.ymd(A.addDays(baseDate, -35));

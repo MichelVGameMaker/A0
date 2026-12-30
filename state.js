@@ -85,7 +85,8 @@
      * @returns {string} Clé normalisée.
      */
     existing.ymd = function ymd(date) {
-        return date.toISOString().slice(0, 10);
+        return [date.getFullYear(), date.getMonth()+1, date.getDate()]
+            .map(n => String(n).padStart(2,'0')).join('-');
     };
 
     /**
@@ -94,7 +95,7 @@
      * @returns {string} Clé compacte.
      */
     existing.sessionId = function sessionId(date) {
-        return date.toISOString().slice(0, 10).replace(/-/g, '');
+        return existing.ymd(date).replace(/-/g, '');
     };
 
     /**
@@ -103,7 +104,7 @@
      * @returns {string} Date ISO 8601.
      */
     existing.sessionISO = function sessionISO(date) {
-        return date.toISOString();
+        return existing.ymd(date) + 'T00:00:00';
     };
 
     /**
@@ -116,6 +117,39 @@
             return null;
         }
         return `${id.slice(0, 4)}-${id.slice(4, 6)}-${id.slice(6, 8)}`;
+    };
+
+    existing.parseSessionDate = value =>
+        new Date(/^\d{4}-\d{2}-\d{2}$/.test(value) ? value + 'T00:00:00' : value);
+
+    // Les anciennes clés provenaient du jour UTC de minuit local.
+    // Conserver les suffixes et les références, même après renommage.
+    existing.alignSessionDay = function (row, key) {
+        const date = new Date(row.date);
+        if (!key) {
+            if (!/^\d{8}$/.test(row.id) || !Number.isFinite(date.getTime()) ||
+                !/Z$/.test(row.date) || date.getHours() || date.getMinutes() ||
+                date.getSeconds() || date.getMilliseconds()) return row;
+            key = existing.ymd(date);
+            const utcId = date.toISOString().slice(0, 10).replaceAll('-', '');
+            if (row.id !== utcId && row.id !== existing.sessionId(date)) return row;
+        }
+        const id = key.replaceAll('-', '');
+        const prefix = value => typeof value === 'string' ? value.replace(/^\d{8}(?=_)/, id) : value;
+        row.id = id;
+        row.date = key + 'T00:00:00';
+        const seen = new Set();
+        for (const exercise of row.exercises || []) {
+            exercise.id = prefix(exercise.id);
+            if (exercise.id && seen.has(exercise.id)) throw Error('Exercice en double le ' + key);
+            seen.add(exercise.id);
+            exercise.date = row.date;
+            for (const set of exercise.sets || []) set.id = prefix(set.id);
+        }
+        for (const group of row.supersets || []) {
+            if (Array.isArray(group.exerciseIds)) group.exerciseIds = group.exerciseIds.map(prefix);
+        }
+        return row;
     };
 
     /**

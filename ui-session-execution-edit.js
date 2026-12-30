@@ -1935,7 +1935,7 @@
     }
 
     function formatHistoryDateLabel(dateKey) {
-        const date = dateKey ? new Date(dateKey) : null;
+        const date = dateKey ? A.parseSessionDate(dateKey) : null;
         if (!date || Number.isNaN(date.getTime())) {
             return '—';
         }
@@ -1970,7 +1970,7 @@
     }
 
     function formatRecordDateLabel(dateKey) {
-        const date = dateKey ? new Date(dateKey) : null;
+        const date = dateKey ? A.parseSessionDate(dateKey) : null;
         if (!date || Number.isNaN(date.getTime())) {
             return '—';
         }
@@ -2256,7 +2256,7 @@
         if (cache?.has(exerciseId)) {
             return cache.get(exerciseId);
         }
-        const baseDate = new Date(dateKey);
+        const baseDate = A.parseSessionDate(dateKey);
         const thresholdKey = Number.isNaN(baseDate.getTime())
             ? null
             : A.ymd(A.addDays(baseDate, -35));

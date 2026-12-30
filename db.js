@@ -2,7 +2,7 @@
 const db = (() => {
     /* STATE */
     const DB_NAME = 'A0-db';
-    const DB_VER = 3;
+    const DB_VER = 4;
     let handle;
     let memoryMode = false;
     const memoryStores = {
@@ -27,6 +27,10 @@ const db = (() => {
             handle = await open();
             memoryMode = false;
         } catch (error) {
+            if (['AbortError', 'VersionError', 'QuotaExceededError', 'ConstraintError'].includes(error.name)) {
+                alert('Ouverture des séances interrompue. Données conservées. Fermez les autres fenêtres A0 et vérifiez la sauvegarde.');
+                throw error;
+            }
             console.warn('IndexedDB indisponible, bascule en mémoire.', error);
             handle = null;
             memoryMode = true;
@@ -332,20 +336,24 @@ const db = (() => {
                     database.createObjectStore('sessions', { keyPath: 'id' });
                 } else {
                     const store = event.target.transaction.objectStore('sessions');
-                    if (store.keyPath !== 'id') {
-                        const existingRequest = store.getAll();
-                        existingRequest.onsuccess = () => {
-                            const legacySessions = existingRequest.result || [];
-                            database.deleteObjectStore('sessions');
-                            const newStore = database.createObjectStore('sessions', { keyPath: 'id' });
-                            legacySessions.forEach((legacy) => {
-                                const migrated = ensureSession(legacy);
-                                if (migrated?.id) {
-                                    newStore.put(migrated);
-                                }
-                            });
-                        };
-                    }
+                    const existingRequest = store.getAll();
+                    existingRequest.onsuccess = () => {
+                        try {
+                            const legacy = store.keyPath !== 'id';
+                            const rows = existingRequest.result.map(row =>
+                                window.App.alignSessionDay(legacy ? ensureSession(row) : row));
+                            if (new Set(rows.map(row => row.id)).size !== rows.length) {
+                                throw Error('Plusieurs séances pour le même jour.');
+                            }
+                            if (legacy) database.deleteObjectStore('sessions');
+                            else store.clear();
+                            const target = legacy ? database.createObjectStore('sessions', { keyPath: 'id' }) : store;
+                            for (const row of rows) target.add(row);
+                        } catch (error) {
+                            console.error(error);
+                            event.target.transaction.abort();
+                        }
+                    };
                 }
 
                 if (database.objectStoreNames.contains('exercises')) {
@@ -363,6 +371,7 @@ const db = (() => {
                     };
                 }
             };
+            request.onblocked = () => alert('Fermez les autres fenêtres A0 pour terminer la mise à jour.');
             request.onsuccess = () => resolve(request.result);
             request.onerror = () => reject(request.error);
         });
@@ -411,7 +420,7 @@ const db = (() => {
     async function replaceSessions(sessions, recalculate, { importedExercises = [], canonical = false } = {}) {
         const ids = new Set();
         const prepared = sessions.map((session) => {
-            const row = canonical ? session : ensureSession(session);
+            const row = window.App.alignSessionDay(canonical ? session : ensureSession(session));
             if (!row || !/^\d{8}$/.test(row.id) || ids.has(row.id)) {
                 throw new Error('Identifiant de séance invalide ou dupliqué : ' + row?.id);
             }
@@ -704,7 +713,7 @@ const db = (() => {
         if (Number.isNaN(parsed.getTime())) {
             return null;
         }
-        return parsed.toISOString().slice(0, 10).replace(/-/g, '');
+        return window.App.sessionId(parsed);
     }
 
     function normalizeDateKey(value) {
@@ -722,7 +731,7 @@ const db = (() => {
         if (Number.isNaN(parsed.getTime())) {
             return null;
         }
-        return parsed.toISOString().slice(0, 10);
+        return window.App.ymd(parsed);
     }
 
     function isoFromDateKey(dateKey) {
@@ -733,7 +742,7 @@ const db = (() => {
         if (Number.isNaN(parsed.getTime())) {
             return null;
         }
-        return parsed.toISOString();
+        return window.App.sessionISO(parsed);
     }
 
     function normalizeOptionalText(value) {

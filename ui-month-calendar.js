@@ -14,14 +14,13 @@
     const prompt = document.getElementById('calPrompt');
     const confirm = document.getElementById('calConfirm');
     const dateLabel = date => date.toLocaleDateString('fr-FR');
-    const localKey = date => [date.getFullYear(), date.getMonth()+1, date.getDate()]
-        .map(n => String(n).padStart(2,'0')).join('-');
+
 
     // Keep calendar days local, including across daylight saving transitions.
     A.periodWindow = keys => {
         if (!Array.isArray(keys) || keys.length !== 2) return null;
         const [start,end] = keys.map(key => new Date(key + 'T00:00:00'));
-        if (!(start <= end) || localKey(start) !== keys[0] || localKey(end) !== keys[1]) return null;
+        if (!(start <= end) || A.ymd(start) !== keys[0] || A.ymd(end) !== keys[1]) return null;
         return A.analysisWindow(null, start, end);
     };
 
@@ -49,7 +48,7 @@
         if (!dialog.open || !view.period || !view.end) return;
         const {start,end,onSelect} = view;
         dialog.close();
-        onSelect([localKey(start),localKey(end)]);
+        onSelect([A.ymd(start),A.ymd(end)]);
     };
 
     A.openCalendar = () => open(A.calendarMonth || A.activeDate, A.activeDate, false, async date => {
@@ -237,7 +236,7 @@
                     dialog.close();
                 });
                 if (period) button.dataset.immediate = '';
-                button.dataset.date = localKey(date);
+                button.dataset.date = A.ymd(date);
                 if (day === 1) button.style.gridColumnStart = String(start+1);
                 grid.append(button);
             }

@@ -70,3 +70,9 @@ Questionnaire ajoute marcheMinutes et cardioMinutes (hors marche). Ces entiers f
 ## Analyse de séance v71
 
 Le bouton Analyse de la ligne des commentaires réutilise le calcul du bilan et l’historique chargé pour les cartes de la séance. À l’ouverture du dialogue en lecture seule, les données sont relues après les changements de lieu ou de type. `ui-session.js` lit la séance et appelle une fois `db.listSessionDates({includeSessions:true})`. `App.stats.sessionReport` regroupe les passages de chaque exercice par variante. Il réutilise `computeMetrics`, `estimate` et le calcul des médailles `App.evaluateMedals` extrait de l’éditeur. Aucun bilan enregistré ni transfert réseau. Le rendu ignore les réponses tardives après fermeture ou réouverture.
+
+## Jour de séance
+
+Depuis v76, le jour choisi sur l’appareil fait foi. Dans `state.js`, `App.ymd` reprend le calcul local du calendrier. `App.sessionId` en déduit AAAAMMJJ et `App.sessionISO` écrit AAAA-MM-JJT00:00:00 sans fuseau pour la séance et ses exercices. Lire une clé courte avec `App.parseSessionDate`. Les dates de série restent des instants UTC et peuvent correspondre à une modification ultérieure.
+
+À l’ouverture de la base v4 et au remplacement des séances, `App.alignSessionDay` reconnaît les anciens minuits locaux sérialisés en UTC avec une clé UTC ou locale. Il conserve les suffixes des identifiants et adapte les liens des supersets. La transaction échoue en cas de doublon. Les autres heures restent inchangées car le fuseau d’origine manque. Pour un voyage, vérifier la sauvegarde dans le fuseau de saisie. L’import remplace toutes les séances. La migration locale ne supprime aucune ancienne clé des archives GitHub.

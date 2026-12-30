@@ -2,6 +2,10 @@
 
 Historique synthétique à partir de la refonte récente. Pour chaque livraison, ajouter en tête le changement visible, les parcours touchés et les protections importantes. La version désigne le cache applicatif.
 
+## v76
+
+Séances · Le calendrier, les flèches, les onglets, les historiques et les graphiques utilisent le jour local. [Migration des anciens minuits UTC](docs/architecture.md#jour-de-séance) à l’ouverture et à l’import, sans modifier les heures des séries.
+
 ## v75
 
 Séance → Analyse compare les séries efficaces dans leur ordre après filtrage du RPE. Les échauffements et les séries sans RPE sont exclus des comparaisons, des records et de l’icône du bilan. La saisie reste intacte.

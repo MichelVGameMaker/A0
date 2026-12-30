@@ -1,0 +1,45 @@
+"""Migration et navigation sur des séances fictives, en heure de Paris."""
+from check_mobile import local_only, sync_playwright, expect, os
+
+with sync_playwright() as pw:
+    browser = pw.chromium.launch(executable_path=os.getenv("A0_CHROMIUM"))
+    page = browser.new_page(timezone_id="Europe/Paris", service_workers="block")
+    page.route("**/*", local_only)
+    page.goto("https://a0.invalid/style.css")
+    page.evaluate("""() => new Promise((resolve,reject) => {
+        const req = indexedDB.open('A0-db',3);
+        req.onupgradeneeded = () => {
+            const store = req.result.createObjectStore('sessions',{keyPath:'id'});
+            for (const [id,date,prefix] of [
+                ['20250308','2025-03-08T23:00:00.000Z','20250309'],
+                ['20250630','2025-06-30T22:00:00.000Z','20250630'],
+                ['20261229','2026-12-29T23:00:00.000Z','20261229']
+            ]) store.add({id,date,exercises:[{id:prefix+'_test',date,exercise_id:'x',
+                exercise_name:'test',sort:1,sets:[{id:id+'_test_001',pos:1,done:true,
+                date:'2026-12-30T07:06:22.251Z',reps:8,weight:10}]}]});
+        };
+        req.onerror = () => reject(req.error);
+        req.onsuccess = () => {req.result.close(); resolve()};
+    })""")
+    page.goto("https://a0.invalid/")
+    page.wait_for_function("document.querySelector('#todayLabel').textContent !== '—'")
+    assert page.evaluate("""async () => {
+        const rows = await db.getAll('sessions');
+        return rows.map(r=>r.id).join() === '20250309,20250701,20261230' &&
+            rows.every(r=> {
+                const e=r.exercises[0], s=e.sets[0];
+                return App.sessionId(new Date(r.date))===r.id && e.date===r.date &&
+                    e.id===r.id+'_test' && s.id===r.id+'_test_001' &&
+                    s.date==='2026-12-30T07:06:22.251Z';
+            });
+    }""")
+    page.evaluate("""async () => {
+        App.activeDate=new Date(2025,6,1);
+        App.currentAnchor=App.startOfWeek(App.activeDate);
+        await App.renderWeek(); await App.renderSession();
+    }""")
+    page.click("#btnSessionPrev")
+    expect(page.locator("#todayLabel")).to_have_text("9 mars 25")
+    page.evaluate("App.openExecEdit({currentId:'20250309_test'})")
+    expect(page.locator("#execEditDateTab")).to_contain_text("9 mars")
+    browser.close()
