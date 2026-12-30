@@ -67,6 +67,7 @@
           <div id="dsMulti" class="tags" role="group" aria-label="Matériel · choix multiples"></div>
         </section>
         <section class="dsProposal">
+          <p>Choisis « Actuel » ou « Proposition » pour comparer les exemples ci-dessous.</p>
           <div id="dsCompare" role="group" aria-label="Style de sélection"></div>
           <h2>Choix unique</h2>
           <div id="dsChoice" role="group" aria-label="Matériel"></div>
@@ -150,6 +151,7 @@
     find('[data-back]').append(icons.icon('ChevronLeft'));
     find('[data-back]').onclick = () => root.close();
     const pages = find('#dsPages');
+    pages.selectedIndex = names.indexOf('Sélection et navigation');
     pages.onchange = () => {
       root.querySelectorAll('section').forEach((el,i)=>el.hidden = i!==pages.selectedIndex);
       find('.dsScroll').scrollTop = 0;

@@ -2,6 +2,11 @@
 
 Historique synthétique à partir de la refonte récente. Pour chaque livraison, ajouter en tête le changement visible, les parcours touchés et les protections importantes. La version désigne le cache applicatif.
 
+## v85
+
+- Calendrier partagé · Toucher l’année au-dessus des mois permet de parcourir les années par groupes de douze. La sélection des jours et des périodes reste indépendante de la navigation.
+- Design System · La galerie ouvre directement la comparaison sur « Proposition ». Les styles expérimentaux restent limités aux exemples.
+
 ## v84
 
 - Design System · Comparaison interactive des styles de sélection et de navigation dans la galerie uniquement. Les écrans de l’application conservent leur présentation.

@@ -1,7 +1,7 @@
 # A0 · Design System v1.1
 
-**Statut — déploiement des composants partagés, cache v84.** Le catalogue est accessible dans Réglages → Développement → Design System. Les exemples sont locaux, fictifs et réinitialisés à chaque ouverture.
-**Aperçu à valider** — Dans « Sélection et navigation », basculer entre « Actuel » et « Proposition » conserve les choix. La proposition limite le fond turquoise clair avec filet de 1 px aux tags et au jour sélectionné. Les onglets et le disque de navigation actifs utilisent un fond emphase et du contenu noir. Cet essai reste dans la galerie. Les règles des écrans restent inchangées.
+**Statut — déploiement des composants partagés, cache v85.** Le catalogue est accessible dans Réglages → Développement → Design System. Les exemples sont locaux, fictifs et réinitialisés à chaque ouverture.
+**Aperçu à valider** — La galerie s’ouvre sur « Sélection et navigation » avec « Proposition » active. Basculer entre « Actuel » et « Proposition » conserve les choix. La proposition limite le fond turquoise clair avec filet de 1 px aux tags et au jour sélectionné. Les onglets et le disque de navigation actifs utilisent un fond emphase et du contenu noir. Cet essai reste dans la galerie. Les règles des écrans restent inchangées.
 
 
 ## Répertoire de composants
@@ -44,7 +44,7 @@ Pour un nouveau commentaire, reprendre le dialogue de séance, son cycle d’ouv
 
 ## Calendrier
 
-Le titre du mois ouvre une grille de douze mois sur deux colonnes. Les deux vues ont six rangées et le même pied avec « Fermer » en bouton mineur sur la moitié gauche. En mode période, « Confirmer » occupe la moitié droite et reste désactivé avant le deuxième choix. Les flèches et le balayage suivent la période affichée. En mode normal, seul le choix du jour valide la date. En mode période, les bornes reprennent le style sélectionné et les jours intermédiaires son fond avec un contour plus fin. La sélection et le triangle du jour courant sont indépendants. Les ronds plein et vide peuvent coexister dans un mois qui contient des séances réalisées et prévues.
+Le titre du mois ouvre une grille de douze mois sur deux colonnes. Un appui sur l’année affiche douze années sur la même grille, dont cinq avant l’année consultée. Choisir une année ouvre ses mois. Les trois vues ont six rangées et le même pied avec « Fermer » en bouton mineur sur la moitié gauche. En mode période, « Confirmer » occupe la moitié droite et reste désactivé avant le deuxième choix. Les flèches et le balayage suivent la période affichée. En mode normal, seul le choix du jour valide la date. En mode période, les bornes reprennent le style sélectionné et les jours intermédiaires son fond avec un contour plus fin. La sélection et le triangle du jour courant sont indépendants. Les ronds plein et vide peuvent coexister dans un mois ou une année qui contient des séances réalisées et prévues.
 
 ## Objectif
 

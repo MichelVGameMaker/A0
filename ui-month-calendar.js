@@ -69,10 +69,10 @@
     };
 
     async function open(base, selected, picker, onSelect, period = false, demo = false) {
-        const context = { year:base.getFullYear(), month:base.getMonth(), annual:false,
+        const context = { year:base.getFullYear(), month:base.getMonth(), level:0,
             selected, picker, onSelect, period, start:null, end:null, today:A.today() };
         view = context;
-        // One snapshot per opening, shared by both grids and all navigation.
+        // One snapshot per opening, shared by all grids and all navigation.
         const [sessions, activity, plan] = demo ? [[], [], null] : await Promise.all([
             db.listSessionDates(), db.listSessionDatesWithActivity(), db.getActivePlan()
         ]);
@@ -94,7 +94,10 @@
     A.calendarGoToNextMonth = () => navigate(1);
     function navigate(step) {
         if (!dialog.open) return;
-        if (view.annual) {
+        if (view.level === 2) {
+            view.firstYear += 12 * step;
+            render();
+        } else if (view.level === 1) {
             view.year += step;
             render();
         } else showMonth(view.month + step);
@@ -104,7 +107,7 @@
         const base = new Date(view.year, month, 1);
         view.year = base.getFullYear();
         view.month = base.getMonth();
-        view.annual = false;
+        view.level = 0;
         if (!view.period) {
             if (view.picker) pickerMonth = base;
             else A.calendarMonth = base;
@@ -113,7 +116,8 @@
     }
 
     title.onclick = () => {
-        view.annual = true;
+        view.level++;
+        if (view.level === 2) view.firstYear = view.year - 5;
         render();
         calendar.querySelector('.selected,button[data-browsed]')?.focus({preventScroll:true});
     };
@@ -137,7 +141,7 @@
 
     function paintDate(button, date) {
         const matches = other => date.getFullYear() === other.getFullYear() &&
-            date.getMonth() === other.getMonth() && (view.annual || date.getDate() === other.getDate());
+            (view.level === 2 || date.getMonth() === other.getMonth()) && (view.level > 0 || date.getDate() === other.getDate());
         const selected = view.period
             ? Boolean((view.start && matches(view.start)) || (view.end && matches(view.end)))
             : matches(view.selected);
@@ -175,31 +179,36 @@
     }
 
     function render() {
-        const {year, month, annual, period} = view;
+        const {year, month, level, firstYear, period} = view;
         updatePrompt();
         const first = new Date(year, month, 1);
-        title.textContent = annual ? String(year) : first.toLocaleDateString('fr-FR',{month:'long',year:'numeric'});
-        title.disabled = annual;
-        prev.setAttribute('aria-label', annual ? 'Année précédente' : 'Mois précédent');
-        next.setAttribute('aria-label', annual ? 'Année suivante' : 'Mois suivant');
+        const years = level === 2;
+        title.textContent = years ? firstYear + ' – ' + (firstYear + 11) : level ? String(year) : first.toLocaleDateString('fr-FR',{month:'long',year:'numeric'});
+        title.disabled = years;
+        prev.setAttribute('aria-label', years ? '12 années précédentes' : level ? 'Année précédente' : 'Mois précédent');
+        next.setAttribute('aria-label', years ? '12 années suivantes' : level ? 'Année suivante' : 'Mois suivant');
         const grid = document.createElement('div');
-        grid.className = annual ? 'month-grid year-grid' : 'month-grid';
-        if (annual) {
-            for (let m = 0; m < 12; m++) {
-                const date = new Date(year,m,1);
+        grid.className = level ? 'month-grid year-grid' : 'month-grid';
+        if (level) {
+            for (let i = 0; i < 12; i++) {
+                const date = years ? new Date(firstYear+i,0,1) : new Date(year,i,1);
+                const end = years ? new Date(firstYear+i+1,0,1) : new Date(year,i+1,1);
                 let done = false, planned = false;
-                const days = new Date(year,m+1,0).getDate();
-                for (let d = 1; d <= days && !(done && planned); d++) {
-                    const state = status(new Date(year,m,d));
+                for (const day = new Date(date); day < end && !(done && planned); day.setDate(day.getDate()+1)) {
+                    const state = status(day);
                     done ||= state.done;
                     planned ||= state.planned;
                 }
-                const label = date.toLocaleDateString('fr-FR',{month:'long'});
+                const label = years ? String(date.getFullYear()) : date.toLocaleDateString('fr-FR',{month:'long'});
                 const button = cell(label, date, done, planned, () => {
-                    showMonth(m);
+                    if (years) {
+                        view.year = date.getFullYear();
+                        view.level = 1;
+                        render();
+                    } else showMonth(i);
                     title.focus({preventScroll:true});
                 });
-                if (m === month) button.dataset.browsed = '';
+                if (years ? date.getFullYear() === year : i === month) button.dataset.browsed = '';
                 grid.append(button);
             }
         } else {

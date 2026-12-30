@@ -44,7 +44,7 @@ Annuler, Échap et la fermeture extérieure interrompent les confirmations, nota
 
 Réserver la place de la barre basse et la zone sûre iOS. Le clavier prend le relais quand il est visible. Le bouton Retour reste désactivé sans destination.
 
-Le titre mensuel ouvre l’année. Les flèches et le balayage suivent la vue active. Choisir un mois affiche ses jours sans valider une date. Fermer sans toucher un jour conserve la sélection. Distinguer période consultée, date choisie et aujourd’hui. Garder les marqueurs indépendants dans la vue annuelle. Vérifier les limites de mois en heure locale et préserver les clés déjà enregistrées.
+Le titre mensuel ouvre les douze mois. Toucher ensuite l’année ouvre la grille des années. Les flèches et le balayage avancent ou reculent d’un mois, d’un an ou de douze ans selon la vue. Choisir une année ouvre ses mois sans valider la date ni modifier une période en cours. Choisir un mois affiche ses jours sans valider une date. Fermer sans toucher un jour conserve la sélection. Distinguer période consultée, date choisie et aujourd’hui. Garder les marqueurs indépendants dans la vue annuelle. Vérifier les limites de mois en heure locale et préserver les clés déjà enregistrées.
 
 ## Statistiques
 
