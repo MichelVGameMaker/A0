@@ -548,7 +548,7 @@
     function wireButtons() {
         const { btnFitHeroMappingBack } = ensureRefs();
         btnFitHeroMappingBack?.addEventListener('click', () => {
-            A.openData?.();
+            A.openAdmin?.();
         });
     }
 

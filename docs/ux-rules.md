@@ -67,3 +67,9 @@ Le sommeil et la fatigue se saisissent directement. Ouvrir Douleurs pour voir le
 Sur la ligne des commentaires de Séance, juste avant « … », Analyse ouvre directement le bilan local. Un trophée signale au moins un record. Sinon, une flèche monte si au moins une série comparable progresse sans aucun recul sur la séance, ou descend dans le cas inverse. Le graphique indique un résultat mixte, stable, sans référence ou une séance vide. Le nom accessible précise le résultat et le nombre de records le cas échéant. Les jours futurs sont désactivés. Le bilan distingue absence de séries efficaces, première séance et absence de référence comparable. Déplier chaque exercice indépendamment pour lire la date de référence, les indicateurs et les séries de même rang efficace. La première série atteignant le seuil RPE est comparée à la première série efficace de la séance comparable précédente. Ignorer les séances sans série efficace pour cet exercice. Les flèches indiquent la variation. Fermer ramène à la séance sans modification.
 
 Les cartes du bilan sont classées par nombre de records décroissant. À nombre égal, le plus grand gain relatif sur un record passe en premier (nouvelle valeur divisée par l’ancien record, moins un). À égalité ou sans record, conserver l’ordre de la séance. Le tri ne modifie ni la séance enregistrée ni sa conclusion.
+
+## Réglages et confirmations
+
+Dans Préférences, ouvrir la carte du seuil RPE ou de la vibration, modifier puis confirmer. Annuler laisse la valeur enregistrée intacte. Dans Données, la carte Synchronisation GitHub indique l’état. Les actions de sa modale sont immédiates, Fermer ne les annule pas.
+
+Dans Application, Reset vient après Admin. Continuer ouvre une seconde confirmation. Seul « Tout effacer » déclenche l’effacement local. Update conserve une confirmation unique. Voir aussi les [transferts de plans et de routines](architecture.md#transfert-de-plans-et-de-routines).

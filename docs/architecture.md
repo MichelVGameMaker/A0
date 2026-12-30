@@ -78,3 +78,14 @@ Depuis v76, le jour choisi sur l’appareil fait foi. Dans `state.js`, `App.ymd`
 Depuis v77, ouvrir la base ne recalcule aucun jour de séance. La version 4 de la base reste compatible avec les appareils ayant ouvert la v76. Les changements déjà effectués restent acquis. Depuis v78, Réglages → Données → Charger séances conserve le jour fourni. Préparer un fichier cohérent avant import. Un ancien export UTC ne sera pas corrigé. Les horodatages des séries ne déterminent jamais le jour. Histo utilise la clé courte issue de l’identifiant pour sélectionner, afficher et rouvrir la séance depuis Stats.
 
 L’import remplace toutes les séances locales après confirmation. Conserver la sauvegarde originale et vérifier les saisies postérieures à l’export avant remplacement. En cas de changement des identifiants, désactiver l’envoi automatique GitHub avant import. La synchronisation ne supprime pas les anciennes clés distantes.
+
+## Transfert de plans et de routines
+
+Dans Réglages → Données, les quatre cartes de sauvegarde et d’import réutilisent les gestionnaires de `ui-admin.js`. L’export des plans inclut les routines référencées par les jours et les modules de progression, si elles existent en base. `preparePlanImport` compare les identifiants puis les contenus normalisés.
+
+- Routine incluse et absente de la destination, elle est ajoutée.
+- Même identifiant et même contenu, la routine locale est réutilisée.
+- Même identifiant et contenu différent, une copie reçoit un nouvel identifiant et un nom disponible. Les jours et les modules importés pointent vers cette copie. L’original reste intact.
+- Sans routine incluse, la référence locale de même identifiant est utilisée sans comparaison. Si elle manque aussi, le lot est refusé avant écriture.
+
+Les plans sont ajoutés sans remplacer les plans existants. `db.writeImport` enregistre plans et routines ensemble. Les commandes FitHero sont dans Réglages → Application → Admin. « Gérer » associe les slugs inconnus et « Mettre à jour » génère le fichier de mapping.

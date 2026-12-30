@@ -2,6 +2,10 @@
 
 Historique synthétique à partir de la refonte récente. Pour chaque livraison, ajouter en tête le changement visible, les parcours touchés et les protections importantes. La version désigne le cache applicatif.
 
+## v79
+
+Réglages · Reset en dernier avec deux confirmations, illustrations Lucide pour Update et Reset. Les cartes RPE, vibration et synchronisation ouvrent des modales. [Plans et routines](docs/architecture.md#transfert-de-plans-et-de-routines) passent dans Données, les commandes FitHero dans Admin.
+
 ## v78
 
 Séances · L’import conserve le jour du fichier sans conversion des anciennes dates. Histo sélectionne et rouvre la carte correspondant au jour demandé depuis Stats. Voir [Jour de séance](docs/architecture.md#jour-de-séance).

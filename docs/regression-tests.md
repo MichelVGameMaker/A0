@@ -9,6 +9,7 @@ python3 scripts/check_design.py
 node --check ui-month-calendar.js
 python3 scripts/check_mobile.py
 python3 scripts/check_dates.py
+python3 scripts/check_settings.py
 ```
 
 La commande Node illustre un fichier. La répéter pour chaque script modifié, y compris le service worker. Si Chromium est installé séparément, fournir son chemin avec `A0_CHROMIUM`.
@@ -24,6 +25,7 @@ Choisir les lignes concernées et vérifier au moins un écran déjà utilisateu
 
 | Zone | Manipulation | Résultat |
 |---|---|---|
+| Réglages | Lancer `scripts/check_settings.py` | Deux validations Reset avec annulation finale, seuil RPE, vibration, GitHub, retour FitHero et [import de plans](architecture.md#transfert-de-plans-et-de-routines) |
 | Composant partagé | Comparer galerie, ancien écran et nouvel écran | Même composant ou structure commune, mêmes états, aucun style local redondant |
 | Cartes | Nom long, détail, ajout et touches de part et d’autre de l’interligne | Bonne cible à chaque fois, nom en base inchangé |
 | Séries | Parcourir les quatre [contextes](ux-rules.md) | Repos partout, historique dans les deux contextes séance, saisie dans les éditeurs |

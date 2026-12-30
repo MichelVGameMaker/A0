@@ -87,6 +87,12 @@
             });
         }
         updateContent({ title, message });
+        refs.dialog.querySelector('.confirm-illustration')?.remove();
+        if (options.icon) {
+            const icon = window.A0Icons.icon(options.icon);
+            icon.classList.add('confirm-illustration');
+            refs.message.after(icon);
+        }
         updateLabels({ confirmLabel, cancelLabel });
         updateVariant(variant);
         return new Promise((resolve) => {

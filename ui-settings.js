@@ -178,6 +178,8 @@
         btnDataImportSessions?.addEventListener('click', () => {
             inputDataImportSessions?.click();
         });
+        const syncModal = A.components.modalDialog.bind(document.getElementById('a0Sync'), { autoSave: true });
+        document.getElementById('btnDataSync').onclick = () => syncModal.open();
         btnDataFitHeroMapping?.addEventListener('click', () => {
             A.openFitHeroMapping?.();
         });
@@ -689,7 +691,7 @@
         const { btnSettingsUpdate } = ensureRefs();
         const confirmed = A.components?.confirmDialog?.confirm
             ? await A.components.confirmDialog.confirm({
-                title: 'Update',
+                title: 'Update', icon: 'RefreshCw',
                 message: 'Recharger l’application sans effacer vos données ?',
                 variant: 'info'
             })
@@ -731,16 +733,11 @@
 
     async function handleReset() {
         const { btnSettingsReset } = ensureRefs();
-        const confirmed = A.components?.confirmDialog?.confirm
-            ? await A.components.confirmDialog.confirm({
-                title: 'Reset',
-                message: 'Cette action supprime toutes les données locales et le cache !',
-                confirmLabel: 'Réinitialiser', variant: 'danger'
-            })
-            : window.confirm('Cette action supprime toutes les données locales et le cache !');
-        if (!confirmed) {
-            return;
-        }
+        const ask = (title, message, confirmLabel) => A.components?.confirmDialog?.confirm
+            ? A.components.confirmDialog.confirm({ title, message, confirmLabel, icon: 'Trash2', variant: 'danger' })
+            : window.confirm(message);
+        if (!await ask('Reset', 'Cette action supprimera toutes les données locales et le cache. Avez-vous sauvegardé vos données ?', 'Continuer')) return;
+        if (!await ask('Dernière confirmation', 'Effacer définitivement toutes les données locales de cet appareil ? Cette action est irréversible.', 'Tout effacer')) return;
 
         if (btnSettingsReset) {
             btnSettingsReset.disabled = true;

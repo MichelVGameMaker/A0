@@ -229,3 +229,7 @@ Dans Coach → Semaine, les journées réutilisent controls.disclosure de Mésoc
 ## Bilan de séance v71
 
 `modal-context-action` et `modalDialog.bind` en mode fermeture seule reprennent le menu et la modale standard. `App.components.renderSessionReport` assemble les cartes de Statistiques, `controls.disclosure` et les icônes de `getSessionMedalIconMap`. La galerie Graphiques partage ce rendu avec des données fictives. Conserver le bouton Fermer accessible pendant le défilement.
+
+### Illustrations de confirmation
+
+`confirmDialog.confirm` accepte un nom Lucide facultatif dans `icon`. Update et Reset affichent sous le message une illustration décorative de pleine largeur, de hauteur limitée par la fenêtre. Le trait de 6 px concerne uniquement ces illustrations de grande taille. Les boutons conservent leurs icônes habituelles. Sans option, la confirmation reste textuelle. Les cartes de réglage reprennent `list-card` et ouvrent `modalDialog` comme la durée d’une répétition.

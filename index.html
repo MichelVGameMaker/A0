@@ -59,7 +59,7 @@
   </script>
   <!-- Manifest + CSS -->
   <link rel="manifest" href="./manifest.webmanifest" />
-  <link rel="stylesheet" href="style.css?v=71" />
+  <link rel="stylesheet" href="style.css?v=79" />
 <link rel="stylesheet" href="design-system.css?v=61">
 </head>
 
@@ -213,7 +213,7 @@
 </section>
 <!-- ==================== -->
 
-<!-- ========== Réglages > Données > Mapping FitHero ========== -->
+<!-- ========== Réglages > Admin > Mapping FitHero ========== -->
 <section id="screenFitHeroMapping" class="screen" hidden>
 
     <header class="header">
@@ -260,10 +260,10 @@
                 <button id="btnSettingsUpdate" class="btn minor full"><i data-lucide="RefreshCw" data-size="20"></i> Update</button>
             </div>
             <div class="row">
-                <button id="btnSettingsReset" class="btn full danger"><i data-lucide="Trash2" data-size="20"></i> Reset</button>
+                <button id="btnSettingsAdmin" class="btn minor full"><i data-lucide="Wrench" data-size="20"></i> Admin</button>
             </div>
             <div class="row">
-                <button id="btnSettingsAdmin" class="btn minor full"><i data-lucide="Wrench" data-size="20"></i> Admin</button>
+                <button id="btnSettingsReset" class="btn full danger"><i data-lucide="Trash2" data-size="20"></i> Reset</button>
             </div>
         </div>
     </main>
@@ -324,54 +324,29 @@
             <input id="inputDataImportExercises" type="file" accept="application/json,.json" hidden>
         </div>
         <div class="bloque">
-            <article id="btnAdminExportRoutines" class="exercise-card list-card clickable" role="button" aria-label="Sauvegarder les routines">
+            <article id="btnDataImportFitHero" data-immediate class="exercise-card list-card clickable" role="button" aria-label="Charger séances depuis FitHero">
                 <div class="list-card__row">
                     <div class="list-card__start">
                         <div class="list-card__body">
-                            <div class="element">Sauvegarder les routines.</div>
-                            <div class="details">Génère un fichier de sauvegarde intégrant toutes les routines créées.</div>
+                            <div class="element">Charger séances depuis FitHero</div>
+                            <div class="details">Charge les séances depuis un fichier FitHero.</div>
                         </div>
                     </div>
                 </div>
             </article>
+            <input id="inputDataImportFitHero" type="file" accept="application/json,.json" hidden>
         </div>
         <div class="bloque">
-            <article id="btnAdminImportRoutines" data-immediate class="exercise-card list-card clickable" role="button" aria-label="Importer des routines">
+            <article id="btnDataFitHeroMapping" class="exercise-card list-card clickable" role="button" aria-label="Gérer le mapping FitHero">
                 <div class="list-card__row">
                     <div class="list-card__start">
                         <div class="list-card__body">
-                            <div class="element">Importer des routines</div>
-                            <div class="details">Ajoute des routines depuis un fichier JSON.</div>
+                            <div class="element">Gérer le mapping FitHero</div>
+                            <div class="details">Gérer les conversions d'exercices FitHero vers ceux de votre bibliothèque.</div>
                         </div>
                     </div>
                 </div>
             </article>
-            <input id="inputAdminImportRoutines" type="file" accept="application/json" hidden>
-        </div>
-        <div class="bloque">
-            <article id="btnAdminExportPlans" class="exercise-card list-card clickable" role="button" aria-label="Sauvegarder les plans">
-                <div class="list-card__row">
-                    <div class="list-card__start">
-                        <div class="list-card__body">
-                            <div class="element">Sauvegarder les plans.</div>
-                            <div class="details">Génère un fichier JSON avec les plans et les routines associées.</div>
-                        </div>
-                    </div>
-                </div>
-            </article>
-        </div>
-        <div class="bloque">
-            <article id="btnAdminImportPlans" data-immediate class="exercise-card list-card clickable" role="button" aria-label="Importer des plans">
-                <div class="list-card__row">
-                    <div class="list-card__start">
-                        <div class="list-card__body">
-                            <div class="element">Importer des plans</div>
-                            <div class="details">Ajoute des plans et leurs routines depuis un fichier JSON.</div>
-                        </div>
-                    </div>
-                </div>
-            </article>
-            <input id="inputAdminImportPlans" type="file" accept="application/json" hidden>
         </div>
         <div class="bloque">
             <article id="btnDataReloadExercises" class="exercise-card list-card clickable" role="button" aria-label="Synchroniser la bibliothèque d'exercices">
@@ -1019,7 +994,16 @@
 
     <main class="content">
         <div class="bloque">
-            <div id="statsThreshold"></div>
+            <button type="button" id="btnPreferencesThreshold" class="exercise-card list-card clickable" aria-haspopup="dialog">
+                <span class="list-card__row">
+                    <span class="list-card__start">
+                        <span class="list-card__body">
+                            <span class="element">RPE des séries stimulantes</span>
+                            <span id="prefThresholdSummary" class="details"></span>
+                        </span>
+                    </span>
+                </span>
+            </button>
             <article id="btnPreferencesRest" class="exercise-card list-card clickable" role="button" aria-label="Valeurs par défaut d’une série">
                 <div class="exercise-card-row list-card__row">
                     <div class="exercise-card-left list-card__start">
@@ -1051,18 +1035,16 @@
                     </div>
                 </div>
             </article>
-            <article class="exercise-card list-card">
-                <label class="list-card__row" for="prefSetVibration">
-                    <span class="list-card__body">
-                        <span class="element" id="prefVibrationLabel">Vibration sur « Fait »</span>
-                        <span class="details" id="prefVibrationDetail">À la validation d’une série</span>
+            <button type="button" id="btnPreferencesVibration" class="exercise-card list-card clickable" aria-haspopup="dialog">
+                <span class="list-card__row">
+                    <span class="list-card__start">
+                        <span class="list-card__body">
+                            <span class="element">Vibration sur « Fait »</span>
+                            <span id="prefVibrationSummary" class="details"></span>
+                        </span>
                     </span>
-                    <span class="list-card__end">
-                        <input type="checkbox" class="exec-symmetry-toggle" role="switch" id="prefSetVibration"
-                               aria-labelledby="prefVibrationLabel" aria-describedby="prefVibrationDetail">
-                    </span>
-                </label>
-            </article>
+                </span>
+            </button>
         </div>
     </main>
 
@@ -1085,29 +1067,16 @@
 
     <main class="content">
         <div class="bloque">
-            <details id="a0Sync">
-                <summary>Synchronisation GitHub <small id="syncBadge">Désactivée</small></summary>
-                <div class="syncBody">
-                    <strong>MichelVGameMaker / A0-Data · privé</strong>
-                    <p>Envoi des séances et commentaires vers GitHub. Les questionnaires du Coach sont envoyés à la validation. La déconnexion efface leurs brouillons locaux. Les suppressions locales ne sont pas répercutées. Les versions envoyées restent dans l’historique Git.</p>
-                    <div id="syncSetup">
-                        <a href="https://github.com/settings/personal-access-tokens/new?name=A0-Sync&amp;contents=write" target="_blank" rel="noopener noreferrer">Créer un jeton GitHub limité</a>
-                        <p>Choisis « Only select repositories » → A0-Data uniquement, puis « Contents » → « Read and write ». Utilise un appareil personnel. Le jeton est conservé dans ce navigateur et accessible aux scripts du même domaine.</p>
-                        <input id="syncKey" type="password" placeholder="github_pat_…" aria-label="Jeton GitHub" autocomplete="off" autocapitalize="off" spellcheck="false">
-                        <label>Depuis le (vide pour tout l’historique)<input id="syncFrom" type="date"></label>
-                        <button class="btn major full" id="syncEnable" disabled>Activer et envoyer</button>
-                    </div>
-                    <div id="syncControls" hidden>
-                        <label><input id="syncAuto" class="app-check" type="checkbox"> Envoi automatique</label>
-                        <p id="syncRange"></p>
-                        <button class="btn major full" id="syncNow">Synchroniser maintenant</button>
-                        <button class="btn minor full" id="syncOff">Déconnecter et oublier le jeton</button>
-                    </div>
-                    <small>Envoi 30 s après la dernière modification, à l’ouverture, au retour dans l’app et à la reconnexion.</small>
-                    <div role="status" id="syncInfo"></div>
-                    <small id="syncLast"></small>
-                </div>
-            </details>
+            <button type="button" id="btnDataSync" class="exercise-card list-card clickable" aria-haspopup="dialog">
+                <span class="list-card__row">
+                    <span class="list-card__start">
+                        <span class="list-card__body">
+                            <span class="element">Synchronisation GitHub</span>
+                            <span id="syncBadge" class="details">Désactivée</span>
+                        </span>
+                    </span>
+                </span>
+            </button>
             <article id="btnDataExportSessions" class="exercise-card list-card clickable" role="button" aria-label="Sauvegarder les séances">
                 <div class="exercise-card-row list-card__row">
                     <div class="exercise-card-left list-card__start">
@@ -1133,29 +1102,54 @@
             <input id="inputDataImportSessions" type="file" accept="application/json,.json" hidden>
         </div>
         <div class="bloque">
-            <article id="btnDataImportFitHero" data-immediate class="exercise-card list-card clickable" role="button" aria-label="Charger séances depuis FitHero">
+            <article id="btnAdminExportRoutines" class="exercise-card list-card clickable" role="button" aria-label="Sauvegarder les routines">
                 <div class="list-card__row">
                     <div class="list-card__start">
                         <div class="list-card__body">
-                            <div class="element">Charger séances depuis FitHero</div>
-                            <div class="details">Charge les séances depuis un fichier FitHero.</div>
+                            <div class="element">Sauvegarder les routines</div>
+                            <div class="details">Génère un fichier de sauvegarde intégrant toutes les routines créées.</div>
                         </div>
                     </div>
                 </div>
             </article>
-            <input id="inputDataImportFitHero" type="file" accept="application/json,.json" hidden>
         </div>
         <div class="bloque">
-            <article id="btnDataFitHeroMapping" class="exercise-card list-card clickable" role="button" aria-label="Gérer le mapping FitHero">
+            <article id="btnAdminImportRoutines" data-immediate class="exercise-card list-card clickable" role="button" aria-label="Importer les routines">
                 <div class="list-card__row">
                     <div class="list-card__start">
                         <div class="list-card__body">
-                            <div class="element">Gérer le mapping FitHero</div>
-                            <div class="details">Gérer les conversions d'exercices FitHero vers ceux de votre bibliothèque.</div>
+                            <div class="element">Importer les routines</div>
+                            <div class="details">Ajoute des routines depuis un fichier JSON.</div>
                         </div>
                     </div>
                 </div>
             </article>
+            <input id="inputAdminImportRoutines" type="file" accept="application/json" hidden>
+        </div>
+        <div class="bloque">
+            <article id="btnAdminExportPlans" class="exercise-card list-card clickable" role="button" aria-label="Sauvegarder les plans">
+                <div class="list-card__row">
+                    <div class="list-card__start">
+                        <div class="list-card__body">
+                            <div class="element">Sauvegarder les plans</div>
+                            <div class="details">Génère un fichier JSON avec les plans et les routines associées.</div>
+                        </div>
+                    </div>
+                </div>
+            </article>
+        </div>
+        <div class="bloque">
+            <article id="btnAdminImportPlans" data-immediate class="exercise-card list-card clickable" role="button" aria-label="Importer les plans">
+                <div class="list-card__row">
+                    <div class="list-card__start">
+                        <div class="list-card__body">
+                            <div class="element">Importer les plans</div>
+                            <div class="details">Ajoute des plans et leurs routines depuis un fichier JSON.</div>
+                        </div>
+                    </div>
+                </div>
+            </article>
+            <input id="inputAdminImportPlans" type="file" accept="application/json" hidden>
         </div>
     </main>
 
@@ -1240,6 +1234,80 @@
  <!-- ==================== -->
  
 <!-- ========== Volume : modale édition ========== -->
+<dialog id="dlgThreshold" class="modal modal-fixed modal-centered modal-standard" aria-labelledby="dlgThresholdTitle">
+    <form method="dialog" class="modal-form">
+        <div class="modal-header">
+            <div class="title modal-title" tabindex="-1" autofocus id="dlgThresholdTitle">RPE des séries stimulantes</div>
+        </div>
+        <div class="modal-body">
+            <div id="statsThreshold"></div>
+        </div>
+        <div class="modal-footer"><div class="modal-actions">
+            <button class="btn minor" type="button" data-action="cancel">Annuler</button>
+                <button class="btn major" type="button" data-action="confirm">Confirmer</button>
+        </div></div>
+    </form>
+</dialog>
+
+<dialog id="dlgVibration" class="modal modal-fixed modal-centered modal-standard" aria-labelledby="dlgVibrationTitle">
+    <form method="dialog" class="modal-form">
+        <div class="modal-header">
+            <div class="title modal-title" tabindex="-1" autofocus id="dlgVibrationTitle">Vibration sur « Fait »</div>
+        </div>
+        <div class="modal-body">
+            <article class="exercise-card list-card">
+                <label class="list-card__row" for="prefSetVibration">
+                    <span class="list-card__body">
+                        <span class="element" id="prefVibrationLabel">Vibration sur « Fait »</span>
+                        <span class="details" id="prefVibrationDetail">À la validation d’une série</span>
+                    </span>
+                    <span class="list-card__end">
+                        <input type="checkbox" class="exec-symmetry-toggle" role="switch" id="prefSetVibration"
+                               aria-labelledby="prefVibrationLabel" aria-describedby="prefVibrationDetail">
+                    </span>
+                </label>
+            </article>
+        </div>
+        <div class="modal-footer"><div class="modal-actions">
+            <button class="btn minor" type="button" data-action="cancel">Annuler</button>
+                <button class="btn major" type="button" data-action="confirm">Confirmer</button>
+        </div></div>
+    </form>
+</dialog>
+
+<dialog id="a0Sync" class="modal modal-fixed modal-centered modal-standard" aria-labelledby="a0SyncTitle">
+    <form method="dialog" class="modal-form">
+        <div class="modal-header">
+            <div class="title modal-title" tabindex="-1" autofocus id="a0SyncTitle">Synchronisation GitHub</div>
+        </div>
+        <div class="modal-body">
+                <div class="syncBody">
+                    <strong>MichelVGameMaker / A0-Data · privé</strong>
+                    <p>Envoi des séances et commentaires vers GitHub. Les questionnaires du Coach sont envoyés à la validation. La déconnexion efface leurs brouillons locaux. Les suppressions locales ne sont pas répercutées. Les versions envoyées restent dans l’historique Git.</p>
+                    <div id="syncSetup">
+                        <a href="https://github.com/settings/personal-access-tokens/new?name=A0-Sync&amp;contents=write" target="_blank" rel="noopener noreferrer">Créer un jeton GitHub limité</a>
+                        <p>Choisis « Only select repositories » → A0-Data uniquement, puis « Contents » → « Read and write ». Utilise un appareil personnel. Le jeton est conservé dans ce navigateur et accessible aux scripts du même domaine.</p>
+                        <input id="syncKey" type="password" placeholder="github_pat_…" aria-label="Jeton GitHub" autocomplete="off" autocapitalize="off" spellcheck="false">
+                        <label>Depuis le (vide pour tout l’historique)<input id="syncFrom" type="date"></label>
+                        <button type="button" class="btn major full" id="syncEnable" disabled>Activer et envoyer</button>
+                    </div>
+                    <div id="syncControls" hidden>
+                        <label><input id="syncAuto" class="app-check" type="checkbox"> Envoi automatique</label>
+                        <p id="syncRange"></p>
+                        <button type="button" class="btn major full" id="syncNow">Synchroniser maintenant</button>
+                        <button type="button" class="btn minor full" id="syncOff">Déconnecter et oublier le jeton</button>
+                    </div>
+                    <small>Envoi 30 s après la dernière modification, à l’ouverture, au retour dans l’app et à la reconnexion.</small>
+                    <div role="status" id="syncInfo"></div>
+                    <small id="syncLast"></small>
+                </div>
+        </div>
+        <div class="modal-footer"><div class="modal-actions">
+            <button type="button" class="btn minor" data-action="cancel">Fermer</button>
+        </div></div>
+    </form>
+</dialog>
+
 <dialog id="dlgPreferencesRest" class="modal modal-fixed modal-centered modal-standard" aria-labelledby="dlgPreferencesRestTitle">
     <form method="dialog" class="modal-form">
         <div class="modal-header">
@@ -1744,7 +1812,7 @@
 <script src="components/tag-group.js?v=65"></script>
 <script src="components/set-editor.js?v=56"></script>
 <script src="components/modal-dialog.js?v=67"></script>
-<script src="components/confirm-dialog.js?v=49"></script>
+<script src="components/confirm-dialog.js?v=79"></script>
 <script src="ui-week-strip.js?v=62"></script>
 <script src="ui-month-calendar.js?v=76"></script>
 <script src="ui-session.js?v=76"></script>
@@ -1757,10 +1825,10 @@
 <script src="ui-planning.js?v=63"></script>
 <script src="ui-meso.js?v=63"></script>
 <script src="ui-progression.js?v=63"></script>
-<script src="ui-preferences.js?v=68"></script>
-<script src="ui-settings.js?v=63"></script>
+<script src="ui-preferences.js?v=79"></script>
+<script src="ui-settings.js?v=79"></script>
 <script src="ui-admin.js?v=63"></script>
-<script src="ui-fithero-mapping.js?v=63"></script>
+<script src="ui-fithero-mapping.js?v=79"></script>
 <script src="ui-volume.js?v=70"></script>
 <script src="ui-stats.js?v=75"></script>
 <script src="ui-session-execution-edit.js?v=76"></script>

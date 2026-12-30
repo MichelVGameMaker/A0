@@ -92,15 +92,19 @@ def action_badges(page):
         assert page.evaluate("""exEditOk.getBoundingClientRect().right<=innerWidth &&
             exEditTitle.getBoundingClientRect().right<=exEditOk.getBoundingClientRect().left"""), width
     page.evaluate("App.openPreferences()")
+    page.locator("#btnPreferencesVibration").tap()
     vibration = page.locator("#prefSetVibration")
     if page.evaluate("App.components.controls.canVibrate()"):
         expect(vibration).to_be_checked()
         vibration.tap()
+        page.locator("#dlgVibration [data-action=confirm]").tap()
+        page.locator("#btnPreferencesVibration").tap()
         assert page.evaluate("JSON.parse(localStorage['a0.preferences']).setVibration === false")
         vibration.tap()
         expect(vibration).to_be_checked()
     else:
         expect(vibration).to_be_disabled()
+    page.locator("#dlgVibration [data-action=confirm]").tap()
     page.locator("#btnPreferencesRest").click()
     page.locator("#prefRestMinutes").click()
     key = page.locator(".inline-keyboard-action--confirm")

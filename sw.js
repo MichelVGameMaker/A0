@@ -1,9 +1,9 @@
-const CACHE_VERSION = 'v78';
+const CACHE_VERSION = 'v79';
 const CACHE_NAME = `a0-cache-${CACHE_VERSION}`;
 const CORE_ASSETS = [
   './',
   './index.html',
-  './style.css?v=71',
+  './style.css?v=79',
   './design-system.css?v=61',
   './design-system.js?v=71',
   './manifest.webmanifest',
@@ -19,7 +19,7 @@ const CORE_ASSETS = [
   './components/tag-group.js?v=65',
   './components/set-editor.js?v=56',
   './components/modal-dialog.js?v=67',
-  './components/confirm-dialog.js?v=49',
+  './components/confirm-dialog.js?v=79',
   './ui-week-strip.js?v=62',
   './ui-month-calendar.js?v=76',
   './ui-session.js?v=76',
@@ -32,10 +32,10 @@ const CORE_ASSETS = [
   './ui-planning.js?v=63',
   './ui-meso.js?v=63',
   './ui-progression.js?v=63',
-  './ui-preferences.js?v=68',
-  './ui-settings.js?v=63',
+  './ui-preferences.js?v=79',
+  './ui-settings.js?v=79',
   './ui-admin.js?v=63',
-  './ui-fithero-mapping.js?v=63',
+  './ui-fithero-mapping.js?v=79',
   './ui-volume.js?v=70',
   './ui-stats.js?v=75',
   './ui-session-execution-edit.js?v=76',
@@ -49,7 +49,7 @@ const CORE_ASSETS = [
 const ASSETS = [
   './',
   './index.html',
-  './style.css?v=71',
+  './style.css?v=79',
   './data/exercices.json',
   './data/media/01qpYSe.gif',
   './data/media/03lzqwk.gif',

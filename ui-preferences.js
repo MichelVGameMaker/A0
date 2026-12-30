@@ -17,18 +17,48 @@
         const modals = A.components.modalDialog;
         const vibration = $('prefSetVibration');
         vibration.disabled = !A.components.controls.canVibrate();
-        vibration.checked = !vibration.disabled && A.preferences.getSetVibration();
-        if (vibration.disabled) $('prefVibrationDetail').textContent = 'Navigateur incompatible';
-        vibration.onchange = () => A.preferences.setSetVibration(vibration.checked);
-        $('statsThreshold').append(A.components.controls.metricControl({
-            label: 'Séries stimulantes · RPE ≥', value: A.getMinTrackedRpe(),
-            options: Array.from({length: 11}, (_, i) => 5 + i / 2),
-            format: value => value.toLocaleString('fr-FR'),
-            onSelect(value) {
-                localStorage.setItem('minTrackedRpe', String(value));
-                A.invalidateStatsCache();
+        const vibrationSummary = $('prefVibrationSummary');
+        const refreshVibration = () => {
+            vibration.checked = !vibration.disabled && A.preferences.getSetVibration();
+            vibrationSummary.textContent = vibration.disabled ? 'Navigateur incompatible' :
+                vibration.checked ? 'Activée' : 'Désactivée';
+        };
+        refreshVibration();
+        if (vibration.disabled) $('prefVibrationDetail').textContent = vibrationSummary.textContent;
+        const vibrationModal = modals.bind($('dlgVibration'), {
+            onConfirm() {
+                if (!vibration.disabled) A.preferences.setSetVibration(vibration.checked);
+                refreshVibration();
             }
-        }));
+        });
+        $('btnPreferencesVibration').onclick = () => {
+            refreshVibration();
+            vibrationModal.open();
+        };
+
+        const formatRpe = value => value.toLocaleString('fr-FR');
+        const refreshThreshold = () => {
+            $('prefThresholdSummary').textContent = 'RPE ≥ ' + formatRpe(A.getMinTrackedRpe());
+        };
+        refreshThreshold();
+        let threshold;
+        const thresholdModal = modals.bind($('dlgThreshold'), {
+            onConfirm() {
+                localStorage.setItem('minTrackedRpe', String(threshold));
+                A.invalidateStatsCache();
+                refreshThreshold();
+            }
+        });
+        $('btnPreferencesThreshold').onclick = () => {
+            threshold = A.getMinTrackedRpe();
+            $('statsThreshold').replaceChildren(A.components.controls.metricControl({
+                label: 'RPE ≥', value: threshold,
+                options: Array.from({length: 11}, (_, i) => 5 + i / 2),
+                format: formatRpe,
+                onSelect(value) { threshold = value; }
+            }));
+            thresholdModal.open();
+        };
         let draft;
         const split = rest => ({minutes: Math.floor(rest / 60), seconds: rest % 60});
         const normalize = () => {
