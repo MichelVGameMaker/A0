@@ -60,7 +60,7 @@
     existing.normalizeStopReason = value => enumValue(stopReasons, value);
     existing.stopReasonLabel = value => stopReasons[existing.normalizeStopReason(value)] || '';
     existing.populateStopReasonSelect = (select, value) =>
-        populateSelect(select, stopReasons, value, 'Non renseigné');
+        populateSelect(select, stopReasons, value, 'Motif d’arrêt');
     // Effective type is derived on read only; never write a session default to its exercises.
     existing.effectiveTrainingType = (session, exercise) =>
         existing.normalizeTrainingType(exercise?.training_type) || existing.normalizeTrainingType(session?.training_type);

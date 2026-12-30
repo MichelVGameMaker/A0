@@ -14,16 +14,27 @@ with sync_playwright() as pw:
     tap = page.tap
     tap("#btnSessionSettings")
     tap("#btnSettingsApplication")
+    def check_center():
+        assert page.locator("#dlgConfirm .confirm-illustration").evaluate("""svg => {
+            const bounds = svg.getBoundingClientRect();
+            const above = bounds.top - svg.previousElementSibling.getBoundingClientRect().bottom;
+            const below = svg.parentElement.getBoundingClientRect().bottom - bounds.bottom;
+            return Math.abs(above - below) <= 2;
+        }""")
     tap("#btnSettingsUpdate")
     expect(page.locator("#dlgConfirm .confirm-illustration")).to_be_visible()
     expect(page.locator("#dlgConfirm .confirm-illustration")).to_have_css("stroke-width", "9px")
     assert page.locator("#dlgConfirm .confirm-illustration").evaluate(
         "svg => Math.abs(svg.clientWidth * 2 - svg.previousElementSibling.offsetWidth) <= 1 && svg.clientHeight <= 162")
+    check_center()
     tap("#dlgConfirm [data-action=cancel]")
     expect(page.locator("#dlgConfirm")).not_to_be_visible()
     tap("#btnSettingsReset")
+    expect(page.locator("#dlgConfirmTitle")).to_have_text("Reset")
+    check_center()
     tap("#dlgConfirm [data-action=confirm]")
     expect(page.locator("#dlgConfirmTitle")).to_have_text("Dernière confirmation")
+    check_center()
     tap("#dlgConfirm [data-action=cancel]")
     expect(page.locator("#dlgConfirm")).not_to_be_visible()
     tap("#btnSettingsAdmin")

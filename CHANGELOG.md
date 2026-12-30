@@ -2,6 +2,10 @@
 
 Historique synthétique à partir de la refonte récente. Pour chaque livraison, ajouter en tête le changement visible, les parcours touchés et les protections importantes. La version désigne le cache applicatif.
 
+## v82
+
+Update et Reset · Illustrations centrées entre le message et les boutons. Séance · Les listes du commentaire d’exercice portent directement leur libellé et conservent le type hérité.
+
 ## v81
 
 Les illustrations Update et Reset passent à demi-taille. Les [champs de texte](docs/design-system.md#hauteur-des-zones-de-texte) des routines, séances et exercices suivent la hauteur disponible dans la modale.

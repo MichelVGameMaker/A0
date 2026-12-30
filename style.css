@@ -3602,9 +3602,14 @@ input[type="number"]{ -moz-appearance:textfield; }
 
 button.list-card { width:100%; text-align:left; color:inherit; font:inherit }
 button.list-card .element, button.list-card .details { display:block }
+.confirm-dialog .modal-body:has(.confirm-illustration) {
+  display:flex;
+  flex-direction:column;
+}
+.confirm-dialog .modal-body:has(.confirm-illustration) [data-role="confirm-message"] { flex:none; margin-bottom:var(--gap); }
 .a0-icon.confirm-illustration {
   display:block;
-  margin-inline:auto;
+  margin:auto;
   width:50%;
   height:min(22dvh, 162px);
   stroke-width:9;

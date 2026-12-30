@@ -61,8 +61,15 @@ with sync_playwright() as pw:
     }""")
     page.click("#btnSessionPrev")
     expect(page.locator("#todayLabel")).to_have_text("9 mars 25")
-    page.evaluate("App.openExecEdit({currentId:'20250309_test'})")
+    page.evaluate("App.openExecEdit({currentId:'20250309_test',openMeta:true})")
     expect(page.locator("#execEditDateTab")).to_contain_text("9 mars")
+    page.click("#execMoveAnnotate")
+    for field, label in [("execStopReason","Motif d’arrêt"), ("execTrainingType","Type d’exercice")]:
+        expect(page.locator("#" + field + "Button")).to_have_text(label)
+        page.click("#" + field + "Button")
+        expect(page.locator("#dlgExecDetails dialog:modal button").first).to_have_text(label)
+        page.keyboard.press("Escape")
+    page.click("#execDetailsCancel")
     page.evaluate("App.openExecHistoryForDate('2025-03-09')")
     first = page.locator('#execEditTabHistory .exercise-history-session').first
     expect(first).to_have_attribute('aria-current', 'true')

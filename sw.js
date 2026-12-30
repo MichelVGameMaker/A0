@@ -1,9 +1,9 @@
-const CACHE_VERSION = 'v81';
+const CACHE_VERSION = 'v82';
 const CACHE_NAME = `a0-cache-${CACHE_VERSION}`;
 const CORE_ASSETS = [
   './',
   './index.html',
-  './style.css?v=81',
+  './style.css?v=82',
   './design-system.css?v=61',
   './design-system.js?v=71',
   './manifest.webmanifest',
@@ -11,7 +11,7 @@ const CORE_ASSETS = [
   './cfg.js',
   './data-exchange.js',
   './db.js?v=78',
-  './state.js?v=78',
+  './state.js?v=82',
   './preferences.js?v=68',
   './components/controls.js?v=68',
   './components/list-card.js?v=65',
@@ -38,7 +38,7 @@ const CORE_ASSETS = [
   './ui-fithero-mapping.js?v=79',
   './ui-volume.js?v=70',
   './ui-stats.js?v=75',
-  './ui-session-execution-edit.js?v=76',
+  './ui-session-execution-edit.js?v=82',
   './github-sync.js?v=64',
   './ui-coach.js?v=66',
   './init.js?v=63',
@@ -49,7 +49,7 @@ const CORE_ASSETS = [
 const ASSETS = [
   './',
   './index.html',
-  './style.css?v=81',
+  './style.css?v=82',
   './data/exercices.json',
   './data/media/01qpYSe.gif',
   './data/media/03lzqwk.gif',

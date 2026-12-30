@@ -73,3 +73,5 @@ Les cartes du bilan sont classées par nombre de records décroissant. À nombre
 Dans Préférences, ouvrir la carte du seuil RPE ou de la vibration, modifier puis confirmer. Annuler laisse la valeur enregistrée intacte. Dans Données, la carte Synchronisation GitHub indique l’état. Les actions de sa modale sont immédiates, Fermer ne les annule pas.
 
 Dans Application, Reset vient après Admin. Continuer ouvre une seconde confirmation. Seul « Tout effacer » déclenche l’effacement local. Update conserve une confirmation unique. Voir aussi les [transferts de plans et de routines](architecture.md#transfert-de-plans-et-de-routines).
+
+Dans « Instructions et commentaire d’exercice », les sélecteurs partagés avec la séance affichent « Motif d’arrêt » et « Type d’exercice » dans leur première option. Si le type est hérité de la séance, cette option précise la valeur héritée. Elle ne crée aucune dérogation sur l’exercice.

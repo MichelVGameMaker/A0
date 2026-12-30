@@ -716,7 +716,7 @@
         A.populateStopReasonSelect(execStopReason, exercise.stop_reason);
         const defaultType = A.trainingTypeLabel(state.session?.training_type);
         A.populateTrainingTypeSelect(execTrainingType, exercise.training_type,
-            defaultType ? 'Hérité : ' + defaultType : 'Non renseigné');
+            defaultType ? `Type d’exercice · ${defaultType} (hérité)` : 'Type d’exercice');
         A.components.modalDialog.open(dlgExecDetails);
     }
 
