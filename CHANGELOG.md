@@ -2,6 +2,10 @@
 
 Historique synthétique à partir de la refonte récente. Pour chaque livraison, ajouter en tête le changement visible, les parcours touchés et les protections importantes. La version désigne le cache applicatif.
 
+## v75
+
+Séance → Analyse compare les séries efficaces dans leur ordre après filtrage du RPE. Les échauffements et les séries sans RPE sont exclus des comparaisons, des records et de l’icône du bilan. La saisie reste intacte.
+
 ## v74
 
 Dans Séance, Analyse se trouve sur la ligne des commentaires, juste avant « … ». L’icône conserve son indication du bilan.

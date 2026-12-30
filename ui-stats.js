@@ -1616,8 +1616,14 @@
         return A.calculateOrmWithRpe(set.weight, set.reps, set.rpe);
     }
 
+    function trackedRpe(set, threshold) {
+        const rpe = parseNumber(set?.rpe);
+        return set?.done === true && rpe >= threshold ? rpe : null;
+    }
+
     // Une lecture de l'historique pour tous les exercices de la séance.
     function sessionReport(session, history, dateKey) {
+        const threshold = A.getMinTrackedRpe();
         const unit = ex => ex.weight_unit === 'imperial' ? 'lb' : 'kg';
         const identity = ex => JSON.stringify([ex.exercise_id || ex.exercise_name, unit(ex), ex.category || 'weight_reps']);
         const variant = (s, ex) => JSON.stringify([identity(ex), s.location || null,
@@ -1628,13 +1634,14 @@
                 if (filter && !filter.has(identity(ex))) continue;
                 const key = variant(s,ex);
                 if (!Array.isArray(ex.sets)) continue;
-                const group = map.get(key) || {ex,sets:[],offset:0};
-                for (const [i,set] of ex.sets.entries()) {
-                    if (set?.done !== true) continue;
-                    group.sets.push({...set, rank:group.offset + Number(set.pos ?? i+1),
-                        pos:group.sets.length+1, orm:estimate(set)});
+                const group = map.get(key) || {ex,sets:[]};
+                // Le rang utile est propre au bilan, y compris pour les passages répétés.
+                const effective = ex.sets.filter(set => trackedRpe(set, threshold) !== null);
+                effective.sort((a,b) => (a.pos ?? 0) - (b.pos ?? 0));
+                for (const set of effective) {
+                    const rank = group.sets.length + 1;
+                    group.sets.push({...set, rank, pos:rank, orm:estimate(set)});
                 }
-                group.offset += ex.sets.length;
                 if (group.sets.length) map.set(key,group);
             }
             return map;
@@ -1660,7 +1667,7 @@
             const ref = references.get(key);
             const {records} = A.evaluateMedals(sets,previous,true);
             const rows = sets.map(set => {
-                const prior = ref?.sets.find(other => other.rank === set.rank);
+                const prior = ref?.sets[set.rank - 1];
                 let change = null;
                 const weighted = row => row.weight != null && row.weight !== '';
                 if (prior && set.reps > 0 && prior.reps > 0 && weighted(set) === weighted(prior)) {
@@ -1724,12 +1731,12 @@
             if (set?.done !== true) continue;
             const reps = parseNumber(set.reps);
             const weight = parseNumber(set.weight);
-            const rpe = parseNumber(set.rpe);
+            const rpe = trackedRpe(set, threshold);
             if (weight >= 0) maximum('weight', weight);
             maximum('orm', estimate(set));
             maximum('tenrm', estimate(set, true));
             if (reps === 10 && weight > 0) maximum('tenrmReal', weight);
-            if (!Number.isFinite(rpe) || rpe < threshold) continue;
+            if (rpe === null) continue;
             m.setCount++;
             m.rpeSum += rpe;
             if (reps > 0) {

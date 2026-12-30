@@ -70,8 +70,11 @@ const past = [
 const snapshot = JSON.stringify(past);
 const current = workout([set(10,24,8),set(10,18,6),set(15,100,10,false)]);
 const result = report(current,past);
-assert.equal(result.records,3);
-assert.equal(result.items[0].up,2);
+// Le record de répétitions à 18 kg était une série à RPE 6.
+assert.equal(result.records,2);
+assert.equal(result.items[0].up,1);
+assert.equal(result.items[0].rows.length,1);
+assert.equal(result.items[0].records.some(r=>r.key==='reps'),false);
 assert.equal(result.items[0].records.find(r=>r.key==='weight').prior,22);
 assert.equal(result.items[0].before.volume,324);
 assert.equal(result.metrics.volume,240);
@@ -87,6 +90,27 @@ assert.equal(report(workout([set(10,20,8),set(7,18,8)]),past).items[0].status,'R
 assert.equal(report(workout([set(1,10,6,false)]),past).items.length,0);
 assert.equal(JSON.stringify(past),snapshot);
 console.log('A0 · records et comparaisons de séance vérifiés');
+
+// Les rangs sont recalculés après filtrage de chaque séance, sans modifier la saisie.
+threshold = '7.5';
+const positioned = (pos,kg,rpe) => ({...set(10,kg,rpe),pos});
+const useful = workout([positioned(1,90,7),positioned(3,30,8),positioned(2,40,7.5)]);
+const today = workout([positioned(1,95,null),positioned(2,75,7),positioned(3,42,7.5)]);
+today.exercises.push(...workout([positioned(1,15,6),positioned(2,30,8)]).exercises);
+const useless = workout([positioned(1,100,7),positioned(2,110,null),set(10,120,10,false)]);
+const history = [earlier('2026-12-27',useless),earlier('2026-12-20',useful)];
+const unchanged = JSON.stringify([today,history]);
+const filtered = report(today,history);
+assert.equal(filtered.items[0].before.weight,40);
+assert.equal(filtered.metrics.weight,42);
+assert.deepEqual(filtered.items[0].rows.map(({set,prior,change}) =>
+    [set.rank, set.weight, prior.weight, change]), [[1,42,40,1],[2,30,30,0]]);
+assert.equal(filtered.items[0].records.find(r=>r.key==='weight').prior,40);
+assert.equal(report(useless,history).items.length,0);
+assert.equal(report(today,history.slice(0,1)).items[0].status,'Première séance');
+assert.equal(JSON.stringify([today,history]),unchanged);
+threshold = null;
+console.log('A0 · rangs efficaces, seuil personnalisé et séances sans référence vérifiés');
 
 // Les records priment sur l'amplitude du gain. Les égalités sont stables.
 const exercises = values => ({exercises:values.map(([id,reps,kg]) => ({

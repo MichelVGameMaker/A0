@@ -830,13 +830,14 @@ def session_analysis(page):
         const set=(weight,reps,rpe=8,done=true)=>({weight,reps,rpe,done})
         const ex=(id,sets)=>({exercise_id:id,exercise_name:id,sets})
         for (const [offset,location,sets] of [
-            [-14,'gym',[set(50,9),set(40,8)]],
+            [-14,'gym',[set(15,18,5),set(50,9),set(40,8)]],
+            [-3,'gym',[set(99,12,6)]],
             [-7,'home',[set(55,6)]],
-            [0,'gym',[set(60,10),set(40,10),set(100,10,9,false)]],
+            [0,'gym',[set(20,15,5),set(30,12,6),set(60,10),set(40,10),set(100,10,9,false)]],
             [1,'gym',[set(90,10)]]]) {
             const date=App.sessionISO(App.addDays(App.activeDate,offset))
             const exercises=[ex('Développé couché',sets)]
-            if(!offset) exercises.unshift(ex('Curl incliné',[set(12,10,6)]))
+            if(!offset) exercises.unshift(ex('Curl incliné',[set(12,10,7)]),ex('Échauffement',[set(8,10,6)]))
             await db.saveSession({date,location,exercises})
         }
         await App.renderSession()
@@ -864,12 +865,14 @@ def session_analysis(page):
     expect(cards.first).to_contain_text('En progression')
     expect(cards.last).to_contain_text('Première séance')
     expect(cards.last.locator('.report-medal')).to_have_count(0)
-    expect(dialog.locator('.report-totals')).to_contain_text('2 séries efficaces')
+    expect(dialog.locator('.report-totals')).to_contain_text('3 séries efficaces')
     cards.first.locator('button').tap()
     expect(cards.first.locator('button')).to_have_attribute('aria-expanded','true')
     expect(cards.first).to_contain_text('60 kg (+5 kg)')
     expect(cards.first).to_contain_text('14 déc 26')
     expect(cards.first).to_contain_text('50 kg × 9 rép. → 60 kg × 10 rép.')
+    expect(cards.first).to_contain_text('40 kg × 8 rép. → 40 kg × 10 rép.')
+    expect(cards.first).not_to_contain_text('N° 3')
     for width in WIDTHS:
         page.set_viewport_size({'width':width,'height':700})
         assert dialog.locator('.modal-body').evaluate('el=>el.scrollWidth<=el.clientWidth+1')
@@ -884,6 +887,12 @@ def session_analysis(page):
             expect(analysis).to_have_accessible_name('Analyse de la séance · ' + label)
         else:
             expect(analysis).to_be_disabled()
+
+    page.evaluate("async ()=>{App.activeDate=App.addDays(App.today(),-3); await App.renderSession()}")
+    analysis.tap()
+    expect(dialog).to_contain_text('Aucune série réalisée avec un RPE ≥ 7')
+    dialog.get_by_role('button',name='Fermer').tap()
+    page.evaluate("async ()=>{App.activeDate=App.today(); await App.renderSession()}")
 
     # Un ancien maximum évite de confondre tendance et record.
     for reps, label, icon in [([10,10],'Stable','ChartLine'), ([11,10],'En progression','ArrowUp'),

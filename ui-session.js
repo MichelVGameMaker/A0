@@ -1600,7 +1600,7 @@
         summary.append(node('strong','analysis-title',formatSessionDateLabel(date)));
         host.append(summary);
         if (!items.length) {
-            summary.append(node('span','analysis-note','Aucune série réalisée à cette date.'));
+            summary.append(node('span','analysis-note','Aucune série réalisée avec un RPE ≥ ' + number(A.getMinTrackedRpe()) + ' à cette date.'));
             return;
         }
         const totals = node('div','report-totals');
@@ -1619,7 +1619,7 @@
             const loads = [...volumes].map(([unit,value]) => number(value)+' '+unit);
             summary.append(node('span','analysis-note','Volume · ' + loads.join(' et ')));
         }
-        summary.append(node('span','analysis-note','Séries, volume et RPE moyen · RPE ≥ ' + number(A.getMinTrackedRpe())),
+        summary.append(node('span','analysis-note','Séries efficaces uniquement · RPE ≥ ' + number(A.getMinTrackedRpe())),
             node('span','analysis-change',listCard.exerciseTitle(conclusion)));
         const badges = A.getSessionMedalIconMap();
         items.forEach((item,index) => {
@@ -1665,7 +1665,7 @@
                 if (set.distance > 0) return 'Distance ' + number(+set.distance);
                 return '—';
             };
-            panel.append(node('p','analysis-note',before ? 'Séries · précédente → actuelle' : 'Séries réalisées'));
+            panel.append(node('p','analysis-note',before ? 'Séries efficaces · précédente → actuelle' : 'Séries efficaces'));
             item.rows.forEach(({set,prior,change}) => {
                 const text = (prior ? performance(prior)+' → ' : '') + performance(set);
                 const marker = change === 1 ? ' ↑' : change === -1 ? ' ↓' : change === 0 ? ' =' : '';
