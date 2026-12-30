@@ -336,24 +336,20 @@ const db = (() => {
                     database.createObjectStore('sessions', { keyPath: 'id' });
                 } else {
                     const store = event.target.transaction.objectStore('sessions');
-                    const existingRequest = store.getAll();
-                    existingRequest.onsuccess = () => {
-                        try {
-                            const legacy = store.keyPath !== 'id';
-                            const rows = existingRequest.result.map(row =>
-                                window.App.alignSessionDay(legacy ? ensureSession(row) : row));
-                            if (new Set(rows.map(row => row.id)).size !== rows.length) {
-                                throw Error('Plusieurs séances pour le même jour.');
-                            }
-                            if (legacy) database.deleteObjectStore('sessions');
-                            else store.clear();
-                            const target = legacy ? database.createObjectStore('sessions', { keyPath: 'id' }) : store;
-                            for (const row of rows) target.add(row);
-                        } catch (error) {
-                            console.error(error);
-                            event.target.transaction.abort();
-                        }
-                    };
+                    if (store.keyPath !== 'id') {
+                        const existingRequest = store.getAll();
+                        existingRequest.onsuccess = () => {
+                            const legacySessions = existingRequest.result || [];
+                            database.deleteObjectStore('sessions');
+                            const newStore = database.createObjectStore('sessions', { keyPath: 'id' });
+                            legacySessions.forEach((legacy) => {
+                                const migrated = ensureSession(legacy);
+                                if (migrated?.id) {
+                                    newStore.add(migrated);
+                                }
+                            });
+                        };
+                    }
                 }
 
                 if (database.objectStoreNames.contains('exercises')) {

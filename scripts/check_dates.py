@@ -1,4 +1,4 @@
-"""Migration et navigation sur des séances fictives, en heure de Paris."""
+"""Ouverture, import et navigation sur des séances fictives, en heure de Paris."""
 from check_mobile import local_only, sync_playwright, expect, os
 
 with sync_playwright() as pw:
@@ -22,6 +22,16 @@ with sync_playwright() as pw:
         req.onsuccess = () => {req.result.close(); resolve()};
     })""")
     page.goto("https://a0.invalid/")
+    page.wait_for_function("document.querySelector('#todayLabel').textContent !== '—'")
+    # Le passage de la base v3 à v4 conserve les anciennes dates.
+    assert page.evaluate("""async () => {
+        const rows = await db.getAll('sessions');
+        return rows.map(r=>r.id).join() === '20250308,20250630,20261229' &&
+            rows[0].date === '2025-03-08T23:00:00.000Z' &&
+            rows[0].exercises[0].id === '20250309_test';
+    }""")
+    page.evaluate("async () => db.replaceSessions(await db.getAll('sessions'), () => {})")
+    page.reload()
     page.wait_for_function("document.querySelector('#todayLabel').textContent !== '—'")
     assert page.evaluate("""async () => {
         const rows = await db.getAll('sessions');

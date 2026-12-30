@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'v76';
+const CACHE_VERSION = 'v77';
 const CACHE_NAME = `a0-cache-${CACHE_VERSION}`;
 const CORE_ASSETS = [
   './',
@@ -10,7 +10,7 @@ const CORE_ASSETS = [
   './components/lucide.js?v=52',
   './cfg.js',
   './data-exchange.js',
-  './db.js?v=76',
+  './db.js?v=77',
   './state.js?v=76',
   './preferences.js?v=68',
   './components/controls.js?v=68',

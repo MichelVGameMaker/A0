@@ -2,6 +2,10 @@
 
 Historique synthétique à partir de la refonte récente. Pour chaque livraison, ajouter en tête le changement visible, les parcours touchés et les protections importantes. La version désigne le cache applicatif.
 
+## v77
+
+Séances · Suppression du recalcul automatique des dates à l’ouverture. Le [traitement des anciennes dates](docs/architecture.md#jour-de-séance) reste disponible lors d’un import explicite.
+
 ## v76
 
 Séances · Le calendrier, les flèches, les onglets, les historiques et les graphiques utilisent le jour local. [Migration des anciens minuits UTC](docs/architecture.md#jour-de-séance) à l’ouverture et à l’import, sans modifier les heures des séries.
