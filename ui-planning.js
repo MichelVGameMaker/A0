@@ -710,36 +710,12 @@
         if (!planningDurationTags) {
             return;
         }
-        planningDurationTags.innerHTML = '';
-        for (let index = 1; index <= MAX_PLAN_DAYS; index += 1) {
-            const tag = document.createElement('button');
-            tag.type = 'button';
-            tag.className = 'tag';
-            tag.textContent = String(index);
-            tag.dataset.value = String(index);
-            const isSelected = dialogState.selected === index;
-            tag.classList.toggle('selected', isSelected);
-            tag.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
-            tag.addEventListener('click', () => {
-                dialogState.selected = index;
-                updatePlanningDurationSelection();
-            });
-            planningDurationTags.appendChild(tag);
-        }
-    }
-
-    function updatePlanningDurationSelection() {
-        const { planningDurationTags } = refs;
-        if (!planningDurationTags) {
-            return;
-        }
-        const tags = planningDurationTags.querySelectorAll('.tag');
-        tags.forEach((tag) => {
-            const value = Number.parseInt(tag.dataset.value, 10);
-            const isSelected = value === dialogState.selected;
-            tag.classList.toggle('selected', isSelected);
-            tag.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
+        refs.durationTags ??= new A.TagGroup(planningDurationTags, {
+            mode:'mono', columns:7,
+            items:Array.from({length:MAX_PLAN_DAYS}, (_,i) => String(i+1)),
+            onChange: ([value]) => { dialogState.selected = Number(value); }
         });
+        refs.durationTags.setSelection(String(dialogState.selected));
     }
 
     async function savePlanningDuration() {

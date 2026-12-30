@@ -15,19 +15,23 @@
             minutes: $('prefRestMinutes'), seconds: $('prefRestSeconds')
         };
         const modals = A.components.modalDialog;
-        const vibration = $('prefSetVibration');
-        vibration.disabled = !A.components.controls.canVibrate();
+        const vibration = A.TagGroup.binary($('prefSetVibration'), 'Désactivée', 'Activée');
+        const supported = A.components.controls.canVibrate();
         const vibrationSummary = $('prefVibrationSummary');
         const refreshVibration = () => {
-            vibration.checked = !vibration.disabled && A.preferences.getSetVibration();
-            vibrationSummary.textContent = vibration.disabled ? 'Navigateur incompatible' :
-                vibration.checked ? 'Activée' : 'Désactivée';
+            const enabled = supported && A.preferences.getSetVibration();
+            vibration.setSelection(enabled ? 'on' : 'off');
+            vibrationSummary.textContent = !supported ? 'Navigateur incompatible' :
+                enabled ? 'Activée' : 'Désactivée';
         };
         refreshVibration();
-        if (vibration.disabled) $('prefVibrationDetail').textContent = vibrationSummary.textContent;
+        if (!supported) {
+            $('prefVibrationDetail').textContent = vibrationSummary.textContent;
+            vibration.tagElements.forEach(button => { button.disabled = true; });
+        }
         const vibrationModal = modals.bind($('dlgVibration'), {
             onConfirm() {
-                if (!vibration.disabled) A.preferences.setSetVibration(vibration.checked);
+                if (supported) A.preferences.setSetVibration(vibration.getSelection()[0] === 'on');
                 refreshVibration();
             }
         });

@@ -186,6 +186,14 @@
         }
     }
 
+    // Les deux valeurs sont explicites, la validation reste celle de la modale.
+    TagGroup.binary = (root, off, on) => new TagGroup(root, {
+        mode: 'mono', columns: 2,
+        items: [{value:'off', label:off}, {value:'on', label:on}]
+    });
+
+    TagGroup.symmetry = root => TagGroup.binary(root, 'Symétrique', 'Dissymétrique');
+
     // Six fixed columns keep the final five scores the same width.
     TagGroup.rating = (root, value, onChange) => {
         root.classList.add('rating-scale');

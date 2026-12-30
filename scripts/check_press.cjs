@@ -310,8 +310,10 @@ function calendarNode() {
   };
 }
 const nodes = {};
+const calendarState = {};
+vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../state.js'),'utf8'), {window:calendarState, Date});
 const calendarApp = {
-  today:()=>new Date(2026,11,1), ymd:date=>date.toDateString(),
+  today:()=>new Date(2026,11,1), ymd:calendarState.App.ymd,
   components:{modalDialog:{show(el){ el.open=true; }}}
 };
 vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../ui-month-calendar.js'),'utf8'), {

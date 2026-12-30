@@ -1,6 +1,6 @@
 # A0 · Design System v1.1
 
-**Statut — déploiement des composants partagés, cache v75.** Le catalogue est accessible dans Réglages → Développement → Design System. Les exemples sont locaux, fictifs et réinitialisés à chaque ouverture.
+**Statut — déploiement des composants partagés, cache v83.** Le catalogue est accessible dans Réglages → Développement → Design System. Les exemples sont locaux, fictifs et réinitialisés à chaque ouverture.
 
 ## Répertoire de composants
 
@@ -99,8 +99,9 @@ Police système de l’appareil. Chiffres tabulaires dans les séries, indicateu
 | Danger | Supprimer ou réinitialiser uniquement. Fond rouge à 7 % sur blanc, bord et texte rouge foncé. |
 | Filtre | Base mineure avec chevron. Le choix restrictif garde le fond sélectionné et le contour après fermeture. Retour à « Tout » pour neutraliser. |
 | Saisie | Base mineure. En édition, blanc et contour turquoise. Au repos, retour au gris même si renseignée. Erreur avec texte explicite et contour rouge. |
-| Tag | Base mineure. Choix simple ou multiple annoncé. Fond sélectionné, contour turquoise et texte noir 600. |
-| Onglets et jours | Même sélection que les tags. Aujourd’hui marqué par un triangle ▲ pointant vers le haut, séance réalisée avec point plein, prévue avec point creux. Les états se cumulent. |
+| Tag mono | Fond gris commun et choix arrondis. Sélection blanche, texte turquoise foncé 600 et contour turquoise. |
+| Tag multi | Boutons indépendants. Fond sélectionné, contour turquoise et texte noir 600. |
+| Onglets et jours | Même sélection que les tags multiples. Aujourd’hui marqué par un triangle ▲ pointant vers le haut, séance réalisée avec point plein, prévue avec point creux. Les états se cumulent. |
 | Navigation basse | Barre blanche fixe de 64 px + marge de sécurité, filet supérieur de 1 px. Trois cibles jointives de même largeur, disques opaques de 52 px, icônes gris foncé ou turquoise sombre, anneau actif turquoise de 2 px. Le contenu défile au-dessus. |
 | Modale | Titre, contenu défilant, Annuler à gauche et Confirmer à droite. Pas de croix. Pour une destruction, nommer l’action et employer Danger. |
 | Clavier | Pavé numérique et ajustements rapides distincts. Préserver les quatre groupes de steppers du clavier. |
@@ -140,7 +141,7 @@ Les quatre vues de séries conservent le repos et masquent les unités. Historiq
 - Le retour « impact fonte » de `components/controls.js` comprime la commande en 75 ms sans déplacement vertical. Elle reste enfoncée jusqu’au relâchement. À pleine intensité, elle tombe alors de 5 px, se comprime à 86 % de hauteur et 97 % de largeur et s’assombrit de 12 %. Deux rebonds amortis de 2 px puis 0,5 px terminent le mouvement. La séquence de relâchement dure 220 ms. Les boutons ordinaires, menus, cartes, onglets, jours du calendrier simple et sélecteurs déclenchent leur action une seule fois après le dernier rebond. Une annulation ramène la commande au repos en 110 ms sans impact.
 - Au relâchement, le rebond démarre immédiatement. Le fond, le texte et le contour de sélection commencent 40 ms plus tard (`--paint-delay`) et finissent ensemble à 220 ms (`--release-duration`, en millisecondes). `controls.js` applique temporairement `data-release` pour prévisualiser le choix et effacer le précédent en choix simple. Réutiliser les règles visuelles de l’état final. Ne modifier ni les attributs ARIA ni les données pour cet aperçu. Les options de liste et les supersets restent sans contour. Le focus clavier reste immédiat.
 - En sélection simple, la semaine et le calendrier appellent `controls.selectDay` avant tout chargement asynchrone. La sélection définitive remplace l’aperçu au même instant sur les deux dates. Le mode période conserve sa gestion des bornes.
-- Intensité de 100 % pour les boutons majeurs, les validations et le clavier, 75 % pour les autres boutons, les menus et la navigation, 50 % pour les champs, sélecteurs, cases, radios, interrupteurs, onglets et calendrier. Dans « Boutons et saisie », les cases multiples, radios et l’interrupteur précèdent « Matériel · choix multiples ». Les exemples reprennent `.app-check` et `.exec-symmetry-toggle`.
+- Intensité de 100 % pour les boutons majeurs, les validations et le clavier, 75 % pour les autres boutons, les menus et la navigation, 50 % pour les champs, sélecteurs, cases, radios, tags, onglets et calendrier. Dans « Boutons et saisie », les cases multiples, radios et tags mono précèdent « Matériel · choix multiples ». Les exemples reprennent `.app-check` et `App.TagGroup`.
 - Les champs natifs, liens, touches du clavier et cellules de saisie des séries, le chronomètre, les points de graphique et les deux dates d’une période gardent leur réponse immédiate. Préserver aussi le geste direct pour le sélecteur de fichiers, la copie et le partage système avec `data-immediate`. Les glissements et le déplacement de cartes gardent leurs propres gestes.
 - Sans animation, notamment avec « Réduire les animations », aucun délai n’est ajouté. Pour les commandes gérées directement au relâchement, utiliser `controls.afterImpact` comme dans les cartes de séance et de routine.
 - Les limites tactiles sont celles du début de l’appui. Sortir de la cible annule l’action et rend la taille initiale. Le clavier consulte `controls.cancelledRelease` avant sa validation au relâchement. Aucune animation sur un contrôle désactivé ou avec la réduction des animations.
@@ -156,9 +157,15 @@ Les quatre vues de séries conservent le repos et masquent les unités. Historiq
 - Menu permanent à gauche. Au centre, reprendre le pictogramme de la section si la destination en est la racine. Conserver la flèche vers un parent intermédiaire.
 - Utiliser `App.formatExerciseOrigin` dans la fiche et l’édition pour les exercices natifs, modifiés, importés et créés.
 
+### Tags à choix unique
+
+Utiliser `App.TagGroup` avec `mode: 'mono'`. Le groupe porte une seule surface grise, même sur plusieurs lignes. La sélection est une pastille blanche bordée de turquoise, avec un texte en `--accent-dark`. Les autres choix restent transparents. La dernière rangée conserve la largeur des colonnes et l’alignement à gauche. Un second appui sur la sélection la conserve. Le calendrier garde son action dédiée. Les notes peuvent rester sans valeur avant la première réponse.
+
+Pour deux choix, utiliser `App.TagGroup.binary` et, pour l’exécution, `App.TagGroup.symmetry`. La modale gère la confirmation et l’annulation. Les onglets de navigation et les cases à cocher gardent leurs propres comportements. Dans la galerie « Boutons et saisie », comparer Exécution, Note et Matériel aux tags multiples.
+
 ### Choix et valeurs
 
-- **Case** pour plusieurs choix indépendants, carré arrondi de 22 px. **Radio** pour un choix exclusif, cercle de 22 px. Les trois sources de série d’une routine forment un seul groupe radio. **Interrupteur** pour un état binaire comme la symétrie. Toute la ligne libellée est activable, hauteur minimale 44 px.
+- **Case** pour plusieurs choix indépendants, carré arrondi de 22 px. **Radio** pour un choix exclusif, cercle de 22 px. Les trois sources de série d’une routine forment un seul groupe radio. **Tags mono à deux choix** pour la symétrie et la vibration. Toute la ligne libellée est activable, hauteur minimale 44 px.
 - **Sélecteur de valeur** — partager la base des filtres. En version simple, afficher un libellé externe et la valeur, par exemple le nombre de cycles. En version composée, libellé 14 px / 500 à gauche, valeur 16 px / 600 à droite avant le chevron. Contour actif pendant l’édition. Fond teinté pour les modificateurs non neutres de routine, mésocycle et progression.
 - **Carte dépliable** — en-tête entier activable, 44 px minimum, titre 17 px / 600 et chevron Lucide haut ou bas. Relier le bouton à son contenu avec aria-expanded et aria-controls. Déplier sans appliquer la couleur de sélection.
 - **Clavier de séance** — quatre groupes de steppers. Trois colonnes de chiffres ou de commandes d’édition, puis une colonne Mode, Prévu, Fait, Fermer. Adapter les actions au contexte. La galerie simule les deux modes sans modifier de séance.

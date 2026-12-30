@@ -88,22 +88,13 @@
             return;
         }
         const cycleCount = getCycleCount();
-        mesoCycleTags.style.setProperty('--tag-columns', String(Math.min(4, cycleCount)));
-        mesoCycleTags.innerHTML = '';
-        for (let index = 1; index <= cycleCount; index += 1) {
-            const tag = document.createElement('button');
-            tag.type = 'button';
-            tag.className = 'tag';
-            tag.textContent = `Cycle ${index}`;
-            tag.dataset.value = String(index);
-            const isSelected = index === state.selectedCycle;
-            tag.classList.toggle('selected', isSelected);
-            tag.setAttribute('aria-pressed', String(isSelected));
-            tag.addEventListener('click', () => {
-                void selectCycle(index);
-            });
-            mesoCycleTags.appendChild(tag);
-        }
+        refs.cycleTags ??= new A.TagGroup(mesoCycleTags, {
+            mode:'mono', onChange: ([value]) => selectCycle(Number(value))
+        });
+        refs.cycleTags.setColumns(Math.min(4, cycleCount));
+        refs.cycleTags.setItems(Array.from({length:cycleCount}, (_,i) =>
+            ({value:String(i+1), label:'Cycle ' + (i+1)})));
+        refs.cycleTags.setSelection(String(state.selectedCycle));
     }
 
     function renderCycleCountPicker() {

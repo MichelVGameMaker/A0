@@ -3186,9 +3186,7 @@ input[type="number"]{ -moz-appearance:textfield; }
     padding: 0 12px 12px;
 }
 
-#exEquip .tag,
 #exSecMuscles .tag { color: var(--labelColor); }
-#exEquip .tag.selected:where(:not([data-release=off])),
 #exSecMuscles .tag.selected:where(:not([data-release=off])) { color: var(--selectedColor); }
 
 .stats-chart {
@@ -3559,47 +3557,6 @@ input[type="number"]{ -moz-appearance:textfield; }
     overflow-y: auto;
 }
 .note-fields--exercise .session-comment-textarea { flex: 0 0 50%; }
-.exec-symmetry-field {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-    min-height: 44px;
-    font-size: var(--fs-small);
-    cursor: pointer;
-}
-.exec-symmetry-toggle {
-    appearance: none;
-    -webkit-appearance: none;
-    flex: 0 0 48px;
-    width: 48px;
-    height: 28px;
-    margin: 0;
-    border: 1px solid var(--clickableBord);
-    border-radius: 20px;
-    background: var(--clickableBack);
-    position: relative;
-    cursor: pointer;
-    touch-action: manipulation;
-}
-.exec-symmetry-toggle::after {
-    content: "";
-    position: absolute;
-    top: 3px;
-    left: 3px;
-    width: 20px;
-    height: 20px;
-    border-radius: 50%;
-    background: var(--emphase);
-    transition: transform 120ms ease;
-}
-.exec-symmetry-toggle:checked::after { transform: translateX(20px); background:var(--surface-card) }
-.exec-symmetry-toggle:focus-visible { outline: 2px solid var(--focusedBord); outline-offset: 3px; }
-.exec-symmetry-field .symmetry-asymmetric { color: var(--ink-secondary); }
-.exec-symmetry-field .symmetry-symmetric { font-weight: var(--fw-strong); }
-.exec-symmetry-field:has(.exec-symmetry-toggle:checked) .symmetry-symmetric { color: var(--ink-secondary); font-weight: normal; }
-.exec-symmetry-field:has(.exec-symmetry-toggle:checked) .symmetry-asymmetric { color: inherit; font-weight: var(--fw-strong); }
-
 button.list-card { width:100%; text-align:left; color:inherit; font:inherit }
 button.list-card .element, button.list-card .details { display:block }
 .confirm-dialog .modal-body:has(.confirm-illustration) {
@@ -3744,7 +3701,7 @@ button:disabled .action-disc {background:var(--darker_grey);color:var(--bodyBack
   [data-release], .nav-strip .tab[data-release]::before,
   :is(.superset-item,.metric-control-option)[data-release]::after,
   [data-release] .exercise-card-check, [data-release] .exercise-card-check::after,
-  :is(.app-check,.exec-symmetry-toggle)[data-release]::after {
+  .app-check[data-release]::after {
     transition-property:background-color,border-color,box-shadow,color,stroke,stroke-width,fill,transform;
     transition-delay:var(--paint-delay);
     transition-duration:calc(var(--release-duration) - var(--paint-delay));
@@ -3766,6 +3723,46 @@ button:disabled .action-disc {background:var(--darker_grey);color:var(--bodyBack
   box-shadow:var(--selection-ring);font-weight:var(--weight-semibold);
 }
 
+/* Choix unique : une seule surface pour toutes les lignes. */
+.tags[data-tag-mode="mono"]:not(:empty) {
+  display:grid;
+  grid-template-columns:repeat(var(--tag-columns),minmax(0,1fr));
+  box-sizing:border-box;
+  padding:3px 4px;
+  gap:1px 2px;
+  border-radius:26px;
+  background:var(--clickableBack);
+}
+@media (max-width:370px) {
+  .tags[data-tag-mode="mono"]:not(:empty) { padding:3px; gap:0 }
+  .tags[data-tag-mode="mono"].duration-grid { grid-template-columns:repeat(4,minmax(0,1fr)) }
+}
+.tags[data-tag-mode="mono"] > .tag {
+  width:100%;
+  max-width:none;
+  height:auto;
+  min-height:var(--control-h);
+  padding:4px 2px;
+  border:0;
+  border-radius:999px;
+  mask:none;
+  white-space:normal;
+  overflow-wrap:anywhere;
+  color:var(--ink-secondary);
+  background:transparent;
+  box-shadow:none;
+}
+.tags[data-tag-mode="mono"] > .tag:is(.selected,[data-release=on]):not([data-release=off]) {
+  color:var(--accent-dark);
+  background:var(--surface-card);
+  box-shadow:inset 0 0 0 2px var(--emphase);
+  font-weight:var(--weight-semibold);
+}
+.tags[data-tag-mode="mono"] > .tag:focus-visible {
+  outline:2px solid var(--accent-dark);
+  outline-offset:1px;
+}
+
 .day-cell {position:relative;border-radius:var(--control-radius);font:var(--weight-medium) var(--fs-small)/1.1 var(--font);padding:2px 0 9px}
 .day-cell:is(.planned,.has-session)::after,.day-cell[aria-current=date]::before {
   content:"";position:absolute;bottom:3px;left:50%;transform:translateX(-50%);width:6px;height:6px;
@@ -3779,7 +3776,6 @@ button:disabled .action-disc {background:var(--darker_grey);color:var(--bodyBack
 .app-check[type=radio]:checked {border:2px solid var(--emphase);box-shadow:inset 0 0 0 3px white}
 .app-check[type=radio]::after {content:none}
 .routine-add-mode-option {min-height:var(--control-h);align-items:center;font:var(--weight-medium) var(--fs-control)/1.3 var(--font);cursor:pointer}
-.exec-symmetry-toggle:checked {background:var(--emphase)}
 .metric-control-button {
   display:flex;align-items:center;gap:4px;min-width:0;min-height:var(--control-h);
   padding:0 6px;border-radius:var(--control-radius);background:var(--clickableBack);
@@ -3890,7 +3886,7 @@ button:disabled .action-disc {background:var(--darker_grey);color:var(--bodyBack
 .analysis-session .session-card-set-cell--orm { border-color:transparent }
 
 @media (prefers-reduced-motion: reduce) {
-  .app-check::after, .exec-symmetry-toggle::after, .inline-keyboard-key, .inline-keyboard-action,
+  .app-check::after, .inline-keyboard-key, .inline-keyboard-action,
   .app-splash, .screen-sheet {transition:none}
 }
 
@@ -3905,8 +3901,7 @@ button:disabled .action-disc {background:var(--darker_grey);color:var(--bodyBack
 .coach-tabs {flex-wrap:wrap}
 .coach-tabs button {min-width:max-content;flex-grow:1}
 .checkin-fields:not([hidden]) {display:grid;grid-template-columns:minmax(0,1fr);gap:var(--gap)}
-.rating-scale.tags {display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
-.rating-scale.tags .tag {max-width:none;width:100%;padding-inline:0}
+.checkin-fields:has(> [data-tag-mode="mono"]) {row-gap:calc(var(--gap) / 2)}
 .checkin-fields .tag {padding-inline:2px;white-space:normal;overflow-wrap:anywhere}
 .checkin-zones {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--gap)}
 .checkin-zones .list-card {display:grid;align-content:center}

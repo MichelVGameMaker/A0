@@ -59,7 +59,7 @@
   </script>
   <!-- Manifest + CSS -->
   <link rel="manifest" href="./manifest.webmanifest" />
-  <link rel="stylesheet" href="style.css?v=82" />
+  <link rel="stylesheet" href="style.css?v=83" />
 <link rel="stylesheet" href="design-system.css?v=61">
 </head>
 
@@ -1255,18 +1255,8 @@
             <div class="title modal-title" tabindex="-1" autofocus id="dlgVibrationTitle">Vibration sur « Fait »</div>
         </div>
         <div class="modal-body">
-            <article class="exercise-card list-card">
-                <label class="list-card__row" for="prefSetVibration">
-                    <span class="list-card__body">
-                        <span class="element" id="prefVibrationLabel">Vibration sur « Fait »</span>
-                        <span class="details" id="prefVibrationDetail">À la validation d’une série</span>
-                    </span>
-                    <span class="list-card__end">
-                        <input type="checkbox" class="exec-symmetry-toggle" role="switch" id="prefSetVibration"
-                               aria-labelledby="prefVibrationLabel" aria-describedby="prefVibrationDetail">
-                    </span>
-                </label>
-            </article>
+            <p class="details" id="prefVibrationDetail">À la validation d’une série</p>
+            <div id="prefSetVibration" role="group" aria-labelledby="dlgVibrationTitle" aria-describedby="prefVibrationDetail"></div>
         </div>
         <div class="modal-footer"><div class="modal-actions">
             <button class="btn minor" type="button" data-action="cancel">Annuler</button>
@@ -1570,7 +1560,7 @@
             <div class="bloque">
                 <div class="vstack">
                     <label class="lbl">Durée du planning de séances</label>
-                    <div id="planningDurationTags" class="tags mono" style="--tag-columns: 7;"></div>
+                    <div id="planningDurationTags" class="tags duration-grid" role="group" aria-label="Durée en jours"></div>
                 </div>
             </div>
             <div class="bloque">
@@ -1735,11 +1725,7 @@
                 <div class="vstack">
                     <label class="lbl" for="execDetailsInput">Commentaires</label>
                     <textarea id="execDetailsInput" class="input session-comment-textarea" rows="4" placeholder="Ajouter des commentaires sur l'exercice"></textarea>
-                    <label class="exec-symmetry-field">
-                        <span class="symmetry-symmetric">Symétrique</span>
-                        <input type="checkbox" role="switch" class="exec-symmetry-toggle" id="execAsymmetric" aria-label="Exécution dissymétrique">
-                        <span class="symmetry-asymmetric">Dissymétrique</span>
-                    </label>
+                    <div id="execAsymmetric" role="group" aria-label="Symétrie de l’exercice"></div>
                     <select id="execStopReason" class="input" aria-label="Motif d’arrêt"></select>
                     <select id="execTrainingType" class="input" aria-label="Type d’exercice"></select>
                 </div>
@@ -1804,10 +1790,10 @@
 <script src="db.js?v=78"></script>
 <script src="state.js?v=82"></script>
 <script src="preferences.js?v=68"></script>
-<script src="components/controls.js?v=68"></script>
+<script src="components/controls.js?v=83"></script>
 <script src="components/list-card.js?v=65"></script>
 <script src="components/set-row.js?v=69"></script>
-<script src="components/tag-group.js?v=65"></script>
+<script src="components/tag-group.js?v=83"></script>
 <script src="components/set-editor.js?v=56"></script>
 <script src="components/modal-dialog.js?v=67"></script>
 <script src="components/confirm-dialog.js?v=79"></script>
@@ -1820,19 +1806,19 @@
 <script src="ui-routines-list.js?v=63"></script>
 <script src="ui-routine-edit.js?v=67"></script>
 <script src="ui-routine-execution-edit.js?v=67"></script>
-<script src="ui-planning.js?v=63"></script>
-<script src="ui-meso.js?v=63"></script>
+<script src="ui-planning.js?v=83"></script>
+<script src="ui-meso.js?v=83"></script>
 <script src="ui-progression.js?v=63"></script>
-<script src="ui-preferences.js?v=79"></script>
-<script src="ui-settings.js?v=79"></script>
+<script src="ui-preferences.js?v=83"></script>
+<script src="ui-settings.js?v=83"></script>
 <script src="ui-admin.js?v=63"></script>
 <script src="ui-fithero-mapping.js?v=79"></script>
 <script src="ui-volume.js?v=70"></script>
 <script src="ui-stats.js?v=75"></script>
-<script src="ui-session-execution-edit.js?v=82"></script>
+<script src="ui-session-execution-edit.js?v=83"></script>
 <script src="github-sync.js?v=64"></script>
 <script src="ui-coach.js?v=66"></script>
-<script src="design-system.js?v=71"></script>
+<script src="design-system.js?v=83"></script>
 <script src="init.js?v=63"></script>
 
 <!-- ==================== -->

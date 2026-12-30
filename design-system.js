@@ -58,9 +58,10 @@
           <label class="dsOption"><input class="app-check" name="dsSource" type="radio">RPE / 1RM</label>
           <label class="dsOption"><input class="app-check" name="dsSource" type="radio">Séance précédente</label>
           <h2>Exécution</h2>
-          <label class="dsOption"><input class="exec-symmetry-toggle" type="checkbox" role="switch" checked>Symétrique</label>
-          <h2>Matériel · choix unique</h2>
+          <div id="dsSymmetry" role="group" aria-label="Symétrie de l’exercice"></div>
+          <h2>Note · choix unique</h2>
           <div id="dsRating" role="group" aria-label="Note sur 10"></div>
+          <h2>Matériel · choix unique</h2>
           <div id="dsMono" class="tags mono" role="group" aria-label="Matériel · choix unique"></div>
           <h2>Matériel · choix multiples</h2>
           <div id="dsMulti" class="tags" role="group" aria-label="Matériel · choix multiples"></div>
@@ -149,6 +150,7 @@
       find('.dsScroll').scrollTop = 0;
     };
     pages.onchange();
+    window.App.TagGroup.symmetry(find('#dsSymmetry'));
     window.App.TagGroup.rating(find('#dsRating'), 5, ()=>{});
     new window.App.TagGroup(find('#dsMono'), {
       mode:'mono', columns:4, items:['Barre','Banc','Câble','Tapis']

@@ -324,7 +324,7 @@
         refs.execDetailsPreview = document.getElementById('execDetailsPreview');
         refs.dlgExecDetails = document.getElementById('dlgExecDetails');
         refs.execDetailsInput = document.getElementById('execDetailsInput');
-        refs.execAsymmetric = document.getElementById('execAsymmetric');
+        refs.execAsymmetric = A.TagGroup.symmetry(document.getElementById('execAsymmetric'));
         refs.execStopReason = document.getElementById('execStopReason');
         refs.execTrainingType = document.getElementById('execTrainingType');
         refs.execDetailsClose = document.getElementById('execDetailsClose');
@@ -712,7 +712,7 @@
         if (!dlgExecDetails || !execDetailsInput || !execAsymmetric || !exercise || dlgExecDetails.open) return;
         commentsState.exercise = exercise;
         execDetailsInput.value = exercise.comments_session_exercice || '';
-        execAsymmetric.checked = exercise.is_asymmetric === true;
+        execAsymmetric.setSelection(exercise.is_asymmetric === true ? 'on' : 'off');
         A.populateStopReasonSelect(execStopReason, exercise.stop_reason);
         const defaultType = A.trainingTypeLabel(state.session?.training_type);
         A.populateTrainingTypeSelect(execTrainingType, exercise.training_type,
@@ -729,7 +729,7 @@
         const previousStopReason = exercise.stop_reason;
         const previousType = exercise.training_type;
         exercise.comments_session_exercice = execDetailsInput.value;
-        exercise.is_asymmetric = execAsymmetric.checked;
+        exercise.is_asymmetric = execAsymmetric.getSelection()[0] === 'on';
         exercise.stop_reason = A.normalizeStopReason(execStopReason.value);
         exercise.training_type = A.normalizeTrainingType(execTrainingType.value);
         try {

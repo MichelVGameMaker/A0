@@ -99,7 +99,7 @@
   function previewSelection(field) {
     if (!field.matches('.tag,.day-cell,.stats-toggle-btn,.tab,.coach-tabs button,.dsGroup button,.superset-item,' +
         '.metric-control-button,.metric-control-option,.analysis-choice,.list-card,.exercise-card-name,' +
-        '.app-check,.exec-symmetry-toggle,.stats-chart-point')) return;
+        '.app-check,.stats-chart-point')) return;
     let target = field;
     if (field.matches('.analysis-choice')) target = field.closest('.analysis-session');
     if (field.matches('.list-card,.exercise-card-name,.exercise-card-check')) {

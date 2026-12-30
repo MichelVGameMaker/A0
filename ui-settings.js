@@ -468,29 +468,16 @@
             return;
         }
         shareSessionsYearFilters.removeAttribute('hidden');
-        shareSessionsYearFilters.style.setProperty('--tag-columns', String(years.length + 1));
-        const allButton = document.createElement('button');
-        allButton.type = 'button';
-        allButton.className = `tag${shareDialogState.yearFilter ? '' : ' is-active'}`;
-        allButton.textContent = 'Toutes';
-        allButton.addEventListener('click', () => {
-            shareDialogState.yearFilter = null;
-            renderShareSessionYearFilters();
-            renderShareSessionList();
-        });
-        shareSessionsYearFilters.appendChild(allButton);
-        years.forEach((year) => {
-            const button = document.createElement('button');
-            button.type = 'button';
-            button.className = `tag${shareDialogState.yearFilter === year ? ' is-active' : ''}`;
-            button.textContent = year;
-            button.addEventListener('click', () => {
-                shareDialogState.yearFilter = year;
-                renderShareSessionYearFilters();
+        refs.yearTags ??= new A.TagGroup(shareSessionsYearFilters, {
+            mode:'mono',
+            onChange: ([value]) => {
+                shareDialogState.yearFilter = value === 'all' ? null : value;
                 renderShareSessionList();
-            });
-            shareSessionsYearFilters.appendChild(button);
+            }
         });
+        refs.yearTags.setColumns(Math.min(4, years.length + 1));
+        refs.yearTags.setItems([{value:'all', label:'Toutes'}, ...years]);
+        refs.yearTags.setSelection(shareDialogState.yearFilter || 'all');
     }
 
     function formatShareDateLabel(dateKey, options = {}) {

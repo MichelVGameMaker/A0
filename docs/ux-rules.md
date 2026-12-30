@@ -29,7 +29,7 @@ La [charte](design-system.md) porte les dimensions, couleurs et typographies. Ce
 
 Conserver les quatre groupes d’ajustement dans le clavier. Les actions dépendent du mode et du contexte. Éviter de filtrer les sélections programmatiques en bloquant les clics tactiles parasites.
 
-Dans Réglages → Préférences, « Vibration sur ‹ Fait › » est activée par défaut si le navigateur expose la vibration. Le choix reste local et indépendant de l’alerte de fin de repos. Un navigateur incompatible affiche la commande désactivée. Seule la transition de prévue à réalisée déclenche l’impulsion.
+Dans Réglages → Préférences, « Vibration sur ‹ Fait › » est activée par défaut si le navigateur expose la vibration. Le choix reste local et indépendant de l’alerte de fin de repos. Un navigateur incompatible affiche les deux tags indisponibles. La vibration et la symétrie utilisent les [tags mono à deux choix](design-system.md#tags-à-choix-unique). Seule la transition de prévue à réalisée déclenche l’impulsion.
 
 ## Ajout et valeurs de série
 
