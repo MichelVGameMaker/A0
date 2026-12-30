@@ -2,6 +2,10 @@
 
 Historique synthétique à partir de la refonte récente. Pour chaque livraison, ajouter en tête le changement visible, les parcours touchés et les protections importantes. La version désigne le cache applicatif.
 
+## v78
+
+Séances · L’import conserve le jour du fichier sans conversion des anciennes dates. Histo sélectionne et rouvre la carte correspondant au jour demandé depuis Stats. Voir [Jour de séance](docs/architecture.md#jour-de-séance).
+
 ## v77
 
 Séances · Suppression du recalcul automatique des dates à l’ouverture. Le [traitement des anciennes dates](docs/architecture.md#jour-de-séance) reste disponible lors d’un import explicite.

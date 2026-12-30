@@ -416,7 +416,7 @@ const db = (() => {
     async function replaceSessions(sessions, recalculate, { importedExercises = [], canonical = false } = {}) {
         const ids = new Set();
         const prepared = sessions.map((session) => {
-            const row = window.App.alignSessionDay(canonical ? session : ensureSession(session));
+            const row = canonical ? session : ensureSession(session);
             if (!row || !/^\d{8}$/.test(row.id) || ids.has(row.id)) {
                 throw new Error('Identifiant de séance invalide ou dupliqué : ' + row?.id);
             }

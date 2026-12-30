@@ -534,7 +534,7 @@
                     return null;
                 }
                 return {
-                    session,
+                    sessionDateKey: A.sessionDateKeyFromId(session.id) || session.date || '',
                     exerciseInstanceId: match.id || match.exercise_id || null,
                     trainingType: A.effectiveTrainingType(session, match),
                     stopReason: match.stop_reason,
@@ -544,15 +544,13 @@
             .filter((item) => item && item.sets.length > 0);
 
         items.sort((a, b) => {
-            const keyA = a.session?.date || a.session?.id || '';
-            const keyB = b.session?.date || b.session?.id || '';
+            const keyA = a.sessionDateKey;
+            const keyB = b.sessionDateKey;
             if (selectedDateKey) {
                 if (keyA === selectedDateKey && keyB !== selectedDateKey) return -1;
                 if (keyB === selectedDateKey && keyA !== selectedDateKey) return 1;
             }
-            const timeA = new Date(keyA || 0).getTime();
-            const timeB = new Date(keyB || 0).getTime();
-            return timeB - timeA;
+            return keyB.localeCompare(keyA);
         });
 
         container.innerHTML = '';
@@ -565,10 +563,9 @@
         }
 
         const weightUnit = exercise?.weight_unit === 'imperial' ? 'lb' : 'kg';
-        items.forEach(({ session, exerciseInstanceId, sets, trainingType, stopReason }) => {
+        items.forEach(({ sessionDateKey, exerciseInstanceId, sets, trainingType, stopReason }) => {
             const wrapper = document.createElement('div');
             wrapper.className = 'exercise-history-session';
-            const sessionDateKey = session?.date || session?.id || '';
             if (selectedDateKey && sessionDateKey === selectedDateKey) {
                 wrapper.classList.add('is-selected');
                 wrapper.setAttribute('aria-current', 'true');
@@ -577,7 +574,7 @@
 
             const dateLabel = document.createElement('div');
             dateLabel.className = 'lbl';
-            dateLabel.textContent = formatSessionDate(session);
+            dateLabel.textContent = formatSessionDate(sessionDateKey);
             wrapper.appendChild(dateLabel);
             const contextLabel = [A.trainingTypeLabel(trainingType), A.stopReasonLabel(stopReason)].filter(Boolean).join(' • ');
             if (contextLabel) {
@@ -604,25 +601,24 @@
 
             wrapper.tabIndex = 0;
             wrapper.role = 'button';
-            wrapper.setAttribute('aria-label', `Ouvrir la séance du ${formatSessionDate(session)}`);
+            wrapper.setAttribute('aria-label', `Ouvrir la séance du ${formatSessionDate(sessionDateKey)}`);
             wrapper.addEventListener('click', () => {
-                void openSessionFromHistory(session, exerciseInstanceId);
+                void openSessionFromHistory(sessionDateKey, exerciseInstanceId);
             });
             wrapper.addEventListener('keydown', (event) => {
                 if (event.key !== 'Enter' && event.key !== ' ') {
                     return;
                 }
                 event.preventDefault();
-                void openSessionFromHistory(session, exerciseInstanceId);
+                void openSessionFromHistory(sessionDateKey, exerciseInstanceId);
             });
 
             container.appendChild(wrapper);
         });
     }
 
-    async function openSessionFromHistory(session, exerciseInstanceId) {
-        const dateKey = session?.date || session?.id;
-        const targetDate = parseDateKey(dateKey);
+    async function openSessionFromHistory(sessionDateKey, exerciseInstanceId) {
+        const targetDate = A.parseSessionDate(sessionDateKey);
         if (!targetDate || Number.isNaN(targetDate.getTime())) {
             return;
         }
@@ -648,17 +644,6 @@
         A.restoreSessionScroll?.();
     }
 
-    function parseDateKey(dateKey) {
-        if (!dateKey || typeof dateKey !== 'string') {
-            return null;
-        }
-        const [year, month, day] = dateKey.split('-').map((part) => Number.parseInt(part, 10));
-        if (!year || !month || !day) {
-            return null;
-        }
-        return new Date(year, month - 1, day, 12);
-    }
-
     function cleanInstructionStep(step) {
         return String(step)
             .replace(/^Step:\s*\d+\s*/i, '')
@@ -667,9 +652,8 @@
             .trim();
     }
 
-    function formatSessionDate(session) {
-        const dateValue = session?.date || session?.id;
-        const date = dateValue ? new Date(dateValue) : null;
+    function formatSessionDate(sessionDateKey) {
+        const date = A.parseSessionDate(sessionDateKey);
         if (!date || Number.isNaN(date.getTime())) {
             return '—';
         }

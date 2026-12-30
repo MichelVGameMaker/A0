@@ -31,6 +31,17 @@ with sync_playwright() as pw:
             rows[0].exercises[0].id === '20250309_test';
     }""")
     page.evaluate("async () => db.replaceSessions(await db.getAll('sessions'), () => {})")
+    assert page.evaluate("async () => (await db.getAll('sessions')).map(r=>r.id).join()") == '20250308,20250630,20261229'
+    page.evaluate("""async () => {
+        const rows = ['2025-03-09','2025-07-01','2026-12-30'].map(key => {
+            const day = App.parseSessionDate(key);
+            const id = App.sessionId(day), date = App.sessionISO(day);
+            return {id,date,exercises:[{id:id+'_test',date,exercise_id:'x',
+                exercise_name:'test',sort:1,sets:[{id:id+'_test_001',pos:1,done:true,
+                date:'2026-12-30T07:06:22.251Z',reps:8,weight:10}]}]};
+        });
+        await db.replaceSessions(rows, () => {}, {canonical:true});
+    }""")
     page.reload()
     page.wait_for_function("document.querySelector('#todayLabel').textContent !== '—'")
     assert page.evaluate("""async () => {
@@ -51,5 +62,11 @@ with sync_playwright() as pw:
     page.click("#btnSessionPrev")
     expect(page.locator("#todayLabel")).to_have_text("9 mars 25")
     page.evaluate("App.openExecEdit({currentId:'20250309_test'})")
+    expect(page.locator("#execEditDateTab")).to_contain_text("9 mars")
+    page.evaluate("App.openExecHistoryForDate('2025-03-09')")
+    first = page.locator('#execEditTabHistory .exercise-history-session').first
+    expect(first).to_have_attribute('aria-current', 'true')
+    expect(first).to_have_attribute('data-session-date', '2025-03-09')
+    first.click()
     expect(page.locator("#execEditDateTab")).to_contain_text("9 mars")
     browser.close()

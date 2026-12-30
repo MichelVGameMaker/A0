@@ -33,7 +33,7 @@ Choisir les lignes concernées et vérifier au moins un écran déjà utilisateu
 | Modales | Saisir plusieurs lignes, annuler, confirmer et rouvrir | Annulation sans écriture, texte confirmé intact, focus et actions accessibles |
 | Planification | Déplier, modifier une valeur, fermer le menu par Échap | Valeur actualisée, dialogue parent conservé |
 | Statistiques | Ouvrir les statistiques dans la fiche et en séance, changer indicateur et période, sélectionner un point | Texte et points non déformés, un seul tag sélectionné par groupe, `aria-pressed` cohérent, clic répété sans changement, période initiale 3M, sélection Tag standard, résumé et focus lisibles ; vérifier aux largeurs 320, 375, 390 et 430 px |
-| [Jour de séance](architecture.md#jour-de-séance) | Exécuter `scripts/check_dates.py` en complément du contrôle mobile | Ouverture sans décalage, puis import explicite hiver et été à Paris, flèche précédente, en-tête et onglet Exercice cohérents, instant de série intact |
+| [Jour de séance](architecture.md#jour-de-séance) | Exécuter `scripts/check_dates.py` en complément du contrôle mobile | Ouverture et import sans conversion, hiver et été à Paris, flèche précédente, en-tête, sélection et réouverture depuis Histo, instant de série intact |
 | Calendrier | Comparer les vues, franchir décembre, choisir le 29 février 2028, fermer sans choisir | Dimensions stables, année correcte, seule la validation d’un jour change la date |
 
 ## Vérifications physiques et bilan
