@@ -1,11 +1,11 @@
-const CACHE_VERSION = 'v86';
+const CACHE_VERSION = 'v87';
 const CACHE_NAME = `a0-cache-${CACHE_VERSION}`;
 const CORE_ASSETS = [
   './',
   './index.html',
   './style.css?v=86',
-  './design-system.css?v=86',
-  './design-system.js?v=86',
+  './design-system.css?v=87',
+  './design-system.js?v=87',
   './manifest.webmanifest',
   './components/lucide.js?v=52',
   './cfg.js',

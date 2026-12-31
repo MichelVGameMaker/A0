@@ -81,3 +81,55 @@
 
 
 #a0Design .dsNav {--nav-safe:0px}
+
+/* Essai des choix dans la galerie. */
+#a0Design :is(.dsRadios,[data-tag-mode=mono]) {
+  background:var(--clickableBack);
+  box-shadow:inset 0 0 0 1px var(--clickableBord);
+}
+#a0Design .metric-control-menu {background:var(--clickableBack);border:1px solid var(--clickableBord);border-radius:26px}
+#a0Design .dsRadios {padding:3px 4px;border-radius:26px;margin-block:4px}
+#a0Design :is(.dsOption,.metric-control-option) {
+  padding:4px 10px;box-sizing:border-box;min-height:var(--control-h);
+  border-radius:999px;color:var(--ink-secondary);
+}
+#a0Design .dsOption:has([type=checkbox]) {
+  margin-block:2px;background:var(--clickableBack);border-radius:var(--control-radius);
+  box-shadow:inset 0 0 0 1px var(--clickableBord);
+}
+#a0Design .dsOption:has(:checked),
+#a0Design .metric-control-option:is([aria-pressed=true],[data-release=on]):not([data-release=off]) {
+  background:var(--selectedBack);box-shadow:var(--selection-ring);
+  color:var(--selectedColor);font-weight:var(--weight-semibold);
+}
+#a0Design .dsOption .app-check,
+#a0Design .metric-control-option::after,
+#a0Design [data-tag-mode=multi] .tag::before {
+  content:"";flex:none;width:22px;height:22px;box-sizing:border-box;
+  background:var(--surface-card);border:1px solid var(--clickableBord);margin:0;
+}
+#a0Design .metric-control-option::after {order:-1;border-radius:50%}
+#a0Design .dsOption [type=radio]:checked,
+#a0Design .metric-control-option:is([aria-pressed=true],[data-release=on]):not([data-release=off])::after {
+  background:var(--emphase);border:3px solid var(--surface-card);box-shadow:none;
+}
+#a0Design .metric-control-option:focus {
+  outline:none;
+}
+#a0Design .metric-control-option:focus-visible {
+  text-decoration:underline;text-underline-offset:3px;
+}
+#a0Design .dsOption [type=checkbox]:checked {background:var(--emphase);border-color:var(--emphase)}
+#a0Design [data-tag-mode=multi] .tag {padding:0 4px;gap:4px;white-space:normal;overflow-wrap:anywhere}
+#a0Design [data-tag-mode=multi] .tag::before {border-radius:4px}
+#a0Design [data-tag-mode=multi] .tag:is(.selected,[data-release=on]):not([data-release=off])::before {
+  background:var(--emphase) var(--lucide-check) center/16px no-repeat;border-color:var(--emphase);
+}
+#a0Design [data-tag-mode=mono] {position:relative;isolation:isolate}
+#a0Design .dsSlider {
+  position:absolute;z-index:-1;pointer-events:none;border-radius:999px;
+  background:var(--selectedBack);box-shadow:var(--selection-ring);
+}
+#a0Design [data-tag-mode=mono]:has(> .dsSlider) > .tag {
+  background:transparent;box-shadow:none;transition-property:color;
+}

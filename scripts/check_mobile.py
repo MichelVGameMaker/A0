@@ -147,7 +147,8 @@ def selector_alignment(menu):
         return getComputedStyle(m.previousElementSibling).backgroundColor==='rgb(255, 255, 255)' &&
             r.height <= innerHeight * .9 + 1 && Math.abs(origin-anchor)<1 &&
             Math.abs(r.top-Math.max(8,Math.min(innerHeight-8-r.height,y)))<1 &&
-            getComputedStyle(m).backgroundColor.startsWith('rgba(255, 255, 255, 0.95)')
+            (m.closest('#a0Design') ? getComputedStyle(m).backgroundColor===getComputedStyle(document.querySelector('#dsMulti .tag:not(.selected)')).backgroundColor :
+             getComputedStyle(m).backgroundColor.startsWith('rgba(255, 255, 255, 0.95)'))
     }""")
 
 def library_selector(page):
@@ -412,6 +413,28 @@ def gallery(page):
             expect(field).to_have_css("outline-style","none")
             expect(field).to_have_css("background-color","rgb(255, 255, 255)")
         if width == 390:
+            root.locator(".dsRadios label").nth(1).tap()
+            expect(root.locator("[name=dsSource]:checked")).to_have_count(1)
+            expect(root.locator(".dsRadios label").nth(1)).to_have_css("background-color","rgb(230, 250, 248)")
+            assert root.locator("#dsMulti .selected").first.evaluate("""el=>{
+                const mark=getComputedStyle(el,'::before')
+                return mark.backgroundImage!=='none' && mark.backgroundColor==='rgb(2, 204, 186)'
+            }""")
+            rating=root.locator("#dsRating")
+            rating.evaluate("""group=>{
+                window.slideFrames=null
+                const observer=new MutationObserver(()=>{
+                    const slider=group.querySelector('.dsSlider')
+                    if (!slider) return
+                    window.slideFrames=slider.getAnimations()[0].effect.getKeyframes()
+                    observer.disconnect()
+                })
+                observer.observe(group,{childList:true})
+            }""")
+            rating.locator(".tag").last.tap()
+            expect(rating.locator(".selected")).to_have_text("10")
+            expect(rating.locator(".dsSlider")).to_have_count(0)
+            assert page.evaluate("""slideFrames.length===6 && new DOMMatrix(slideFrames[0].transform).m42!==0""")
             mono = root.locator("#dsMono")
             expect(mono.locator(".tag")).to_have_count(4)
             for index in (1, 2, 3, 0, 0):
@@ -432,6 +455,11 @@ def gallery(page):
                 material.tap()
                 choices = root.locator(".metric-control-menu:modal")
                 selector_alignment(choices)
+                assert choices.locator("[aria-pressed=true]").evaluate("""el=>{
+                    const mark=getComputedStyle(el,'::after')
+                    return mark.order==='-1' && mark.borderRadius==='50%' && mark.backgroundImage==='none' &&
+                        mark.borderColor==='rgb(255, 255, 255)' && getComputedStyle(el).outlineStyle==='none'
+                }""")
                 assert choices.evaluate("""(m,n) => {
                     const h=m.getBoundingClientRect(), selected=m.lastElementChild.getBoundingClientRect()
                     return selected.bottom<=h.bottom+1 && selected.top>=h.top-1 &&

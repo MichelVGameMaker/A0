@@ -2,6 +2,10 @@
 
 Historique synthétique à partir de la refonte récente. Pour chaque livraison, ajouter en tête le changement visible, les parcours touchés et les protections importantes. La version désigne le cache applicatif.
 
+## v87
+
+- Design System uniquement · Regroupement des radios, cases à gauche des tags multi et disque à gauche des options de sélecteur. La pastille des tags mono suit le rebond de 220 ms, y compris en grille.
+
 ## v86
 
 - Tags, dates et options sélectionnées sur fond turquoise clair avec filet de 1 px. Onglets et navigation active sur fond emphase. Contour unique de 2 px pour les champs actifs et les sélecteurs ouverts.

@@ -1,7 +1,13 @@
 # A0 · Design System v1.1
 
-**Statut — déploiement des composants partagés, cache v86.** Le catalogue est accessible dans Réglages → Développement → Design System. Les exemples sont locaux, fictifs et réinitialisés à chaque ouverture.
+**Statut — déploiement des composants partagés, cache v87.** Le catalogue est accessible dans Réglages → Développement → Design System. Les exemples sont locaux, fictifs et réinitialisés à chaque ouverture.
 La rubrique « Sélection et navigation » réunit les onglets, le calendrier et la navigation basse. Les tags et les champs sont dans « Boutons et saisie ».
+
+## Essai limité à la galerie · v87
+
+Dans « Boutons et saisie », les radios et les tags mono partagent un fond gris par groupe. Les cases et les tags multi gardent des surfaces indépendantes. Les cases et disques blancs passent au turquoise avec coche ou anneau blanc. Les sélecteurs de la galerie reprennent le disque à gauche, avec un filet turquoise de 1 px sur le choix courant. Le soulignement distingue le focus clavier dans la liste.
+
+Seule la pastille des tags mono se déplace. La galerie suit la prévisualisation `data-release` de `controls.js` et appelle `playRebound` sur un fond décoratif temporaire, sans modifier la valeur du groupe. Tester la diagonale sur Note, le déplacement horizontal sur Matériel et la réduction des animations. Les autres écrans conservent les règles ci-dessous.
 
 ## Répertoire de composants
 
