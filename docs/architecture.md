@@ -37,7 +37,7 @@ La langue par défaut est `fr`. Une nouvelle langue peut compléter les dictionn
 
 ## Mise à jour hors ligne
 
-Le service worker installe les ressources de démarrage ensemble, hors cache HTTP existant. Les deux URL de lancement utilisent le même document en cache. Chaque livraison doit changer CACHE_VERSION. Le bouton Update demande une mise à jour et attend la fin de l’installation avant de recharger. Réserver clearAppCache à Reset. La détection des erreurs de chargement dans index.html doit précéder les liens CSS et rester indépendante des scripts externes.
+Le service worker installe les ressources de démarrage ensemble, hors cache HTTP existant. Les deux URL de lancement utilisent le même document en cache. Chaque livraison doit synchroniser CACHE_VERSION et le numéro affiché dans index.html (appVersion), contrôlés par scripts/check_design.py. Réglages → Application affiche ainsi la version de la page chargée, même hors ligne. Le bouton Update demande une mise à jour et attend la fin de l’installation avant de recharger. Réserver clearAppCache à Reset. La détection des erreurs de chargement dans index.html doit précéder les liens CSS et rester indépendante des scripts externes.
 
 ## Statistiques v63
 

@@ -2,6 +2,10 @@
 
 Historique synthétique à partir de la refonte récente. Pour chaque livraison, ajouter en tête le changement visible, les parcours touchés et les protections importantes. La version désigne le cache applicatif.
 
+## v93
+
+- Réglages → Application · Le numéro de version apparaît au-dessus des boutons, y compris hors ligne.
+
 ## v92
 
 - Ajouter une routine · Titre « Valeurs pour les séries ajoutées » avant les trois choix.

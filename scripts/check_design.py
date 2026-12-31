@@ -13,6 +13,9 @@ def check(condition, message):
 
 html = read("index.html")
 worker = read("sw.js")
+version = re.search(r"CACHE_VERSION = '(v[0-9]+)'", worker)
+check(version and f'id="appVersion">{version[1]}</span>' in html,
+      "Synchroniser appVersion dans Réglages avec CACHE_VERSION dans sw.js")
 assets = re.findall(r'(?:src|href)="([\w./-]+\.(?:css|js)(?:\?v=\d+)?)"', html)
 check(len(assets) > 0, "Aucune ressource trouvée")
 core = worker.split("const ASSETS")[0]

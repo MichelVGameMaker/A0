@@ -14,6 +14,10 @@ with sync_playwright() as pw:
     tap = page.tap
     tap("#btnSessionSettings")
     tap("#btnSettingsApplication")
+    version = page.locator("#screenApplication main > .bloque > :first-child #appVersion")
+    expect(version).to_be_visible()
+    assert version.inner_text().startswith("v") and version.inner_text()[1:].isdigit()
+    assert version.bounding_box()["y"] < page.locator("#btnSettingsUpdate").bounding_box()["y"]
     def check_center():
         assert page.locator("#dlgConfirm .confirm-illustration").evaluate("""svg => {
             const bounds = svg.getBoundingClientRect();
