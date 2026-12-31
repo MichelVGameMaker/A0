@@ -2,6 +2,10 @@
 
 Historique synthétique à partir de la refonte récente. Pour chaque livraison, ajouter en tête le changement visible, les parcours touchés et les protections importantes. La version désigne le cache applicatif.
 
+## v89
+
+- Design System · Suppression du clignotement en fin de déplacement des tags mono. Le fond et le filet restent visibles à l’arrivée.
+
 ## v88
 
 - Design System · Listes blanches avec ronds gris clair au repos, sans soulignement. Après fermeture, le sélecteur conserve uniquement le contour turquoise au focus.

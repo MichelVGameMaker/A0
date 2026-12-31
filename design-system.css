@@ -132,5 +132,7 @@
   background:var(--selectedBack);box-shadow:var(--selection-ring);
 }
 #a0Design [data-tag-mode=mono]:has(> .dsSlider) > .tag {
-  background:transparent;box-shadow:none;transition-property:color;
+  background:transparent;box-shadow:none;
 }
+/* Le fond fixe prend le relais même si le rebond du bouton finit après la pastille. */
+#a0Design [data-tag-mode=mono] > .tag[data-release] {transition-property:color}

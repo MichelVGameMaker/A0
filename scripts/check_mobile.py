@@ -426,7 +426,17 @@ def gallery(page):
                 const observer=new MutationObserver(()=>{
                     const slider=group.querySelector('.dsSlider')
                     if (!slider) return
-                    window.slideFrames=slider.getAnimations()[0].effect.getKeyframes()
+                    const slide=slider.getAnimations()[0]
+                    window.slideFrames=slide.effect.getKeyframes()
+                    // Force the slider to finish before the button releases its preview.
+                    const target=group.querySelector('[data-release=on]')
+                    target.getAnimations().forEach(a=>a.pause())
+                    slide.finish()
+                    slide.finished.then(()=>requestAnimationFrame(()=>{
+                        const style=getComputedStyle(target)
+                        window.handoff=[style.backgroundColor,style.boxShadow]
+                        target.getAnimations().forEach(a=>a.finish())
+                    }))
                     observer.disconnect()
                 })
                 observer.observe(group,{childList:true})
@@ -434,6 +444,11 @@ def gallery(page):
             rating.locator(".tag").last.tap()
             expect(rating.locator(".selected")).to_have_text("10")
             expect(rating.locator(".dsSlider")).to_have_count(0)
+            assert rating.locator(".selected").evaluate("""el=>{
+                const style=getComputedStyle(el)
+                return handoff[0]==='rgb(230, 250, 248)' && handoff[0]===style.backgroundColor &&
+                    handoff[1]!=='none' && handoff[1]===style.boxShadow
+            }""")
             assert page.evaluate("""slideFrames.length===6 && new DOMMatrix(slideFrames[0].transform).m42!==0""")
             mono = root.locator("#dsMono")
             expect(mono.locator(".tag")).to_have_count(4)
