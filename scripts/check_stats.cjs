@@ -8,7 +8,7 @@ require('../state.js');
 require('../ui-stats.js');
 const { computeMetrics, series } = window.App.stats;
 const set = (reps, weight, rpe, done = true) => ({ reps, weight, rpe, done });
-const warmup = [set(10,45,null), set(4,40,6.5), set(10,90,10,false)];
+const warmup = [set(10,45,6), set(4,40,6.5), set(10,90,10,false)];
 const low = computeMetrics(warmup);
 assert.equal(low.setCount, 0);
 assert.equal(low.avgRpe, null);
@@ -58,6 +58,26 @@ const workout = (sets, location='gym', extra={}) => ({
 });
 const earlier = (date, session) => ({date,session});
 const report = (current, past) => sessionReport(current,past,'2026-12-28');
+// Historique sans RPE, y compris les anciens exports avec ormRpe à zéro.
+const legacy = [{...set(10,45,null),ormRpe:0}, {done:true,reps:14,weight:0}, set(6,20,' ')];
+const unscored = computeMetrics(legacy);
+assert.equal(unscored.setCount,3);
+assert.equal(unscored.reps,30);
+assert.equal(unscored.volume,570);
+assert.equal(unscored.orm,60);
+assert.equal(unscored.tenrmReal,45);
+assert.equal(unscored.tenrm,null);
+assert.equal(unscored.avgRpe,null);
+assert.equal(unscored.rpeCount,0);
+assert.deepEqual(report(workout(legacy),[]).metrics,unscored);
+threshold = '8';
+const combined = computeMetrics([...legacy,set(5,20,7),set(5,20,8),set(10,90,null,false)]);
+assert.equal(combined.setCount,4);
+assert.equal(combined.volume,670);
+assert.equal(combined.rpeCount,1);
+assert.equal(combined.avgRpe,8);
+assert.equal(computeMetrics([set(10,45,0)]).setCount,0);
+threshold = null;
 const reference = workout([set(9,20,8),set(8,18,8)]);
 const past = [
     earlier('2026-12-24',workout([set(6,22,8)],'home')),
@@ -95,9 +115,9 @@ console.log('A0 · records et comparaisons de séance vérifiés');
 threshold = '7.5';
 const positioned = (pos,kg,rpe) => ({...set(10,kg,rpe),pos});
 const useful = workout([positioned(1,90,7),positioned(3,30,8),positioned(2,40,7.5)]);
-const today = workout([positioned(1,95,null),positioned(2,75,7),positioned(3,42,7.5)]);
+const today = workout([positioned(1,95,6),positioned(2,75,7),positioned(3,42,7.5)]);
 today.exercises.push(...workout([positioned(1,15,6),positioned(2,30,8)]).exercises);
-const useless = workout([positioned(1,100,7),positioned(2,110,null),set(10,120,10,false)]);
+const useless = workout([positioned(1,100,7),positioned(2,110,6.5),set(10,120,10,false)]);
 const history = [earlier('2026-12-27',useless),earlier('2026-12-20',useful)];
 const unchanged = JSON.stringify([today,history]);
 const filtered = report(today,history);

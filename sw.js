@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'v95';
+const CACHE_VERSION = 'v96';
 const CACHE_NAME = `a0-cache-${CACHE_VERSION}`;
 const CORE_ASSETS = [
   './',
@@ -22,8 +22,8 @@ const CORE_ASSETS = [
   './components/confirm-dialog.js?v=79',
   './ui-week-strip.js?v=62',
   './ui-month-calendar.js?v=85',
-  './ui-session.js?v=95',
-  './ui-exercise-read.js?v=95',
+  './ui-session.js?v=96',
+  './ui-exercise-read.js?v=96',
   './vendor/fflate.js?v=94',
   './exercise-images.js?v=94',
   './ui-exercise-edit.js?v=95',
@@ -38,8 +38,8 @@ const CORE_ASSETS = [
   './ui-settings.js?v=94',
   './ui-admin.js?v=63',
   './ui-fithero-mapping.js?v=79',
-  './ui-volume.js?v=92',
-  './ui-stats.js?v=75',
+  './ui-volume.js?v=96',
+  './ui-stats.js?v=96',
   './ui-session-execution-edit.js?v=95',
   './github-sync.js?v=64',
   './ui-coach.js?v=91',

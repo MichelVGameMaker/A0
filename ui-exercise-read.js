@@ -664,7 +664,7 @@
         const weight = set?.weight != null ? Number(set.weight) : null;
         const rpe = set?.rpe != null ? set.rpe : null;
         const orm = Number.isFinite(set?.orm) ? set.orm : null;
-        const ormRpe = Number.isFinite(set?.ormRpe) ? set.ormRpe : null;
+        const ormRpe = A.stats.estimate(set, true);
         const parts = [];
         if (reps != null) {
             parts.push(`${reps}x`);
@@ -690,7 +690,8 @@
             : '—';
         const rpe = set?.rpe != null && set?.rpe !== '' ? `@${formatRpeValue(set.rpe)}` : '—';
         const orm = Number.isFinite(set?.orm) ? `${formatOrmValue(set.orm)}${weightUnit}` : `—${weightUnit}`;
-        const ormRpe = Number.isFinite(set?.ormRpe) ? `${formatOrmValue(set.ormRpe)}${weightUnit}` : `—${weightUnit}`;
+        const adjusted = A.stats.estimate(set, true);
+        const ormRpe = Number.isFinite(adjusted) ? `${formatOrmValue(adjusted)}${weightUnit}` : `—${weightUnit}`;
 
         line.append(
             createHistoryPart('exercise-history-set-line__reps', reps),
@@ -742,7 +743,8 @@
 
     function computeHistorySessionStats(sets) {
         const { reps: totalReps, volume: totalVolume, avgRpe: rpeAvg } = A.stats.computeMetrics(sets);
-        const trackedSets = sets.filter(set => Number(set.rpe) >= A.getMinTrackedRpe());
+        const threshold = A.getMinTrackedRpe();
+        const trackedSets = sets.filter(set => A.stats.isEffectiveSet(set, threshold));
         const eligibleSets = trackedSets.filter((set) => {
             const reps = Number(set?.reps);
             const weight = Number(set?.weight);
@@ -758,7 +760,7 @@
         let ormRpeSum = 0;
         let ormRpeCount = 0;
         eligibleSets.forEach((set) => {
-            const rpe = Number(set?.rpe);
+            const rpe = Number.parseFloat(set.rpe);
             const reps = Number(set?.reps);
             const weight = Number(set?.weight);
 
@@ -767,6 +769,7 @@
                 ormSum += orm;
                 ormCount += 1;
             }
+            if (!Number.isFinite(rpe)) return;
             const ormRpe = A.calculateOrmWithRpe?.(weight, reps, rpe);
             if (Number.isFinite(ormRpe)) {
                 ormRpeSum += ormRpe;

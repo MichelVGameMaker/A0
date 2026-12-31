@@ -877,7 +877,7 @@ def statistics(page):
     expect(page.locator("#navBack")).to_have_attribute("aria-label","Retour à Statistiques")
     expect(root.locator("#analysisPrev")).to_be_disabled()
     expect(links).to_have_count(2)
-    expect(links.first).to_contain_text('2 séances · 1 série')
+    expect(links.first).to_contain_text('2 séances · 2 séries')
     expect(root.locator('rect.stats-chart-bar')).to_have_count(1)
     root.locator(".analysis-card [data-value=sessions]").tap()
     expect(root.locator(".analysis-card .selected")).to_have_text("Séances")
@@ -899,7 +899,7 @@ def statistics(page):
     expect(root.locator(".set-row")).to_have_count(1)
     points = root.locator(".stats-chart-point")
     expect(points).to_have_count(2)
-    expect(root.locator(".analysis-change")).to_have_text("−160 kg vs séance préc.")
+    expect(root.locator(".analysis-change")).to_have_text("+240 kg vs séance préc.")
     assert points.first.evaluate("el=>el.cx.baseVal.value < 56")
     points.first.tap()
     expect(root.locator(".analysis-change")).to_have_text("Première mesure")
@@ -927,7 +927,7 @@ def future_statistics(page):
     expect(page.locator("#screenSessions .day-cell.selected").first).to_be_visible()
     page.evaluate("""async () => {
         App.today = () => new Date(2026,11,27);
-        const sets = Array.from({length:10}, () => ({done:true, reps:8, weight:20, rpe:7}));
+        const sets = Array.from({length:10}, () => ({done:true, reps:8, weight:20, rpe:null}));
         await db.put('exercises',{id:'stat-date',name:'Curl test',muscle:'calves'});
         for (const date of ['2026-12-27','2026-12-28']) {
             await db.put('sessions',{id:'test-'+date,date,exercises:[{exercise_id:'stat-date',sets}]});
@@ -1060,7 +1060,7 @@ def session_analysis(page):
 
     page.evaluate("async ()=>{App.activeDate=App.addDays(App.today(),-3); await App.renderSession()}")
     analysis.tap()
-    expect(dialog).to_contain_text('Aucune série réalisée avec un RPE ≥ 7')
+    expect(dialog).to_contain_text('Aucune série efficace à cette date.')
     dialog.get_by_role('button',name='Fermer').tap()
     page.evaluate("async ()=>{App.activeDate=App.today(); await App.renderSession()}")
 

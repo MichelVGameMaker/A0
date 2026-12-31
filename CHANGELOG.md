@@ -2,6 +2,10 @@
 
 Historique synthétique à partir de la refonte récente. Pour chaque livraison, ajouter en tête le changement visible, les parcours touchés et les protections importantes. La version désigne le cache applicatif.
 
+## v96
+
+- Statistiques, fiche exercice et bilan · Les séries faites sans RPE comptent désormais comme efficaces sur tout l’historique. La moyenne du RPE et le 1RM ajusté utilisent uniquement des valeurs renseignées. Aucune réimportation nécessaire.
+
 ## v95
 
 - Statistiques et fiche exercice · La période est centrée sur une seule ligne sous les tags.

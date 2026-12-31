@@ -343,7 +343,7 @@
             return;
         }
         if (selected) clearChoice('Désélectionner la séance', () => selectSession(selected.id));
-        body.append(node('div','analysis-note','Séries, répétitions, volume et RPE moyen · RPE ≥ ' + display(A.getMinTrackedRpe())));
+        body.append(node('div','analysis-note',A.stats.effectiveSetLabel()));
         const ordered = [...entries].reverse();
         if (selected) ordered.unshift(...ordered.splice(ordered.indexOf(selected),1));
         for (const entry of ordered) body.append(sessionRow(entry, values.get(entry.id)));

@@ -93,7 +93,7 @@
     const DAY_MS = 24 * 60 * 60 * 1000;
 
     A.stats = {
-        sessionReport, computeMetrics, estimate, metricTags, series, plot, formatMetricValue, getWeekKey, comparison, renderMetricSummary,
+        sessionReport, computeMetrics, isEffectiveSet, effectiveSetLabel, estimate, metricTags, series, plot, formatMetricValue, getWeekKey, comparison, renderMetricSummary,
         metrics: METRIC_MAP,
         async snapshot() {
             await loadData(true);
@@ -1616,9 +1616,15 @@
         return A.calculateOrmWithRpe(set.weight, set.reps, set.rpe);
     }
 
-    function trackedRpe(set, threshold) {
-        const rpe = parseNumber(set?.rpe);
-        return set?.done === true && rpe >= threshold ? rpe : null;
+    // A missing effort rating counts as work, never as a numeric RPE.
+    function isEffectiveSet(set, threshold = A.getMinTrackedRpe()) {
+        if (set?.done !== true) return false;
+        const value = set.rpe;
+        return value == null || (typeof value === 'string' && !value.trim()) || parseNumber(value) >= threshold;
+    }
+
+    function effectiveSetLabel() {
+        return 'Séries efficaces · Sans RPE ou RPE ≥ ' + A.getMinTrackedRpe().toLocaleString('fr-FR');
     }
 
     // Une lecture de l'historique pour tous les exercices de la séance.
@@ -1636,7 +1642,7 @@
                 if (!Array.isArray(ex.sets)) continue;
                 const group = map.get(key) || {ex,sets:[]};
                 // Le rang utile est propre au bilan, y compris pour les passages répétés.
-                const effective = ex.sets.filter(set => trackedRpe(set, threshold) !== null);
+                const effective = ex.sets.filter(set => isEffectiveSet(set, threshold));
                 effective.sort((a,b) => (a.pos ?? 0) - (b.pos ?? 0));
                 for (const set of effective) {
                     const rank = group.sets.length + 1;
@@ -1731,21 +1737,23 @@
             if (set?.done !== true) continue;
             const reps = parseNumber(set.reps);
             const weight = parseNumber(set.weight);
-            const rpe = trackedRpe(set, threshold);
             if (weight >= 0) maximum('weight', weight);
             maximum('orm', estimate(set));
             maximum('tenrm', estimate(set, true));
             if (reps === 10 && weight > 0) maximum('tenrmReal', weight);
-            if (rpe === null) continue;
+            if (!isEffectiveSet(set, threshold)) continue;
             m.setCount++;
-            m.rpeSum += rpe;
+            const rpe = parseNumber(set.rpe);
+            if (Number.isFinite(rpe)) {
+                m.rpeSum += rpe;
+                m.rpeCount++;
+            }
             if (reps > 0) {
                 m.reps += reps;
                 if (weight > 0) m.volume += reps * weight;
             }
         }
-        m.rpeCount = m.setCount;
-        m.avgRpe = m.setCount ? m.rpeSum / m.setCount : null;
+        m.avgRpe = m.rpeCount ? m.rpeSum / m.rpeCount : null;
         return m;
     }
 

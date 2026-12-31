@@ -123,3 +123,7 @@ Sur la ligne des commentaires, ouvrir directement Analyse. Vérifier les cibles 
 ### Images d’exercice
 
 Exécuter `python3 scripts/check_images.py` avec le même Chromium que le contrôle mobile. Vérifier également sur iPhone la photothèque, la prise de vue, le refus de permission, la lecture hors réseau après mise à jour et le passage du ZIP via Fichiers vers une installation de test. Vérifier qu’annuler la fiche conserve l’image précédente.
+
+## Statistiques sans RPE · v96
+
+Avec `node scripts/check_stats.cjs` et `python3 scripts/check_mobile.py`, vérifier les séries faites sans RPE dans les objectifs musculaires, le graphique hebdomadaire de la fiche et le bilan. Mélanger RPE absent, vide, nul, sous le seuil, au seuil et série non faite. Contrôler le dénominateur de la moyenne et l’absence de 1RM ajusté sans RPE.
