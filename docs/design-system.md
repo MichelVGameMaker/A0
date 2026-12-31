@@ -1,8 +1,7 @@
 # A0 · Design System v1.1
 
-**Statut — déploiement des composants partagés, cache v85.** Le catalogue est accessible dans Réglages → Développement → Design System. Les exemples sont locaux, fictifs et réinitialisés à chaque ouverture.
-**Aperçu à valider** — La galerie s’ouvre sur « Sélection et navigation » avec « Proposition » active. Basculer entre « Actuel » et « Proposition » conserve les choix. La proposition limite le fond turquoise clair avec filet de 1 px aux tags et au jour sélectionné. Les onglets et le disque de navigation actifs utilisent un fond emphase et du contenu noir. Cet essai reste dans la galerie. Les règles des écrans restent inchangées.
-
+**Statut — déploiement des composants partagés, cache v86.** Le catalogue est accessible dans Réglages → Développement → Design System. Les exemples sont locaux, fictifs et réinitialisés à chaque ouverture.
+La rubrique « Sélection et navigation » réunit les onglets, le calendrier et la navigation basse. Les tags et les champs sont dans « Boutons et saisie ».
 
 ## Répertoire de composants
 
@@ -44,7 +43,7 @@ Pour un nouveau commentaire, reprendre le dialogue de séance, son cycle d’ouv
 
 ## Calendrier
 
-Le titre du mois ouvre une grille de douze mois sur deux colonnes. Un appui sur l’année affiche douze années sur la même grille, dont cinq avant l’année consultée. Choisir une année ouvre ses mois. Les trois vues ont six rangées et le même pied avec « Fermer » en bouton mineur sur la moitié gauche. En mode période, « Confirmer » occupe la moitié droite et reste désactivé avant le deuxième choix. Les flèches et le balayage suivent la période affichée. En mode normal, seul le choix du jour valide la date. En mode période, les bornes reprennent le style sélectionné et les jours intermédiaires son fond avec un contour plus fin. La sélection et le triangle du jour courant sont indépendants. Les ronds plein et vide peuvent coexister dans un mois ou une année qui contient des séances réalisées et prévues.
+Le titre du mois ouvre une grille de douze mois sur deux colonnes. Un appui sur l’année affiche douze années sur la même grille, dont cinq avant l’année consultée. Choisir une année ouvre ses mois. Les trois vues ont six rangées et le même pied avec « Fermer » en bouton mineur sur la moitié gauche. En mode période, « Confirmer » occupe la moitié droite et reste désactivé avant le deuxième choix. Les flèches et le balayage suivent la période affichée. En mode normal, seul le choix du jour valide la date. En mode période, les bornes reprennent le style sélectionné et les jours intermédiaires son fond avec un texte turquoise foncé. La sélection et le triangle du jour courant sont indépendants. Les ronds plein et vide peuvent coexister dans un mois ou une année qui contient des séances réalisées et prévues.
 
 ## Objectif
 
@@ -90,7 +89,7 @@ Police système de l’appareil. Chiffres tabulaires dans les séries, indicateu
 - Icône seule dans une cible minimale de 44 × 44 px. Lucide embarqué, 20 px, trait constant 2 px. Pastille Ajouter 20 px, plus blanc sur turquoise dans un bouton mineur, turquoise sur noir dans un majeur.
 - Rayons de 6 px pour les cellules, 10 pour les contrôles, 12 pour les cartes et 16 pour les modales. Onglets ovales et navigation basse circulaire.
 - Échelle d’espacement de 2, 4, 6, 8, 12, 16 et 24 px. Employer 6 entre contrôles, 12 dans les cartes, 16 entre sections et 24 entre grands ensembles. Les grilles de séries peuvent conserver leurs marges compactes.
-- Bordure normale 1 px. Sélection 2 px vers l’intérieur sans déplacement. Ombre de carte interactive ou navigable décalée de 2 px vers le bas, flou 6 px, noir à 8 %.
+- Bordure normale 1 px. Sélection sur fond turquoise clair avec filet turquoise de 1 px. Saisie active et sélecteur ouvert sur fond blanc avec contour turquoise de 2 px sans déplacement. Ombre de carte interactive ou navigable décalée de 2 px vers le bas, flou 6 px, noir à 8 %.
 
 ## Composants et états
 
@@ -101,10 +100,11 @@ Police système de l’appareil. Chiffres tabulaires dans les séries, indicateu
 | Danger | Supprimer ou réinitialiser uniquement. Fond rouge à 7 % sur blanc, bord et texte rouge foncé. |
 | Filtre | Base mineure avec chevron. Le choix restrictif garde le fond sélectionné et le contour après fermeture. Retour à « Tout » pour neutraliser. |
 | Saisie | Base mineure. En édition, blanc et contour turquoise. Au repos, retour au gris même si renseignée. Erreur avec texte explicite et contour rouge. |
-| Tag mono | Fond gris commun et choix arrondis. Sélection blanche, texte turquoise foncé 600 et contour turquoise. |
+| Tag mono | Fond gris commun et choix arrondis. Sélection turquoise clair, texte noir 600 et filet turquoise de 1 px. |
 | Tag multi | Boutons indépendants. Fond sélectionné, contour turquoise et texte noir 600. |
-| Onglets et jours | Même sélection que les tags multiples. Aujourd’hui marqué par un triangle ▲ pointant vers le haut, séance réalisée avec point plein, prévue avec point creux. Les états se cumulent. |
-| Navigation basse | Barre blanche fixe de 64 px + marge de sécurité, filet supérieur de 1 px. Trois cibles jointives de même largeur, disques opaques de 52 px, icônes gris foncé ou turquoise sombre, anneau actif turquoise de 2 px. Le contenu défile au-dessus. |
+| Onglets | Fond emphase et texte noir 600 pour l’onglet actif. |
+| Jours, mois et années | Même sélection que les tags multiples. Aujourd’hui marqué par un triangle ▲ pointant vers le haut, séance réalisée avec point plein, prévue avec point creux. Les états se cumulent. |
+| Navigation basse | Barre blanche fixe de 64 px + marge de sécurité, filet supérieur de 1 px. Trois cibles jointives de même largeur, disques opaques de 52 px, icônes grises au repos. Menu principal et disque actif sur fond emphase avec icône noire. Garder les alertes du chronomètre. Le contenu défile au-dessus. |
 | Modale | Titre, contenu défilant, Annuler à gauche et Confirmer à droite. Pas de croix. Pour une destruction, nommer l’action et employer Danger. |
 | Clavier | Pavé numérique et ajustements rapides distincts. Préserver les quatre groupes de steppers du clavier. |
 
@@ -139,9 +139,9 @@ Les quatre vues de séries conservent le repos et masquent les unités. Historiq
 
 ### Saisie et retour d’appui · v62
 
-- Le champ simple et la zone multiligne partagent le fond gris au repos, puis le fond blanc `--focusedBack` et le contour turquoise `--focusedBord` au focus. Une erreur signalée par `aria-invalid=true` reste prioritaire. Le sélecteur reprend le blanc pendant toute l’ouverture, même filtré ou modifié. À la fermeture il retrouve son état antérieur ou celui du nouveau choix.
+- Le champ simple et la zone multiligne partagent le fond gris au repos, puis le fond blanc `--focusedBack` et un seul contour turquoise de 2 px `--focusedBord` au focus, y compris en modale. Une erreur signalée par `aria-invalid=true` reste prioritaire. Le sélecteur reprend le blanc pendant toute l’ouverture, même filtré ou modifié. À la fermeture il retrouve son état antérieur ou celui du nouveau choix.
 - Le retour « impact fonte » de `components/controls.js` comprime la commande en 75 ms sans déplacement vertical. Elle reste enfoncée jusqu’au relâchement. À pleine intensité, elle tombe alors de 5 px, se comprime à 86 % de hauteur et 97 % de largeur et s’assombrit de 12 %. Deux rebonds amortis de 2 px puis 0,5 px terminent le mouvement. La séquence de relâchement dure 220 ms. Les boutons ordinaires, menus, cartes, onglets, jours du calendrier simple et sélecteurs déclenchent leur action une seule fois après le dernier rebond. Une annulation ramène la commande au repos en 110 ms sans impact.
-- Au relâchement, le rebond démarre immédiatement. Le fond, le texte et le contour de sélection commencent 40 ms plus tard (`--paint-delay`) et finissent ensemble à 220 ms (`--release-duration`, en millisecondes). `controls.js` applique temporairement `data-release` pour prévisualiser le choix et effacer le précédent en choix simple. Réutiliser les règles visuelles de l’état final. Ne modifier ni les attributs ARIA ni les données pour cet aperçu. Les options de liste et les supersets restent sans contour. Le focus clavier reste immédiat.
+- Au relâchement, le rebond démarre immédiatement. Le fond, le texte et le contour de sélection commencent 40 ms plus tard (`--paint-delay`) et finissent ensemble à 220 ms (`--release-duration`, en millisecondes). `controls.js` applique temporairement `data-release` pour prévisualiser le choix et effacer le précédent en choix simple. Réutiliser les règles visuelles de l’état final. Ne modifier ni les attributs ARIA ni les données pour cet aperçu. Les options de liste sélectionnées ont un filet de 1 px. Les supersets conservent leur repère métier. Le focus clavier reste immédiat.
 - En sélection simple, la semaine et le calendrier appellent `controls.selectDay` avant tout chargement asynchrone. La sélection définitive remplace l’aperçu au même instant sur les deux dates. Le mode période conserve sa gestion des bornes.
 - Intensité de 100 % pour les boutons majeurs, les validations et le clavier, 75 % pour les autres boutons, les menus et la navigation, 50 % pour les champs, sélecteurs, cases, radios, tags, onglets et calendrier. Dans « Boutons et saisie », les cases multiples, radios et tags mono précèdent « Matériel · choix multiples ». Les exemples reprennent `.app-check` et `App.TagGroup`.
 - Les champs natifs, liens, touches du clavier et cellules de saisie des séries, le chronomètre, les points de graphique et les deux dates d’une période gardent leur réponse immédiate. Préserver aussi le geste direct pour le sélecteur de fichiers, la copie et le partage système avec `data-immediate`. Les glissements et le déplacement de cartes gardent leurs propres gestes.
@@ -150,7 +150,7 @@ Les quatre vues de séries conservent le repos et masquent les unités. Historiq
 
 ### Listes de valeurs et navigation · v54
 
-- Utiliser `controls.metricControl` pour les modificateurs de Mésocycle, Progression et Ajout de routine ainsi que le seuil RPE. La galerie « Cartes dépliables et valeurs » illustre le paramètre facultatif `optionIcon(valeur)` qui renvoie un nom Lucide. Le choix courant partage avec le superset un carré coché de 22 px à droite, arrondi de 4 px comme la case à cocher. La ligne sélectionnée utilise le fond de sélection sans bordure ni ombre. Le focus clavier reste visible.
+- Utiliser `controls.metricControl` pour les modificateurs de Mésocycle, Progression et Ajout de routine ainsi que le seuil RPE. La galerie « Cartes dépliables et valeurs » illustre le paramètre facultatif `optionIcon(valeur)` qui renvoie un nom Lucide. Le choix courant partage avec le superset un carré coché de 22 px à droite, arrondi de 4 px comme la case à cocher. L’option choisie utilise le fond turquoise clair et un filet intérieur de 1 px. Le focus clavier reste visible.
 - La liste utilise `modalDialog.show` au premier plan. Le fond transparent intercepte tout le geste extérieur jusqu’au clic. Échap ou le premier toucher extérieur ferme uniquement la liste. Une action en arrière-plan demande un second toucher.
 - Largeur fixe de 60 % de la zone visible, marges de 8 px, lignes de 44 px minimum. La hauteur suit le contenu jusqu’à 90 % de la hauteur visible, sans limite de nombre de choix. Au-delà, la liste défile et présente le choix courant dès l’ouverture. La liste recouvre le champ. Quand la liste dispose de place sous le champ, elle se déplie vers le bas depuis le haut du champ. Quand elle se loge au-dessus, elle se déplie vers le haut depuis le bas du champ. Si aucun côté ne suffit, décaler la liste juste assez pour la garder visible. Conserver le défilement pour les listes plus longues ou sur écran court. Réutiliser le blanc des en-têtes `--priorityBack` à 95 % avec flou pour les listes et opaque pour les modales et menus contextuels. Conserver le rayon A0. Ouverture depuis le champ avec la progression commune de 220 ms. La liste s’étend depuis 65 % de sa hauteur avec deux rebonds amortis et un dépassement maximal de 4 px. Ouverture immédiate avec réduction des animations.
 - Tous les champs déroulants utilisent la liste commune. Le mode simple affiche une valeur, un éventuel pictogramme Lucide et le chevron. Le texte long est tronqué dans le champ et affiché en entier dans la liste. La classe `library-filter` conserve le contour actif après un choix restrictif.
@@ -161,7 +161,7 @@ Les quatre vues de séries conservent le repos et masquent les unités. Historiq
 
 ### Tags à choix unique
 
-Utiliser `App.TagGroup` avec `mode: 'mono'`. Le groupe porte une seule surface grise, même sur plusieurs lignes. La sélection est une pastille blanche bordée de turquoise, avec un texte en `--accent-dark`. Les autres choix restent transparents. La dernière rangée conserve la largeur des colonnes et l’alignement à gauche. Un second appui sur la sélection la conserve. Le calendrier garde son action dédiée. Les notes peuvent rester sans valeur avant la première réponse.
+Utiliser `App.TagGroup` avec `mode: 'mono'`. Le groupe porte une seule surface grise, même sur plusieurs lignes. La sélection est une pastille turquoise clair bordée de turquoise, avec un texte noir. Les autres choix restent transparents. La dernière rangée conserve la largeur des colonnes et l’alignement à gauche. Un second appui sur la sélection la conserve. Le calendrier garde son action dédiée. Les notes peuvent rester sans valeur avant la première réponse.
 
 Pour deux choix, utiliser `App.TagGroup.binary` et, pour l’exécution, `App.TagGroup.symmetry`. La modale gère la confirmation et l’annulation. Les onglets de navigation et les cases à cocher gardent leurs propres comportements. Dans la galerie « Boutons et saisie », comparer Exécution, Note et Matériel aux tags multiples.
 

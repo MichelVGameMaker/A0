@@ -1,7 +1,7 @@
 #dsDevelopment {line-height:var(--control-h);cursor:pointer}
 /* Styles expérimentaux strictement limités au catalogue. */
 #a0Design {
-  --ds-active:var(--surface-selected);
+  --ds-active:var(--emphase);
   --ds-edge:var(--edge-card);
   --ds-ink:var(--ink-secondary);
   position:fixed; inset:0; margin:0 auto; border:0;
@@ -38,17 +38,17 @@
 #a0Design .input {display:block;margin-bottom:6px}
 #a0Design #dsPages + .metric-control {margin-block:6px;max-width:min(548px, 96%);flex:none}
 #a0Design .dsPills button {border-radius:99px}
-#a0Design .dsDays {gap:clamp(0px,calc((100vw - 320px)/6),2px);overflow-x:auto;grid-auto-columns:minmax(44px,1fr)}
+#a0Design .dsDays {--ds-active:var(--surface-selected);gap:clamp(0px,calc((100vw - 320px)/6),2px);overflow-x:auto;grid-auto-columns:minmax(44px,1fr)}
 #a0Design .dsDays button {font-size:var(--fs-small);line-height:14px;height:54px}
 #a0Design .dsDays span {display:block;height:12px}
 #a0Design .dsGroup button:is([aria-pressed=true],[data-release=on]):where(:not([data-release=off])) {
   background-color:var(--ds-active);color:black;border-color:var(--emphase);
-  box-shadow:inset 0 0 0 1px var(--emphase);font-weight:var(--weight-semibold);
+  font-weight:var(--weight-semibold);
 }
 #a0Design #dsError {color:var(--red)}
 #a0Design button:disabled {--button-bg:var(--bodyBack);--button-border:var(--panelBord);color:var(--ink-disabled);opacity:1}
 #a0Design button:enabled:active {filter:brightness(.91)}
-#a0Design :focus-visible {outline:2px solid var(--accent-dark);outline-offset:-4px}
+#a0Design :focus-visible:where(:not(.input,textarea,select)) {outline:2px solid var(--accent-dark);outline-offset:-4px}
 #a0Design .dsLine {display:flex;gap:8px;align-items:center;min-height:42px;border-bottom:1px solid var(--ds-edge)}
 #a0Design .dsLine i {width:28px;height:28px;border:1px solid var(--edge-card);border-radius:6px}
 #a0Design .dsLine b {height:20px;background:var(--emphase)}
@@ -81,21 +81,3 @@
 
 
 #a0Design .dsNav {--nav-safe:0px}
-
-/* Comparaison locale dans Sélection et navigation. */
-#a0Design .dsProposal :is(.tags:where(:not(#dsCompare)) .tag,.dsDays button):is([aria-pressed=true],[data-release=on]):not([data-release=off]) {
-  background:var(--surface-selected);
-  border-color:var(--emphase);
-  color:var(--selectedColor);
-  box-shadow:none;
-}
-#a0Design .dsProposal #dsChoice .tag:is([aria-pressed=true],[data-release=on]):not([data-release=off]) {
-  box-shadow:var(--selection-ring);
-}
-#a0Design .dsProposal :is(.dsPills,.dsNav) button:is([aria-pressed=true],[data-release=on]):not([data-release=off]) {
-  color:var(--black);
-}
-#a0Design .dsProposal .dsPills button:is([aria-pressed=true],[data-release=on]):not([data-release=off]),
-#a0Design .dsProposal .dsNav button:is([aria-pressed=true],[data-release=on]):not([data-release=off])::before {
-  background:var(--emphase);
-}

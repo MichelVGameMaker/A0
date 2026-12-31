@@ -334,9 +334,11 @@ body{
     border:1px solid var(--edge-card);
     border-radius:50%;
 }
-.nav-strip .tab:is([aria-pressed=true],[data-release=on],#navMenu,#navTimer)::before {border:2px solid var(--emphase)}
-#navMenu, .nav-strip .tab:is([aria-pressed=true],[data-release=on]) {color:var(--accent-dark)}
-.nav-strip .tab[data-release=on]::before, #navMenu[aria-expanded=true]:where(:not([data-release=off]))::before {background:var(--surface-selected)}
+#navTimer::before {border:1px solid var(--emphase)}
+.nav-strip .tab:is([aria-pressed=true],[data-release=on],#navMenu,#navTimer[aria-expanded=true]):where(:not([data-release=off]))::before {
+  background:var(--emphase);border-color:var(--emphase);
+}
+.nav-strip .tab:is([aria-pressed=true],[data-release=on],#navMenu):where(:not([data-release=off],#navTimer)) {color:var(--black)}
 .nav-strip .tab:focus-visible {outline:2px solid var(--accent-dark);outline-offset:-3px}
 #navBack:disabled {color:var(--ink-disabled);cursor:default}
 #navBack:disabled::before {background:var(--bodyBack)}
@@ -3594,7 +3596,6 @@ button.list-card .element, button.list-card .details { display:block }
 .coach-tabs,.coach-metrics { display:flex; gap:4px }
 .coach-tabs { padding:4px; background:var(--coach-tabs); border-radius:14px }
 .coach-tabs button { flex:1; min-height:40px; border:0; border-radius:11px; background:transparent; color:inherit; font:var(--type-control) }
-.coach-tabs [aria-pressed=true]:where(:not([data-release=off])) { background:white; box-shadow:0 1px 5px var(--coach-shadow) }
 #coachBody article:not(.list-card) { background:white; border-radius:18px; padding:18px; margin:14px 0; overflow-wrap:anywhere }
 #coachBody .coach-hero { background:var(--coach-hero); color:white }
 .coach-hero small { color:var(--coach-highlight); font-weight:var(--weight-semibold) }
@@ -3717,10 +3718,10 @@ button:disabled .action-disc {background:var(--darker_grey);color:var(--bodyBack
 }
 .tag,.tags.mono .tag,header .stats-toggle-btn,.stats-toggle-btn {font:var(--weight-medium) var(--fs-control)/1.2 var(--font);color:var(--ink-secondary)}
 .tag {border-radius:var(--control-radius)}
-:is(.tag.selected,.tag.is-active,.day-cell.selected,.stats-toggle-btn.is-active,header .stats-toggle-btn.is-active,.metric-control-button.is-filtered,.exercise-history-session.is-selected):where(:not([data-release=off])),
-:is(.tag,.day-cell,.stats-toggle-btn,header .stats-toggle-btn,.analysis-session)[data-release=on] {
+:is(.tag.selected,.tag.is-active,.day-cell.selected,.metric-control-button.is-filtered,.exercise-history-session.is-selected):where(:not([data-release=off])),
+:is(.tag,.day-cell,.analysis-session)[data-release=on] {
   color:var(--black);background-color:var(--surface-selected);border-color:var(--emphase);
-  box-shadow:var(--selection-ring);font-weight:var(--weight-semibold);
+  font-weight:var(--weight-semibold);
 }
 
 /* Choix unique : une seule surface pour toutes les lignes. */
@@ -3753,9 +3754,9 @@ button:disabled .action-disc {background:var(--darker_grey);color:var(--bodyBack
   box-shadow:none;
 }
 .tags[data-tag-mode="mono"] > .tag:is(.selected,[data-release=on]):not([data-release=off]) {
-  color:var(--accent-dark);
-  background:var(--surface-card);
-  box-shadow:inset 0 0 0 2px var(--emphase);
+  color:var(--selectedColor);
+  background:var(--selectedBack);
+  box-shadow:var(--selection-ring);
   font-weight:var(--weight-semibold);
 }
 .tags[data-tag-mode="mono"] > .tag:focus-visible {
@@ -3786,11 +3787,14 @@ button:disabled .action-disc {background:var(--darker_grey);color:var(--bodyBack
 .metric-control-value {flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
 .metric-control-button:disabled,.metric-control-option:disabled {color:var(--ink-disabled);cursor:default}
 .metric-control-button strong {margin-left:auto;font-weight:var(--weight-semibold);white-space:nowrap}
-.metric-control-button.is-modified {background:var(--surface-selected)}
+.metric-control-button.is-modified {background:var(--selectedBack);border-color:var(--selectedBord)}
+.metric-control-option:is([aria-pressed=true],[data-release=on]):where(:not([data-release=off])) {
+  box-shadow:var(--selection-ring);color:var(--selectedColor);font-weight:var(--weight-semibold);
+}
 :is(.input,select,textarea):not(.set-edit-input):focus,
 .metric-control-button:is([aria-expanded=true],[data-release=on])[aria-haspopup=dialog] {
   background-color:var(--focusedBack);color:var(--black);
-  border-color:var(--focusedBord);box-shadow:var(--selection-ring)
+  border-color:var(--focusedBord);box-shadow:var(--selection-ring);outline:none
 }
 .input[aria-invalid=true]:not(.set-edit-input) {
   background:var(--surface-danger);border-color:var(--red);
@@ -3807,7 +3811,10 @@ button:disabled .action-disc {background:var(--darker_grey);color:var(--bodyBack
 .meso-card__header > svg {flex:none;color:var(--ink-icon)}
 .exercise-history-session,.stats-chart-card,#coachBody article:not(.coach-hero) {background:var(--surface-card);border:1px solid var(--edge-card);border-radius:var(--radius)}
 #coachBody article:not(.coach-hero) {color:var(--black)}
-.coach-tabs button:is([aria-pressed=true],[data-release=on]):where(:not([data-release=off])) {background:var(--surface-selected);color:black;box-shadow:inset 0 0 0 2px var(--emphase)}
+:is(header .stats-toggle-btn,.stats-toggle-btn):is(.is-active,[data-release=on]):where(:not([data-release=off])),
+.coach-tabs button:is([aria-pressed=true],[data-release=on]):where(:not([data-release=off])) {
+  background:var(--emphase);color:var(--black);border-color:var(--emphase);font-weight:var(--weight-semibold);
+}
 .inline-keyboard-action--emphase,.inline-keyboard-action--emphase-light {color:black}
 
 .meso-cycle-tags .tag {padding-inline:2px}

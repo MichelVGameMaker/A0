@@ -131,7 +131,7 @@ def checked_square(row):
             mark.width==='22px' && mark.height==='22px' && mark.borderRadius==='4px' &&
             mark.backgroundImage!=='none' && mark.backgroundColor===accent &&
             box.backgroundColor!=='rgba(0, 0, 0, 0)' &&
-            (!row.matches('.metric-control-option') || (box.borderWidth==='0px' && box.boxShadow==='none'))
+            (!row.matches('.metric-control-option') || (box.borderWidth==='0px' && box.boxShadow.includes('0px 1px inset') && box.backgroundColor==='rgb(230, 250, 248)'))
     }""")
 
 def selector_alignment(menu):
@@ -343,7 +343,7 @@ def press_feedback(page):
     day = page.locator("#weekStrip .week-page:has(.selected) .day-cell:not(.selected)").first
     day.evaluate("""el => el.addEventListener('pointerup', () => {
         const animations = el.getAnimations()
-        window.paint = animations.find(a=>a.transitionProperty==='box-shadow')
+        window.paint = animations.find(a=>a.transitionProperty==='border-left-color')
         window.bounce = animations.find(a=>a.effect.getKeyframes().some(k=>k.scale))
         animations.forEach(a=>a.pause())
     }, {once:true})""")
@@ -364,7 +364,8 @@ def press_feedback(page):
     page.wait_for_function("!document.querySelector('#weekStrip [data-release]')")
     assert page.evaluate("""newDay.matches('.selected[aria-pressed=true]') &&
         oldDay.matches('[aria-pressed=false]:not(.selected)') &&
-        getComputedStyle(newDay).boxShadow !== 'none' && getComputedStyle(oldDay).boxShadow === 'none'""")
+        getComputedStyle(newDay).boxShadow === 'none' && getComputedStyle(newDay).borderLeftColor === 'rgb(2, 204, 186)' &&
+        getComputedStyle(oldDay).borderLeftColor !== 'rgb(2, 204, 186)'""")
     page.reload()
     expect(page.locator("#screenSessions .day-cell.selected").first).to_be_visible()
 
@@ -373,7 +374,7 @@ def gallery(page):
     root = page.locator("#a0Design")
     pages = root.locator("#dsPagesButton")
     expect(pages).to_have_text("Sélection et navigation")
-    expect(root.locator("#dsCompare .selected")).to_have_text("Proposition")
+    expect(root.locator("#dsCompare")).to_have_count(0)
     def show(label):
         pages.click()
         root.locator(".metric-control-menu:modal").get_by_role("button",name=label,exact=True).click()
@@ -388,12 +389,10 @@ def gallery(page):
         expect(root.locator("#dsVolumeSummary .analysis-goal")).to_have_count(2)
         expect(root.locator("#dsMetricSummary .analysis-change")).to_have_text("+2 kg vs 07/12")
         show("Sélection et navigation")
-        for selector in ("#dsChoice .selected", "#dsChoices .selected", ".dsDays [aria-pressed=true]"):
-            expect(root.locator(selector).first).to_have_css("background-color","rgb(230, 250, 248)")
+        expect(root.locator("section:visible h2")).to_have_text(["Onglets","Calendrier","Navigation basse"])
+        expect(root.locator(".dsDays [aria-pressed=true]")).to_have_css("background-color","rgb(230, 250, 248)")
         expect(root.locator(".dsPills [aria-pressed=true]")).to_have_css("background-color","rgb(2, 204, 186)")
-        root.locator("#dsCompare .tag").first.tap()
-        expect(root.locator("#dsChoice .selected")).to_have_css("background-color","rgb(255, 255, 255)")
-        root.locator("#dsCompare .tag").last.tap()
+        assert root.locator(".dsNav [aria-pressed=true]").evaluate("el=>getComputedStyle(el,'::before').backgroundColor==='rgb(2, 204, 186)'")
         show("Couleurs et typographie")
         assert "NaN" not in root.inner_text()
         show("Boutons et saisie")
@@ -403,12 +402,14 @@ def gallery(page):
         expect(root.locator("#dsSymmetry .tag")).to_have_count(2)
         expect(root.locator("#dsSymmetry .selected")).to_have_text("Symétrique")
         expect(root.locator("#dsRating .tag")).to_have_count(11)
-        expect(root.locator("#dsMono .selected")).to_have_css("background-color","rgb(255, 255, 255)")
+        for tag in ("#dsMono", "#dsMulti"):
+            expect(root.locator(tag+" .selected").first).to_have_css("background-color","rgb(230, 250, 248)")
         expect(root.locator("#dsMono .selected")).to_have_css("border-radius","999px")
         assert root.locator("#dsMulti .tag").evaluate_all("xs => xs.every(x=>getComputedStyle(x).borderRadius !== '999px')")
         for selector in ("input.input:not([aria-invalid])","textarea.input"):
             field = root.locator(selector).first
             field.focus()
+            expect(field).to_have_css("outline-style","none")
             expect(field).to_have_css("background-color","rgb(255, 255, 255)")
         if width == 390:
             mono = root.locator("#dsMono")

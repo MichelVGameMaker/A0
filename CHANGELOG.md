@@ -2,6 +2,11 @@
 
 Historique synthétique à partir de la refonte récente. Pour chaque livraison, ajouter en tête le changement visible, les parcours touchés et les protections importantes. La version désigne le cache applicatif.
 
+## v86
+
+- Tags, dates et options sélectionnées sur fond turquoise clair avec filet de 1 px. Onglets et navigation active sur fond emphase. Contour unique de 2 px pour les champs actifs et les sélecteurs ouverts.
+- Design System · La rubrique Sélection et navigation conserve les onglets, le calendrier et la barre basse. Les tags restent dans Boutons et saisie.
+
 ## v85
 
 - Calendrier partagé · Toucher l’année au-dessus des mois permet de parcourir les années par groupes de douze. La sélection des jours et des périodes reste indépendante de la navigation.
