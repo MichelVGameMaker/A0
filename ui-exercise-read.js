@@ -424,10 +424,10 @@
         if (!container) {
             const { exReadOrigin, exReadHero, exReadMuscleMain, exReadMuscleSecondary, exReadInstruc } = assertRefs();
             if (exercise.image) {
-                exReadHero.src = exercise.image;
+                A.exerciseImages.show(exReadHero, exercise.image);
                 exReadHero.classList.remove('exercise-hero-placeholder');
             } else {
-                exReadHero.src = new URL('icons/placeholder-64.png', document.baseURI).href;
+                A.exerciseImages.show(exReadHero, null);
                 exReadHero.classList.add('exercise-hero-placeholder');
             }
             exReadHero.alt = exercise.name || 'exercice';
@@ -456,7 +456,7 @@
             : '<li>—</li>';
         container.innerHTML = `
             <div class="panel exercise-read-panel">
-                <img src="${escapeAttribute(image)}" alt="aperçu exercice" class="image_big" />
+                <img alt="aperçu exercice" class="image_big" />
                 <div class="lbl">Principal : ${escapeHtml(ucFirst(main))}</div>
                 <div class="lbl">Secondaires : ${escapeHtml(secondary || '—')}</div>
                 <div class="details">${escapeHtml(originLabel || '')}</div>
@@ -465,6 +465,7 @@
                 </div>
             </div>
         `;
+        A.exerciseImages.show(container.querySelector('img'), image);
     }
 
     function setActiveTab(nextTab) {

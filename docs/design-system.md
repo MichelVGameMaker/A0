@@ -252,3 +252,7 @@ Dans Coach → Semaine, les journées réutilisent controls.disclosure de Mésoc
 ### Hauteur des zones de texte
 
 Dans le corps de la modale standard, `note-fields` répartit la hauteur disponible entre les groupes, libellés compris. Les instructions de routine occupent tout le groupe. Dans Commentaire de séance, instructions et commentaires disposent chacun d’une moitié et défilent indépendamment. Avec `note-fields--exercise`, la zone de saisie occupe 50 % de la hauteur utile. Sur écran court, le corps défile pour garder les contrôles accessibles et les actions en place.
+
+### Image d’exercice
+
+Dans la fiche d’édition, reprendre la carte de bibliothèque (`list-card`, vignette et bouton mineur Modifier). La modale standard `modalDialog` réunit aperçu, choix de source, saisie du lien et état de chargement. Confirmer applique le choix au brouillon de la fiche. Restaurer ne concerne que l’image native. Les sélecteurs de fichier utilisent `data-immediate` pour conserver le geste utilisateur.

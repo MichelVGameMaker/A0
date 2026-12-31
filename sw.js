@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'v93';
+const CACHE_VERSION = 'v94';
 const CACHE_NAME = `a0-cache-${CACHE_VERSION}`;
 const CORE_ASSETS = [
   './',
@@ -7,10 +7,10 @@ const CORE_ASSETS = [
   './design-system.css?v=91',
   './design-system.js?v=91',
   './manifest.webmanifest',
-  './components/lucide.js?v=52',
+  './components/lucide.js?v=94',
   './cfg.js?v=92',
   './data-exchange.js',
-  './db.js?v=78',
+  './db.js?v=94',
   './state.js?v=82',
   './preferences.js?v=68',
   './components/controls.js?v=92',
@@ -23,9 +23,11 @@ const CORE_ASSETS = [
   './ui-week-strip.js?v=62',
   './ui-month-calendar.js?v=85',
   './ui-session.js?v=76',
-  './ui-exercise-read.js?v=92',
-  './ui-exercise-edit.js?v=92',
-  './ui-exercises-list.js?v=92',
+  './ui-exercise-read.js?v=94',
+  './vendor/fflate.js?v=94',
+  './exercise-images.js?v=94',
+  './ui-exercise-edit.js?v=94',
+  './ui-exercises-list.js?v=94',
   './ui-routines-list.js?v=92',
   './ui-routine-edit.js?v=67',
   './ui-routine-execution-edit.js?v=67',
@@ -33,7 +35,7 @@ const CORE_ASSETS = [
   './ui-meso.js?v=83',
   './ui-progression.js?v=63',
   './ui-preferences.js?v=91',
-  './ui-settings.js?v=91',
+  './ui-settings.js?v=94',
   './ui-admin.js?v=63',
   './ui-fithero-mapping.js?v=79',
   './ui-volume.js?v=92',

@@ -95,3 +95,11 @@ Dans Réglages → Données, les quatre cartes de sauvegarde et d’import réut
 - Sans routine incluse, la référence locale de même identifiant est utilisée sans comparaison. Si elle manque aussi, le lot est refusé avant écriture.
 
 Les plans sont ajoutés sans remplacer les plans existants. `db.writeImport` enregistre plans et routines ensemble. Les commandes FitHero sont dans Réglages → Application → Admin. « Gérer » associe les slugs inconnus et « Mettre à jour » génère le fichier de mapping.
+
+## Images des exercices (v94)
+
+`exercise-images.js` partage l’aperçu, la préparation et la résolution différée des images entre liste, fiche et éditeur. Une référence `a0-image:<id>` pointe vers un Blob dans `exercise_images` (IndexedDB v5). Le fichier et l’exercice ou sa personnalisation sont écrits et supprimés ensemble. Les chemins natifs restent inchangés. Les anciennes URL restent distantes tant qu’on ne les télécharge pas explicitement.
+
+Téléchargement HTTPS sans identifiants, soumis à CORS. Entrée limitée à 15 Mio, GIF conservé tel quel, image fixe réduite à 800 px sur le grand côté, en WebP ou JPEG si l’encodage WebP manque. Le stockage est indépendant du cache mais disparaît lors d’un Reset ou d’un effacement des données du site.
+
+Réglages → Admin exporte une archive ZIP A0 (100 Mio maximum, entrées non compressées, fflate 0.8.4 embarqué sous licence MIT). Elle contient `exercises.json` au format v2 avec un manifeste `images` et les fichiers personnalisés dans `images/`. L’import vérifie les associations, l’empreinte SHA-256 des images, le décodage et les références métier avant remplacement atomique. Un ancien JSON sans pièces jointes remplace aussi les images personnalisées. Conserver le ZIP entier.

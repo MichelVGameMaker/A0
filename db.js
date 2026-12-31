@@ -2,10 +2,11 @@
 const db = (() => {
     /* STATE */
     const DB_NAME = 'A0-db';
-    const DB_VER = 4;
+    const DB_VER = 5;
     let handle;
     let memoryMode = false;
     const memoryStores = {
+        exercise_images: new Map(),
         exercises_native: new Map(),
         exercises_overrides: new Map(),
         exercises_user: new Map(),
@@ -178,8 +179,9 @@ const db = (() => {
      * Importe les exercices externes la première fois.
      * @returns {Promise<void>} Promesse résolue une fois l'import terminé ou ignoré.
      */
-    async function readExerciseLibrary() {
-        const names = A0DataExchange.stores;
+    async function readExerciseLibrary(includeImages = false) {
+        const names = [...A0DataExchange.stores];
+        if (includeImages) names.push('exercise_images');
         if (memoryMode) return Object.fromEntries(names.map(name => [name, Array.from(memoryStore(name).values())]));
         if (!handle) throw new Error('IndexedDB non initialisé.');
         return new Promise((resolve, reject) => {
@@ -202,7 +204,10 @@ const db = (() => {
         }
     }
 
-    async function replaceExerciseLibrary(data) {
+    async function replaceExerciseLibrary(data, images = []) {
+        if (memoryMode && images.length) throw new Error('Stockage local indisponible.');
+        data = { ...data, exercise_images: images };
+        const stores = [...A0DataExchange.stores, 'exercise_images'];
         const dependencyStores = ['sessions', 'routines', 'plans'];
         if (memoryMode) {
             const dependencies = dependencyStores.map(name => Array.from(memoryStore(name).values()));
@@ -212,7 +217,7 @@ const db = (() => {
         }
         if (!handle) throw new Error('IndexedDB non initialisé.');
         return new Promise((resolve, reject) => {
-            const tx = handle.transaction([...A0DataExchange.stores, ...dependencyStores], 'readwrite');
+            const tx = handle.transaction([...stores, ...dependencyStores], 'readwrite');
             let failure;
             tx.oncomplete = () => resolve();
             tx.onabort = () => reject(failure || tx.error || new Error('Import de la bibliothèque annulé.'));
@@ -225,7 +230,7 @@ const db = (() => {
                     if (--remaining !== 0) return;
                     try {
                         assertLibraryReferences(data, ...dependencyStores.map(key => dependencies[key]));
-                        for (const storeName of A0DataExchange.stores) {
+                        for (const storeName of stores) {
                             const store = tx.objectStore(storeName);
                             store.clear();
                             for (const row of data[storeName]) store.add(row);
@@ -314,6 +319,7 @@ const db = (() => {
             const request = indexedDB.open(DB_NAME, DB_VER);
             request.onupgradeneeded = (event) => {
                 const database = event.target.result;
+                if (event.oldVersion < 5) database.createObjectStore('exercise_images', { keyPath: 'id' });
                 if (!database.objectStoreNames.contains('exercises_native')) {
                     database.createObjectStore('exercises_native', { keyPath: 'id' });
                 }
@@ -352,7 +358,7 @@ const db = (() => {
                     }
                 }
 
-                if (database.objectStoreNames.contains('exercises')) {
+                if (event.oldVersion < 4 && database.objectStoreNames.contains('exercises')) {
                     const legacyStore = event.target.transaction.objectStore('exercises');
                     const userStore = event.target.transaction.objectStore('exercises_user');
                     const existingRequest = legacyStore.getAll();
@@ -550,38 +556,62 @@ const db = (() => {
         return nativeCount + userCount + importCount;
     }
 
-    async function putExercise(exercise) {
+    // Keep the image and the exercise in sync even if storage runs out.
+    async function writeExercise(store, id, row, image) {
+        if (memoryMode || image === undefined) {
+            if (image) throw new Error('Stockage local indisponible.');
+            return row ? rawPut(store, row) : rawDelete(store, id);
+        }
+        return new Promise((resolve, reject) => {
+            const tx = handle.transaction([store, 'exercise_images'], 'readwrite');
+            tx.oncomplete = () => resolve(true);
+            tx.onabort = () => reject(tx.error || new Error('Enregistrement annulé.'));
+            const media = tx.objectStore('exercise_images');
+            try {
+                if (image) media.put({ id, blob: image });
+                else media.delete(id);
+                if (row) tx.objectStore(store).put(row);
+                else tx.objectStore(store).delete(id);
+            } catch (error) {
+                tx.abort();
+                reject(error);
+            }
+        });
+    }
+
+    async function putExercise(exercise, image) {
+        const write = (store, row) => writeExercise(store, exercise.id, row, image);
         if (!exercise || typeof exercise !== 'object') {
             return false;
         }
         const origin = exercise.origin;
         if (origin === 'native') {
-            return rawPut('exercises_native', exercise);
+            return write('exercises_native', exercise);
         }
         if (origin === 'import') {
-            return rawPut('exercises_import', exercise);
+            return write('exercises_import', exercise);
         }
         if (origin === 'user') {
-            return rawPut('exercises_user', exercise);
+            return write('exercises_user', exercise);
         }
 
         const id = exercise.id;
         const isUser = isUserExerciseId(id);
         const isImport = isImportExerciseId(id);
         if (isUser) {
-            return rawPut('exercises_user', { ...exercise, origin: 'user' });
+            return write('exercises_user', { ...exercise, origin: 'user' });
         }
         if (isImport) {
-            return rawPut('exercises_import', { ...exercise, origin: 'import' });
+            return write('exercises_import', { ...exercise, origin: 'import' });
         }
         const native = await rawGet('exercises_native', id);
         if (native) {
             const sanitized = { ...exercise };
             delete sanitized.origin;
             delete sanitized.native_id;
-            return rawPut('exercises_overrides', sanitized);
+            return write('exercises_overrides', sanitized);
         }
-        return rawPut('exercises_user', { ...exercise, origin: exercise.origin || 'user' });
+        return write('exercises_user', { ...exercise, origin: exercise.origin || 'user' });
     }
 
     async function deleteExercise(id) {
@@ -590,19 +620,19 @@ const db = (() => {
         }
         const native = await rawGet('exercises_native', id);
         if (native) {
-            return rawDelete('exercises_overrides', id);
+            return writeExercise('exercises_overrides', id, null, null);
         }
         if (isImportExerciseId(id)) {
-            return rawDelete('exercises_import', id);
+            return writeExercise('exercises_import', id, null, null);
         }
         if (isUserExerciseId(id)) {
-            return rawDelete('exercises_user', id);
+            return writeExercise('exercises_user', id, null, null);
         }
         const storedUser = await rawGet('exercises_user', id);
         if (storedUser) {
-            return rawDelete('exercises_user', id);
+            return writeExercise('exercises_user', id, null, null);
         }
-        return rawDelete('exercises_import', id);
+        return writeExercise('exercises_import', id, null, null);
     }
 
     function mergeExercise(native, override) {
@@ -1004,6 +1034,7 @@ const db = (() => {
         persistent: () => Boolean(handle && !memoryMode),
         get,
         put,
+        putExercise,
         getAll,
         count,
         del,

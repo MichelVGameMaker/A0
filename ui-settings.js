@@ -973,10 +973,10 @@
     async function exportExercisesLibrary(button) {
         if (button) button.disabled = true;
         try {
-            const raw = await db.readExerciseLibrary();
+            const { exercise_images: images, ...raw } = await db.readExerciseLibrary(true);
             const data = A0DataExchange.prepareLibrary(A0DataExchange.libraryPayload(raw), CFG);
             const payload = A0DataExchange.libraryPayload(data);
-            const filename = `KroM_exercises_${formatDateStamp()}.json`;
+            const filename = `KroM_exercises_${formatDateStamp()}.zip`;
             if (!await confirmExport({
                 title: 'Sauvegarde de la bibliothèque d’exercices',
                 message: buildExportMessage({
@@ -984,7 +984,7 @@
                     verbSingular: 'exporté', verbPlural: 'exportés', filename
                 })
             })) return;
-            downloadJson(filename, payload);
+            downloadBlob(filename, await A.exerciseImages.archive(payload, images));
         } catch (error) {
             console.warn('Export de la bibliothèque échoué :', error);
             alert('L’export de la bibliothèque a échoué. ' + error.message);
@@ -1000,17 +1000,20 @@
         if (button) button.disabled = true;
         let committed = false;
         try {
-            const payload = await readJsonFile(file);
+            const { payload, images } = /\.zip$/i.test(file.name)
+                ? await A.exerciseImages.unpack(file)
+                : { payload: await readJsonFile(file), images: [] };
             const data = A0DataExchange.prepareLibrary(payload, CFG);
+            A.exerciseImages.validate(data, images);
             const count = A0DataExchange.libraryCount(data);
-            const message = 'Remplacer la bibliothèque actuelle par ' + count + ' exercices ? '
+            const message = 'Remplacer la bibliothèque actuelle par ' + count + ' exercices et ' + images.length + ' images personnalisées ? '
                 + 'Les séances, routines et plans ne seront pas modifiés.'
                 + (Array.isArray(payload) ? '\nAncien export : origine déduite des identifiants ; détails non exportés non récupérables.' : '');
             const confirmed = A.components?.confirmDialog?.confirm
                 ? await A.components.confirmDialog.confirm({ title: 'Import de la bibliothèque', message, confirmLabel: 'Importer', variant: 'danger' })
                 : window.confirm(message);
             if (!confirmed) return;
-            await db.replaceExerciseLibrary(data);
+            await db.replaceExerciseLibrary(data, images);
             committed = true;
             const success = count + ' exercices chargés.';
             if (A.components?.confirmDialog?.alert) {
@@ -1115,13 +1118,16 @@
 
     function downloadJson(filename, data) {
         const payload = JSON.stringify(data, null, 2);
-        const blob = new Blob([payload], { type: 'application/json' });
+        downloadBlob(filename, new Blob([payload], { type: 'application/json' }));
+    }
+
+    function downloadBlob(filename, blob) {
         const url = URL.createObjectURL(blob);
         const link = document.createElement('a');
         link.href = url;
         link.download = filename;
         link.click();
-        URL.revokeObjectURL(url);
+        setTimeout(() => URL.revokeObjectURL(url), 30000);
     }
 
     function confirmExport({ title, message }) {

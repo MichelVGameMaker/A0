@@ -49,7 +49,7 @@
             A.components.controls.actionBadge(refs.exEditDelete);
             refs.exName.value = exercise.name || '';
             refs.exTargetMuscle.value = exercise.muscle || '';
-            refs.exImage.value = exercise.image || '';
+            A.exerciseImages.reset(exercise);
             refs.exInstr.value = Array.isArray(exercise.instructions)
                 ? exercise.instructions.join('\n')
                 : '';
@@ -59,7 +59,7 @@
         } else {
             refs.exName.value = '';
             refs.exTargetMuscle.value = '';
-            refs.exImage.value = '';
+            A.exerciseImages.reset();
             refs.exInstr.value = '';
             tagGroups.equipment?.clearSelection();
             populateSecondary();
@@ -96,7 +96,6 @@
         refs.exGroupInfo = document.getElementById('exGroupInfo');
         refs.exEquip = document.getElementById('exEquip');
         refs.exSecMuscles = document.getElementById('exSecMuscles');
-        refs.exImage = document.getElementById('exImage');
         refs.exInstr = document.getElementById('exInstr');
         refsResolved = true;
         return refs;
@@ -116,7 +115,6 @@
             'exGroupInfo',
             'exEquip',
             'exSecMuscles',
-            'exImage',
             'exInstr'
         ];
         const missing = required.filter((key) => !refs[key]);
@@ -162,8 +160,8 @@
     }
 
     function wireValueStates() {
-        const { exName, exTargetMuscle, exImage, exInstr } = assertRefs();
-        A.watchValueState?.([exName, exTargetMuscle, exImage, exInstr]);
+        const { exName, exTargetMuscle, exInstr } = assertRefs();
+        A.watchValueState?.([exName, exTargetMuscle, exInstr]);
     }
 
     async function removeExercise() {
@@ -203,7 +201,6 @@
             .split(/\r?\n/)
             .map((line) => line.trim())
             .filter(Boolean);
-        const image = (refs.exImage.value || '').trim() || null;
 
         const existing = state.currentId ? await db.get('exercises', state.currentId) : null;
         const previous = Array.isArray(existing?.secondaryMuscles) ? existing.secondaryMuscles : [];
@@ -227,11 +224,15 @@
             equipmentGroup2: eqList,
             secondaryMuscles: secondary,
             instructions,
-            image,
             bodyPart: muscle.g1 || null
         };
 
-        await db.put('exercises', exercise);
+        try {
+            await A.exerciseImages.save(exercise);
+        } catch (error) {
+            alert('Exercice non enregistré. Vérifiez le stockage disponible. ' + error.message);
+            return;
+        }
         if (existing?.name && existing.name !== name) {
             await syncSessionExerciseNames(exercise.id, name);
         }
@@ -340,7 +341,6 @@
     function refreshValueStates() {
         A.updateValueState?.(refs.exName);
         A.updateValueState?.(refs.exTargetMuscle);
-        A.updateValueState?.(refs.exImage);
         A.updateValueState?.(refs.exInstr);
     }
 })();

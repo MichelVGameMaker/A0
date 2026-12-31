@@ -258,7 +258,7 @@
         <div class="bloque">
             <div class="row between">
                 <span class="lbl">Version de l’application</span>
-                <span class="element" id="appVersion">v93</span>
+                <span class="element" id="appVersion">v94</span>
             </div>
             <div class="row">
                 <button id="btnSettingsUpdate" class="btn minor full"><i data-lucide="RefreshCw" data-size="20"></i> Update</button>
@@ -308,7 +308,7 @@
                     <div class="list-card__start">
                         <div class="list-card__body">
                             <div class="element">Sauvegarder la bibliothèque d'exercices.</div>
-                            <div class="details">Génère un fichier de sauvegarde intégrant toutes les exercices créés.</div>
+                            <div class="details">Crée un ZIP avec les exercices et leurs images personnalisées.</div>
                         </div>
                     </div>
                 </div>
@@ -320,12 +320,12 @@
                     <div class="list-card__start">
                         <div class="list-card__body">
                             <div class="element">Importer la bibliothèque d'exercices.</div>
-                            <div class="details">Restaure la bibliothèque depuis une sauvegarde JSON, sans modifier les séances, routines et plans.</div>
+                            <div class="details">Restaure la bibliothèque depuis un ZIP ou un ancien JSON, sans modifier les séances, routines et plans.</div>
                         </div>
                     </div>
                 </div>
             </article>
-            <input id="inputDataImportExercises" type="file" accept="application/json,.json" hidden>
+            <input id="inputDataImportExercises" type="file" accept=".zip,application/zip,application/json,.json" hidden>
         </div>
         <div class="bloque">
             <article id="btnDataImportFitHero" data-immediate class="exercise-card list-card clickable" role="button" aria-label="Charger séances depuis FitHero">
@@ -564,10 +564,15 @@
 			<label class="lbl">Muscles secondaires</label>
 			<div id="exSecMuscles" class="tags"></div>
 	  
-			<label class="lbl">Image (URL)</label>
-			<input id="exImage" class="input full" type="url" placeholder="https://… ou ./data/media/xxx.gif" />
+			<div class="lbl">Image</div>
+            <div class="exercise-card list-card">
+                <div class="list-card__row">
+                    <img id="imagePreview" class="exercise-card-thumb" alt="Image de l’exercice">
+                    <button id="imageChange" type="button" class="btn minor"><i data-lucide="Pencil"></i>Modifier</button>
+                </div>
+            </div>
 
-			<label class="lbl">Instructions (1 par ligne)</label>
+            <label class="lbl">Instructions (1 par ligne)</label>
 			<textarea id="exInstr" class="input full" rows="8" placeholder="Étape 1…
 Étape 2…"></textarea>
  
@@ -1524,6 +1529,35 @@
 </dialog>
 <!-- ==================== -->
 
+<dialog id="dlgImage" class="modal modal-fixed modal-centered modal-standard" aria-labelledby="imageTitle">
+    <form method="dialog" class="modal-form">
+        <div class="modal-header">
+            <div class="title modal-title" tabindex="-1" autofocus id="imageTitle">Image de l’exercice</div>
+        </div>
+        <div class="modal-body">
+            <div class="bloque vstack">
+                <div class="centered"><img id="imageDraft" class="exercise-hero-placeholder" width="144" height="144" alt="Aperçu"></div>
+                <div class="details" role="status" id="imageStatus"></div>
+                <button class="btn minor full" type="button" data-immediate id="imageLibrary"><i data-lucide="Smartphone"></i>Photothèque</button>
+                <input type="file" id="imageFile" accept="image/*" hidden>
+                <button class="btn minor full" type="button" data-immediate id="imageCamera"><i data-lucide="Camera"></i>Appareil photo</button>
+                <input type="file" id="imageCapture" accept="image/*" capture="environment" hidden>
+                <label class="lbl" for="imageUrl">Adresse de l’image sur Internet</label>
+                <input id="imageUrl" class="input full" inputmode="url" autocapitalize="off" placeholder="https://…">
+                <button class="btn minor full" type="button" id="imageDownload"><i data-lucide="ArrowDown"></i>Télécharger</button>
+                <div id="imageRestoreRow" hidden><button class="btn minor full" type="button" id="imageRestore"><i data-lucide="RotateCcw"></i>Restaurer l’image native</button></div>
+                <button class="btn danger full" type="button" id="imageRemove"><i data-lucide="Trash2"></i>Supprimer l’image</button>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <div class="modal-actions">
+                <button type="button" class="btn minor" data-action="cancel">Annuler</button>
+                <button type="button" class="btn major" data-action="confirm">Confirmer</button>
+            </div>
+        </div>
+    </form>
+</dialog>
+
 <!-- ========== Routine : détails ========== -->
 <dialog id="dlgRoutineDetails" class="modal modal-fixed modal-centered modal-standard" aria-labelledby="dlgRoutineDetailsTitle">
     <form method="dialog" class="modal-form">
@@ -1789,10 +1823,10 @@
 <!-- ==================== -->
 
 <!-- JS (ordre important) -->
-<script src="components/lucide.js?v=52"></script>
+<script src="components/lucide.js?v=94"></script>
 <script src="cfg.js?v=92"></script>
 <script src="data-exchange.js"></script>
-<script src="db.js?v=78"></script>
+<script src="db.js?v=94"></script>
 <script src="state.js?v=82"></script>
 <script src="preferences.js?v=68"></script>
 <script src="components/controls.js?v=92"></script>
@@ -1805,9 +1839,11 @@
 <script src="ui-week-strip.js?v=62"></script>
 <script src="ui-month-calendar.js?v=85"></script>
 <script src="ui-session.js?v=76"></script>
-<script src="ui-exercise-read.js?v=92"></script>
-<script src="ui-exercise-edit.js?v=92"></script>
-<script src="ui-exercises-list.js?v=92"></script>
+<script src="ui-exercise-read.js?v=94"></script>
+<script src="vendor/fflate.js?v=94"></script>
+<script src="exercise-images.js?v=94"></script>
+<script src="ui-exercise-edit.js?v=94"></script>
+<script src="ui-exercises-list.js?v=94"></script>
 <script src="ui-routines-list.js?v=92"></script>
 <script src="ui-routine-edit.js?v=67"></script>
 <script src="ui-routine-execution-edit.js?v=67"></script>
@@ -1815,7 +1851,7 @@
 <script src="ui-meso.js?v=83"></script>
 <script src="ui-progression.js?v=63"></script>
 <script src="ui-preferences.js?v=91"></script>
-<script src="ui-settings.js?v=91"></script>
+<script src="ui-settings.js?v=94"></script>
 <script src="ui-admin.js?v=63"></script>
 <script src="ui-fithero-mapping.js?v=79"></script>
 <script src="ui-volume.js?v=92"></script>

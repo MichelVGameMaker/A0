@@ -2,6 +2,10 @@
 
 Historique synthétique à partir de la refonte récente. Pour chaque livraison, ajouter en tête le changement visible, les parcours touchés et les protections importantes. La version désigne le cache applicatif.
 
+## v94
+
+- Exercices · Aperçu et choix d’une image depuis le téléphone, la caméra ou un lien HTTPS. Images personnalisées disponibles hors ligne, restauration de l’image native et sauvegarde ZIP avec réimport des anciens JSON.
+
 ## v93
 
 - Réglages → Application · Le numéro de version apparaît au-dessus des boutons, y compris hors ligne.

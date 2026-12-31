@@ -560,7 +560,7 @@
                     const img = entry.target;
                     const src = img.getAttribute('data-src');
                     if (src) {
-                        img.src = src;
+                        A.exerciseImages.show(img, src);
                         img.removeAttribute('data-src');
                     }
                     state.lazyObserver?.unobserve(img);

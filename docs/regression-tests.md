@@ -119,3 +119,7 @@ Vérifier que trois records passent avant deux, même si les gains sont plus fai
 
 
 Sur la ligne des commentaires, ouvrir directement Analyse. Vérifier les cibles de 44 px, l’alignement juste avant « … » sans chevauchement, les icônes selon le [bilan](ux-rules.md#séance--analyse), puis la désactivation sur une date future et la restauration au retour.
+
+### Images d’exercice
+
+Exécuter `python3 scripts/check_images.py` avec le même Chromium que le contrôle mobile. Vérifier également sur iPhone la photothèque, la prise de vue, le refus de permission, la lecture hors réseau après mise à jour et le passage du ZIP via Fichiers vers une installation de test. Vérifier qu’annuler la fiche conserve l’image précédente.
