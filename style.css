@@ -2045,7 +2045,7 @@ select.select-source,.metric-control[hidden] {display:none!important}
 #calConfirm[hidden], #calPrompt[hidden] {display:none}
 #calPrompt {padding-top:4px}
 #bigCalendar .day-cell.in-period {background:var(--surface-selected);color:var(--accent-dark);border-color:var(--emphase)}
-.period-caption {flex-basis:100%;text-align:center;font:var(--type-control);color:var(--accent-dark);padding-top:4px}
+.period-caption {grid-column:1 / -1;white-space:nowrap;text-align:center;font:var(--type-control);color:var(--accent-dark);padding-top:4px}
 .big-calendar {padding-block:var(--gap);touch-action:pan-y}
 .month-grid {
     display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:var(--gap);
@@ -3530,6 +3530,7 @@ button.list-card .element, button.list-card .details { display:block }
   color:var(--accent-dark);
 }
 .confirm-dialog--danger .confirm-illustration { color:var(--red) }
+.confirm-dialog--danger:has(.delete-disc) .confirm-illustration { opacity:.65 }
 #a0Sync .syncBody { overflow-wrap:anywhere; line-height:1.4 }
 #a0Sync small { display:block; font-size:var(--fs-set-meta); font-weight:var(--weight-regular) }
 #a0Sync .syncBody, #syncSetup:not([hidden]), #syncControls:not([hidden]) {

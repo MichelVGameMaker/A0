@@ -256,3 +256,7 @@ Dans le corps de la modale standard, `note-fields` répartit la hauteur disponib
 ### Image d’exercice
 
 Dans la fiche d’édition, reprendre la carte de bibliothèque (`list-card`, vignette et bouton mineur Modifier). La modale standard `modalDialog` réunit aperçu, choix de source, saisie du lien et état de chargement. Confirmer applique le choix au brouillon de la fiche. Restaurer ne concerne que l’image native. Les sélecteurs de fichier utilisent `data-immediate` pour conserver le geste utilisateur.
+
+### Périodes et confirmations de suppression
+
+Dans `periodTags`, la période occupe toutes les colonnes de la grille, centrée sur une seule ligne. Pour supprimer une séance ou un exercice, utiliser `confirmDialog` avec `Trash2` et le bouton Danger « Supprimer ». L’illustration garde les dimensions de Reset à 65 % d’opacité. Le bouton conserve son contraste.

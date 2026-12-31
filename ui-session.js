@@ -2045,7 +2045,7 @@
             ? await A.components.confirmDialog.confirm({
                 title: 'Supprimer la séance',
                 message: 'Supprimer la séance ?',
-                confirmLabel: 'Supprimer', variant: 'danger'
+                confirmLabel: 'Supprimer', variant: 'danger', icon: 'Trash2'
             })
             : confirm('Supprimer la séance ?');
         if (!confirmed) {

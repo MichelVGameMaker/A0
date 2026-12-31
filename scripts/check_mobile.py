@@ -826,6 +826,17 @@ def calendar(page):
     tags.get_by_text("Sem",exact=True).tap()
     page.set_viewport_size({"width":390,"height":844})
 
+def centered_period(root):
+    assert root.locator(".period-caption").evaluate("""el => {
+        const range = document.createRange();
+        range.selectNodeContents(el);
+        const box = el.parentElement.getBoundingClientRect();
+        const text = range.getBoundingClientRect();
+        return range.getClientRects().length === 1 && text.width <= box.width &&
+            Math.abs(text.left + text.right - box.left - box.right) < 3;
+    }""")
+
+
 def statistics(page):
     page.goto("https://a0.invalid/")
     expect(page.locator("#screenSessions .day-cell.selected").first).to_be_visible()
@@ -849,6 +860,7 @@ def statistics(page):
     expect(root.locator(".period-caption")).to_be_visible()
     for width in WIDTHS:
         page.set_viewport_size({"width":width,"height":700})
+        centered_period(root)
         assert root.evaluate("el=>el.scrollWidth<=el.clientWidth")
         assert links.evaluate_all("""cards => cards.length > 0 && cards.every(card => {
             const box = card.getBoundingClientRect();
@@ -971,6 +983,7 @@ def future_statistics(page):
     }""")
     embedded = page.locator('#execEditTabStats')
     expect(embedded.locator('.period-caption')).to_be_visible()
+    centered_period(embedded)
     embedded.locator('[data-value=setsWeek]').tap()
     expect(embedded.locator('rect.stats-chart-bar')).to_have_count(1)
     expect(embedded.locator('.stats-subtitle')).to_contain_text('10 séries')
@@ -1093,8 +1106,9 @@ def main():
         page.keyboard.press("Escape")
         expect(page.locator("#dlgConfirm")).not_to_be_visible()
         page.evaluate("""()=>{App.components.confirmDialog.confirm({
-            title:'Suppression',message:'Test',variant:'danger',confirmLabel:'Supprimer'})}""")
+            title:'Suppression',message:'Test',variant:'danger',confirmLabel:'Supprimer',icon:'Trash2'})}""")
         expect(page.locator("#dlgConfirm .danger")).to_have_text("Supprimer")
+        expect(page.locator("#dlgConfirm .confirm-illustration")).to_have_css("opacity", "0.65")
         expect(page.locator("#dlgConfirm .confirm-disc")).to_have_count(0)
         expect(page.locator("#dlgConfirm .delete-disc")).to_have_css("background-color","rgb(139, 0, 0)")
         expect(page.locator("#dlgConfirm .minor")).to_have_text("Annuler")

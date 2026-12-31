@@ -2,6 +2,11 @@
 
 Historique synthétique à partir de la refonte récente. Pour chaque livraison, ajouter en tête le changement visible, les parcours touchés et les protections importantes. La version désigne le cache applicatif.
 
+## v95
+
+- Statistiques et fiche exercice · La période est centrée sur une seule ligne sous les tags.
+- Suppression de séance ou d’exercice · La confirmation reprend la grande poubelle de Reset en rouge atténué.
+
 ## v94
 
 - Exercices · Aperçu et choix d’une image depuis le téléphone, la caméra ou un lien HTTPS. Images personnalisées disponibles hors ligne, restauration de l’image native et sauvegarde ZIP avec réimport des anciens JSON.

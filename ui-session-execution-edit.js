@@ -2352,7 +2352,7 @@
             ? await A.components.confirmDialog.confirm({
                 title: 'Supprimer un exercice',
                 message: 'Supprimer cet exercice de la séance ?',
-                confirmLabel: 'Supprimer', variant: 'danger'
+                confirmLabel: 'Supprimer', variant: 'danger', icon: 'Trash2'
             })
             : confirm('Supprimer cet exercice de la séance ?');
         if (!confirmed) {
