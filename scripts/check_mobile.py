@@ -147,7 +147,7 @@ def selector_alignment(menu):
         return getComputedStyle(m.previousElementSibling).backgroundColor==='rgb(255, 255, 255)' &&
             r.height <= innerHeight * .9 + 1 && Math.abs(origin-anchor)<1 &&
             Math.abs(r.top-Math.max(8,Math.min(innerHeight-8-r.height,y)))<1 &&
-            (m.closest('#a0Design') ? getComputedStyle(m).backgroundColor===getComputedStyle(document.querySelector('#dsMulti .tag:not(.selected)')).backgroundColor :
+            (m.closest('#a0Design') ? getComputedStyle(m).backgroundColor==='rgb(255, 255, 255)' :
              getComputedStyle(m).backgroundColor.startsWith('rgba(255, 255, 255, 0.95)'))
     }""")
 
@@ -447,6 +447,15 @@ def gallery(page):
             expect(root.locator("#dsMulti .selected")).to_have_count(2)
             material = root.locator("#dsMaterialButton")
             source = root.locator("#dsMaterial")
+            material.tap()
+            menu = root.locator(".metric-control-menu:modal")
+            expect(menu.locator("[aria-pressed=true]")).to_be_focused()
+            page.keyboard.press("ArrowDown")
+            expect(menu.locator(":focus")).to_have_css("text-decoration-line","none")
+            page.keyboard.press("Enter")
+            expect(material).to_be_focused()
+            expect(material).to_have_css("outline-style","none")
+            expect(material).to_have_css("border-left-color","rgb(2, 204, 186)")
             for count in (14, 30):
                 source.evaluate("""(s,n) => {
                     while (s.length < n) s.add(new Option(String(s.length)))
@@ -458,7 +467,10 @@ def gallery(page):
                 assert choices.locator("[aria-pressed=true]").evaluate("""el=>{
                     const mark=getComputedStyle(el,'::after')
                     return mark.order==='-1' && mark.borderRadius==='50%' && mark.backgroundImage==='none' &&
-                        mark.borderColor==='rgb(255, 255, 255)' && getComputedStyle(el).outlineStyle==='none'
+                        mark.borderColor==='rgb(255, 255, 255)' && getComputedStyle(el).outlineStyle==='none' &&
+                        getComputedStyle(el).textDecorationLine==='none' &&
+                        getComputedStyle(el.parentElement.firstElementChild,'::after').backgroundColor===
+                            getComputedStyle(document.querySelector('#dsMulti .tag:not(.selected)')).backgroundColor
                 }""")
                 assert choices.evaluate("""(m,n) => {
                     const h=m.getBoundingClientRect(), selected=m.lastElementChild.getBoundingClientRect()

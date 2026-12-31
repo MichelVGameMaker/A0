@@ -2,6 +2,10 @@
 
 Historique synthétique à partir de la refonte récente. Pour chaque livraison, ajouter en tête le changement visible, les parcours touchés et les protections importantes. La version désigne le cache applicatif.
 
+## v88
+
+- Design System · Listes blanches avec ronds gris clair au repos, sans soulignement. Après fermeture, le sélecteur conserve uniquement le contour turquoise au focus.
+
 ## v87
 
 - Design System uniquement · Regroupement des radios, cases à gauche des tags multi et disque à gauche des options de sélecteur. La pastille des tags mono suit le rebond de 220 ms, y compris en grille.

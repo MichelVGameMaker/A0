@@ -87,7 +87,7 @@
   background:var(--clickableBack);
   box-shadow:inset 0 0 0 1px var(--clickableBord);
 }
-#a0Design .metric-control-menu {background:var(--clickableBack);border:1px solid var(--clickableBord);border-radius:26px}
+#a0Design .metric-control-menu {background:var(--surface-card);border:1px solid var(--clickableBord);border-radius:26px}
 #a0Design .dsRadios {padding:3px 4px;border-radius:26px;margin-block:4px}
 #a0Design :is(.dsOption,.metric-control-option) {
   padding:4px 10px;box-sizing:border-box;min-height:var(--control-h);
@@ -108,16 +108,17 @@
   content:"";flex:none;width:22px;height:22px;box-sizing:border-box;
   background:var(--surface-card);border:1px solid var(--clickableBord);margin:0;
 }
-#a0Design .metric-control-option::after {order:-1;border-radius:50%}
+#a0Design .metric-control-option::after {order:-1;border-radius:50%;background:var(--clickableBack)}
 #a0Design .dsOption [type=radio]:checked,
 #a0Design .metric-control-option:is([aria-pressed=true],[data-release=on]):not([data-release=off])::after {
   background:var(--emphase);border:3px solid var(--surface-card);box-shadow:none;
 }
-#a0Design .metric-control-option:focus {
-  outline:none;
+#a0Design .metric-control-button:focus {
+  outline:none;border-color:var(--focusedBord);box-shadow:var(--selection-ring);
 }
-#a0Design .metric-control-option:focus-visible {
-  text-decoration:underline;text-underline-offset:3px;
+#a0Design .metric-control-option:focus {outline:none;text-decoration:none}
+#a0Design .metric-control-option:focus-visible[aria-pressed=false]:not([data-release=on]) {
+  background:var(--clickableBack);
 }
 #a0Design .dsOption [type=checkbox]:checked {background:var(--emphase);border-color:var(--emphase)}
 #a0Design [data-tag-mode=multi] .tag {padding:0 4px;gap:4px;white-space:normal;overflow-wrap:anywhere}
