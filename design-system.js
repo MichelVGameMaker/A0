@@ -85,9 +85,8 @@
           <label class="dsOption"><input type="checkbox" class="app-check">Élévations latérales</label>
           <h2>Ajouter une routine · choix unique</h2>
           <div class="dsRadios" role="radiogroup" aria-label="Source des séries">
-            <label class="dsOption"><input class="app-check" name="dsSource" type="radio" checked>Template</label>
-            <label class="dsOption"><input class="app-check" name="dsSource" type="radio">RPE / 1RM</label>
-            <label class="dsOption"><input class="app-check" name="dsSource" type="radio">Séance précédente</label>
+            ${Array.from(document.querySelectorAll('.routine-add-mode-option > span'), (label,i) =>
+              '<label class="row dsOption"><input class="app-check" name="dsSource" type="radio" '+(i===0?'checked':'')+'>'+label.outerHTML+'</label>').join('')}
           </div>
           <div class="dsRadios" role="radiogroup" aria-label="Durée">
             <label class="dsOption"><input class="app-check" name="dsDuration" type="radio" checked>20 min</label>

@@ -2,6 +2,10 @@
 
 Historique synthétique à partir de la refonte récente. Pour chaque livraison, ajouter en tête le changement visible, les parcours touchés et les protections importantes. La version désigne le cache applicatif.
 
+## v90
+
+- Ajouter une routine · Les radios restent à gauche, centrés sur les libellés multilignes. La galerie Boutons et saisie reprend les trois descriptions de la modale.
+
 ## v89
 
 - Design System · Suppression du clignotement en fin de déplacement des tags mono. Le fond et le filet restent visibles à l’arrivée.

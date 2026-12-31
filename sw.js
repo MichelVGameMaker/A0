@@ -1,11 +1,11 @@
-const CACHE_VERSION = 'v89';
+const CACHE_VERSION = 'v90';
 const CACHE_NAME = `a0-cache-${CACHE_VERSION}`;
 const CORE_ASSETS = [
   './',
   './index.html',
-  './style.css?v=86',
+  './style.css?v=90',
   './design-system.css?v=89',
-  './design-system.js?v=87',
+  './design-system.js?v=90',
   './manifest.webmanifest',
   './components/lucide.js?v=52',
   './cfg.js',
@@ -49,7 +49,7 @@ const CORE_ASSETS = [
 const ASSETS = [
   './',
   './index.html',
-  './style.css?v=86',
+  './style.css?v=90',
   './data/exercices.json',
   './data/media/01qpYSe.gif',
   './data/media/03lzqwk.gif',

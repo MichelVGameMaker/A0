@@ -1,6 +1,6 @@
 # A0 · Design System v1.1
 
-**Statut — déploiement des composants partagés, cache v89.** Le catalogue est accessible dans Réglages → Développement → Design System. Les exemples sont locaux, fictifs et réinitialisés à chaque ouverture.
+**Statut — déploiement des composants partagés, cache v90.** Le catalogue est accessible dans Réglages → Développement → Design System. Les exemples sont locaux, fictifs et réinitialisés à chaque ouverture.
 La rubrique « Sélection et navigation » réunit les onglets, le calendrier et la navigation basse. Les tags et les champs sont dans « Boutons et saisie ».
 
 ## Essai limité à la galerie · v89
@@ -173,7 +173,7 @@ Pour deux choix, utiliser `App.TagGroup.binary` et, pour l’exécution, `App.Ta
 
 ### Choix et valeurs
 
-- **Case** pour plusieurs choix indépendants, carré arrondi de 22 px. **Radio** pour un choix exclusif, cercle de 22 px. Les trois sources de série d’une routine forment un seul groupe radio. **Tags mono à deux choix** pour la symétrie et la vibration. Toute la ligne libellée est activable, hauteur minimale 44 px.
+- **Case** pour plusieurs choix indépendants, carré arrondi de 22 px. **Radio** pour un choix exclusif, cercle de 22 px. Les trois sources de série d’une routine forment un seul groupe radio. Utiliser un label `.row` avec le radio à gauche et le texte dans un `span`. Centrer le disque sur la hauteur totale du texte et aligner toutes les lignes du libellé à gauche. La galerie reprend les libellés de la modale. **Tags mono à deux choix** pour la symétrie et la vibration. Toute la ligne libellée est activable, hauteur minimale 44 px.
 - **Sélecteur de valeur** — partager la base des filtres. En version simple, afficher un libellé externe et la valeur, par exemple le nombre de cycles. En version composée, libellé 14 px / 500 à gauche, valeur 16 px / 600 à droite avant le chevron. Contour actif pendant l’édition. Fond teinté pour les modificateurs non neutres de routine, mésocycle et progression.
 - **Carte dépliable** — en-tête entier activable, 44 px minimum, titre 17 px / 600 et chevron Lucide haut ou bas. Relier le bouton à son contenu avec aria-expanded et aria-controls. Déplier sans appliquer la couleur de sélection.
 - **Clavier de séance** — quatre groupes de steppers. Trois colonnes de chiffres ou de commandes d’édition, puis une colonne Mode, Prévu, Fait, Fermer. Adapter les actions au contexte. La galerie simule les deux modes sans modifier de séance.

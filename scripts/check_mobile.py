@@ -134,6 +134,16 @@ def checked_square(row):
             (!row.matches('.metric-control-option') || (box.borderWidth==='0px' && box.boxShadow.includes('0px 1px inset') && box.backgroundColor==='rgb(230, 250, 248)'))
     }""")
 
+def radio_alignment(labels):
+    expect(labels).to_have_count(3)
+    assert labels.evaluate_all("""rows=>rows.every(row=>{
+        const dot=row.querySelector('input').getBoundingClientRect()
+        const text=row.querySelector('span').getBoundingClientRect()
+        return dot.right < text.left && Math.abs(dot.top+dot.height/2-text.top-text.height/2)<1 &&
+            row.scrollWidth<=row.clientWidth+1 && row.offsetHeight>=44
+    })""")
+    assert labels.last.locator("span").evaluate("el=>el.offsetHeight>parseFloat(getComputedStyle(el).fontSize)*1.5")
+
 def selector_alignment(menu):
     # Wait for the opening transform before comparing the actual on-screen edges.
     assert menu.evaluate("""async m => {
@@ -244,6 +254,8 @@ def dialogs(page):
         page.set_viewport_size({"width":width,"height":700})
         page.evaluate("()=>{App.resolveRoutineAddMode()}")
         dialog = page.locator("#dlgRoutineAddMode")
+        expect(dialog).to_be_visible()
+        radio_alignment(dialog.locator(".routine-add-mode-option"))
         control = dialog.locator(".metric-control-button").last
         control.tap()
         menu = dialog.locator(".metric-control-menu:modal")
@@ -397,6 +409,7 @@ def gallery(page):
         show("Couleurs et typographie")
         assert "NaN" not in root.inner_text()
         show("Boutons et saisie")
+        radio_alignment(root.locator("label:has([name=dsSource])"))
         expect(root.locator(".dsOption:visible")).to_have_count(7)
         expect(root.locator("#dsPages option").filter(has_text="Cases et options")).to_have_count(0)
         expect(root.locator(".dsOption input.app-check[type=radio]")).to_have_count(5)

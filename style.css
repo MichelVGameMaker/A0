@@ -2013,9 +2013,10 @@ select.select-source,.metric-control[hidden] {display:none!important}
   gap:12px;
 }
 
-.routine-add-mode-option{
-  gap:10px;
-  align-items:flex-start;
+.row > .app-check[type=radio] {margin:0}
+.row:has(> .app-check[type=radio]) > span {
+  min-width:0;
+  overflow-wrap:anywhere;
 }
 
 .routine-add-mode-modifiers{
@@ -3776,7 +3777,7 @@ button:disabled .action-disc {background:var(--darker_grey);color:var(--bodyBack
 .app-check[type=radio] {border-radius:50%}
 .app-check[type=radio]:checked {border:2px solid var(--emphase);box-shadow:inset 0 0 0 3px white}
 .app-check[type=radio]::after {content:none}
-.routine-add-mode-option {min-height:var(--control-h);align-items:center;font:var(--weight-medium) var(--fs-control)/1.3 var(--font);cursor:pointer}
+.routine-add-mode-option {min-height:var(--control-h);gap:10px;font:var(--weight-medium) var(--fs-control)/1.3 var(--font);cursor:pointer}
 .metric-control-button {
   display:flex;align-items:center;gap:4px;min-width:0;min-height:var(--control-h);
   padding:0 6px;border-radius:var(--control-radius);background:var(--clickableBack);
