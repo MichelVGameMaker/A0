@@ -1,6 +1,6 @@
 # A0 · Design System v1.1
 
-**Statut — déploiement des composants partagés, cache v91.** Le catalogue est accessible dans Réglages → Développement → Design System. Les exemples sont locaux, fictifs et réinitialisés à chaque ouverture.
+**Statut — déploiement des composants partagés, cache v92.** Le catalogue est accessible dans Réglages → Développement → Design System. Les exemples sont locaux, fictifs et réinitialisés à chaque ouverture.
 La rubrique « Sélection et navigation » réunit les onglets, le calendrier et la navigation basse. Les tags et les champs sont dans « Boutons et saisie ».
 
 ## Choix partagés · v91
@@ -107,7 +107,7 @@ Police système de l’appareil. Chiffres tabulaires dans les séries, indicateu
 | Filtre | Base mineure avec chevron. Le choix restrictif garde le fond sélectionné et le contour après fermeture. Retour à « Tout » pour neutraliser. |
 | Saisie | Base mineure. En édition, blanc et contour turquoise. Au repos, retour au gris même si renseignée. Erreur avec texte explicite et contour rouge. |
 | Tag mono | Fond gris commun et choix arrondis. Sélection turquoise clair, texte noir 600 et filet turquoise de 1 px. |
-| Tag multi | Boutons indépendants avec case à gauche. Le formulaire Exercice répartit les muscles secondaires sur deux colonnes. Fond sélectionné, contour turquoise et texte noir 600. |
+| Tag multi | Boutons indépendants avec case à gauche. Case et texte alignés à gauche. Le formulaire Exercice répartit les muscles secondaires sur trois colonnes. Les abréviations « Abduct. » et « Adduct. » conservent leurs noms accessibles complets. Fond sélectionné, contour turquoise et texte noir 600. |
 | Onglets | Fond emphase et texte noir 600 pour l’onglet actif. |
 | Jours, mois et années | Même sélection que les tags multiples. Aujourd’hui marqué par un triangle ▲ pointant vers le haut, séance réalisée avec point plein, prévue avec point creux. Les états se cumulent. |
 | Navigation basse | Barre blanche fixe de 64 px + marge de sécurité, filet supérieur de 1 px. Trois cibles jointives de même largeur, disques opaques de 52 px, icônes grises au repos. Menu principal et disque actif sur fond emphase avec icône noire. Garder les alertes du chronomètre. Le contenu défile au-dessus. |
@@ -173,7 +173,7 @@ Pour deux choix, utiliser `App.TagGroup.binary` et, pour l’exécution, `App.Ta
 
 ### Choix et valeurs
 
-- **Case** pour plusieurs choix indépendants, carré arrondi de 22 px. **Radio** pour un choix exclusif, cercle de 22 px. Les trois sources de série d’une routine forment un seul groupe radio. Utiliser `.radio-group` pour le groupe, `.choice-row` pour chaque libellé avec le radio `.app-check` à gauche et le texte dans un `span`. Les cases indépendantes reprennent `.choice-row` sans groupe. Centrer le disque sur la hauteur totale du texte et aligner toutes les lignes du libellé à gauche. La galerie reprend les libellés de la modale. **Tags mono à deux choix** pour la symétrie et la vibration. Toute la ligne libellée est activable, hauteur minimale 44 px.
+- **Case** pour plusieurs choix indépendants, carré arrondi de 22 px. **Radio** pour un choix exclusif, cercle de 22 px. Les trois sources de série d’une routine forment un groupe radio nommé « Valeurs pour les séries ajoutées ». Utiliser `.radio-group` pour le groupe, `.choice-row` pour chaque libellé avec le radio `.app-check` à gauche et le texte dans un `span`. Les cases indépendantes reprennent `.choice-row` sans groupe. Centrer le disque sur la hauteur totale du texte et aligner toutes les lignes du libellé à gauche. La galerie reprend les libellés de la modale. **Tags mono à deux choix** pour la symétrie et la vibration. Toute la ligne libellée est activable, hauteur minimale 44 px.
 - **Sélecteur de valeur** — partager la base des filtres. En version simple, afficher un libellé externe et la valeur, par exemple le nombre de cycles. En version composée, libellé 14 px / 500 à gauche, valeur 16 px / 600 à droite avant le chevron. Contour actif pendant l’édition. Fond teinté pour les modificateurs non neutres de routine, mésocycle et progression.
 - **Carte dépliable** — en-tête entier activable, 44 px minimum, titre 17 px / 600 et chevron Lucide haut ou bas. Relier le bouton à son contenu avec aria-expanded et aria-controls. Déplier sans appliquer la couleur de sélection.
 - **Clavier de séance** — quatre groupes de steppers. Trois colonnes de chiffres ou de commandes d’édition, puis une colonne Mode, Prévu, Fait, Fermer. Adapter les actions au contexte. La galerie simule les deux modes sans modifier de séance.

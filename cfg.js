@@ -65,6 +65,47 @@
         calves: { muscle: 'calves', g1: 'lower legs', g2: 'legs', g3: 'Lower Body' }
     };
 
+    // Display only. Keys in the catalog, filters, goals and exports stay unchanged.
+    const muscleLabels = {
+        fr: {
+            abs:'Abdos', abdominals:'Abdos', obliques:'Obliques', waist:'Taille',
+            core:'Centre', Core:'Tronc', 'lower abs':'Bas des abdos',
+            'cardiovascular system':'Cardio', cardio:'Cardio',
+            'Upper Body':'Haut du corps', 'Lower Body':'Bas du corps',
+            back:'Dos', 'upper back':'Haut du dos', 'lower back':'Bas du dos',
+            lats:'Dorsaux', 'latissimus dorsi':'Grand dorsal', spine:'Spinaux',
+            traps:'Trapèzes', trapezius:'Trapèzes', neck:'Cou', 'levator scapulae':'Élév. scapula',
+            rhomboids:'Rhomboïdes', sternocleidomastoid:'Sterno-cléido-mastoïdien',
+            shoulders:'Épaules', delts:'Deltoïdes', deltoids:'Deltoïdes',
+            'rear deltoids':'Deltoïdes arrière', 'rotator cuff':'Coiffe des rotateurs',
+            chest:'Poitrine', pectorals:'Pecs', 'serratus anterior':'Dentelé', 'upper chest':'Haut des pecs',
+            arms:'Bras', 'upper arms':'Haut du bras', 'lower arms':'Avant-bras',
+            biceps:'Biceps', triceps:'Triceps', forearms:'Avant-bras', brachialis:'Brachial',
+            hands:'Mains', wrists:'Poignets', 'grip muscles':'Prise',
+            'wrist flexors':'Fléchisseurs du poignet', 'wrist extensors':'Extenseurs du poignet',
+            legs:'Jambes', 'upper legs':'Cuisses', 'lower legs':'Bas de jambe',
+            glutes:'Fessiers', hamstrings:'Ischios', quads:'Quadris', quadriceps:'Quadriceps',
+            abductors:'Abducteurs', adductors:'Adducteurs', calves:'Mollets', soleus:'Soléaire',
+            'hip flexors':'Fléchisseurs de hanche', groin:'Aine', 'inner thighs':'Intérieur des cuisses',
+            shins:'Tibias', ankles:'Chevilles', 'ankle stabilizers':'Stabilisateurs de cheville', feet:'Pieds'
+        }
+    };
+    const compactMuscleLabels = {fr:{abductors:'Abduct.', adductors:'Adduct.'}};
+    config.language = config.language || 'fr';
+    config.muscleLabel = value => {
+        const key = String(value ?? '').trim();
+        const labels = muscleLabels[config.language];
+        if (!labels) return key;
+        if (Object.hasOwn(labels,key)) return labels[key];
+        const lower = key.toLowerCase();
+        return Object.hasOwn(labels,lower) ? labels[lower] : key;
+    };
+    config.muscleOptions = (keys, {compact = false} = {}) => Array.from(keys, value => {
+        const label = config.muscleLabel(value);
+        const short = compact && compactMuscleLabels[config.language]?.[value];
+        return short ? {value, label:short, ariaLabel:label} : {value, label};
+    }).sort((a,b) => a.label.localeCompare(b.label,config.language,{sensitivity:'base'}));
+
     Object.defineProperty(config, 'equipment', {
         get() {
             return Array.from(new Set(Object.values(config.equipmentTranscode).map((item) => item.g2).filter(Boolean)));

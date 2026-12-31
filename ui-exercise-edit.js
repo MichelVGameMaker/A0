@@ -55,14 +55,14 @@
                 : '';
             updateGroupInfo();
             tagGroups.equipment?.setSelection(exercise.equipmentGroup2 || exercise.equipment);
-            tagGroups.secondary?.setSelection(exercise.secondaryMuscles);
+            populateSecondary(exercise.secondaryMuscles);
         } else {
             refs.exName.value = '';
             refs.exTargetMuscle.value = '';
             refs.exImage.value = '';
             refs.exInstr.value = '';
             tagGroups.equipment?.clearSelection();
-            tagGroups.secondary?.clearSelection();
+            populateSecondary();
             refs.exGroupInfo.textContent = '';
         }
 
@@ -127,11 +127,19 @@
     }
 
     function populateSelectors() {
-        const muscleKeys = Object.keys(CFG.muscleTranscode).sort();
+        const muscleKeys = CFG.muscleOptions(Object.keys(CFG.muscleTranscode));
         ensureTagGroups();
         tagGroups.equipment.setItems(CFG.equipment);
-        fillSelect(refs.exTargetMuscle, muscleKeys, 'Choisir…');
-        tagGroups.secondary.setItems(muscleKeys);
+        A.components.controls.fillSelect(refs.exTargetMuscle, muscleKeys, 'Choisir…');
+    }
+
+    // Display one tag for the two historical spellings, keeping the original keys on save.
+    const secondaryKey = key => key === 'quadriceps' ? 'quads' : key;
+    function populateSecondary(values = []) {
+        const selected = Array.isArray(values) ? values : [];
+        const keys = new Set([...Object.keys(CFG.muscleTranscode), ...selected].map(secondaryKey));
+        tagGroups.secondary.setItems(CFG.muscleOptions(keys, {compact:true}));
+        tagGroups.secondary.setSelection(selected.map(secondaryKey));
     }
 
     function wireForm() {
@@ -190,7 +198,7 @@
             return;
         }
 
-        const secondary = tagGroups.secondary ? tagGroups.secondary.getSelection() : [];
+        const selected = new Set(tagGroups.secondary.getSelection());
         const instructions = (refs.exInstr.value || '')
             .split(/\r?\n/)
             .map((line) => line.trim())
@@ -198,6 +206,11 @@
         const image = (refs.exImage.value || '').trim() || null;
 
         const existing = state.currentId ? await db.get('exercises', state.currentId) : null;
+        const previous = Array.isArray(existing?.secondaryMuscles) ? existing.secondaryMuscles : [];
+        const secondary = previous.filter(key => selected.has(secondaryKey(key)));
+        for (const key of selected) {
+            if (!secondary.some(saved => secondaryKey(saved) === key)) secondary.push(key);
+        }
         const muscle = CFG.muscleTranscode[String(targetRaw).trim().toLowerCase()] || {};
         const shouldOverrideNative = existing?.origin === 'native' || existing?.origin === 'modified';
         const origin = shouldOverrideNative ? 'modified' : existing?.origin || 'user';
@@ -278,7 +291,7 @@
     function updateGroupInfo() {
         const value = refs.exTargetMuscle.value;
         const muscle = CFG.decodeMuscle(value);
-        refs.exGroupInfo.textContent = [muscle.g1, muscle.g2, muscle.g3].filter(Boolean).join(' • ');
+        refs.exGroupInfo.textContent = [muscle.g1, muscle.g2, muscle.g3].filter(Boolean).map(CFG.muscleLabel).join(' • ');
     }
 
     function buildUserExerciseId(name) {
@@ -291,28 +304,13 @@
         return `user--${base}--${Date.now()}`;
     }
 
-    function fillSelect(select, items, placeholder) {
-        select.innerHTML = '';
-        if (placeholder && !select.multiple) {
-            const option = document.createElement('option');
-            option.value = '';
-            option.textContent = placeholder;
-            select.appendChild(option);
-        }
-        items.forEach((value) => {
-            const option = document.createElement('option');
-            option.value = value;
-            option.textContent = value;
-            select.appendChild(option);
-        });
-    }
 
     function ensureTagGroups() {
         if (!tagGroups.equipment) {
             tagGroups.equipment = new A.TagGroup(refs.exEquip, { mode: 'mono', columns: 2 });
         }
         if (!tagGroups.secondary) {
-            tagGroups.secondary = new A.TagGroup(refs.exSecMuscles, { mode: 'multi', columns: 2 });
+            tagGroups.secondary = new A.TagGroup(refs.exSecMuscles, { mode: 'multi', columns: 3 });
         }
     }
 

@@ -29,6 +29,12 @@ Depuis une carte, identifier la cellule et le rang transmis à `App.openExecEdit
 
 La galerie utilise des données fictives. Son CSS reste limité à la démonstration. Un correctif nécessaire dans plusieurs écrans appartient au composant ou au style partagé.
 
+## Lexique des muscles
+
+Dans `cfg.js`, `CFG.muscleLabel` traduit les clés du catalogue et les niveaux g1, g2 et g3 pour l’affichage. `CFG.muscleOptions` trie les libellés et conserve les valeurs sources dans les sélecteurs et les tags. Le mode compact fournit aussi les noms accessibles. Les listes, fiches, filtres et objectifs utilisent ces fonctions. Les calculs et les sauvegardes conservent les clés originales. Les muscles secondaires `quadriceps` et `quads` partagent un tag. L’enregistrement préserve les clés déjà présentes.
+
+La langue par défaut est `fr`. Une nouvelle langue peut compléter les dictionnaires avant de définir `CFG.language` au démarrage. Toute clé sans traduction garde son libellé source. Aucun réglage de langue dans cette version.
+
 ## Mise à jour hors ligne
 
 Le service worker installe les ressources de démarrage ensemble, hors cache HTTP existant. Les deux URL de lancement utilisent le même document en cache. Chaque livraison doit changer CACHE_VERSION. Le bouton Update demande une mise à jour et attend la fin de l’installation avant de recharger. Réserver clearAppCache à Reset. La détection des erreurs de chargement dans index.html doit précéder les liens CSS et rester indépendante des scripts externes.

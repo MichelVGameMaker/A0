@@ -418,6 +418,8 @@
         if (!exercise) {
             return;
         }
+        const main = CFG.muscleLabel(exercise.muscle || exercise.muscleGroup2 || exercise.muscleGroup3 || '—');
+        const secondary = toArray(exercise.secondaryMuscles).filter(Boolean).map(CFG.muscleLabel).join(', ');
         const { container = null, originLabel = A.formatExerciseOrigin(exercise) } = options;
         if (!container) {
             const { exReadOrigin, exReadHero, exReadMuscleMain, exReadMuscleSecondary, exReadInstruc } = assertRefs();
@@ -429,8 +431,6 @@
                 exReadHero.classList.add('exercise-hero-placeholder');
             }
             exReadHero.alt = exercise.name || 'exercice';
-            const main = exercise.muscle || exercise.muscleGroup2 || exercise.muscleGroup3 || '—';
-            const secondary = toArray(exercise.secondaryMuscles).filter(Boolean).join(', ');
             exReadMuscleMain.textContent = `Principal : ${ucFirst(main)}`;
             exReadMuscleSecondary.textContent = `Secondaires : ${secondary || '—'}`;
             exReadOrigin.textContent = originLabel;
@@ -450,8 +450,6 @@
             return;
         }
         const image = exercise.image || new URL('icons/placeholder-64.png', document.baseURI).href;
-        const main = exercise.muscle || exercise.muscleGroup2 || exercise.muscleGroup3 || '—';
-        const secondary = toArray(exercise.secondaryMuscles).filter(Boolean).join(', ');
         const steps = toArray(exercise.instructions);
         const instructionItems = steps.length
             ? steps.map((step) => `<li>${escapeHtml(cleanInstructionStep(step) || '—')}</li>`).join('')

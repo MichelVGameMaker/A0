@@ -2,6 +2,12 @@
 
 Historique synthétique à partir de la refonte récente. Pour chaque livraison, ajouter en tête le changement visible, les parcours touchés et les protections importantes. La version désigne le cache applicatif.
 
+## v92
+
+- Ajouter une routine · Titre « Valeurs pour les séries ajoutées » avant les trois choix.
+- Exercice · Trois muscles secondaires par ligne. Les tags multi alignent case et libellé à gauche.
+- Lexique français partagé pour les muscles et leurs groupes dans les fiches, listes, filtres et statistiques. Conservation des identifiants.
+
 ## v91
 
 - Application et galerie · Styles communs pour les listes, boutons radio, cases et tags. La pastille des tags mono se déplace aussi en grille. Les tags multi affichent une case à gauche. Les muscles secondaires passent sur deux colonnes.

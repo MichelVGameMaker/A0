@@ -237,7 +237,7 @@
             return;
         }
         const { routineFilterGroup, routineFilterType } = assertRefs();
-        fillSelect(routineFilterGroup, CFG.musclesG2, 'Groupe musculaire');
+        A.components.controls.fillSelect(routineFilterGroup, CFG.muscleOptions(CFG.musclesG2), 'Groupe musculaire');
         routineFilterType.replaceChildren();
         A.populateTrainingTypeSelect(routineFilterType, '', "Type d’entraînement");
         state.filtersInited = true;
@@ -286,7 +286,7 @@
             return true;
         });
     };
-    A.populateRoutineGroupFilter = select => fillSelect(select, CFG.musclesG2, 'Groupe musculaire');
+    A.populateRoutineGroupFilter = select => A.components.controls.fillSelect(select, CFG.muscleOptions(CFG.musclesG2), 'Groupe musculaire');
     async function getFilteredRoutines() {
         return A.filterRoutines(state.routines, {...state.filters});
     }
@@ -334,7 +334,7 @@
 
         const details = document.createElement('div');
         details.className = 'details';
-        details.textContent = [A.locationText(routine.location), A.trainingTypeLabel(routine.training_type), buildDetails(routine)].filter(Boolean).join(' • ');
+        details.textContent = [A.locationText(routine.location), A.trainingTypeLabel(routine.training_type), buildDetails(routine)].filter(Boolean).map(CFG.muscleLabel).join(' • ');
 
         body.append(title, details);
         start.prepend(listCard.createIcon(routine.icon || "🏋️"));
@@ -414,19 +414,6 @@
         return card;
     }
 
-    function fillSelect(select, items, placeholder) {
-        select.innerHTML = '';
-        const option = document.createElement('option');
-        option.value = '';
-        option.textContent = placeholder;
-        select.appendChild(option);
-        items.forEach((value) => {
-            const opt = document.createElement('option');
-            opt.value = value;
-            opt.textContent = value;
-            select.appendChild(opt);
-        });
-    }
 
     function buildDetails(routine) {
         const moves = Array.isArray(routine?.moves) ? routine.moves : [];

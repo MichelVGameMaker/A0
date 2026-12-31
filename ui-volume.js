@@ -194,7 +194,7 @@
             for (const key of muscles) {
                 const [primary] = groups(key, range);
                 const counts = totals(primary.flatMap(item => item.entries));
-                body.append(link(summary(formatLabel(key), counts, settings.items[key], range), () => enter(1,key)));
+                body.append(link(summary(CFG.muscleLabel(key), counts, settings.items[key], range), () => enter(1,key)));
             }
         } else {
             const lists = groups(muscle, range);
@@ -205,10 +205,10 @@
             const sequence = level === 1 ? muscles : filtered.flat().map(item => item.exercise);
             const index = sequence.indexOf(level === 1 ? muscle : exercise);
             neighbors(sequence[index - 1], index < 0 ? null : sequence[index + 1]);
-            up.title = level === 1 ? formatLabel(muscle) : name(exercise);
+            up.title = level === 1 ? CFG.muscleLabel(muscle) : name(exercise);
             const label = node('span','analysis-object',up.title);
             up.replaceChildren(label, A0Icons.icon('ChevronDown',14));
-            up.setAttribute('aria-label', up.textContent + ' · retour à ' + (level === 1 ? 'Volume' : formatLabel(muscle)));
+            up.setAttribute('aria-label', up.textContent + ' · retour à ' + (level === 1 ? 'Volume' : CFG.muscleLabel(muscle)));
             if (level === 1) renderMuscle(range, primary, filtered);
             else renderExercise(range, inPeriod(exercise, range));
         }
@@ -413,9 +413,7 @@
                 }
             });
         });
-        allVolumeItems = Array.from(items)
-            .filter(Boolean)
-            .sort((a, b) => a.localeCompare(b, 'fr', { sensitivity: 'base' }));
+        allVolumeItems = CFG.muscleOptions(items).map(item => item.value);
         return allVolumeItems;
     }
 
@@ -465,7 +463,7 @@
             checkbox.checked = Boolean(settings.items?.[key]?.selected);
 
             const labelText = document.createElement('span');
-            labelText.textContent = formatLabel(key);
+            labelText.textContent = CFG.muscleLabel(key);
 
             label.appendChild(checkbox);
             label.appendChild(labelText);
@@ -477,7 +475,7 @@
             sessionsInput.inputMode = 'numeric';
             sessionsInput.className = 'input volume-edit-input';
             sessionsInput.value = toNumber(settings.items?.[key]?.targetSessions, '');
-            sessionsInput.setAttribute('aria-label', `Objectif séances/sem pour ${formatLabel(key)}`);
+            sessionsInput.setAttribute('aria-label', `Objectif séances/sem pour ${CFG.muscleLabel(key)}`);
             sessionsInput.dataset.field = 'sessions';
 
             const setsInput = document.createElement('input');
@@ -487,7 +485,7 @@
             setsInput.inputMode = 'numeric';
             setsInput.className = 'input volume-edit-input';
             setsInput.value = toNumber(settings.items?.[key]?.targetSets, '');
-            setsInput.setAttribute('aria-label', `Objectif séries/sem pour ${formatLabel(key)}`);
+            setsInput.setAttribute('aria-label', `Objectif séries/sem pour ${CFG.muscleLabel(key)}`);
             setsInput.dataset.field = 'sets';
 
             row.appendChild(label);

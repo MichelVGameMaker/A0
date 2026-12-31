@@ -354,8 +354,8 @@
             return;
         }
         const { exFilterGroup, exFilterEquip } = assertRefs();
-        fillSelect(exFilterGroup, CFG.musclesG2, 'Groupe musculaire');
-        fillSelect(exFilterEquip, CFG.equipmentG2 || CFG.equipment, 'Matériel');
+        A.components.controls.fillSelect(exFilterGroup, CFG.muscleOptions(CFG.musclesG2), 'Groupe musculaire');
+        A.components.controls.fillSelect(exFilterEquip, CFG.equipmentG2 || CFG.equipment, 'Matériel');
         state.filtersInited = true;
     }
 
@@ -454,7 +454,7 @@
         const secondary = Array.isArray(exercise.secondaryMuscles)
             ? exercise.secondaryMuscles.filter(Boolean)
             : [];
-        const muscles = [target, ...secondary].filter(Boolean);
+        const muscles = [target, ...secondary].filter(Boolean).map(CFG.muscleLabel);
         details.textContent = `${equipmentDetails} • ${muscles.join(', ')}`;
 
         start.insertBefore(image, body);
@@ -570,19 +570,6 @@
         return state.lazyObserver;
     }
 
-    function fillSelect(select, items, placeholder) {
-        select.innerHTML = '';
-        const option = document.createElement('option');
-        option.value = '';
-        option.textContent = placeholder;
-        select.appendChild(option);
-        items.forEach((value) => {
-            const opt = document.createElement('option');
-            opt.value = value;
-            opt.textContent = value;
-            select.appendChild(opt);
-        });
-    }
 
     function configureHeaderButtons() {
         const { exOkList, exBackList } = assertRefs();

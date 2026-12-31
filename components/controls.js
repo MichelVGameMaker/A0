@@ -435,6 +435,11 @@
 
   // Keep the original field as the single source of option labels, values and change events.
   const bindings = new WeakMap();
+  function fillSelect(select, items, placeholder) {
+    select.replaceChildren(new Option(placeholder, ''), ...items.map(item =>
+      typeof item === 'string' ? new Option(item,item) : new Option(item.label,item.value)));
+  }
+
   function bindSelect(select) {
     if (bindings.has(select)) return bindings.get(select)();
     const caption = select.labels?.[0];
@@ -495,6 +500,6 @@
       }
     };
   }
-  (window.App.components ||= {}).controls={canVibrate,vibrate,playRebound,selectDay,afterImpact,cancelledRelease:event => cancelledReleases.has(event),sequence,palette,superset,editKey,actionBadge,confirmBadge:actionBadge,metricControl,bindSelect,disclosure};
+  (window.App.components ||= {}).controls={canVibrate,vibrate,playRebound,selectDay,afterImpact,cancelledRelease:event => cancelledReleases.has(event),sequence,palette,superset,editKey,actionBadge,confirmBadge:actionBadge,metricControl,fillSelect,bindSelect,disclosure};
   document.querySelectorAll('button.btn, button.modal-context-action.is-danger').forEach(actionBadge);
 })();
