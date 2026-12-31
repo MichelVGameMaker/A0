@@ -380,7 +380,7 @@
             monthContainer.className = 'share-session-month';
 
             const monthHeader = document.createElement('label');
-            monthHeader.className = 'share-session-month-header';
+            monthHeader.className = 'share-session-month-header choice-row';
 
             const monthCheckbox = document.createElement('input');
             monthCheckbox.type = 'checkbox';
@@ -396,7 +396,7 @@
             const dayCheckboxes = [];
             group.items.forEach(({ dateKey, labelText }) => {
                 const label = document.createElement('label');
-                label.className = 'share-session-item';
+                label.className = 'share-session-item choice-row';
 
                 const checkbox = document.createElement('input');
                 checkbox.type = 'checkbox';

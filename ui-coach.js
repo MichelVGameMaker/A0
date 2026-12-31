@@ -632,7 +632,7 @@
             const name=weekdays[i]+' '+shift(sunday,i+1).slice(8);
             add(grid,'span',name);
             function option(type,title,checked) {
-                const input=add(add(grid,'label'),'input',null,type==='radio'?'app-check tick':'app-check');
+                const input=add(add(grid,'label'),'input',null,'app-check');
                 input.type=type;
                 input.setAttribute('aria-label',name+' · '+title);
                 input.name='availability-'+i;

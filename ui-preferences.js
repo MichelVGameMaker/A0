@@ -151,11 +151,11 @@
             sourceHost.replaceChildren();
             Object.entries(fields).forEach(([field,label]) => {
                 const group = document.createElement('fieldset');
-                group.className = 'pref-source-group';
+                group.className = 'pref-source-group radio-group';
                 const legend = document.createElement('legend'); legend.textContent = label;
                 group.append(legend);
                 Object.entries(choices).forEach(([value,text]) => {
-                    const option = document.createElement('label'); option.className = 'row';
+                    const option = document.createElement('label'); option.className = 'choice-row';
                     const radio = document.createElement('input');
                     radio.type = 'radio'; radio.className = 'app-check'; radio.name = 'pref-source-' + field;
                     radio.value = value; radio.checked = prefs[field] === value;

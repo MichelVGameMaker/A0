@@ -8,6 +8,12 @@
     function show(dialog) {
         if (!dialog || dialog.open) return;
         dialog.returnValue = '';
+        // Never preselect an action when opening a dialog without a heading.
+        if (!dialog.autofocus && !dialog.querySelector('[autofocus]')) {
+            const target = dialog.querySelector('.modal-title, h1, h2') || dialog.querySelector('form');
+            if (target) target.tabIndex = -1;
+            (target || dialog).autofocus = true;
+        }
         dialog.showModal();
         const body = dialog.querySelector('.modal-body');
         if (body) body.scrollTop = 0;
@@ -30,11 +36,6 @@
         const cancel = dialog.querySelector('[data-action="cancel"]');
         const confirm = dialog.querySelector('[data-action="confirm"]');
         if (!form || !cancel || (!autoSave && !confirm)) throw new Error('Structure de dialogue standard incomplète : ' + dialog.id);
-        const title = dialog.querySelector('.modal-title');
-        if (title && !dialog.querySelector('[autofocus]')) {
-            title.tabIndex = -1;
-            title.setAttribute('autofocus', '');
-        }
         let busy = false;
         const viewport = window.visualViewport;
         function fitViewport() {

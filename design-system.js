@@ -24,38 +24,6 @@
   root.setAttribute('aria-labelledby','dsTitle');
   document.body.append(root);
   const find = s => root.querySelector(s);
-  // Follow the shared release preview without changing the selected value or click timing.
-  const motion = new MutationObserver(changes => {
-    for (const {target:to} of changes) {
-      if (!to.matches('[data-tag-mode=mono] > .tag[data-release=on]')) continue;
-      const group = to.parentElement;
-      const from = group.querySelector('.selected');
-      if (!from || from === to) continue;
-      group.querySelector('.dsSlider')?.remove();
-      const slider = document.createElement('span');
-      slider.className = 'dsSlider';
-      slider.setAttribute('aria-hidden','true');
-      const dx = to.offsetLeft - from.offsetLeft;
-      const dy = to.offsetTop - from.offsetTop;
-      const distance = Math.hypot(dx,dy);
-      if (!distance) continue;
-      const frame = (offset, start = false) => ({
-        transform:'translate(' + (start ? -dx : offset*dx/distance) + 'px,' +
-          (start ? -dy : offset*dy/distance) + 'px)',
-        width:(start ? from : to).offsetWidth + 'px',
-        height:(start ? from : to).offsetHeight + 'px'
-      });
-      slider.style.left = to.offsetLeft + 'px';
-      slider.style.top = to.offsetTop + 'px';
-      group.append(slider);
-      const animation = window.App.components.controls.playRebound(slider,
-        [frame(0,true),frame(3),frame(-2),frame(1),frame(-.5),frame(0)]);
-      const clear = () => slider.remove();
-      if (animation) animation.finished.then(clear,clear);
-      else clear();
-    }
-  });
-  motion.observe(root,{subtree:true,attributes:true,attributeFilter:['data-release']});
   function open() {
     root.innerHTML = `
       <div class="dsHead"><button aria-label="Retour aux réglages" data-back></button>
@@ -81,16 +49,16 @@
           <label>Répétitions<input class="input" inputmode="numeric" value="-2" aria-invalid="true"></label>
           <small id="dsError">Saisis un entier positif.</small>
           <h2>Exercices · choix multiples</h2>
-          <label class="dsOption"><input type="checkbox" class="app-check" checked>Développé couché</label>
-          <label class="dsOption"><input type="checkbox" class="app-check">Élévations latérales</label>
+          <label class="choice-row"><input type="checkbox" class="app-check" checked>Développé couché</label>
+          <label class="choice-row"><input type="checkbox" class="app-check">Élévations latérales</label>
           <h2>Ajouter une routine · choix unique</h2>
-          <div class="dsRadios" role="radiogroup" aria-label="Source des séries">
+          <div class="radio-group" role="radiogroup" aria-label="Source des séries">
             ${Array.from(document.querySelectorAll('.routine-add-mode-option > span'), (label,i) =>
-              '<label class="row dsOption"><input class="app-check" name="dsSource" type="radio" '+(i===0?'checked':'')+'>'+label.outerHTML+'</label>').join('')}
+              '<label class="choice-row"><input class="app-check" name="dsSource" type="radio" '+(i===0?'checked':'')+'>'+label.outerHTML+'</label>').join('')}
           </div>
-          <div class="dsRadios" role="radiogroup" aria-label="Durée">
-            <label class="dsOption"><input class="app-check" name="dsDuration" type="radio" checked>20 min</label>
-            <label class="dsOption"><input class="app-check" name="dsDuration" type="radio">40 min</label>
+          <div class="radio-group" role="radiogroup" aria-label="Durée">
+            <label class="choice-row"><input class="app-check" name="dsDuration" type="radio" checked>20 min</label>
+            <label class="choice-row"><input class="app-check" name="dsDuration" type="radio">40 min</label>
           </div>
           <h2>Exécution</h2>
           <div id="dsSymmetry" role="group" aria-label="Symétrie de l’exercice"></div>

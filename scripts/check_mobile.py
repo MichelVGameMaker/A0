@@ -119,7 +119,7 @@ def action_badges(page):
     page.reload()
     expect(page.locator("#screenSessions .day-cell.selected").first).to_be_visible()
 
-def checked_square(row):
+def checked_indicator(row):
     assert row.evaluate("""row => {
         const mark=getComputedStyle(row,'::after'), box=getComputedStyle(row)
         const sample=document.createElement('span')
@@ -128,8 +128,10 @@ def checked_square(row):
         const accent=getComputedStyle(sample).color
         sample.remove()
         return row.getAttribute('aria-pressed')==='true' &&
-            mark.width==='22px' && mark.height==='22px' && mark.borderRadius==='4px' &&
-            mark.backgroundImage!=='none' && mark.backgroundColor===accent &&
+            mark.width==='22px' && mark.height==='22px' && mark.backgroundColor===accent &&
+            (row.matches('.metric-control-option')
+              ? mark.borderRadius==='50%' && mark.order==='-1' && mark.backgroundImage==='none' && mark.borderColor==='rgb(255, 255, 255)'
+              : mark.borderRadius==='4px' && mark.backgroundImage!=='none') &&
             box.backgroundColor!=='rgba(0, 0, 0, 0)' &&
             (!row.matches('.metric-control-option') || (box.borderWidth==='0px' && box.boxShadow.includes('0px 1px inset') && box.backgroundColor==='rgb(230, 250, 248)'))
     }""")
@@ -142,7 +144,14 @@ def radio_alignment(labels):
         return dot.right < text.left && Math.abs(dot.top+dot.height/2-text.top-text.height/2)<1 &&
             row.scrollWidth<=row.clientWidth+1 && row.offsetHeight>=44
     })""")
-    assert labels.last.locator("span").evaluate("el=>el.offsetHeight>parseFloat(getComputedStyle(el).fontSize)*1.5")
+    assert labels.evaluate_all("rows=>rows.every(r=>r.lastElementChild.offsetHeight<parseFloat(getComputedStyle(r).fontSize)*1.5)")
+    assert labels.last.evaluate("""row=>{
+        const text=row.lastElementChild, initial=text.textContent
+        text.textContent=(initial+' ').repeat(6)
+        const dot=row.firstElementChild.getBoundingClientRect(), box=text.getBoundingClientRect()
+        text.textContent=initial
+        return box.height>44 && dot.right<box.left && Math.abs(dot.top+dot.height/2-box.top-box.height/2)<1
+    }""")
 
 def selector_alignment(menu):
     # Wait for the opening transform before comparing the actual on-screen edges.
@@ -157,8 +166,7 @@ def selector_alignment(menu):
         return getComputedStyle(m.previousElementSibling).backgroundColor==='rgb(255, 255, 255)' &&
             r.height <= innerHeight * .9 + 1 && Math.abs(origin-anchor)<1 &&
             Math.abs(r.top-Math.max(8,Math.min(innerHeight-8-r.height,y)))<1 &&
-            (m.closest('#a0Design') ? getComputedStyle(m).backgroundColor==='rgb(255, 255, 255)' :
-             getComputedStyle(m).backgroundColor.startsWith('rgba(255, 255, 255, 0.95)'))
+            getComputedStyle(m).backgroundColor==='rgb(255, 255, 255)'
     }""")
 
 def library_selector(page):
@@ -173,7 +181,7 @@ def library_selector(page):
     menu = root.locator(".metric-control-menu:modal")
     expect(menu).to_be_visible()
     selector_alignment(menu)
-    checked_square(menu.locator('[aria-pressed="true"]'))
+    checked_indicator(menu.locator('[aria-pressed="true"]'))
     # Tap through the transparent backdrop at the actual location of the create button.
     create = root.locator("#exOkList")
     box = create.bounding_box()
@@ -383,6 +391,11 @@ def press_feedback(page):
     expect(page.locator("#screenSessions .day-cell.selected").first).to_be_visible()
 
 def gallery(page):
+    page.evaluate("App.components.modalDialog.show(dlgRoutineActions)")
+    expect(page.locator("#dlgRoutineActions form")).to_be_focused()
+    page.keyboard.press("Tab")
+    expect(page.locator("#routineUseAction")).to_be_focused()
+    page.keyboard.press("Escape")
     page.evaluate("openDesign.click()")
     root = page.locator("#a0Design")
     pages = root.locator("#dsPagesButton")
@@ -410,9 +423,9 @@ def gallery(page):
         assert "NaN" not in root.inner_text()
         show("Boutons et saisie")
         radio_alignment(root.locator("label:has([name=dsSource])"))
-        expect(root.locator(".dsOption:visible")).to_have_count(7)
+        expect(root.locator(".choice-row:visible")).to_have_count(7)
         expect(root.locator("#dsPages option").filter(has_text="Cases et options")).to_have_count(0)
-        expect(root.locator(".dsOption input.app-check[type=radio]")).to_have_count(5)
+        expect(root.locator(".choice-row input.app-check[type=radio]")).to_have_count(5)
         expect(root.locator("#dsSymmetry .tag")).to_have_count(2)
         expect(root.locator("#dsSymmetry .selected")).to_have_text("Symétrique")
         expect(root.locator("#dsRating .tag")).to_have_count(11)
@@ -426,9 +439,9 @@ def gallery(page):
             expect(field).to_have_css("outline-style","none")
             expect(field).to_have_css("background-color","rgb(255, 255, 255)")
         if width == 390:
-            root.locator(".dsRadios label").nth(1).tap()
+            root.locator(".radio-group label").nth(1).tap()
             expect(root.locator("[name=dsSource]:checked")).to_have_count(1)
-            expect(root.locator(".dsRadios label").nth(1)).to_have_css("background-color","rgb(230, 250, 248)")
+            expect(root.locator(".radio-group label").nth(1)).to_have_css("background-color","rgb(230, 250, 248)")
             assert root.locator("#dsMulti .selected").first.evaluate("""el=>{
                 const mark=getComputedStyle(el,'::before')
                 return mark.backgroundImage!=='none' && mark.backgroundColor==='rgb(2, 204, 186)'
@@ -437,7 +450,7 @@ def gallery(page):
             rating.evaluate("""group=>{
                 window.slideFrames=null
                 const observer=new MutationObserver(()=>{
-                    const slider=group.querySelector('.dsSlider')
+                    const slider=group.querySelector('.tag-slider')
                     if (!slider) return
                     const slide=slider.getAnimations()[0]
                     window.slideFrames=slide.effect.getKeyframes()
@@ -456,7 +469,7 @@ def gallery(page):
             }""")
             rating.locator(".tag").last.tap()
             expect(rating.locator(".selected")).to_have_text("10")
-            expect(rating.locator(".dsSlider")).to_have_count(0)
+            expect(rating.locator(".tag-slider")).to_have_count(0)
             assert rating.locator(".selected").evaluate("""el=>{
                 const style=getComputedStyle(el)
                 return handoff[0]==='rgb(230, 250, 248)' && handoff[0]===style.backgroundColor &&
@@ -536,7 +549,7 @@ def gallery(page):
         assert len(set(colors())) == 3
         rows.last.click()
         expect(rows.last).to_have_attribute("aria-pressed","true")
-        checked_square(rows.last)
+        checked_indicator(rows.last)
         assert colors()[0] == colors()[2]
         rows.first.click()
         expect(rows.first).to_have_attribute("aria-pressed","false")

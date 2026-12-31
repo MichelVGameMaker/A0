@@ -59,8 +59,8 @@
   </script>
   <!-- Manifest + CSS -->
   <link rel="manifest" href="./manifest.webmanifest" />
-  <link rel="stylesheet" href="style.css?v=90" />
-<link rel="stylesheet" href="design-system.css?v=89">
+  <link rel="stylesheet" href="style.css?v=91" />
+<link rel="stylesheet" href="design-system.css?v=91">
 </head>
 
 <body>
@@ -1282,7 +1282,7 @@
                         <button type="button" class="btn major full" id="syncEnable" disabled>Activer et envoyer</button>
                     </div>
                     <div id="syncControls" hidden>
-                        <label><input id="syncAuto" class="app-check" type="checkbox"> Envoi automatique</label>
+                        <label class="choice-row"><input id="syncAuto" class="app-check" type="checkbox"> Envoi automatique</label>
                         <p id="syncRange"></p>
                         <button type="button" class="btn major full" id="syncNow">Synchroniser maintenant</button>
                         <button type="button" class="btn minor full" id="syncOff">Déconnecter et oublier le jeton</button>
@@ -1619,18 +1619,18 @@
             <div id="routineModeTitle" class="title modal-title">Ajouter une routine</div>
         </div>
         <div class="modal-body">
-            <div class="bloque vstack routine-add-mode-options">
-                <label class="row routine-add-mode-option" for="routineAddModeTemplate">
+            <div class="radio-group routine-add-mode-options">
+                <label class="choice-row routine-add-mode-option" for="routineAddModeTemplate">
                     <input id="routineAddModeTemplate" class="app-check" type="radio" name="routineSource" />
-                    <span>Template : reprend les séries telles que définies.</span>
+                    <span>Séries du modèle</span>
                 </label>
-                <label class="row routine-add-mode-option" for="routineAddModeRpe">
+                <label class="choice-row routine-add-mode-option" for="routineAddModeRpe">
                     <input id="routineAddModeRpe" class="app-check" type="radio" name="routineSource" />
-                    <span>RPE/1RM : calcule les poids à partir du template.</span>
+                    <span>Poids calculés par RPE/1RM</span>
                 </label>
-                <label class="row routine-add-mode-option" for="routineAddModePrevious">
+                <label class="choice-row routine-add-mode-option" for="routineAddModePrevious">
                     <input id="routineAddModePrevious" class="app-check" type="radio" name="routineSource" />
-                    <span>Précédente : reprend les séries de la dernière séance de chaque exercice.</span>
+                    <span>Dernières séries par exercice</span>
                 </label>
             </div>
             <div class="bloque vstack">
@@ -1790,18 +1790,18 @@
 <script src="db.js?v=78"></script>
 <script src="state.js?v=82"></script>
 <script src="preferences.js?v=68"></script>
-<script src="components/controls.js?v=83"></script>
+<script src="components/controls.js?v=91"></script>
 <script src="components/list-card.js?v=65"></script>
 <script src="components/set-row.js?v=69"></script>
 <script src="components/tag-group.js?v=83"></script>
 <script src="components/set-editor.js?v=56"></script>
-<script src="components/modal-dialog.js?v=67"></script>
+<script src="components/modal-dialog.js?v=91"></script>
 <script src="components/confirm-dialog.js?v=79"></script>
 <script src="ui-week-strip.js?v=62"></script>
 <script src="ui-month-calendar.js?v=85"></script>
 <script src="ui-session.js?v=76"></script>
 <script src="ui-exercise-read.js?v=78"></script>
-<script src="ui-exercise-edit.js?v=63"></script>
+<script src="ui-exercise-edit.js?v=91"></script>
 <script src="ui-exercises-list.js?v=63"></script>
 <script src="ui-routines-list.js?v=63"></script>
 <script src="ui-routine-edit.js?v=67"></script>
@@ -1809,16 +1809,16 @@
 <script src="ui-planning.js?v=83"></script>
 <script src="ui-meso.js?v=83"></script>
 <script src="ui-progression.js?v=63"></script>
-<script src="ui-preferences.js?v=83"></script>
-<script src="ui-settings.js?v=83"></script>
+<script src="ui-preferences.js?v=91"></script>
+<script src="ui-settings.js?v=91"></script>
 <script src="ui-admin.js?v=63"></script>
 <script src="ui-fithero-mapping.js?v=79"></script>
 <script src="ui-volume.js?v=70"></script>
 <script src="ui-stats.js?v=75"></script>
 <script src="ui-session-execution-edit.js?v=83"></script>
 <script src="github-sync.js?v=64"></script>
-<script src="ui-coach.js?v=66"></script>
-<script src="design-system.js?v=90"></script>
+<script src="ui-coach.js?v=91"></script>
+<script src="design-system.js?v=91"></script>
 <script src="init.js?v=63"></script>
 
 <!-- ==================== -->

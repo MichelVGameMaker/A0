@@ -95,6 +95,33 @@
     impacts.set(field, {animation, bounds, frame});
   }
 
+  // Move only the decorative background. TagGroup still owns selection.
+  function slideTag(from, to) {
+    const group = to.parentElement;
+    group.querySelector('.tag-slider')?.remove();
+    const slider = document.createElement('span');
+    slider.className = 'tag-slider';
+    slider.setAttribute('aria-hidden','true');
+    const dx = to.offsetLeft - from.offsetLeft;
+    const dy = to.offsetTop - from.offsetTop;
+    const distance = Math.hypot(dx,dy);
+    if (!distance) return;
+    const frame = (offset, start = false) => ({
+      transform:'translate(' + (start ? -dx : offset*dx/distance) + 'px,' +
+        (start ? -dy : offset*dy/distance) + 'px)',
+      width:(start ? from : to).offsetWidth + 'px',
+      height:(start ? from : to).offsetHeight + 'px'
+    });
+    slider.style.left = to.offsetLeft + 'px';
+    slider.style.top = to.offsetTop + 'px';
+    group.append(slider);
+    const animation = playRebound(slider,
+      [frame(0,true),frame(3),frame(-2),frame(1),frame(-.5),frame(0)]);
+    const clear = () => slider.remove();
+    if (animation) animation.finished.then(clear,clear);
+    else clear();
+  }
+
   // Preview only the paint. ARIA, selection and navigation belong to the real action.
   function previewSelection(field) {
     if (!field.matches('.tag,.day-cell,.stats-toggle-btn,.tab,.coach-tabs button,.dsGroup button,.superset-item,' +
@@ -115,7 +142,10 @@
     const single = !live && !toggle && field.matches('.stats-toggle-btn,.tag,.day-cell,.coach-tabs button,.dsGroup button,.metric-control-option');
     const previous = single && target.parentElement?.querySelector(
       ':scope > :is(.selected,.is-active,[aria-pressed=true]):not([data-release])');
-    if (previous) previous.dataset.release = 'off';
+    if (previous) {
+      previous.dataset.release = 'off';
+      if (target.parentElement?.dataset?.tagMode === 'mono') slideTag(previous, target);
+    }
     return () => {
       delete target.dataset.release;
       if (previous && previous.dataset.release === 'off') delete previous.dataset.release;

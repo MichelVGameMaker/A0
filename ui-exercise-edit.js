@@ -312,7 +312,7 @@
             tagGroups.equipment = new A.TagGroup(refs.exEquip, { mode: 'mono', columns: 2 });
         }
         if (!tagGroups.secondary) {
-            tagGroups.secondary = new A.TagGroup(refs.exSecMuscles, { mode: 'multi', columns: 4 });
+            tagGroups.secondary = new A.TagGroup(refs.exSecMuscles, { mode: 'multi', columns: 2 });
         }
     }
 

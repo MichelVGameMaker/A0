@@ -2,6 +2,12 @@
 
 Historique synthétique à partir de la refonte récente. Pour chaque livraison, ajouter en tête le changement visible, les parcours touchés et les protections importantes. La version désigne le cache applicatif.
 
+## v91
+
+- Application et galerie · Styles communs pour les listes, boutons radio, cases et tags. La pastille des tags mono se déplace aussi en grille. Les tags multi affichent une case à gauche. Les muscles secondaires passent sur deux colonnes.
+- Ajouter une routine · Trois libellés courts. Le choix précédent reprend les séries de la dernière séance de chaque exercice.
+- Modales · Le focus initial laisse le premier bouton au repos et préserve la navigation au clavier.
+
 ## v90
 
 - Ajouter une routine · Les radios restent à gauche, centrés sur les libellés multilignes. La galerie Boutons et saisie reprend les trois descriptions de la modale.

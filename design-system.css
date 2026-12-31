@@ -15,7 +15,7 @@
 #a0Design .dsHead {display:grid;grid-template-columns:44px 1fr 44px;align-items:center;text-align:center;background:white}
 #a0Design h1 {font:var(--type-title);margin:0}
 #a0Design h2 {font:var(--weight-semibold) var(--fs-card) var(--font);margin:16px 0 6px}
-#a0Design :is(p,small,label) {font:var(--weight-medium) var(--fs-small)/1.45 var(--font);color:var(--ds-ink)}
+#a0Design :is(p,small,label:not(.choice-row)) {font:var(--weight-medium) var(--fs-small)/1.45 var(--font);color:var(--ds-ink)}
 #a0Design p {margin:8px 0}
 #a0Design .dsScroll {overflow:auto;overscroll-behavior:contain;padding:0 6px 24px;flex:1}
 #a0Design :is(.dsScroll,#dsPages + .metric-control){width:100%;max-width:560px;margin-inline:auto;box-sizing:border-box}
@@ -48,7 +48,7 @@
 #a0Design #dsError {color:var(--red)}
 #a0Design button:disabled {--button-bg:var(--bodyBack);--button-border:var(--panelBord);color:var(--ink-disabled);opacity:1}
 #a0Design button:enabled:active {filter:brightness(.91)}
-#a0Design :focus-visible:where(:not(.input,textarea,select)) {outline:2px solid var(--accent-dark);outline-offset:-4px}
+#a0Design :focus-visible:where(:not(.input,textarea,select,.metric-control-button,.metric-control-option,[autofocus])) {outline:2px solid var(--accent-dark);outline-offset:-4px}
 #a0Design .dsLine {display:flex;gap:8px;align-items:center;min-height:42px;border-bottom:1px solid var(--ds-edge)}
 #a0Design .dsLine i {width:28px;height:28px;border:1px solid var(--edge-card);border-radius:6px}
 #a0Design .dsLine b {height:20px;background:var(--emphase)}
@@ -74,65 +74,9 @@
 #a0Design .dsMenu button:active {background:var(--clickableBack)}
 #a0Design .dsMenu .is-danger:active {background:var(--surface-danger)}
 #a0Design .dsMenu .modal-actions {margin-top:12px}
-#a0Design .dsOption {display:flex;align-items:center;gap:10px;min-height:44px;font:var(--weight-medium) var(--fs-control) var(--font);color:black}
 #a0Design .dsFoldHead {display:flex;align-items:center;justify-content:space-between;min-height:44px;width:100%;background:none;border:0;font:var(--weight-semibold) var(--fs-card) var(--font);color:black}
 #a0Design .dsPad button {min-width:0;padding:0 2px}
 #a0Design .dsPad button:disabled {opacity:.4}
 
 
 #a0Design .dsNav {--nav-safe:0px}
-
-/* Essai des choix dans la galerie. */
-#a0Design :is(.dsRadios,[data-tag-mode=mono]) {
-  background:var(--clickableBack);
-  box-shadow:inset 0 0 0 1px var(--clickableBord);
-}
-#a0Design .metric-control-menu {background:var(--surface-card);border:1px solid var(--clickableBord);border-radius:26px}
-#a0Design .dsRadios {padding:3px 4px;border-radius:26px;margin-block:4px}
-#a0Design :is(.dsOption,.metric-control-option) {
-  padding:4px 10px;box-sizing:border-box;min-height:var(--control-h);
-  border-radius:999px;color:var(--ink-secondary);
-}
-#a0Design .dsOption:has([type=checkbox]) {
-  margin-block:2px;background:var(--clickableBack);border-radius:var(--control-radius);
-  box-shadow:inset 0 0 0 1px var(--clickableBord);
-}
-#a0Design .dsOption:has(:checked),
-#a0Design .metric-control-option:is([aria-pressed=true],[data-release=on]):not([data-release=off]) {
-  background:var(--selectedBack);box-shadow:var(--selection-ring);
-  color:var(--selectedColor);font-weight:var(--weight-semibold);
-}
-#a0Design .dsOption .app-check,
-#a0Design .metric-control-option::after,
-#a0Design [data-tag-mode=multi] .tag::before {
-  content:"";flex:none;width:22px;height:22px;box-sizing:border-box;
-  background:var(--surface-card);border:1px solid var(--clickableBord);margin:0;
-}
-#a0Design .metric-control-option::after {order:-1;border-radius:50%;background:var(--clickableBack)}
-#a0Design .dsOption [type=radio]:checked,
-#a0Design .metric-control-option:is([aria-pressed=true],[data-release=on]):not([data-release=off])::after {
-  background:var(--emphase);border:3px solid var(--surface-card);box-shadow:none;
-}
-#a0Design .metric-control-button:focus {
-  outline:none;border-color:var(--focusedBord);box-shadow:var(--selection-ring);
-}
-#a0Design .metric-control-option:focus {outline:none;text-decoration:none}
-#a0Design .metric-control-option:focus-visible[aria-pressed=false]:not([data-release=on]) {
-  background:var(--clickableBack);
-}
-#a0Design .dsOption [type=checkbox]:checked {background:var(--emphase);border-color:var(--emphase)}
-#a0Design [data-tag-mode=multi] .tag {padding:0 4px;gap:4px;white-space:normal;overflow-wrap:anywhere}
-#a0Design [data-tag-mode=multi] .tag::before {border-radius:4px}
-#a0Design [data-tag-mode=multi] .tag:is(.selected,[data-release=on]):not([data-release=off])::before {
-  background:var(--emphase) var(--lucide-check) center/16px no-repeat;border-color:var(--emphase);
-}
-#a0Design [data-tag-mode=mono] {position:relative;isolation:isolate}
-#a0Design .dsSlider {
-  position:absolute;z-index:-1;pointer-events:none;border-radius:999px;
-  background:var(--selectedBack);box-shadow:var(--selection-ring);
-}
-#a0Design [data-tag-mode=mono]:has(> .dsSlider) > .tag {
-  background:transparent;box-shadow:none;
-}
-/* Le fond fixe prend le relais même si le rebond du bouton finit après la pastille. */
-#a0Design [data-tag-mode=mono] > .tag[data-release] {transition-property:color}
