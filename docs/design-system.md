@@ -49,6 +49,8 @@ Pour un nouveau commentaire, reprendre le dialogue de séance, son cycle d’ouv
 
 ## Calendrier
 
+La grille complète chaque semaine entamée du lundi au dimanche, sans ajouter de semaine entière. Les jours voisins utilisent la même case interactive sur fond `--surface-card`, en gris `--ink-indication` et graisse normale. Conserver les repères de séance et du jour courant. La sélection et la période gardent leur style habituel. Le nom accessible précise la date complète.
+
 Le titre du mois ouvre une grille de douze mois sur deux colonnes. Un appui sur l’année affiche douze années sur la même grille, dont cinq avant l’année consultée. Choisir une année ouvre ses mois. Les trois vues ont six rangées et le même pied avec « Fermer » en bouton mineur sur la moitié gauche. En mode période, « Confirmer » occupe la moitié droite et reste désactivé avant le deuxième choix. Les flèches et le balayage suivent la période affichée. En mode normal, seul le choix du jour valide la date. En mode période, les bornes reprennent le style sélectionné et les jours intermédiaires son fond avec un texte turquoise foncé. La sélection et le triangle du jour courant sont indépendants. Les ronds plein et vide peuvent coexister dans un mois ou une année qui contient des séances réalisées et prévues.
 
 ## Objectif

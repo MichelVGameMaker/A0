@@ -165,7 +165,8 @@
             dot.className = 'planned-dot';
             button.append(dot);
         }
-        button.setAttribute('aria-label', label + (done ? ', séance réalisée' : '') + (planned ? ', séance prévue' : ''));
+        const accessibleLabel = view.level ? label : date.toLocaleDateString('fr-FR', {dateStyle:'long'});
+        button.setAttribute('aria-label', accessibleLabel + (done ? ', séance réalisée' : '') + (planned ? ', séance prévue' : ''));
         button.onclick = select;
         return button;
     }
@@ -218,12 +219,14 @@
                 header.textContent = label;
                 grid.append(header);
             }
-            const start = (first.getDay()+6)%7;
+            const firstDay = 1 - (first.getDay()+6)%7;
             const last = new Date(year,month+1,0).getDate();
-            for (let day = 1; day <= last; day++) {
+            // Complete just the weeks that intersect this month, Monday to Sunday.
+            const lastDay = last + (7 - new Date(year,month,last).getDay()) % 7;
+            for (let day = firstDay; day <= lastDay; day++) {
                 const date = new Date(year,month,day);
                 const {done, planned} = status(date);
-                const button = cell(String(day), date, done, planned, async () => {
+                const button = cell(String(date.getDate()), date, done, planned, async () => {
                     if (view.period) {
                         if (!view.start || view.end) {
                             view.start = date;
@@ -234,19 +237,21 @@
                         updatePrompt();
                         // Preserve focus and the running rebound, including two taps on one day.
                         grid.querySelectorAll('[data-date]').forEach((item, index) =>
-                            paintDate(item, new Date(year,month,index+1)));
+                            paintDate(item, new Date(year,month,firstDay+index)));
                         button.focus({preventScroll:true});
                         return;
                     }
                     view.selected = date;
                     A.components.controls.selectDay(button);
-                    if (view.picker) pickerMonth = first;
+                    const chosenMonth = new Date(date.getFullYear(),date.getMonth(),1);
+                    if (view.picker) pickerMonth = chosenMonth;
+                    else A.calendarMonth = chosenMonth;
                     await view.onSelect?.(date);
                     dialog.close();
                 });
                 if (period) button.dataset.immediate = '';
                 button.dataset.date = A.ymd(date);
-                if (day === 1) button.style.gridColumnStart = String(start+1);
+                button.classList.toggle('outside-month', day < 1 || day > last);
                 grid.append(button);
             }
         }

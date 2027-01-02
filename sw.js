@@ -1,9 +1,9 @@
-const CACHE_VERSION = 'v96';
+const CACHE_VERSION = 'v97';
 const CACHE_NAME = `a0-cache-${CACHE_VERSION}`;
 const CORE_ASSETS = [
   './',
   './index.html',
-  './style.css?v=95',
+  './style.css?v=97',
   './design-system.css?v=91',
   './design-system.js?v=91',
   './manifest.webmanifest',
@@ -21,7 +21,7 @@ const CORE_ASSETS = [
   './components/modal-dialog.js?v=91',
   './components/confirm-dialog.js?v=79',
   './ui-week-strip.js?v=62',
-  './ui-month-calendar.js?v=85',
+  './ui-month-calendar.js?v=97',
   './ui-session.js?v=96',
   './ui-exercise-read.js?v=96',
   './vendor/fflate.js?v=94',
@@ -51,7 +51,7 @@ const CORE_ASSETS = [
 const ASSETS = [
   './',
   './index.html',
-  './style.css?v=95',
+  './style.css?v=97',
   './data/exercices.json',
   './data/media/01qpYSe.gif',
   './data/media/03lzqwk.gif',

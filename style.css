@@ -2056,6 +2056,11 @@ select.select-source,.metric-control[hidden] {display:none!important}
     grid-template-rows:repeat(6,1fr);
     height:calc(6 * var(--control-h) + 6 * var(--gap) + 1.2em);
 }
+.day-cell.outside-month:where(:not(.selected,.in-period,[data-release=on])) {
+    background-color:var(--surface-card);
+    color:var(--ink-indication);
+    font-weight:var(--weight-regular);
+}
 .year-grid .day-cell {height:auto}
 .year-grid .day-cell.has-session.planned::after {margin-left:-5px}
 .year-grid .day-cell.has-session.planned[aria-current=date]::before {margin-left:-10px}
