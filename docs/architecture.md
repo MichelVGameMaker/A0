@@ -37,7 +37,7 @@ La langue par défaut est `fr`. Une nouvelle langue peut compléter les dictionn
 
 ## Mise à jour hors ligne
 
-Le service worker installe les ressources de démarrage ensemble, hors cache HTTP existant. Les deux URL de lancement utilisent le même document en cache. Chaque livraison doit synchroniser CACHE_VERSION et le numéro affiché dans index.html (appVersion), contrôlés par scripts/check_design.py. Réglages → Application affiche ainsi la version de la page chargée, même hors ligne. Le bouton Update demande une mise à jour et attend la fin de l’installation avant de recharger. Réserver clearAppCache à Reset. La détection des erreurs de chargement dans index.html doit précéder les liens CSS et rester indépendante des scripts externes.
+Le service worker installe les ressources de démarrage ensemble, hors cache HTTP existant. Les deux URL de lancement utilisent le même document en cache. Chaque livraison doit synchroniser CACHE_VERSION et le numéro affiché dans index.html (appVersion), contrôlés par scripts/check_design.py. Réglages → Application affiche ainsi la version de la page chargée, même hors ligne. Le bouton Update demande une mise à jour et attend la fin de l’installation avant de recharger. Update conserve la version de départ dans sessionStorage pour cet onglet. Après le premier rendu, comparer avec appVersion et afficher le résultat une seule fois. Une demande issue d’une version antérieure à v98 ne fournit que le témoin de recalcul des 1RM, donc afficher la version active seule. Si la vérification ou l’installation échoue, garder la page ouverte et permettre une nouvelle tentative. Réserver clearAppCache à Reset. La détection des erreurs de chargement dans index.html doit précéder les liens CSS et rester indépendante des scripts externes.
 
 ## Statistiques v63
 
@@ -75,7 +75,7 @@ Questionnaire ajoute marcheMinutes et cardioMinutes (hors marche). Ces entiers f
 
 ## Analyse de séance v71
 
-Le bouton Analyse de la ligne des commentaires réutilise le calcul du bilan et l’historique chargé pour les cartes de la séance. À l’ouverture du dialogue en lecture seule, les données sont relues après les changements de lieu ou de type. `ui-session.js` lit la séance et appelle une fois `db.listSessionDates({includeSessions:true})`. `App.stats.sessionReport` regroupe les passages de chaque exercice par variante. Il réutilise `computeMetrics`, `estimate` et le calcul des médailles `App.evaluateMedals` extrait de l’éditeur. Aucun bilan enregistré ni transfert réseau. Le rendu ignore les réponses tardives après fermeture ou réouverture.
+Le bouton Analyse de la ligne des commentaires réutilise le calcul du bilan et l’historique chargé pour les cartes de la séance. À l’ouverture du dialogue en lecture seule, les données sont relues après les changements de type. `ui-session.js` lit la séance et appelle une fois `db.listSessionDates({includeSessions:true})`. `App.stats.sessionReport` regroupe les passages de chaque exercice par variante. Il réutilise `computeMetrics`, `estimate` et le calcul des médailles `App.evaluateMedals` extrait de l’éditeur. Aucun bilan enregistré ni transfert réseau. Le rendu ignore les réponses tardives après fermeture ou réouverture.
 
 ## Jour de séance
 

@@ -1027,7 +1027,7 @@ def session_analysis(page):
         for (const [offset,location,sets] of [
             [-14,'gym',[set(15,18,5),set(50,9),set(40,8)]],
             [-3,'gym',[set(99,12,6)]],
-            [-7,'home',[set(55,6)]],
+            [-7,'home',[set(55,6),set(40,8)]],
             [0,'gym',[set(20,15,5),set(30,12,6),set(60,10),set(40,10),set(100,10,9,false)]],
             [1,'gym',[set(90,10)]]]) {
             const date=App.sessionISO(App.addDays(App.activeDate,offset))
@@ -1041,6 +1041,9 @@ def session_analysis(page):
     expect(analysis).to_have_accessible_name('Analyse de la séance · 3 records')
     for width in WIDTHS:
         page.set_viewport_size({'width':width,'height':700})
+        date_button = page.locator('#btnDateNav')
+        assert abs(date_button.bounding_box()['width'] - width * .4) < 1
+        assert date_button.evaluate('el => el.scrollWidth <= el.clientWidth + 1')
         box = analysis.bounding_box()
         assert box['width'] >= 44 and box['height'] >= 44
         more = page.locator('#sessionAnalysis + #btnSessionEditFull').bounding_box()
@@ -1064,8 +1067,8 @@ def session_analysis(page):
     cards.first.locator('button').tap()
     expect(cards.first.locator('button')).to_have_attribute('aria-expanded','true')
     expect(cards.first).to_contain_text('60 kg (+5 kg)')
-    expect(cards.first).to_contain_text('14 déc 26')
-    expect(cards.first).to_contain_text('50 kg × 9 rép. → 60 kg × 10 rép.')
+    expect(cards.first).to_contain_text('21 déc 26')
+    expect(cards.first).to_contain_text('55 kg × 6 rép. → 60 kg × 10 rép.')
     expect(cards.first).to_contain_text('40 kg × 8 rép. → 40 kg × 10 rép.')
     expect(cards.first).not_to_contain_text('N° 3')
     for width in WIDTHS:

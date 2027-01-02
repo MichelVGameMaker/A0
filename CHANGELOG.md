@@ -2,6 +2,12 @@
 
 Historique synthétique à partir de la refonte récente. Pour chaque livraison, ajouter en tête le changement visible, les parcours touchés et les protections importantes. La version désigne le cache applicatif.
 
+## v98
+
+- Bilan de séance · Le lieu ne limite plus les comparaisons. Un type d’entraînement absent est compatible avec tous les types.
+- Réglages → Application · Update indique la nouvelle version, la version inchangée ou un échec.
+- Séance · Le bouton de date occupe 40 % de la largeur de l’écran.
+
 ## v97
 
 - Calendrier · Les semaines incomplètes affichent les jours des mois voisins en gris. Ils sont sélectionnables pour une date ou une période, avec les repères de séance habituels.

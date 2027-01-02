@@ -80,7 +80,7 @@ assert.equal(computeMetrics([set(10,45,0)]).setCount,0);
 threshold = null;
 const reference = workout([set(9,20,8),set(8,18,8)]);
 const past = [
-    earlier('2026-12-24',workout([set(6,22,8)],'home')),
+    earlier('2026-12-19',workout([set(6,22,8)],'home')),
     earlier('2026-12-21',reference),
     earlier('2026-12-26',workout([set(1,10,8)],'gym',{is_asymmetric:true})),
     earlier('2026-12-27',workout([set(1,10,8)],'gym',{training_type:'activation'})),
@@ -89,6 +89,15 @@ const past = [
 ];
 const snapshot = JSON.stringify(past);
 const current = workout([set(10,24,8),set(10,18,6),set(15,100,10,false)]);
+const otherPlace = workout([set(6,22,8)],'home');
+const unknown = {...otherPlace, training_type:null};
+const different = {...otherPlace, training_type:'mobility'};
+const priorWeight = (now,prev) => report(now,[earlier('2026-12-27',prev),...past]).items[0].before?.weight;
+assert.equal(priorWeight(current,otherPlace),22);
+assert.equal(priorWeight(current,unknown),22);
+assert.equal(priorWeight({...current,training_type:null},different),22);
+assert.equal(priorWeight(current,different),20);
+assert.equal(priorWeight(current,workout([set(6,22,8)],'home',{is_asymmetric:false})),20);
 const result = report(current,past);
 // Le record de répétitions à 18 kg était une série à RPE 6.
 assert.equal(result.records,2);

@@ -1,9 +1,9 @@
-const CACHE_VERSION = 'v97';
+const CACHE_VERSION = 'v98';
 const CACHE_NAME = `a0-cache-${CACHE_VERSION}`;
 const CORE_ASSETS = [
   './',
   './index.html',
-  './style.css?v=97',
+  './style.css?v=98',
   './design-system.css?v=91',
   './design-system.js?v=91',
   './manifest.webmanifest',
@@ -19,7 +19,7 @@ const CORE_ASSETS = [
   './components/tag-group.js?v=83',
   './components/set-editor.js?v=56',
   './components/modal-dialog.js?v=91',
-  './components/confirm-dialog.js?v=79',
+  './components/confirm-dialog.js?v=98',
   './ui-week-strip.js?v=62',
   './ui-month-calendar.js?v=97',
   './ui-session.js?v=96',
@@ -35,15 +35,15 @@ const CORE_ASSETS = [
   './ui-meso.js?v=83',
   './ui-progression.js?v=63',
   './ui-preferences.js?v=91',
-  './ui-settings.js?v=94',
+  './ui-settings.js?v=98',
   './ui-admin.js?v=63',
   './ui-fithero-mapping.js?v=79',
   './ui-volume.js?v=96',
-  './ui-stats.js?v=96',
+  './ui-stats.js?v=98',
   './ui-session-execution-edit.js?v=95',
   './github-sync.js?v=64',
   './ui-coach.js?v=91',
-  './init.js?v=63',
+  './init.js?v=98',
   './data/exercices.json',
   './icons/icon-192.png',
   './icons/icon-512.png'
@@ -51,7 +51,7 @@ const CORE_ASSETS = [
 const ASSETS = [
   './',
   './index.html',
-  './style.css?v=97',
+  './style.css?v=98',
   './data/exercices.json',
   './data/media/01qpYSe.gif',
   './data/media/03lzqwk.gif',

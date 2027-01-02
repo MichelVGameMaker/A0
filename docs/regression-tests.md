@@ -129,3 +129,7 @@ Exécuter `python3 scripts/check_images.py` avec le même Chromium que le contr�
 ## Statistiques sans RPE · v96
 
 Avec `node scripts/check_stats.cjs` et `python3 scripts/check_mobile.py`, vérifier les séries faites sans RPE dans les objectifs musculaires, le graphique hebdomadaire de la fiche et le bilan. Mélanger RPE absent, vide, nul, sous le seuil, au seuil et série non faite. Contrôler le dénominateur de la moyenne et l’absence de 1RM ajusté sans RPE.
+
+### Comparaisons et Update · v98
+
+Avec `node scripts/check_stats.cjs`, vérifier les lieux différents, les types absents de chaque côté, la priorité du type de l’exercice et l’exclusion de deux types connus différents. Le scénario mobile contrôle le bilan et la largeur du bouton de date. Le serveur local de `check_update.py` simule une demande ancienne, une version inchangée, une interruption et une nouvelle version. Vérifier la fermeture du message, la conservation de la séance et le redémarrage hors ligne.

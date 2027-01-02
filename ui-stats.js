@@ -1632,15 +1632,16 @@
         const threshold = A.getMinTrackedRpe();
         const unit = ex => ex.weight_unit === 'imperial' ? 'lb' : 'kg';
         const identity = ex => JSON.stringify([ex.exercise_id || ex.exercise_name, unit(ex), ex.category || 'weight_reps']);
-        const variant = (s, ex) => JSON.stringify([identity(ex), s.location || null,
-            ex.is_asymmetric ?? null, A.effectiveTrainingType(s,ex)]);
+        const variant = ex => JSON.stringify([identity(ex), ex.is_asymmetric ?? null]);
         function groups(s, filter) {
             const map = new Map();
             for (const ex of s.exercises || []) {
                 if (filter && !filter.has(identity(ex))) continue;
-                const key = variant(s,ex);
+                const base = variant(ex);
+                const type = A.effectiveTrainingType(s,ex);
+                const key = JSON.stringify([base,type]);
                 if (!Array.isArray(ex.sets)) continue;
-                const group = map.get(key) || {ex,sets:[]};
+                const group = map.get(key) || {ex,base,type,sets:[]};
                 // Le rang utile est propre au bilan, y compris pour les passages répétés.
                 const effective = ex.sets.filter(set => isEffectiveSet(set, threshold));
                 effective.sort((a,b) => (a.pos ?? 0) - (b.pos ?? 0));
@@ -1657,13 +1658,20 @@
         const needed = new Set([...current.values()].map(item => identity(item.ex)));
         for (const {date,session:s} of history.filter(row => row.date < dateKey)
             .sort((a,b) => b.date.localeCompare(a.date))) {
-            for (const [key,{ex,sets}] of groups(s,needed)) {
+            const candidates = groups(s,needed);
+            for (const {ex,sets} of candidates.values()) {
                 const id = identity(ex);
                 if (!past.has(id)) past.set(id,[]);
                 past.get(id).push(...sets);
-                if (current.has(key) && !references.has(key)) references.set(key,{
+            }
+            // Newest compatible day wins. Prefer the exact type within that day.
+            for (const [key,{base,type}] of current) {
+                if (references.has(key)) continue;
+                const match = candidates.get(key) || [...candidates.values()].find(other =>
+                    other.base === base && (!type || !other.type));
+                if (match) references.set(key,{
                     date:typeof s.date === 'string' && s.date.includes('T') && Number.isFinite(Date.parse(s.date))
-                        ? new Date(s.date) : new Date(date+'T12:00:00'), sets
+                        ? new Date(s.date) : new Date(date+'T12:00:00'), sets:match.sets
                 });
             }
         }

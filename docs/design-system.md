@@ -262,3 +262,7 @@ Dans la fiche d’édition, reprendre la carte de bibliothèque (`list-card`, vi
 ### Périodes et confirmations de suppression
 
 Dans `periodTags`, la période occupe toutes les colonnes de la grille, centrée sur une seule ligne. Pour supprimer une séance ou un exercice, utiliser `confirmDialog` avec `Trash2` et le bouton Danger « Supprimer ». L’illustration garde les dimensions de Reset à 65 % d’opacité. Le bouton conserve son contraste.
+
+### Séance et retour d’Update
+
+Le bouton de date de Séance garde le style partagé `.header-date-btn` et occupe 40 % de la largeur de l’écran, flèches exclues. Pour le résultat d’Update, `confirmDialog` reprend le pictogramme RefreshCw et propose une seule action Fermer via `acknowledgeOnly`. La demande initiale conserve Annuler et Confirmer.

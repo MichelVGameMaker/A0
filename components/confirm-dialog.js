@@ -93,6 +93,7 @@
             icon.classList.add('confirm-illustration');
             refs.message.after(icon);
         }
+        refs.cancelButton.hidden = Boolean(options.acknowledgeOnly);
         updateLabels({ confirmLabel, cancelLabel });
         updateVariant(variant);
         return new Promise((resolve) => {

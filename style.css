@@ -3780,7 +3780,7 @@ button:disabled .action-disc {background:var(--darker_grey);color:var(--bodyBack
 #sessionInfo {display:flow-root}
 #screenSessions > header {--header-side-w:var(--control-h);padding-inline:var(--gap)}
 #screenSessions > .content {overflow-anchor:none}
-#btnDateNav {white-space:nowrap;padding-inline:var(--gap)}
+#btnDateNav {flex:0 0 40vw;box-sizing:border-box;white-space:nowrap;padding-inline:var(--gap)}
 #btnDateNav .header-date-arrow {min-width:20px}
 
 /* Statistiques : seule la zone sous la période défile. */

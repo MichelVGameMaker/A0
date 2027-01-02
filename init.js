@@ -32,13 +32,14 @@
             console.warn('Import exercices ignoré:', error);
         }
         await ensureSeed();
-        await recalcOrmIfNeeded();
+        const updateRequested = await recalcOrmIfNeeded();
 
         setActiveTab('tabSessions');
         showOnly('sessions');
         await A.renderWeek();
         await A.renderSession();
         hideSplash();
+        void A.showUpdateResult(updateRequested);
         void A.startSync?.();
     }
 
@@ -84,6 +85,7 @@
         }
         localStorage.removeItem(ORM_RECALC_KEY);
         await A.recalculateAllOrm();
+        return true;
     }
 
     function wireNavigation() {

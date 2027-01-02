@@ -23,9 +23,18 @@ def check_update(browser):
 
         def do_GET(self):
             path = urlsplit(self.path).path
-            if path == "/sw.js":
+            if phase == "upgrade" and path in ("/", "/index.html"):
+                html = (root / "index.html").read_text().replace(
+                    f'id="appVersion">{version}<', 'id="appVersion">v100000<')
+                self.send_response(200)
+                self.send_header("Content-Type", "text/html; charset=utf-8")
+                self.end_headers()
+                self.wfile.write(html.encode())
+            elif path == "/sw.js":
                 source = worker if phase == "initial" else worker.replace(
                     "CACHE_VERSION = '" + version + "'", "CACHE_VERSION = 'v99999'")
+                if phase == "upgrade":
+                    source = source.replace("v99999", "v100000")
                 self.send_response(200)
                 self.send_header("Content-Type", "text/javascript")
                 self.end_headers()
@@ -48,7 +57,26 @@ def check_update(browser):
                 await db.saveSession({date:'2020-01-02', comments:'test A0', exercises:[]});
                 localStorage.setItem('test-update','ok');
             }""")
+            def update(title, expected):
+                page.evaluate("App.openApplication()")
+                page.click("#btnSettingsUpdate")
+                page.click("#dlgConfirm [data-action=confirm]")
+                page.wait_for_selector(f'#dlgConfirm[open] #dlgConfirmTitle:text-is("{title}")')
+                assert expected in page.inner_text('#dlgConfirm [data-role=confirm-message]')
+                assert page.is_hidden('#dlgConfirm [data-action=cancel]')
+                page.click('#dlgConfirm [data-action=confirm]')
+                page.wait_for_selector('#dlgConfirm', state="hidden")
+
+            # v97 asks for a recalculation but does not store a previous version.
+            page.evaluate("localStorage.setItem('ormRecalcPending','1')")
+            page.reload()
+            page.wait_for_selector('#dlgConfirm[open] #dlgConfirmTitle:text-is("Application rechargée")')
+            assert version in page.inner_text('#dlgConfirm [data-role=confirm-message]')
+            page.click('#dlgConfirm [data-action=confirm]')
+            page.wait_for_selector('#dlgConfirm', state="hidden")
+            update("Application à jour", version)
             phase = "interrupted"
+            update("Échec de la mise à jour", version)
             result = page.evaluate("""async () => {
                 const reg = await navigator.serviceWorker.ready;
                 await reg.update();
@@ -76,10 +104,14 @@ def check_update(browser):
             page.reload(wait_until="commit")
             page.wait_for_selector("#screenSessions .day-cell.selected")
             assert await_style(page)
+            phase = "upgrade"
+            update("Mise à jour réussie", "v100000")
+            assert page.text_content("#appVersion") == "v100000"
             context.set_offline(True)
             page.reload()
             page.wait_for_selector("#screenSessions .day-cell.selected")
             assert await_style(page)
+            assert page.is_hidden("#dlgConfirm")
             assert page.evaluate("localStorage.getItem('test-update')") == "ok"
             assert page.evaluate("async () => (await db.getSession('20200102')).comments_session_global") == "test A0"
         finally:

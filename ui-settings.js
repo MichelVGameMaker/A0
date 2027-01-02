@@ -674,6 +674,58 @@
         window.prompt('Copiez ce texte pour le partager :', text);
     }
 
+    const updateKey = 'a0.updateFrom';
+    const appVersion = () => document.getElementById('appVersion').textContent.trim();
+
+    function updateResult(title, message, failed = false) {
+        return A.components.confirmDialog.alert({
+            title, message, confirmLabel: 'Fermer', acknowledgeOnly: true,
+            icon: 'RefreshCw', variant: failed ? 'error' : 'info'
+        });
+    }
+
+    A.showUpdateResult = function (updateRequested) {
+        let previous;
+        try {
+            previous = sessionStorage.getItem(updateKey);
+            if (!previous && !updateRequested) return;
+            sessionStorage.removeItem(updateKey);
+        } catch { return; }
+        const current = appVersion();
+        // Before v98, Update requested a recalculation without recording the old version.
+        if (!previous) return updateResult('Application rechargée', 'Version active ' + current + '.');
+        if (previous === current) {
+            return updateResult('Application à jour', 'Vous utilisez déjà la version ' + current + '.');
+        }
+        if (Number(current.slice(1)) < Number(previous.slice(1))) {
+            return updateResult('Échec de la mise à jour', 'Version active ' + current + '. La version précédente était ' + previous + '.', true);
+        }
+        return updateResult('Mise à jour réussie', 'Vous êtes passé de la version ' + previous + ' à la version ' + current + '.');
+    };
+
+    async function updateWorker() {
+        const registration = await navigator.serviceWorker?.getRegistration('./');
+        if (!registration || !navigator.onLine) throw new Error('Mise à jour indisponible');
+        await registration.update();
+        const worker = registration.installing || registration.waiting || registration.active;
+        if (!worker) throw new Error('Service worker absent');
+        await new Promise((resolve, reject) => {
+            const timer = setTimeout(() => finish(false), 45000);
+            function finish(ok) {
+                clearTimeout(timer);
+                worker.removeEventListener('statechange', check);
+                if (ok) resolve();
+                else reject(new Error('Installation interrompue'));
+            }
+            function check() {
+                if (worker.state === 'activated') finish(true);
+                if (worker.state === 'redundant') finish(false);
+            }
+            worker.addEventListener('statechange', check);
+            check();
+        });
+    }
+
     async function handleUpdateRefresh() {
         const { btnSettingsUpdate } = ensureRefs();
         const confirmed = A.components?.confirmDialog?.confirm
@@ -692,29 +744,15 @@
         }
 
         try {
+            await updateWorker();
             localStorage.setItem('ormRecalcPending', '1');
-            // Keep the working offline shell until its replacement is active.
-            const registration = await navigator.serviceWorker?.getRegistration('./');
-            if (registration) {
-                await registration.update();
-                const worker = registration.installing || registration.waiting;
-                if (worker) {
-                    await new Promise(resolve => {
-                        const done = () => {
-                            if (worker.state === 'activated' || worker.state === 'redundant') {
-                                worker.removeEventListener('statechange', done);
-                                resolve();
-                            }
-                        };
-                        worker.addEventListener('statechange', done);
-                        done();
-                    });
-                }
-            }
+            sessionStorage.setItem(updateKey, appVersion());
+            window.location.reload();
         } catch (error) {
             console.warn('Update échoué :', error);
-        } finally {
-            window.location.reload();
+            if (btnSettingsUpdate) btnSettingsUpdate.disabled = false;
+            await updateResult('Échec de la mise à jour',
+                'Version actuelle ' + appVersion() + '. Vérifiez votre connexion et réessayez.', true);
         }
     }
 
