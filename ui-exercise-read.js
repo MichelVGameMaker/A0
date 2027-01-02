@@ -528,7 +528,8 @@
         const items = sessions
             .map((session) => {
                 const exercises = Array.isArray(session?.exercises) ? session.exercises : [];
-                const match = exercises.find((item) => item?.exercise_id === exerciseId);
+                const matches = exercises.filter(item => item?.exercise_id === exerciseId && item.sets?.some(set => set?.done));
+                const match = matches[0];
                 if (!match || !Array.isArray(match.sets) || match.sets.length === 0) {
                     return null;
                 }
@@ -537,7 +538,8 @@
                     exerciseInstanceId: match.id || match.exercise_id || null,
                     trainingType: A.effectiveTrainingType(session, match),
                     stopReason: match.stop_reason,
-                    sets: getCompletedHistorySets(match.sets)
+                    unit: match.weight_unit || exercise?.weight_unit,
+                    sets: matches.flatMap(item => item.sets.filter(set => set?.done === true))
                 };
             })
             .filter((item) => item && item.sets.length > 0);
@@ -561,57 +563,21 @@
             return;
         }
 
-        const weightUnit = exercise?.weight_unit === 'imperial' ? 'lb' : 'kg';
-        items.forEach(({ sessionDateKey, exerciseInstanceId, sets, trainingType, stopReason }) => {
-            const wrapper = document.createElement('div');
-            wrapper.className = 'exercise-history-session';
-            if (selectedDateKey && sessionDateKey === selectedDateKey) {
-                wrapper.classList.add('is-selected');
-                wrapper.setAttribute('aria-current', 'true');
-            }
+        items.forEach(({sessionDateKey, exerciseInstanceId, sets, unit, trainingType, stopReason}) => {
+            const metrics = A.stats.computeMetrics(sets);
+            const selected = selectedDateKey === sessionDateKey;
+            const weightUnit = unit === 'imperial' ? 'lb' : 'kg';
+            const context = [A.trainingTypeLabel(trainingType), A.stopReasonLabel(stopReason)].filter(Boolean).join(' • ');
+            const extra = historyEstimates(sets, weightUnit);
+            const wrapper = A.components.exerciseSessionCard({
+                id: container.id + '-series-' + sessionDateKey, date: formatSessionDate(sessionDateKey),
+                sets, metrics, unit, selected, context, extra, open: true,
+                headline: metrics.orm == null ? '—' : formatOrmValue(metrics.orm) + ' ' + weightUnit,
+                onChoose: () => openSessionFromHistory(sessionDateKey, exerciseInstanceId)
+            });
+            if (selected) wrapper.setAttribute('aria-current', 'true');
             wrapper.dataset.sessionDate = sessionDateKey;
-
-            const dateLabel = document.createElement('div');
-            dateLabel.className = 'lbl';
-            dateLabel.textContent = formatSessionDate(sessionDateKey);
-            wrapper.appendChild(dateLabel);
-            const contextLabel = [A.trainingTypeLabel(trainingType), A.stopReasonLabel(stopReason)].filter(Boolean).join(' • ');
-            if (contextLabel) {
-                const contextLine = document.createElement('div');
-                contextLine.className = 'details';
-                contextLine.textContent = contextLabel;
-                wrapper.appendChild(contextLine);
-            }
-
-            const statsLine = buildHistoryStatsLine(sets, weightUnit);
-            wrapper.appendChild(statsLine);
-
-            if (!sets.length) {
-                const emptyLine = document.createElement('div');
-                emptyLine.className = 'details';
-                emptyLine.textContent = '—';
-                wrapper.appendChild(emptyLine);
-            } else {
-                sets.forEach((set) => {
-                    const line = buildHistorySetLine(set, weightUnit);
-                    wrapper.appendChild(line);
-                });
-            }
-
-            wrapper.tabIndex = 0;
-            wrapper.role = 'button';
-            wrapper.setAttribute('aria-label', `Ouvrir la séance du ${formatSessionDate(sessionDateKey)}`);
-            wrapper.addEventListener('click', () => {
-                void openSessionFromHistory(sessionDateKey, exerciseInstanceId);
-            });
-            wrapper.addEventListener('keydown', (event) => {
-                if (event.key !== 'Enter' && event.key !== ' ') {
-                    return;
-                }
-                event.preventDefault();
-                void openSessionFromHistory(sessionDateKey, exerciseInstanceId);
-            });
-
+            wrapper.querySelector('.analysis-series').onclick = () => openSessionFromHistory(sessionDateKey, exerciseInstanceId);
             container.appendChild(wrapper);
         });
     }
@@ -659,159 +625,21 @@
         return typeof A.fmtUI === 'function' ? A.fmtUI(date) : date.toLocaleDateString('fr-FR');
     }
 
-    function formatSetLine(set, weightUnit) {
-        const reps = Number.isFinite(set?.reps) ? set.reps : null;
-        const weight = set?.weight != null ? Number(set.weight) : null;
-        const rpe = set?.rpe != null ? set.rpe : null;
-        const orm = Number.isFinite(set?.orm) ? set.orm : null;
-        const ormRpe = A.stats.estimate(set, true);
-        const parts = [];
-        if (reps != null) {
-            parts.push(`${reps}x`);
-        }
-        if (weight != null && !Number.isNaN(weight)) {
-            parts.push(`${formatNumber(weight)}${weightUnit}`);
-        }
-        if (rpe != null && rpe !== '') {
-            parts.push(`@${formatRpeValue(rpe)}`);
-        }
-        const line = parts.length ? parts.join(' ') : '—';
-        const ormSummary = formatOrmSummary(orm, ormRpe, weightUnit);
-        return ormSummary ? `${line} ${ormSummary}` : line;
-    }
-
-    function buildHistorySetLine(set, weightUnit) {
-        const line = document.createElement('div');
-        line.className = 'details exercise-history-set-line';
-
-        const reps = Number.isFinite(set?.reps) ? `${set.reps}x` : '—';
-        const weight = set?.weight != null && !Number.isNaN(Number(set.weight))
-            ? `${formatNumber(Number(set.weight))}${weightUnit}`
-            : '—';
-        const rpe = set?.rpe != null && set?.rpe !== '' ? `@${formatRpeValue(set.rpe)}` : '—';
-        const orm = Number.isFinite(set?.orm) ? `${formatOrmValue(set.orm)}${weightUnit}` : `—${weightUnit}`;
-        const adjusted = A.stats.estimate(set, true);
-        const ormRpe = Number.isFinite(adjusted) ? `${formatOrmValue(adjusted)}${weightUnit}` : `—${weightUnit}`;
-
-        line.append(
-            createHistoryPart('exercise-history-set-line__reps', reps),
-            createHistoryPart('exercise-history-set-line__weight', weight),
-            createHistoryPart('exercise-history-set-line__rpe', rpe),
-            createHistoryPart('exercise-history-set-line__sep', '='),
-            createHistoryPart('exercise-history-set-line__orm', orm),
-            createHistoryPart('exercise-history-set-line__slash', '/'),
-            createHistoryPart('exercise-history-set-line__orm-rpe', ormRpe)
-        );
-
-        return line;
-    }
-
-    function getCompletedHistorySets(sets) {
-        return (Array.isArray(sets) ? sets : []).filter(
-            (set) => set?.done === true && (set.reps || set.weight || set.rpe || set.rest)
-        );
-    }
-
-    // Shared by the exercise history and the session exercise cards.
-    A.getExerciseSessionSummary = function getExerciseSessionSummary(sets, weightUnit = 'kg') {
-        const stats = computeHistorySessionStats(getCompletedHistorySets(sets));
-        return {
-            totalReps: Number.isFinite(stats.totalReps) ? `${formatNumber(stats.totalReps)}x` : '—',
-            totalVolume: Number.isFinite(stats.totalVolume) ? `${formatNumber(stats.totalVolume)}${weightUnit}` : `—${weightUnit}`,
-            rpeAvg: Number.isFinite(stats.rpeAvg) ? formatRpeValue(stats.rpeAvg) : '—',
-            orm: Number.isFinite(stats.orm) ? `${formatOrmValue(stats.orm)}${weightUnit}` : `—${weightUnit}`,
-            ormRpe: Number.isFinite(stats.ormRpe) ? `${formatOrmValue(stats.ormRpe)}${weightUnit}` : `—${weightUnit}`
-        };
-    };
-
-    function buildHistoryStatsLine(sets, weightUnit) {
-        const line = document.createElement('div');
-        line.className = 'details exercise-history-set-line exercise-history-stats-line';
-        const { totalReps, totalVolume, rpeAvg, orm, ormRpe } = A.getExerciseSessionSummary(sets, weightUnit);
-
-        line.append(
-            createHistoryPart('exercise-history-set-line__reps', totalReps),
-            createHistoryPart('exercise-history-set-line__weight', totalVolume),
-            createHistoryPart('exercise-history-set-line__rpe', rpeAvg),
-            createHistoryPart('exercise-history-set-line__sep', ''),
-            createHistoryPart('exercise-history-set-line__orm', orm),
-            createHistoryPart('exercise-history-set-line__slash', ''),
-            createHistoryPart('exercise-history-set-line__orm-rpe', ormRpe)
-        );
-        return line;
-    }
-
-    function computeHistorySessionStats(sets) {
-        const { reps: totalReps, volume: totalVolume, avgRpe: rpeAvg } = A.stats.computeMetrics(sets);
+    function historyEstimates(sets, unit) {
         const threshold = A.getMinTrackedRpe();
-        const trackedSets = sets.filter(set => A.stats.isEffectiveSet(set, threshold));
-        const eligibleSets = trackedSets.filter((set) => {
-            const reps = Number(set?.reps);
-            const weight = Number(set?.weight);
-            return Number.isFinite(reps) && reps > 0 && Number.isFinite(weight) && weight > 0;
-        });
-        if (!eligibleSets.length) {
-            return { totalReps, totalVolume, rpeAvg, orm: null, ormRpe: null };
+        const adjusted = sets.map(set => A.stats.estimate(set, true));
+        const values = sets.map(set => A.stats.estimate(set));
+        function mean(series) {
+            const eligible = series.filter((value, i) => Number.isFinite(value) && A.stats.isEffectiveSet(sets[i], threshold));
+            return eligible.length ? formatOrmValue(eligible.reduce((sum, v) => sum + v, 0) / eligible.length) + ' ' + unit : '—';
         }
-
-
-        let ormSum = 0;
-        let ormCount = 0;
-        let ormRpeSum = 0;
-        let ormRpeCount = 0;
-        eligibleSets.forEach((set) => {
-            const rpe = Number.parseFloat(set.rpe);
-            const reps = Number(set?.reps);
-            const weight = Number(set?.weight);
-
-            const orm = A.calculateOrm?.(weight, reps);
-            if (Number.isFinite(orm)) {
-                ormSum += orm;
-                ormCount += 1;
-            }
-            if (!Number.isFinite(rpe)) return;
-            const ormRpe = A.calculateOrmWithRpe?.(weight, reps, rpe);
-            if (Number.isFinite(ormRpe)) {
-                ormRpeSum += ormRpe;
-                ormRpeCount += 1;
-            }
-        });
-        return {
-            totalReps,
-            totalVolume,
-            rpeAvg,
-            orm: ormCount ? ormSum / ormCount : null,
-            ormRpe: ormRpeCount ? ormRpeSum / ormRpeCount : null
-        };
-    }
-
-    function createHistoryPart(className, text) {
-        const part = document.createElement('span');
-        part.className = className;
-        part.textContent = text;
-        return part;
-    }
-
-    function formatRpeValue(value) {
-        const numeric = Number(value);
-        if (!Number.isFinite(numeric)) {
-            return '—';
+        const lines = [];
+        if (values.some(Number.isFinite)) lines.push('1RM moyen ' + mean(values));
+        if (adjusted.some(Number.isFinite)) {
+            lines.push('ajusté ' + mean(adjusted));
+            lines.push('1RM ajustés (' + unit + ') ' + adjusted.map(v => v == null ? '—' : formatOrmValue(v)).join(' / '));
         }
-        if (Number.isInteger(numeric)) {
-            return String(numeric);
-        }
-        return numeric
-            .toFixed(1)
-            .replace(/\.0$/, '');
-    }
-
-    function formatOrmSummary(orm, ormRpe, weightUnit) {
-        if (orm == null && ormRpe == null) {
-            return '';
-        }
-        const left = orm != null ? `${formatOrmValue(orm)}${weightUnit}` : `—${weightUnit}`;
-        const right = ormRpe != null ? `${formatOrmValue(ormRpe)}${weightUnit}` : `—${weightUnit}`;
-        return `= ${left} / ${right}`;
+        return lines.join(' · ');
     }
 
     function formatOrmValue(value) {
@@ -820,17 +648,6 @@
             return '—';
         }
         return numeric.toLocaleString('fr-FR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-    }
-
-    function formatRest(seconds) {
-        const total = Math.max(0, Math.round(seconds));
-        const minutes = Math.floor(total / 60);
-        const remaining = total % 60;
-        return `${minutes}:${String(remaining).padStart(2, '0')}`;
-    }
-
-    function formatNumber(value) {
-        return Number.isFinite(value) ? value.toLocaleString('fr-FR') : '—';
     }
 
     A.formatExerciseOrigin = function (exercise) {

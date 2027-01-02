@@ -691,6 +691,7 @@ def series_keyboard(page):
     page.evaluate("window.originalSetRows = Array.from(execSets.children)")
     tap("fait")
     expect(page.locator("#execSets .exec-set-executed")).to_have_count(1)
+    expect(page.locator("#execTotals .exercise-card-stats-cell:nth-child(-n+5)")).to_have_text(["1","8","200","8","1:20"])
     assert page.evaluate("setEffects") == [["3","add"],["0","done"]]
     assert rows.first.evaluate("""row => row===originalSetRows[0] &&
         row.hasAttribute('data-confirmed') && getComputedStyle(row,'::after').backgroundImage!=='none'""")
@@ -942,6 +943,12 @@ def statistics(page):
     expect(root.locator(".analysis-card .selected")).to_have_text("Volume")
     rows.first.locator(".analysis-expand").tap()
     expect(root.locator(".set-row")).to_have_count(1)
+    assert rows.first.evaluate("""card=>{
+        const cells=card.querySelectorAll('.analysis-facts > span'), row=card.querySelector('.set-row');
+        const center=e=>e.getBoundingClientRect().left+e.getBoundingClientRect().width/2;
+        return cells.length===6 && cells[0].textContent.startsWith('Séries') && row.offsetHeight<35 &&
+            [...cells].every((c,i)=>Math.abs(center(c)-center(row.children[i]))<1)
+    }""")
     points = root.locator(".stats-chart-point")
     expect(points).to_have_count(2)
     expect(root.locator(".analysis-change")).to_have_text("+240 kg vs séance préc.")

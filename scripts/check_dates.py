@@ -91,6 +91,8 @@ with sync_playwright() as pw:
     first = page.locator('#execEditTabHistory .exercise-history-session').first
     expect(first).to_have_attribute('aria-current', 'true')
     expect(first).to_have_attribute('data-session-date', '2025-03-09')
+    expect(first.locator('.analysis-facts > span')).to_have_count(6)
+    expect(first.locator('.analysis-facts > span').first).to_contain_text('Séries')
     first.click()
     expect(page.locator("#execEditDateTab")).to_contain_text("9 mars")
     browser.close()

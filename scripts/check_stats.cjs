@@ -8,6 +8,9 @@ require('../state.js');
 require('../ui-stats.js');
 const { computeMetrics, series } = window.App.stats;
 const set = (reps, weight, rpe, done = true) => ({ reps, weight, rpe, done });
+assert.equal(computeMetrics([set(8,20,8)]).avgRest, null);
+assert.equal(computeMetrics([ {...set(8,20,null),rest:0}, {...set(8,20,9),rest:90},
+    {...set(8,20,8),rest:null}, {...set(8,20,5),rest:120}, {...set(8,20,8,false),rest:80} ]).avgRest,45);
 const warmup = [set(10,45,6), set(4,40,6.5), set(10,90,10,false)];
 const low = computeMetrics(warmup);
 assert.equal(low.setCount, 0);

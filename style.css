@@ -1450,25 +1450,6 @@ select.select-source,.metric-control[hidden] {display:none!important}
 .exercise-history-session.is-selected:where(:not([data-release=off])){
     border-color: var(--emphase);
 }
-.exercise-history-set-line{
-    display:grid;
-    grid-template-columns: 5ch 8ch 4.5ch auto auto auto auto;
-    column-gap: .35rem;
-    align-items: baseline;
-}
-.exercise-history-set-line__reps,
-.exercise-history-set-line__weight,
-.exercise-history-set-line__rpe{
-    text-align: right;
-}
-.exercise-history-set-line__sep,
-.exercise-history-set-line__slash{
-    text-align: center;
-}
-.exercise-history-stats-line{
-    color: var(--ink-secondary);
-}
-
 /* =========================================================
    8) Boutons
    ========================================================= */
@@ -3806,7 +3787,7 @@ button:disabled .action-disc {background:var(--darker_grey);color:var(--bodyBack
 #analysisBody,.analysis-summary { display:flex; flex-direction:column; gap:6px; min-width:0 }
 .analysis-summary { flex:1 1 auto; width:100%; gap:4px }
 .analysis-title { font:var(--type-card); overflow-wrap:anywhere }
-.analysis-note,.analysis-result,.analysis-facts,.analysis-labels { color:var(--ink-secondary); font-size:var(--fs-small); font-weight:var(--weight-medium) }
+.analysis-note,.analysis-result,.analysis-facts { color:var(--ink-secondary); font-size:var(--fs-small); font-weight:var(--weight-medium) }
 .analysis-link { padding:8px; cursor:pointer }
 .analysis-link .list-card__row { min-height:44px; gap:2px }
 .analysis-link .list-card__end { min-width:0 }
@@ -3843,14 +3824,26 @@ button:disabled .action-disc {background:var(--darker_grey);color:var(--bodyBack
 .analysis-card .stats-chart-point.is-partial { stroke-dasharray:4 2 }
 .analysis-card .stats-chart-point.is-active { stroke:var(--accent-dark); stroke-width:3 }
 .analysis-line { display:flex; align-items:center; justify-content:space-between; gap:4px }
-.analysis-session { padding:4px 6px; font-weight:var(--weight-medium) }
-.analysis-choice { flex:1; min-width:0; border:0; background:transparent; color:var(--black); font:var(--type-control); padding:4px 0; cursor:pointer }
+.set-totals {
+  margin:0;padding-block:2px;border-radius:var(--control-radius);
+  background:var(--surface-selected);color:var(--black);font-weight:var(--weight-bold);
+  font-variant-numeric:tabular-nums;
+}
+.analysis-session { position:relative; gap:var(--control-gap);padding:4px 6px;font-weight:var(--weight-medium) }
+.analysis-choice { display:block;width:100%;min-width:0;border:0;background:transparent;color:var(--black);font:var(--type-control);padding:0;cursor:pointer }
+.analysis-choice > .analysis-line {min-height:44px;padding-right:44px}
+.analysis-choice > .analysis-note {display:block}
 .analysis-choice strong { color:var(--accent-dark); text-align:right }
-.analysis-expand.meso-card__header { width:44px; min-height:44px; align-self:stretch; justify-content:center }
-.analysis-facts { margin-top:6px; display:grid; grid-template-columns:repeat(4,1fr); gap:2px }
+.analysis-expand.meso-card__header {position:absolute;top:4px;right:6px;width:44px;min-height:44px;justify-content:center}
+.analysis-facts,.analysis-session .set-row--history {
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.8fr) minmax(0,1.3fr) minmax(0,.8fr) minmax(0,1fr) minmax(0,1.1fr);
+  column-gap:var(--control-gap);text-align:center;font-variant-numeric:tabular-nums;
+}
+.analysis-facts {padding:2px calc(var(--set-padding-x) + 1px);font-size:var(--fs-caption)}
 .analysis-facts strong { display:block; font-size:var(--fs-set-meta); text-align:center; color:var(--black) }
-.analysis-labels { height:auto; text-align:center }
-.analysis-session .session-card-set-cell { display:grid; place-items:center; font-size:var(--fs-set-meta) }
+.analysis-series:not([hidden]) {display:grid;gap:var(--control-gap)}
+.analysis-session .set-row {height:calc(2 * var(--fs-set-meta))}
+.analysis-session .session-card-set-cell {display:grid;place-items:center;font-size:var(--fs-small);cursor:inherit}
 .analysis-session .session-card-set-cell--orm { border-color:transparent }
 
 @media (prefers-reduced-motion: reduce) {

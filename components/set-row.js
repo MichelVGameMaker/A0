@@ -73,9 +73,36 @@
         add('weight', number(set.weight), 'Charge');
         add('rpe', number(set.rpe), 'RPE');
         add('rest', readOnly && set.rest == null ? '—' : restLabel(set.rest, routine), 'Repos');
-        if (readOnly) add('orm', number(orm), '1RM');
+        if (readOnly) add('orm', number(orm).replace('.', ','), '1RM');
         else if (!routine) row.append(history(info));
         return row;
+    }
+
+    // The same five totals occupy the matching columns in all four views.
+    function totals(metrics, { historyLabel, unit = 'kg' } = {}) {
+        const summary = document.createElement('span');
+        const compact = historyLabel !== undefined;
+        summary.className = compact ? 'exercise-card-stats set-totals' : 'analysis-facts';
+        const rest = metrics.avgRest == null ? '—' : restLabel(metrics.avgRest);
+        const facts = [['Séries', metrics.setCount], ['Rép.', metrics.reps],
+            ['Vol. ' + unit, metrics.volume], ['RPE', metrics.avgRpe], ['Repos', rest],
+            compact ? ['Historique', historyLabel || 'Historique'] : ['1RM ' + unit, metrics.orm]];
+        for (const [label, value] of facts) {
+            const cell = document.createElement('span');
+            const text = typeof value === 'string' ? value : value == null ? '—'
+                : value.toLocaleString('fr-FR', { maximumFractionDigits: 1 });
+            if (compact) {
+                cell.className = 'exercise-card-stats-cell';
+                cell.textContent = text;
+                cell.setAttribute('aria-label', label + ' ' + text);
+            } else {
+                const strong = document.createElement('strong');
+                strong.textContent = text;
+                cell.append(label, strong);
+            }
+            summary.append(cell);
+        }
+        return summary;
     }
 
     function added(row) {
@@ -110,5 +137,5 @@
         ], 440);
     }
 
-    components.setRow = { added, completed, setStatus, card, history, editor: (set, index, routine) => create(set, index, { routine, editor: true }) };
+    components.setRow = { added, completed, setStatus, card, history, totals, editor: (set, index, routine) => create(set, index, { routine, editor: true }) };
 })();

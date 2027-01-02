@@ -71,30 +71,6 @@
         wire(sessionTrainingType, 'training_type', A.normalizeTrainingType);
     }
 
-    function renderExerciseStatsLine(element, sets, historyLabel = 'Historique', weightUnit = 'kg') {
-        if (!element) {
-            return;
-        }
-        const values = A.getExerciseSessionSummary(sets, weightUnit);
-        element.innerHTML = '';
-        const spacer = document.createElement('span');
-        spacer.className = 'exercise-card-stats-cell exercise-card-stats-cell--spacer';
-        spacer.setAttribute('aria-hidden', 'true');
-        const reps = document.createElement('span');
-        reps.className = 'exercise-card-stats-cell';
-        reps.textContent = values.totalReps.replace(/x$/, '');
-        const volume = document.createElement('span');
-        volume.className = 'exercise-card-stats-cell';
-        volume.textContent = values.totalVolume.replace(/(?:kg|lb)$/, '');
-        const rpe = document.createElement('span');
-        rpe.className = 'exercise-card-stats-cell';
-        rpe.textContent = values.rpeAvg;
-        const history = document.createElement('span');
-        history.className = 'exercise-card-stats-cell exercise-card-stats-cell--history';
-        history.textContent = historyLabel || 'Historique';
-        element.append(spacer, reps, volume, rpe, history);
-    }
-
     function attachSessionCardPressHandlers(card) {
         if (!card) {
             return;
@@ -471,11 +447,9 @@
                 }));
             });
         }
-        const statsLine = document.createElement('div');
-        statsLine.className = 'exercise-card-stats';
-        const weightUnit = exercise?.weight_unit === 'imperial' ? 'lb' : 'kg';
-        renderExerciseStatsLine(statsLine, sets, meta?.activeHistoryLabel, weightUnit);
-        setsWrapper.appendChild(statsLine);
+        setsWrapper.append(A.components.setRow.totals(A.stats.computeMetrics(sets), {
+            historyLabel: meta?.activeHistoryLabel || 'Historique'
+        }));
         const addSetButton = document.createElement('button');
         addSetButton.type = 'button';
         addSetButton.className = 'btn minor btn-add full session-card-add-set';

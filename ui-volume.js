@@ -350,51 +350,57 @@
     }
 
     function sessionRow(entry, value) {
-        const {id, metrics:m, sets} = entry;
+        const {id, dateObj, sets, metrics, unit} = entry;
         const selected = view.session === id;
-        const card = node('article','exercise-history-session analysis-session' + (selected ? ' is-selected' : ''));
-        const line = node('div','analysis-line');
-        const choose = node('button','analysis-choice');
-        choose.setAttribute('aria-pressed',String(selected));
-        const title = node('span','analysis-line');
-        title.append(node('span','',A.fmtUI(entry.dateObj)), node('strong','analysis-title',A.stats.formatMetricValue(value,metric[2])));
-        const details = node('span','analysis-facts');
-        for (const [label, number] of [['Rép.',m.reps],['Vol. kg',Math.round(m.volume)],['RPE',m.avgRpe],['1RM kg',m.orm]]) {
-            const fact = node('span','',label);
-            fact.append(node('strong','',number == null ? '—' : display(number)));
-            details.append(fact);
-        }
-        choose.append(title,details);
-        choose.onclick = () => {
-            selectSession(id);
-            if (!selected) body.querySelector('.analysis-session.is-selected')?.scrollIntoView?.({block:'nearest'});
-        };
-        const toggle = node('button','analysis-expand');
-        toggle.setAttribute('aria-label','Séries du ' + A.fmtUI(entry.dateObj));
-        const panel = node('div');
-        panel.id = 'series-' + encodeURIComponent(id);
         const open = view.manual.has(id) || view.auto === id;
-        controls.disclosure(toggle, panel.id, open, node('span','sr-only','Séries'));
-        toggle.onclick = () => {
-            if (view.auto === id) view.auto = null;
-            if (open) view.manual.delete(id);
-            else view.manual.add(id);
-            render();
-        };
-        line.append(choose,toggle);
-        panel.hidden = !open;
-        if (open) {
-            const labels = node('div','exec-head routine-set-grid routine-set-grid--with-meta analysis-labels');
-            for (const text of ['N°','Rép.','Kg','RPE','Repos','1RM']) labels.append(node('span','',text));
-            panel.append(labels);
-            sets.forEach((set, index) => {
+        return A.components.exerciseSessionCard({
+            id: 'series-' + encodeURIComponent(id), date: A.fmtUI(dateObj), sets, metrics, unit,
+            headline: A.stats.formatMetricValue(value,metric[2]).replace(/ kg$/, unit === 'imperial' ? ' lb' : ' kg'), selected, open,
+            onChoose() {
+                selectSession(id);
+                if (!selected) body.querySelector('.analysis-session.is-selected')?.scrollIntoView?.({block:'nearest'});
+            },
+            onToggle() {
+                if (view.auto === id) view.auto = null;
+                if (open) view.manual.delete(id);
+                else view.manual.add(id);
+                render();
+            }
+        });
+    }
+
+    A.components.exerciseSessionCard = function ({id, date, sets, metrics, unit, headline, selected,
+        open, onChoose, onToggle, context, extra}) {
+        const card = node('article','exercise-history-session analysis-session' + (selected ? ' is-selected' : ''));
+        const choose = node('button','analysis-choice');
+        choose.type = 'button';
+        if (onToggle) choose.setAttribute('aria-pressed',String(selected));
+        const title = node('span','analysis-line');
+        title.append(node('span','',date), node('strong','analysis-title',headline));
+        choose.append(title);
+        if (context) choose.append(node('span','analysis-note',context));
+        choose.append(A.components.setRow.totals(metrics, {unit: unit === 'imperial' ? 'lb' : 'kg'}));
+        choose.onclick = onChoose;
+        const toggle = node('button','analysis-expand');
+        toggle.type = 'button';
+        toggle.setAttribute('aria-label','Séries du ' + date);
+        const panel = node('div','analysis-series');
+        panel.id = id;
+        function disclose(expanded) {
+            controls.disclosure(toggle, id, expanded, node('span','sr-only','Séries'));
+            panel.hidden = !expanded;
+            if (!expanded || panel.childElementCount) return;
+            for (const [index,set] of sets.entries()) {
                 const orm = A.stats.estimate(set);
                 panel.append(A.components.setRow.card(set,index,{readOnly:true, orm:orm == null ? null : Math.round(orm*10)/10}));
-            });
+            }
+            if (extra) panel.append(node('div','analysis-note',extra));
         }
-        card.append(line,panel);
+        disclose(open);
+        toggle.onclick = onToggle || (() => disclose(panel.hidden));
+        card.append(choose,toggle,panel);
         return card;
-    }
+    };
 
     function getAllVolumeItems() {
         if (allVolumeItems) {

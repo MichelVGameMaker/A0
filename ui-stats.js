@@ -239,14 +239,14 @@
             for (const item of executed) {
                 const key = item?.exercise_id;
                 if (!key || !Array.isArray(item.sets)) continue;
-                if (!byExercise.has(key)) byExercise.set(key, []);
-                byExercise.get(key).push(...item.sets.filter(set => set?.done === true));
+                if (!byExercise.has(key)) byExercise.set(key, { sets: [], unit: item.weight_unit });
+                byExercise.get(key).sets.push(...item.sets.filter(set => set?.done === true));
             }
-            for (const [key, sets] of byExercise) {
+            for (const [key, {sets, unit}] of byExercise) {
                 if (!sets.length) continue;
                 if (!usageMap.has(key)) usageMap.set(key, []);
                 usageMap.get(key).push({
-                    id: session.id, date, dateObj, sets, metrics: computeMetrics(sets)
+                    id: session.id, date, dateObj, sets, unit, metrics: computeMetrics(sets)
                 });
             }
         });
@@ -1736,8 +1736,9 @@
 
     function computeMetrics(sets) {
         const m = { reps: 0, volume: 0, weight: null, orm: null, tenrm: null, tenrmReal: null,
-            setCount: 0, avgRpe: null, rpeSum: 0, rpeCount: 0 };
+            setCount: 0, avgRest: null, avgRpe: null, rpeSum: 0, rpeCount: 0 };
         const threshold = A.getMinTrackedRpe();
+        let restSum = 0, restCount = 0;
         function maximum(key, value) {
             if (Number.isFinite(value) && (m[key] == null || value > m[key])) m[key] = value;
         }
@@ -1751,6 +1752,11 @@
             if (reps === 10 && weight > 0) maximum('tenrmReal', weight);
             if (!isEffectiveSet(set, threshold)) continue;
             m.setCount++;
+            const rest = parseNumber(set.rest);
+            if (rest >= 0) {
+                restSum += rest;
+                restCount++;
+            }
             const rpe = parseNumber(set.rpe);
             if (Number.isFinite(rpe)) {
                 m.rpeSum += rpe;
@@ -1761,6 +1767,7 @@
                 if (weight > 0) m.volume += reps * weight;
             }
         }
+        m.avgRest = restCount ? Math.round(restSum / restCount) : null;
         m.avgRpe = m.rpeCount ? m.rpeSum / m.rpeCount : null;
         return m;
     }

@@ -186,8 +186,11 @@
       sets:[{pos:1,done:true,reps:8,weight,rpe:8}]}]});
     window.App.components.renderSessionReport(find('#dsSessionReport'),window.App.stats.sessionReport(
       demoSession(62), [{date:'2026-12-07',session:demoSession(60)}],'2026-12-14'),new Date(2026,11,14));
-    find('#dsAnalysisRow').append(setRow.card({done:true,reps:10,weight:30,rpe:8,rest:90},0,
-      {readOnly:true,orm:window.App.calculateOrm(30,10)}));
+    const sampleSets = [{done:true,reps:10,weight:30,rpe:8,rest:90}];
+    const sampleMetrics = window.App.stats.computeMetrics(sampleSets);
+    find('#dsAnalysisRow').append(setRow.totals(sampleMetrics),
+      setRow.card(sampleSets[0],0,{readOnly:true,orm:sampleMetrics.orm}),
+      setRow.totals(sampleMetrics,{historyLabel:'Historique'}));
     const modal = window.App.components.modalDialog.bind(find('.modal-standard')).open;
     find('[data-modal]').onclick = modal;
     root.querySelectorAll('select').forEach(window.App.components.controls.bindSelect);

@@ -2,6 +2,11 @@
 
 Historique synthétique à partir de la refonte récente. Pour chaque livraison, ajouter en tête le changement visible, les parcours touchés et les protections importantes. La version désigne le cache applicatif.
 
+## v101
+
+- Séance et saisie des séries · Un bandeau commun avant l’ajout de série affiche notamment le nombre de séries efficaces et le repos moyen renseigné.
+- Histo et Statistiques d’exercice · Les totaux commencent par « Séries » et s’alignent avec les lignes de détail compactes. Histo conserve les estimations ajustées par série en pied de carte.
+
 ## v100
 
 - Séance · Choix de la fatigue avant séance de 1 à 10, à côté du lieu et du type.

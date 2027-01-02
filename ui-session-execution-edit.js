@@ -787,6 +787,15 @@
         exercise.sets = normalized;
     }
 
+    function refreshTotals() {
+        const exercise = getExercise();
+        const host = document.getElementById('execTotals');
+        if (!exercise || state.routineContext) return host.replaceChildren();
+        host.replaceChildren(A.components.setRow.totals(A.stats.computeMetrics(exercise.sets || []), {
+            historyLabel: getMetaHeaderLabel()
+        }));
+    }
+
     async function renderSets() {
         const exercise = getExercise();
         const { execSets, execMetaToggle, execSetsLayout } = assertRefs();
@@ -820,6 +829,7 @@
                 execSets.appendChild(row);
             });
         }
+        refreshTotals();
         if (state.pendingFocus) {
             const pending = state.pendingFocus;
             state.pendingFocus = null;
@@ -870,6 +880,7 @@
         const meta = metaOverride || (await buildSetMeta(exercise, sets));
         state.historyLabel = meta?.activeHistoryLabel || 'Historique';
         state.historySessionCount = safeInt(meta?.historySessions?.length, 0);
+        refreshTotals();
         const { execMetaToggle } = assertRefs();
         if (execMetaToggle) {
             execMetaToggle.textContent = getMetaHeaderLabel();
@@ -2039,6 +2050,7 @@
         if (state.draft && !getExercise()?.sets?.length) return;
         await db.saveSession(state.session);
         state.draft = false;
+        refreshTotals();
     }
 
     function updateMoveOrderControls() {
