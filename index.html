@@ -59,7 +59,7 @@
   </script>
   <!-- Manifest + CSS -->
   <link rel="manifest" href="./manifest.webmanifest" />
-  <link rel="stylesheet" href="style.css?v=98" />
+  <link rel="stylesheet" href="style.css?v=100" />
 <link rel="stylesheet" href="design-system.css?v=91">
 </head>
 
@@ -100,6 +100,11 @@
             <section id="weekStrip" class="week-strip"  aria-label="Calendrier 1 semaine"></section>
         </div>
 
+        <div class="training-location-row">
+            <select id="sessionLocation" class="input" aria-label="Lieu de la séance"></select>
+            <select id="sessionTrainingType" class="input" aria-label="Type de la séance"></select>
+            <select id="sessionFatigue" class="input" aria-label="Fatigue avant séance"></select>
+        </div>
         <div class="session-comments-header">
             <span id="sessionDurationPreview" class="session-duration-preview" title="Durée estimée de la séance">0m</span>
             <button id="btnSessionComments" class="session-comments-content" type="button" aria-label="Ajouter un commentaire de séance">
@@ -108,12 +113,6 @@
             <button id="sessionAnalysis" class="btn icon-action session-comments-more" type="button" aria-label="Analyse de la séance" disabled><i data-lucide="ChartLine" data-size="20"></i></button>
             <button id="btnSessionEditFull" class="btn icon-action session-comments-more" type="button" aria-label="Éditer la séance"><i data-lucide="Ellipsis" data-size="20"></i></button>
         </div>
-  
-        <div class="training-location-row">
-            <select id="sessionLocation" class="input" aria-label="Lieu de la séance"></select>
-            <select id="sessionTrainingType" class="input" aria-label="Type de la séance"></select>
-        </div>
-
         </div>
 
         <!-- Liste des exercices de la séance -->
@@ -144,6 +143,7 @@
         </div>
 
         <div class="header-right">
+            <button type="button" class="btn icon-action" id="btnExecDetails" aria-label="Modifier les informations de l’exercice" hidden><i data-lucide="Pencil" data-size="20"></i></button>
         </div>
     </header>
 
@@ -258,7 +258,7 @@
         <div class="bloque">
             <div class="row between">
                 <span class="lbl">Version de l’application</span>
-                <span class="element" id="appVersion">v99</span>
+                <span class="element" id="appVersion">v100</span>
             </div>
             <div class="row">
                 <button id="btnSettingsUpdate" class="btn minor full"><i data-lucide="RefreshCw" data-size="20"></i> Update</button>
@@ -1694,7 +1694,6 @@
         <button id="execMoveUp" class="modal-context-action" type="button"><i data-lucide="ArrowUp" data-size="20"></i>Remonter</button>
         <button id="execMoveDown" class="modal-context-action" type="button"><i data-lucide="ArrowDown" data-size="20"></i>Descendre</button>
         <button id="execMoveSuperset" class="modal-context-action" type="button"><i data-lucide="Dumbbell" data-size="20"></i>Superset</button>
-        <button id="execMoveAnnotate" class="modal-context-action" type="button"><i data-lucide="Pencil" data-size="20"></i>Commenter</button>
         <button id="execMoveDuplicate" class="modal-context-action" type="button"><i data-lucide="Plus" data-size="20"></i>Dupliquer vers un autre exercice</button>
         <button id="execReplaceExercise" class="modal-context-action" type="button"><i data-lucide="Repeat2" data-size="20"></i>Remplacer</button>
         <button id="execMovePrefill" class="modal-context-action" type="button"><i data-lucide="ClipboardList" data-size="20"></i>Préremplir</button>
@@ -1763,6 +1762,7 @@
         <div class="modal-body">
             <div class="bloque note-fields note-fields--exercise">
                 <div class="vstack">
+                    <div id="execRoutineInstructions" class="details" hidden></div>
                     <label class="lbl" for="execDetailsInput">Commentaires</label>
                     <textarea id="execDetailsInput" class="input session-comment-textarea" rows="4" placeholder="Ajouter des commentaires sur l'exercice"></textarea>
                     <div id="execAsymmetric" role="group" aria-label="Symétrie de l’exercice"></div>
@@ -1826,7 +1826,7 @@
 <!-- JS (ordre important) -->
 <script src="components/lucide.js?v=94"></script>
 <script src="cfg.js?v=92"></script>
-<script src="data-exchange.js"></script>
+<script src="data-exchange.js?v=100"></script>
 <script src="db.js?v=94"></script>
 <script src="state.js?v=82"></script>
 <script src="preferences.js?v=68"></script>
@@ -1839,7 +1839,7 @@
 <script src="components/confirm-dialog.js?v=98"></script>
 <script src="ui-week-strip.js?v=62"></script>
 <script src="ui-month-calendar.js?v=97"></script>
-<script src="ui-session.js?v=96"></script>
+<script src="ui-session.js?v=100"></script>
 <script src="ui-exercise-read.js?v=96"></script>
 <script src="vendor/fflate.js?v=94"></script>
 <script src="exercise-images.js?v=94"></script>
@@ -1857,10 +1857,10 @@
 <script src="ui-fithero-mapping.js?v=79"></script>
 <script src="ui-volume.js?v=99"></script>
 <script src="ui-stats.js?v=98"></script>
-<script src="ui-session-execution-edit.js?v=95"></script>
+<script src="ui-session-execution-edit.js?v=100"></script>
 <script src="github-sync.js?v=64"></script>
 <script src="ui-coach.js?v=91"></script>
-<script src="design-system.js?v=91"></script>
+<script src="design-system.js?v=100"></script>
 <script src="init.js?v=98"></script>
 
 <!-- ==================== -->

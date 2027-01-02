@@ -34,6 +34,8 @@ const A0DataExchange = (() => {
                 && Array.isArray(session.exercises) && !ids.has(session.id)
                 && text(session.comments_session_global) && text(session.instructions_routine_global), where + ' : structure, date ou identifiant invalide.');
             requireValue(session.location == null || ['gym','home','work','stadium','forest','pool'].includes(session.location), where + ' : lieu invalide.');
+            requireValue(session.fatigue == null || (Number.isInteger(session.fatigue) && session.fatigue >= 1 && session.fatigue <= 10),
+                where + ' : fatigue invalide (1 à 10).');
             requireValue(session.training_type == null || window.App.normalizeTrainingType(session.training_type) !== null, where + ' : type invalide.');
             ids.add(session.id);
             requireValue(!nonblank(session.comments) || session.comments === session.comments_session_global,

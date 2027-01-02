@@ -25,8 +25,6 @@
     };
     let medalPopover = null;
     let medalPopoverCleanup = null;
-    let detailsPopover = null;
-    let detailsPopoverCleanup = null;
     const medalIconMap = {
         progress: {
             icon: 'ChartNoAxesCombined',
@@ -262,8 +260,8 @@
         state.session = session;
         state.pendingFocus = null;
         state.replaceCallerScreen = callerScreen;
-        updateExecDetailsPreview(exercise);
 
+        if (options.details) return openExecDetailsDialog();
         openMoveEditorDialog();
     };
 
@@ -315,13 +313,11 @@
         refs.execMoveUp = document.getElementById('execMoveUp');
         refs.execMoveDown = document.getElementById('execMoveDown');
         refs.execMoveSuperset = document.getElementById('execMoveSuperset');
-        refs.execMoveAnnotate = document.getElementById('execMoveAnnotate');
         refs.execMoveDuplicate = document.getElementById('execMoveDuplicate');
         refs.execReplaceExercise = document.getElementById('execReplaceExercise');
         refs.execMovePrefill = document.getElementById('execMovePrefill');
         refs.execMetaToggle = document.getElementById('execMetaToggle');
         refs.btnExecDetails = document.getElementById('btnExecDetails');
-        refs.execDetailsPreview = document.getElementById('execDetailsPreview');
         refs.dlgExecDetails = document.getElementById('dlgExecDetails');
         refs.execDetailsInput = document.getElementById('execDetailsInput');
         refs.execAsymmetric = A.TagGroup.symmetry(document.getElementById('execAsymmetric'));
@@ -372,7 +368,7 @@
             'execMoveUp',
             'execMoveDown',
             'execMoveSuperset',
-            'execMoveAnnotate',
+            'btnExecDetails',
             'execMoveDuplicate',
             'execReplaceExercise',
             'execMovePrefill',
@@ -419,7 +415,6 @@
             execMetaToggle,
             execMoveUp,
             execMoveDown,
-            execMoveAnnotate,
             execMoveDuplicate,
             execMovePrefill,
             execMoveSuperset
@@ -442,15 +437,6 @@
         execMoveDown.addEventListener('click', () => {
             void moveExerciseInSession(1);
         });
-        execMoveAnnotate.addEventListener('click', () => {
-            const { dlgExecMoveEditor } = assertRefs();
-            if (A.closeDialog) {
-                A.closeDialog(dlgExecMoveEditor);
-            } else {
-                dlgExecMoveEditor?.close();
-            }
-            void openExecDetailsDialog();
-        });
         execMoveDuplicate.addEventListener('click', () => {
             void duplicateExerciseInSession();
         });
@@ -471,31 +457,8 @@
     }
 
     function wireDetails() {
-        const {
-            btnExecDetails,
-            dlgExecDetails,
-            execDetailsInput,
-            execDetailsClose,
-            execDetailsCancel
-        } = ensureRefs();
-        // The optional legacy preview button no longer exists on the exercise screen.
-        if (!dlgExecDetails) {
-            return;
-        }
-        btnExecDetails?.addEventListener('click', () => {
-            if (detailsPopover) {
-                clearDetailsPopover();
-                return;
-            }
-            const exercise = getExercise();
-            const instructions = typeof exercise?.instructions_routine_exercice === 'string'
-                ? exercise.instructions_routine_exercice.trim()
-                : '';
-            const comments = typeof exercise?.comments_session_exercice === 'string'
-                ? exercise.comments_session_exercice.trim()
-                : '';
-            showDetailsPopover(btnExecDetails, instructions, comments);
-        });
+        const { btnExecDetails, dlgExecDetails } = ensureRefs();
+        btnExecDetails.addEventListener('click', openExecDetailsDialog);
         A.components.modalDialog.bind(dlgExecDetails, {
             onConfirm: saveExecDetailsDialog,
             onClose: action => {
@@ -527,6 +490,7 @@
             button.classList.toggle('is-active', isActive);
             button.setAttribute('aria-selected', isActive ? 'true' : 'false');
         });
+        refs.btnExecDetails.hidden = tab !== 'session' || Boolean(state.routineContext);
         execEditTabSession.hidden = tab !== 'session';
         execEditTabExec.hidden = tab !== 'exec';
         execEditTabHistory.hidden = tab !== 'history';
@@ -710,6 +674,10 @@
         const { dlgExecDetails, execDetailsInput, execAsymmetric, execStopReason, execTrainingType } = ensureRefs();
         const exercise = getExercise();
         if (!dlgExecDetails || !execDetailsInput || !execAsymmetric || !exercise || dlgExecDetails.open) return;
+        closeInlineInputs();
+        const instructions = document.getElementById('execRoutineInstructions');
+        instructions.textContent = exercise.instructions_routine_exercice?.trim() || '';
+        instructions.hidden = !instructions.textContent;
         commentsState.exercise = exercise;
         execDetailsInput.value = exercise.comments_session_exercice || '';
         execAsymmetric.setSelection(exercise.is_asymmetric === true ? 'on' : 'off');
@@ -737,7 +705,6 @@
             // can replace exercise objects, so do not retain them across writes.
             await db.saveSession(state.session);
             state.draft = false;
-            updateExecDetailsPreview(getExercise());
         } catch (error) {
             const current = getExercise();
             if (current) {
@@ -748,18 +715,6 @@
             }
             throw error;
         }
-    }
-
-    function updateExecDetailsPreview(exercise) {
-        const { execDetailsPreview } = ensureRefs();
-        if (!execDetailsPreview) {
-            return;
-        }
-        const comments = typeof exercise?.comments_session_exercice === 'string'
-            ? exercise.comments_session_exercice.trim()
-            : '';
-        execDetailsPreview.textContent = comments;
-        execDetailsPreview.dataset.empty = comments ? 'false' : 'true';
     }
 
     function getMetaModeLabel(mode = state.metaMode) {
@@ -786,7 +741,6 @@
         }
         closeInlineInputs();
         clearMedalPopover();
-        clearDetailsPopover();
         void refreshSetMetaFrom(0);
     }
 
@@ -838,7 +792,6 @@
         const { execSets, execMetaToggle, execSetsLayout } = assertRefs();
         ensureInlineEditor()?.close();
         clearMedalPopover();
-        clearDetailsPopover();
         inlineKeyboard?.detach?.();
         execSets.innerHTML = '';
         if (execSetsLayout) {
@@ -955,17 +908,6 @@
         }
     }
 
-    function clearDetailsPopover() {
-        if (detailsPopover) {
-            detailsPopover.remove();
-            detailsPopover = null;
-        }
-        if (detailsPopoverCleanup) {
-            detailsPopoverCleanup();
-            detailsPopoverCleanup = null;
-        }
-    }
-
     function showMedalPopover(target, label) {
         if (!target || !label) {
             return;
@@ -1002,76 +944,6 @@
             window.removeEventListener('resize', handleClose);
         };
         medalPopoverCleanup = cleanup;
-        window.setTimeout(() => {
-            document.addEventListener('click', handleClose);
-            window.addEventListener('scroll', handleClose, true);
-            window.addEventListener('resize', handleClose);
-        }, 0);
-    }
-
-    function showDetailsPopover(target, instructionsText, commentsText) {
-        if (!target) {
-            return;
-        }
-        clearDetailsPopover();
-        const popover = document.createElement('div');
-        popover.className = 'exec-medal-popover exec-details-popover';
-        const text = document.createElement('div');
-        text.className = 'exec-details-popover__text';
-        const instructions = typeof instructionsText === 'string' ? instructionsText.trim() : '';
-        const comments = typeof commentsText === 'string' ? commentsText.trim() : '';
-        if (!instructions && !comments) {
-            text.textContent = 'Aucune instructions / commentaires';
-        } else {
-            if (instructions) {
-                const instructionsNode = document.createElement('div');
-                instructionsNode.textContent = `Instructions : ${instructions}`;
-                text.appendChild(instructionsNode);
-            }
-            if (comments) {
-                const commentsNode = document.createElement('div');
-                commentsNode.textContent = `Commentaires : ${comments}`;
-                text.appendChild(commentsNode);
-            }
-        }
-        const actions = document.createElement('div');
-        actions.className = 'exec-details-popover__actions';
-        const editButton = document.createElement('button');
-        editButton.type = 'button';
-        editButton.className = 'btn minor';
-        editButton.textContent = 'Éditer';
-        editButton.addEventListener('click', (event) => {
-            event.stopPropagation();
-            clearDetailsPopover();
-            void openExecDetailsDialog();
-        });
-        actions.appendChild(editButton);
-        popover.append(text, actions);
-        document.body.appendChild(popover);
-        const rect = target.getBoundingClientRect();
-        const popRect = popover.getBoundingClientRect();
-        const padding = 8;
-        let left = rect.left + rect.width / 2 - popRect.width / 2;
-        left = Math.max(padding, Math.min(left, window.innerWidth - popRect.width - padding));
-        let top = rect.top - popRect.height - padding;
-        if (top < padding) {
-            top = rect.bottom + padding;
-        }
-        popover.style.left = `${left}px`;
-        popover.style.top = `${top}px`;
-        detailsPopover = popover;
-        const handleClose = (event) => {
-            if (popover.contains(event.target) || target.contains(event.target)) {
-                return;
-            }
-            clearDetailsPopover();
-        };
-        const cleanup = () => {
-            document.removeEventListener('click', handleClose);
-            window.removeEventListener('scroll', handleClose, true);
-            window.removeEventListener('resize', handleClose);
-        };
-        detailsPopoverCleanup = cleanup;
         window.setTimeout(() => {
             document.addEventListener('click', handleClose);
             window.addEventListener('scroll', handleClose, true);
@@ -2497,7 +2369,6 @@
         state.exerciseRefId = nextId;
         const { execTitle } = assertRefs();
         execTitle.textContent = nextName || 'Exercice';
-        updateExecDetailsPreview(exercise);
         const timer = ensureSharedTimer();
         if (timer.attachment?.exerciseId === state.exerciseId) {
             resetTimerState();

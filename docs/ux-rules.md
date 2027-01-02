@@ -74,4 +74,4 @@ Dans Préférences, ouvrir la carte du seuil RPE ou de la vibration, modifier pu
 
 Dans Application, Reset vient après Admin. Continuer ouvre une seconde confirmation. Seul « Tout effacer » déclenche l’effacement local. Update conserve une confirmation unique. Voir aussi les [transferts de plans et de routines](architecture.md#transfert-de-plans-et-de-routines).
 
-Dans « Instructions et commentaire d’exercice », les sélecteurs partagés avec la séance affichent « Motif d’arrêt » et « Type d’exercice » dans leur première option. Si le type est hérité de la séance, cette option précise la valeur héritée. Elle ne crée aucune dérogation sur l’exercice.
+Sur la carte de séance et dans l’onglet de saisie des séries, le crayon ouvre directement « Instructions et commentaire d’exercice ». L’appui long conserve les actions d’organisation. Le crayon donne aussi accès aux consignes de routine en lecture seule. Dans cette modale, les sélecteurs partagés avec la séance affichent « Motif d’arrêt » et « Type d’exercice » dans leur première option. Si le type est hérité de la séance, cette option précise la valeur héritée. Elle ne crée aucune dérogation sur l’exercice.

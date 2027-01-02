@@ -103,3 +103,7 @@ Les plans sont ajoutés sans remplacer les plans existants. `db.writeImport` enr
 Téléchargement HTTPS sans identifiants, soumis à CORS. Entrée limitée à 15 Mio, GIF conservé tel quel, image fixe réduite à 800 px sur le grand côté, en WebP ou JPEG si l’encodage WebP manque. Le stockage est indépendant du cache mais disparaît lors d’un Reset ou d’un effacement des données du site.
 
 Réglages → Admin exporte une archive ZIP A0 (100 Mio maximum, entrées non compressées, fflate 0.8.4 embarqué sous licence MIT). Elle contient `exercises.json` au format v2 avec un manifeste `images` et les fichiers personnalisés dans `images/`. L’import vérifie les associations, l’empreinte SHA-256 des images, le décodage et les références métier avant remplacement atomique. Un ancien JSON sans pièces jointes remplace aussi les images personnalisées. Conserver le ZIP entier.
+
+### Fatigue avant séance · v100
+
+Le champ facultatif `session.fatigue` contient un entier de 1 à 10 ou `null`. La première option « Fatigue » efface la note. Les changements suivent la même file d’écriture que le lieu et le type, y compris avant le premier exercice. Le JSON des séances conserve cette valeur et accepte les anciennes séances sans ce champ. Elle est indépendante du questionnaire Coach et du motif d’arrêt.

@@ -22,7 +22,7 @@ def local_only(route):
 def navigation(page):
     expect(page.locator("#execAddSet.minor, #routineMoveAddSet.minor")).to_have_count(2)
     expect(page.locator("#sessionLocation option").first).to_have_text("Lieu")
-    expect(page.locator("#sessionTrainingType option").first).to_have_text("Type de séance")
+    expect(page.locator("#sessionTrainingType option").first).to_have_text("Type")
     assert page.locator("select").evaluate_all("""fields => fields.length > 0 && fields.every(s =>
         getComputedStyle(s).display === 'none' &&
         s.nextElementSibling?.matches('.metric-control') &&
@@ -39,12 +39,28 @@ def navigation(page):
         await App.waitForSessionMetadata()
         return (await db.getSession(App.ymd(App.activeDate))).location === 'gym'
     }""")
+    fatigue = page.locator("#sessionFatigueButton")
+    fatigue.tap()
+    menu.get_by_role("button", name="10", exact=True).tap()
+    expect(fatigue).to_have_text("10")
+    assert page.evaluate("""async () => {
+        await App.waitForSessionMetadata()
+        const s = await db.getSession(App.ymd(App.activeDate))
+        return s.fatigue === 10 && s.location === 'gym'
+    }""")
+    fatigue.tap()
+    menu.get_by_role("button", name="Fatigue", exact=True).tap()
+    page.evaluate("App.waitForSessionMetadata()")
     location.tap()
     menu.get_by_role("button", name="Lieu", exact=True).tap()
     expect(location).to_have_text("Lieu")
     page.evaluate("App.waitForSessionMetadata()")
     for width in WIDTHS:
         page.set_viewport_size({"width":width,"height":700})
+        assert fatigue.locator(".metric-control-value").evaluate("el => el.scrollWidth <= el.clientWidth")
+        widths = page.locator("#sessionInfo .training-location-row .metric-control-button").evaluate_all(
+            "xs=>xs.map(el=>el.offsetWidth)")
+        assert len(widths) == 3 and all(abs(w - 2*widths[2]) <= 1 for w in widths[:2])
         page.evaluate("""safe=>{
             document.documentElement.style.setProperty('--nav-safe',safe+'px')
             const bar=document.querySelector('.tabbar'), rect=bar.getBoundingClientRect()

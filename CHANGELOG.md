@@ -2,6 +2,11 @@
 
 Historique synthétique à partir de la refonte récente. Pour chaque livraison, ajouter en tête le changement visible, les parcours touchés et les protections importantes. La version désigne le cache applicatif.
 
+## v100
+
+- Séance · Choix de la fatigue avant séance de 1 à 10, à côté du lieu et du type.
+- Séance et saisie des séries · Le crayon ouvre les informations de l’exercice directement. Les instructions restent visibles et « Commenter » disparaît du menu d’appui long.
+
 ## v99
 
 - Statistiques → Muscle · Les exercices sont triés par nombre décroissant de séries efficaces dans chaque rubrique. Les flèches suivent cet ordre.

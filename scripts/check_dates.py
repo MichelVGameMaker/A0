@@ -36,7 +36,7 @@ with sync_playwright() as pw:
         const rows = ['2025-03-09','2025-07-01','2026-12-30'].map(key => {
             const day = App.parseSessionDate(key);
             const id = App.sessionId(day), date = App.sessionISO(day);
-            return {id,date,exercises:[{id:id+'_test',date,exercise_id:'x',
+            return {id,date,fatigue:key==='2025-03-09'?6:null,exercises:[{instructions_routine_exercice:'Test consigne',id:id+'_test',date,exercise_id:'x',
                 exercise_name:'test',sort:1,sets:[{id:id+'_test_001',pos:1,done:true,
                 date:'2026-12-30T07:06:22.251Z',reps:8,weight:10}]}]};
         });
@@ -61,9 +61,15 @@ with sync_playwright() as pw:
     }""")
     page.click("#btnSessionPrev")
     expect(page.locator("#todayLabel")).to_have_text("9 mars 25")
-    page.evaluate("App.openExecEdit({currentId:'20250309_test',openMeta:true})")
+    expect(page.locator("#sessionFatigueButton")).to_have_text("6")
+    page.click("#sessionList .exercise-card-menu-button")
+    expect(page.locator("#execRoutineInstructions")).to_have_text("Test consigne")
+    expect(page.locator("#dlgExecDetails")).to_be_visible()
+    page.click("#execDetailsCancel")
+    expect(page.locator("#dlgExecMoveEditor")).not_to_contain_text("Commenter")
+    page.evaluate("App.openExecEdit({currentId:'20250309_test'})")
     expect(page.locator("#execEditDateTab")).to_contain_text("9 mars")
-    page.click("#execMoveAnnotate")
+    page.click("#btnExecDetails")
     for field, label in [("execStopReason","Motif d’arrêt"), ("execTrainingType","Type d’exercice")]:
         expect(page.locator("#" + field + "Button")).to_have_text(label)
         page.click("#" + field + "Button")
@@ -74,8 +80,8 @@ with sync_playwright() as pw:
     symmetry.get_by_text("Dissymétrique", exact=True).click()
     expect(symmetry.locator(".selected")).to_have_text("Dissymétrique")
     page.click("#execDetailsCancel")
-    page.evaluate("App.openExecEdit({currentId:'20250309_test',openMeta:true})")
-    page.click("#execMoveAnnotate")
+    page.evaluate("App.openExecEdit({currentId:'20250309_test'})")
+    page.click("#btnExecDetails")
     expect(symmetry.locator(".selected")).to_have_text("Symétrique")
     symmetry.get_by_text("Dissymétrique", exact=True).click()
     page.click("#execDetailsClose")

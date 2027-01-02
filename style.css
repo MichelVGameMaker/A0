@@ -2518,10 +2518,6 @@ select.select-source,.metric-control[hidden] {display:none!important}
   font-size: var(--fs-small);
   color: var(--black);
 }
-.exec-details-popover__actions{
-  display: flex;
-  justify-content: flex-end;
-}
 
 .exec-sets-column{
   display: flex;
@@ -3500,6 +3496,19 @@ input[type="number"]{ -moz-appearance:textfield; }
 @media (max-width:360px) {
     .training-location-row {grid-template-columns:minmax(0, 1fr) minmax(0, 1.15fr)}
 }
+#sessionInfo .training-location-row {
+    grid-template-columns: minmax(0,2fr) minmax(0,2fr) minmax(0,1fr);
+    gap: var(--gap);
+}
+#sessionFatigueButton {padding-inline:2px;gap:0}
+#sessionFatigueButton .metric-control-value {font-size:var(--fs-set-meta);text-align:center}
+@media (max-width:374px) {
+    #sessionFatigueButton .metric-control-value {font-size:var(--fs-caption)}
+    #sessionFatigueButton svg {width:var(--fs-caption)}
+}
+#btnExecDetails[hidden] {display:none}
+#screenExecEdit > header:has(#btnExecDetails:not([hidden])) {--header-side-w:var(--control-h)}
+#execRoutineInstructions {white-space:pre-wrap;overflow-wrap:anywhere}
 .bloque.note-fields {
     margin-top: 0;
     height: 100%;

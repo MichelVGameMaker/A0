@@ -296,7 +296,7 @@
         find('#dsFeedback').textContent=message;
         dlg.close();
       };
-      const actions=selection?['Développé couché','Rowing','Curl']:['Remonter','Descendre','Superset','Commenter','Dupliquer','Remplacer','Préremplir','Supprimer'];
+      const actions=selection?['Développé couché','Rowing','Curl']:['Remonter','Descendre','Superset','Dupliquer','Remplacer','Préremplir','Supprimer'];
       const symbols=['ArrowUp','ArrowDown','Link2Off','Pencil','Plus','Repeat2','ClipboardList','Trash2'];
       actions.forEach((action,i)=>{
         const item=document.createElement('button');

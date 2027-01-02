@@ -1,15 +1,15 @@
-const CACHE_VERSION = 'v99';
+const CACHE_VERSION = 'v100';
 const CACHE_NAME = `a0-cache-${CACHE_VERSION}`;
 const CORE_ASSETS = [
   './',
   './index.html',
-  './style.css?v=98',
+  './style.css?v=100',
   './design-system.css?v=91',
-  './design-system.js?v=91',
+  './design-system.js?v=100',
   './manifest.webmanifest',
   './components/lucide.js?v=94',
   './cfg.js?v=92',
-  './data-exchange.js',
+  './data-exchange.js?v=100',
   './db.js?v=94',
   './state.js?v=82',
   './preferences.js?v=68',
@@ -22,7 +22,7 @@ const CORE_ASSETS = [
   './components/confirm-dialog.js?v=98',
   './ui-week-strip.js?v=62',
   './ui-month-calendar.js?v=97',
-  './ui-session.js?v=96',
+  './ui-session.js?v=100',
   './ui-exercise-read.js?v=96',
   './vendor/fflate.js?v=94',
   './exercise-images.js?v=94',
@@ -40,7 +40,7 @@ const CORE_ASSETS = [
   './ui-fithero-mapping.js?v=79',
   './ui-volume.js?v=99',
   './ui-stats.js?v=98',
-  './ui-session-execution-edit.js?v=95',
+  './ui-session-execution-edit.js?v=100',
   './github-sync.js?v=64',
   './ui-coach.js?v=91',
   './init.js?v=98',
@@ -51,7 +51,7 @@ const CORE_ASSETS = [
 const ASSETS = [
   './',
   './index.html',
-  './style.css?v=98',
+  './style.css?v=100',
   './data/exercices.json',
   './data/media/01qpYSe.gif',
   './data/media/03lzqwk.gif',

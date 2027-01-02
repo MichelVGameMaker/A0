@@ -16,8 +16,6 @@
         session: null,
         isNew: false
     };
-    let detailsPopover = null;
-    let detailsPopoverCleanup = null;
     const sessionScrollState = {
         top: 0,
         pendingRestore: false,
@@ -50,7 +48,7 @@
     });
 
     function wireSessionMetadata() {
-        const { sessionLocation, sessionTrainingType } = ensureRefs();
+        const { sessionLocation, sessionTrainingType, sessionFatigue } = ensureRefs();
         // Serialize changes to the same day so rapid selections cannot overwrite each other.
         const wire = (select, field, normalize) => select?.addEventListener('change', event => {
             const date = new Date(A.activeDate);
@@ -67,6 +65,8 @@
             });
         });
         A.waitForSessionMetadata = () => pendingSessionMetadata;
+        A.components.controls.fillSelect(sessionFatigue, Array.from({length:10}, (_,i) => String(i+1)), 'Fatigue');
+        wire(sessionFatigue, 'fatigue', value => value ? Number(value) : null);
         wire(sessionLocation, 'location', A.normalizeTrainingLocation);
         wire(sessionTrainingType, 'training_type', A.normalizeTrainingType);
     }
@@ -93,86 +93,6 @@
         history.className = 'exercise-card-stats-cell exercise-card-stats-cell--history';
         history.textContent = historyLabel || 'Historique';
         element.append(spacer, reps, volume, rpe, history);
-    }
-
-    function clearDetailsPopover() {
-        if (detailsPopover) {
-            detailsPopover.remove();
-            detailsPopover = null;
-        }
-        if (detailsPopoverCleanup) {
-            detailsPopoverCleanup();
-            detailsPopoverCleanup = null;
-        }
-    }
-
-    function showDetailsPopover(target, instructionsText, commentsText, symmetry, effectiveType, stopReason) {
-        if (!target) {
-            return;
-        }
-        clearDetailsPopover();
-        const popover = document.createElement('div');
-        popover.className = 'exec-medal-popover exec-details-popover';
-        const text = document.createElement('div');
-        text.className = 'exec-details-popover__text';
-        const instructions = typeof instructionsText === 'string' ? instructionsText.trim() : '';
-        const comments = typeof commentsText === 'string' ? commentsText.trim() : '';
-        if (!instructions && !comments && typeof symmetry !== 'boolean' && !effectiveType && !stopReason) {
-            text.textContent = 'Aucune instructions / commentaires';
-        } else {
-            if (instructions) {
-                const instructionsNode = document.createElement('div');
-                instructionsNode.textContent = `Instructions : ${instructions}`;
-                text.appendChild(instructionsNode);
-            }
-            if (comments) {
-                const commentsNode = document.createElement('div');
-                commentsNode.textContent = `Commentaires : ${comments}`;
-                text.appendChild(commentsNode);
-            }
-        }
-        if (typeof symmetry === 'boolean') {
-            const symmetryNode = document.createElement('div');
-            symmetryNode.textContent = 'Exécution : ' + A.executionSymmetryLabel(symmetry);
-            text.appendChild(symmetryNode);
-        }
-        for (const [label, value] of [['Type', A.trainingTypeLabel(effectiveType)], ['Motif d’arrêt', A.stopReasonLabel(stopReason)]]) {
-            if (!value) continue;
-            const node = document.createElement('div');
-            node.textContent = label + ' : ' + value;
-            text.appendChild(node);
-        }
-        popover.append(text);
-        document.body.appendChild(popover);
-        const rect = target.getBoundingClientRect();
-        const popRect = popover.getBoundingClientRect();
-        const padding = 8;
-        let left = rect.left + rect.width / 2 - popRect.width / 2;
-        left = Math.max(padding, Math.min(left, window.innerWidth - popRect.width - padding));
-        let top = rect.top - popRect.height - padding;
-        if (top < padding) {
-            top = rect.bottom + padding;
-        }
-        popover.style.left = `${left}px`;
-        popover.style.top = `${top}px`;
-        detailsPopover = popover;
-        const handleClose = (event) => {
-            if (popover.contains(event.target) || target.contains(event.target)) {
-                return;
-            }
-            clearDetailsPopover();
-        };
-        const cleanup = () => {
-            document.removeEventListener('click', handleClose);
-            window.removeEventListener('scroll', handleClose, true);
-            window.removeEventListener('resize', handleClose);
-        };
-        detailsPopoverCleanup = cleanup;
-        window.setTimeout(() => {
-            document.addEventListener('click', handleClose);
-            window.addEventListener('scroll', handleClose, true);
-            window.addEventListener('resize', handleClose);
-        }, 0);
     }
 
     function attachSessionCardPressHandlers(card) {
@@ -425,7 +345,6 @@
             refs.analysisDate = key;
             updateAnalysisButton(key);
         }
-        clearDetailsPopover();
         const [session] = await Promise.all([db.getSession(key), updateSessionNavigation()]);
         if (stale()) return;
         const instructions = await resolveSessionInstructionsText(session);
@@ -477,18 +396,12 @@
             const detailsButton = document.createElement('button');
             detailsButton.type = 'button';
             detailsButton.className = 'exercise-card-menu-button';
-            detailsButton.append(A0Icons.icon('Info', 21));
-            detailsButton.setAttribute('aria-label', "Afficher les instructions et commentaires de l'exercice");
-            detailsButton.addEventListener('click', (event) => {
+            detailsButton.append(A0Icons.icon('Pencil', 20));
+            detailsButton.setAttribute('aria-label', 'Modifier les informations de l’exercice · ' + exerciseName);
+            detailsButton.addEventListener('click', event => {
                 event.stopPropagation();
-                const instructions = typeof exercise.instructions_routine_exercice === 'string'
-                    ? exercise.instructions_routine_exercice.trim()
-                    : '';
-                const comments = typeof exercise.comments_session_exercice === 'string'
-                    ? exercise.comments_session_exercice.trim()
-                    : '';
-                showDetailsPopover(detailsButton, instructions, comments, exercise.is_asymmetric,
-                    A.effectiveTrainingType({ training_type: refs.sessionTrainingType?.value ?? session.training_type }, exercise), exercise.stop_reason);
+                setSessionScrollTarget(exerciseInstanceId);
+                void A.openExecMoveMeta({ currentId: exerciseInstanceId, details: true });
             });
             titleRow.append(detailsButton);
             const setsWrapper = document.createElement('div');
@@ -508,7 +421,9 @@
         updateSessionCommentsPreview(session);
         updateSessionInstructionsPreview(instructions);
         A.populateTrainingLocationSelect(refs.sessionLocation, session?.location);
-        A.populateTrainingTypeSelect(refs.sessionTrainingType, session?.training_type);
+        A.populateTrainingTypeSelect(refs.sessionTrainingType, session?.training_type, 'Type');
+        refs.sessionFatigue.value = session?.fatigue ?? '';
+        A.components.controls.bindSelect(refs.sessionFatigue);
         updateSessionDurationPreview(session);
         if (!cards.childElementCount) {
             const empty = document.createElement('div');
@@ -1404,6 +1319,7 @@
         refs.sessionEditorCancel = document.getElementById('sessionEditorCancel');
         refs.dlgExecMoveEditor = document.getElementById('dlgExecMoveEditor');
         refs.btnSessionComments = document.getElementById('btnSessionComments');
+        refs.sessionFatigue = document.getElementById('sessionFatigue');
         refs.sessionLocation = document.getElementById('sessionLocation');
         refs.sessionTrainingType = document.getElementById('sessionTrainingType');
         refs.sessionCommentsPreview = document.getElementById('sessionCommentsPreview');
