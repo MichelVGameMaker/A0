@@ -48,7 +48,7 @@ Le titre mensuel ouvre les douze mois. Toucher ensuite l’année ouvre la grill
 
 ## Statistiques
 
-L’entrée ouvre Volume. Toucher une ligne descend vers Muscle puis Exercice. Toucher le titre ou Retour restaure le niveau parent et sa position. Les flèches suivent les lignes disponibles, sans boucle. La fiche exercice reste accessible depuis la bibliothèque.
+L’entrée ouvre Volume. Toucher une ligne descend vers Muscle puis Exercice. Toucher le titre ou Retour restaure le niveau parent et sa position. Au niveau Muscle, chaque rubrique (principal et secondaire) classe les exercices par nombre décroissant de séries efficaces sur la période ou la semaine sélectionnée. À égalité, conserver l’ordre initial. Les flèches suivent les lignes disponibles, sans boucle. La fiche exercice reste accessible depuis la bibliothèque.
 
 Les dates sont visibles pour chaque choix. La semaine va du lundi au dimanche et le mois couvre le mois civil entier. La période commune propose semaine et mois en cours, puis 28, 91 et 365 jours, aujourd’hui compris, puis Calendrier. Une ancienne préférence de six mois revient à Sem. La fiche Exercice propose 1, 3 et 12 mois puis Calendrier.
 

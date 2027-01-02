@@ -199,9 +199,10 @@
         } else {
             const lists = groups(muscle, range);
             const primary = lists[0].flatMap(item => item.entries);
-            const filtered = lists.map(list => list.map(({exercise, entries}) => ({
-                exercise, entries: view.week ? entries.filter(e => A.stats.getWeekKey(e.dateObj) === view.week) : entries
-            })).filter(item => item.entries.length));
+            const filtered = lists.map(list => list.map(({exercise, entries}) => {
+                const visible = view.week ? entries.filter(e => A.stats.getWeekKey(e.dateObj) === view.week) : entries;
+                return { exercise, entries: visible, count: totals(visible).sets };
+            }).filter(item => item.entries.length).sort((a,b) => b.count - a.count));
             const sequence = level === 1 ? muscles : filtered.flat().map(item => item.exercise);
             const index = sequence.indexOf(level === 1 ? muscle : exercise);
             neighbors(sequence[index - 1], index < 0 ? null : sequence[index + 1]);
@@ -303,9 +304,8 @@
         lists.forEach((list, i) => {
             if (!list.length) return;
             body.append(node('strong','analysis-title',i ? 'Muscle secondaire' : 'Muscle principal'));
-            for (const {exercise, entries} of list) {
+            for (const {exercise, entries, count} of list) {
                 const content = node('span','analysis-summary');
-                const count = entries.reduce((n,e) => n + e.metrics.setCount, 0);
                 content.append(node('strong','analysis-title',name(exercise)),
                     node('span','analysis-note', entries.length + (entries.length > 1 ? ' séances' : ' séance') + ' · ' + count + (count > 1 ? ' séries' : ' série')));
                 body.append(link(content, () => enter(2,exercise)));

@@ -871,9 +871,12 @@ def statistics(page):
         const set = (reps,weight,rpe) => ({done:true,reps,weight,rpe,rest:75});
         await db.put('exercises',{id:'stat-a',name:'Curl incliné aux haltères sur banc',muscle:'biceps'});
         await db.put('exercises',{id:'stat-b',name:'Rowing',muscle:'lats',secondaryMuscles:['biceps']});
+        await db.put('exercises',{id:'stat-c',name:'Alterné',muscle:'biceps'});
+        await db.put('exercises',{id:'stat-d',name:'Autre tirage',muscle:'lats',secondaryMuscles:['biceps']});
         for (const [id,sets] of [['stat-alpha',[set(8,20,7),set(5,25,6)]],['stat-bravo',[set(10,40,null)]]]) {
             await db.put('sessions',{id,date,exercises:[
-                {exercise_id:'stat-a',sets},{exercise_id:'stat-b',sets:[set(5,15,8)]}
+                {exercise_id:'stat-a',sets},{exercise_id:'stat-b',sets:[set(5,15,8)]},
+                ...['stat-c','stat-d'].map(exercise_id => ({exercise_id,sets:[set(5,10,id==='stat-alpha'?8:6)]}))
             ]});
         }
         await App.openVolume();
@@ -901,7 +904,8 @@ def statistics(page):
     links.first.tap()
     expect(page.locator("#navBack")).to_have_attribute("aria-label","Retour à Statistiques")
     expect(root.locator("#analysisPrev")).to_be_disabled()
-    expect(links).to_have_count(2)
+    expect(links).to_have_count(4)
+    expect(links.locator('.analysis-note')).to_have_text(['2 séances · 2 séries', '2 séances · 1 série'] * 2)
     expect(links.first).to_contain_text('2 séances · 2 séries')
     expect(root.locator('rect.stats-chart-bar')).to_have_count(1)
     root.locator(".analysis-card [data-value=sessions]").tap()
@@ -939,6 +943,7 @@ def statistics(page):
     rows.first.locator(".analysis-choice").tap()
     expect(root.locator(".set-row")).to_have_count(1)
     root.locator("#analysisNext").tap()
+    expect(root.locator("#analysisUp")).to_contain_text("Alterné")
     expect(root.locator(".set-row")).to_have_count(0)
     expect(page.locator("#navBack")).to_have_attribute("aria-label","Retour")
     page.locator("#navBack").tap()

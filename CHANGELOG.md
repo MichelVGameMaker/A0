@@ -2,6 +2,10 @@
 
 Historique synthétique à partir de la refonte récente. Pour chaque livraison, ajouter en tête le changement visible, les parcours touchés et les protections importantes. La version désigne le cache applicatif.
 
+## v99
+
+- Statistiques → Muscle · Les exercices sont triés par nombre décroissant de séries efficaces dans chaque rubrique. Les flèches suivent cet ordre.
+
 ## v98
 
 - Bilan de séance · Le lieu ne limite plus les comparaisons. Un type d’entraînement absent est compatible avec tous les types.
