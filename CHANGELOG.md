@@ -2,6 +2,11 @@
 
 Historique synthétique à partir de la refonte récente. Pour chaque livraison, ajouter en tête le changement visible, les parcours touchés et les protections importantes. La version désigne le cache applicatif.
 
+## v102
+
+- Séance et Routine · Les totaux passent au-dessus des séries sur les cartes et dans la saisie. Réps et Poids ont la même largeur. La date de référence en séance est plus compacte.
+- Statistiques et Histo · Les intitulés reprennent ceux de Séance. Histo conserve la colonne 1RM et retire la légende finale.
+
 ## v101
 
 - Séance et saisie des séries · Un bandeau commun avant l’ajout de série affiche notamment le nombre de séries efficaces et le repos moyen renseigné.

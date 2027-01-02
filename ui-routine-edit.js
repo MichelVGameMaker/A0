@@ -962,9 +962,7 @@
             showDetailsPopover(info, current.instructions_routine_exercice);
         });
         titleRow.append(name, info);
-        const statsLine = document.createElement('div');
-        statsLine.className = 'exercise-card-stats routine-stats';
-        renderExerciseStatsLine(statsLine, move.sets);
+        const statsLine = A.components.setRow.routineTotals(move.sets);
         const setsWrapper = document.createElement('div');
         setsWrapper.className = 'session-card-sets';
         renderRoutineCardSets(move, setsWrapper);
@@ -1029,7 +1027,7 @@
             return false;
         }
         if (statsLine) {
-            renderExerciseStatsLine(statsLine, move?.sets);
+            statsLine.replaceWith(A.components.setRow.routineTotals(move.sets));
         }
         renderRoutineCardSets(move, setsWrapper);
         A.components.setRow.added(setsWrapper.querySelectorAll('.set-row')[move.sets.length - 1]);
@@ -1381,90 +1379,6 @@
             lines.pop();
         }
         return lines.join('\n');
-    }
-
-    function formatExerciseMetricSingleDecimal(value) {
-        const numeric = Number(value);
-        if (!Number.isFinite(numeric)) {
-            return '—';
-        }
-        return formatSynopsisNumber(numeric);
-    }
-
-    function computeExerciseStatsLine(sets) {
-        const eligibleSets = (Array.isArray(sets) ? sets : []).filter((set) => {
-            const rpe = Number(set?.rpe);
-            const reps = Number(set?.reps);
-            const weight = Number(set?.weight);
-            return Number.isFinite(rpe) && rpe >= (A.getMinTrackedRpe?.() ?? 7) && Number.isFinite(reps) && reps > 0 && Number.isFinite(weight) && weight > 0;
-        });
-        if (!eligibleSets.length) {
-            return {
-                orm: null,
-                ormRpe: null,
-                rpeAvg: null
-            };
-        }
-        let ormSum = 0;
-        let ormCount = 0;
-        let ormRpeSum = 0;
-        let ormRpeCount = 0;
-        let rpeSum = 0;
-        let rpeCount = 0;
-        eligibleSets.forEach((set) => {
-            const reps = Number(set?.reps);
-            const weight = Number(set?.weight);
-            const rpe = Number(set?.rpe);
-            const orm = A.calculateOrm?.(weight, reps);
-            if (Number.isFinite(orm)) {
-                ormSum += orm;
-                ormCount += 1;
-            }
-            const ormRpe = A.calculateOrmWithRpe?.(weight, reps, rpe);
-            if (Number.isFinite(ormRpe)) {
-                ormRpeSum += ormRpe;
-                ormRpeCount += 1;
-            }
-            if (Number.isFinite(rpe)) {
-                rpeSum += rpe;
-                rpeCount += 1;
-            }
-        });
-        return {
-            orm: ormCount ? ormSum / ormCount : null,
-            ormRpe: ormRpeCount ? ormRpeSum / ormRpeCount : null,
-            rpeAvg: rpeCount ? rpeSum / rpeCount : null
-        };
-    }
-
-    function formatExerciseStatsValues(sets) {
-        const stats = computeExerciseStatsLine(sets);
-        return {
-            orm: formatExerciseMetricSingleDecimal(stats.orm),
-            ormRpe: formatExerciseMetricSingleDecimal(stats.ormRpe),
-            rpeAvg: formatExerciseMetricSingleDecimal(stats.rpeAvg)
-        };
-    }
-
-    function renderExerciseStatsLine(element, sets) {
-        if (!element) {
-            return;
-        }
-        const values = formatExerciseStatsValues(sets);
-        element.innerHTML = '';
-        const spacer = document.createElement('span');
-        spacer.className = 'exercise-card-stats-cell exercise-card-stats-cell--spacer';
-        spacer.setAttribute('aria-hidden', 'true');
-        const orm = document.createElement('span');
-        orm.className = 'exercise-card-stats-cell';
-        orm.textContent = values.orm;
-        const ormRpe = document.createElement('span');
-        ormRpe.className = 'exercise-card-stats-cell';
-        ormRpe.textContent = values.ormRpe;
-        const rpe = document.createElement('span');
-        rpe.className = 'exercise-card-stats-cell';
-        rpe.textContent = values.rpeAvg;
-        element.append(spacer, orm, ormRpe, rpe);
     }
 
     function safeInt(value, fallback = null) {

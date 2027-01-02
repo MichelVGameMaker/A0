@@ -15,7 +15,7 @@
         showSessionTab: true,
         metaMode: 'history',
         historyCursor: 0,
-        historyLabel: 'Historique',
+        historyLabel: 'Histo',
         historySessionCount: 0,
         pendingFocus: null,
         replaceCallerScreen: 'screenExecEdit'
@@ -719,9 +719,9 @@
 
     function getMetaModeLabel(mode = state.metaMode) {
         if (mode !== 'history') {
-            return 'Historique';
+            return 'Histo';
         }
-        return state.historyLabel || 'Historique';
+        return state.historyLabel || 'Histo';
     }
 
     function getNextMetaMode() {
@@ -790,10 +790,9 @@
     function refreshTotals() {
         const exercise = getExercise();
         const host = document.getElementById('execTotals');
-        if (!exercise || state.routineContext) return host.replaceChildren();
-        host.replaceChildren(A.components.setRow.totals(A.stats.computeMetrics(exercise.sets || []), {
-            historyLabel: getMetaHeaderLabel()
-        }));
+        const summary = A.components.setRow.totals(A.stats.computeMetrics(exercise?.sets || []), {historyLabel: ''});
+        host.querySelectorAll(':scope > span').forEach(cell => cell.remove());
+        host.prepend(...summary.children);
     }
 
     async function renderSets() {
@@ -878,7 +877,7 @@
             return;
         }
         const meta = metaOverride || (await buildSetMeta(exercise, sets));
-        state.historyLabel = meta?.activeHistoryLabel || 'Historique';
+        state.historyLabel = meta?.activeHistoryLabel || 'Histo';
         state.historySessionCount = safeInt(meta?.historySessions?.length, 0);
         refreshTotals();
         const { execMetaToggle } = assertRefs();
@@ -1744,14 +1743,14 @@
 
     function formatDateKeyForMeta(dateKey) {
         if (!dateKey || typeof dateKey !== 'string') {
-            return 'Historique';
+            return 'Histo';
         }
         const [year, month, day] = dateKey.split('-').map((part) => Number(part));
         const date = new Date(year, (month || 1) - 1, day || 1);
         if (Number.isNaN(date.getTime())) {
-            return 'Historique';
+            return 'Histo';
         }
-        return formatExecDateTab(date);
+        return date.toLocaleDateString('fr-FR', {day:'2-digit', month:'2-digit', year:'2-digit'});
     }
 
     function formatOrmValue(value) {

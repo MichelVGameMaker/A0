@@ -568,10 +568,9 @@
             const selected = selectedDateKey === sessionDateKey;
             const weightUnit = unit === 'imperial' ? 'lb' : 'kg';
             const context = [A.trainingTypeLabel(trainingType), A.stopReasonLabel(stopReason)].filter(Boolean).join(' • ');
-            const extra = historyEstimates(sets, weightUnit);
             const wrapper = A.components.exerciseSessionCard({
                 id: container.id + '-series-' + sessionDateKey, date: formatSessionDate(sessionDateKey),
-                sets, metrics, unit, selected, context, extra, open: true,
+                sets, metrics, unit, selected, context, open: true,
                 headline: metrics.orm == null ? '—' : formatOrmValue(metrics.orm) + ' ' + weightUnit,
                 onChoose: () => openSessionFromHistory(sessionDateKey, exerciseInstanceId)
             });
@@ -623,23 +622,6 @@
             return '—';
         }
         return typeof A.fmtUI === 'function' ? A.fmtUI(date) : date.toLocaleDateString('fr-FR');
-    }
-
-    function historyEstimates(sets, unit) {
-        const threshold = A.getMinTrackedRpe();
-        const adjusted = sets.map(set => A.stats.estimate(set, true));
-        const values = sets.map(set => A.stats.estimate(set));
-        function mean(series) {
-            const eligible = series.filter((value, i) => Number.isFinite(value) && A.stats.isEffectiveSet(sets[i], threshold));
-            return eligible.length ? formatOrmValue(eligible.reduce((sum, v) => sum + v, 0) / eligible.length) + ' ' + unit : '—';
-        }
-        const lines = [];
-        if (values.some(Number.isFinite)) lines.push('1RM moyen ' + mean(values));
-        if (adjusted.some(Number.isFinite)) {
-            lines.push('ajusté ' + mean(adjusted));
-            lines.push('1RM ajustés (' + unit + ') ' + adjusted.map(v => v == null ? '—' : formatOrmValue(v)).join(' / '));
-        }
-        return lines.join(' · ');
     }
 
     function formatOrmValue(value) {

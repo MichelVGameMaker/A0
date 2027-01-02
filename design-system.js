@@ -190,7 +190,7 @@
     const sampleMetrics = window.App.stats.computeMetrics(sampleSets);
     find('#dsAnalysisRow').append(setRow.totals(sampleMetrics),
       setRow.card(sampleSets[0],0,{readOnly:true,orm:sampleMetrics.orm}),
-      setRow.totals(sampleMetrics,{historyLabel:'Historique'}));
+      setRow.totals(sampleMetrics,{historyLabel:'09/03/25'}));
     const modal = window.App.components.modalDialog.bind(find('.modal-standard')).open;
     find('[data-modal]').onclick = modal;
     root.querySelectorAll('select').forEach(window.App.components.controls.bindSelect);

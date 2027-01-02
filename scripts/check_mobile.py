@@ -691,7 +691,15 @@ def series_keyboard(page):
     page.evaluate("window.originalSetRows = Array.from(execSets.children)")
     tap("fait")
     expect(page.locator("#execSets .exec-set-executed")).to_have_count(1)
-    expect(page.locator("#execTotals .exercise-card-stats-cell:nth-child(-n+5)")).to_have_text(["1","8","200","8","1:20"])
+    assert page.locator("#execTotals").evaluate("""header => {
+        const row = document.querySelector('#execSets .set-row');
+        const center = el => el.getBoundingClientRect().left + el.getBoundingClientRect().width / 2;
+        return header.getBoundingClientRect().bottom <= row.getBoundingClientRect().top &&
+            [...header.children].slice(0,5).map(c=>c.firstChild.textContent).join() === 'Séries,Réps,Poids,RPE,Repos' &&
+            header.children.length === 6 && !header.lastElementChild.querySelector('strong') &&
+            [...header.children].every((c,i)=>Math.abs(center(c)-center(row.children[i]))<1);
+    }""")
+    expect(page.locator("#execTotals strong")).to_have_text(["1","8","200","8","1:20"])
     assert page.evaluate("setEffects") == [["3","add"],["0","done"]]
     assert rows.first.evaluate("""row => row===originalSetRows[0] &&
         row.hasAttribute('data-confirmed') && getComputedStyle(row,'::after').backgroundImage!=='none'""")
@@ -728,6 +736,7 @@ def series_keyboard(page):
     page.evaluate("App.openRoutineMoveEdit({routineId:'test',moveId:'m',focusSetIndex:1})")
     rows=page.locator("#routineMoveSets .routine-set-row")
     selected(1)
+    expect(page.locator("#routineTotals strong").first).to_have_text("3")
     page.locator("#routineMoveAddSet").tap()
     selected(3)
     for count in (3,2,1,0):

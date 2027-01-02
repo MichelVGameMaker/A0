@@ -370,7 +370,7 @@
     }
 
     A.components.exerciseSessionCard = function ({id, date, sets, metrics, unit, headline, selected,
-        open, onChoose, onToggle, context, extra}) {
+        open, onChoose, onToggle, context}) {
         const card = node('article','exercise-history-session analysis-session' + (selected ? ' is-selected' : ''));
         const choose = node('button','analysis-choice');
         choose.type = 'button';
@@ -394,7 +394,6 @@
                 const orm = A.stats.estimate(set);
                 panel.append(A.components.setRow.card(set,index,{readOnly:true, orm:orm == null ? null : Math.round(orm*10)/10}));
             }
-            if (extra) panel.append(node('div','analysis-note',extra));
         }
         disclose(open);
         toggle.onclick = onToggle || (() => disclose(panel.hidden));

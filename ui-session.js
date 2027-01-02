@@ -367,7 +367,7 @@
             const meta =
                 typeof A.buildSessionExerciseMeta === 'function'
                     ? await A.buildSessionExerciseMeta(exercise, sets, { dateKey: key, history })
-                    : { goalsByPos: new Map(), activeHistoryLabel: 'Historique', activeHistorySets: [] };
+                    : { goalsByPos: new Map(), activeHistoryLabel: 'Histo', activeHistorySets: [] };
             if (stale()) return;
             const detailsButton = document.createElement('button');
             detailsButton.type = 'button';
@@ -427,7 +427,7 @@
             providedMeta
             || (typeof A.buildSessionExerciseMeta === 'function'
                 ? await A.buildSessionExerciseMeta(exercise, sets, { dateKey })
-                : { goalsByPos: new Map(), medalsByPos: new Map(), activeHistorySets: [], activeHistoryLabel: 'Historique' });
+                : { goalsByPos: new Map(), medalsByPos: new Map(), activeHistorySets: [], activeHistoryLabel: 'Histo' });
         if (sets.length) {
             sets.forEach((set, index) => {
                 const pos = set?.pos ?? index + 1;
@@ -447,8 +447,8 @@
                 }));
             });
         }
-        setsWrapper.append(A.components.setRow.totals(A.stats.computeMetrics(sets), {
-            historyLabel: meta?.activeHistoryLabel || 'Historique'
+        setsWrapper.prepend(A.components.setRow.totals(A.stats.computeMetrics(sets), {
+            historyLabel: meta?.activeHistoryLabel || 'Histo'
         }));
         const addSetButton = document.createElement('button');
         addSetButton.type = 'button';
@@ -482,7 +482,7 @@
         const meta =
             typeof A.buildSessionExerciseMeta === 'function'
                 ? await A.buildSessionExerciseMeta(exercise, sets, { dateKey })
-                : { goalsByPos: new Map(), medalsByPos: new Map(), activeHistorySets: [], activeHistoryLabel: 'Historique' };
+                : { goalsByPos: new Map(), medalsByPos: new Map(), activeHistorySets: [], activeHistoryLabel: 'Histo' };
         await renderSessionCardSets({ exercise, setsWrapper, dateKey, meta });
         A.components.setRow.added(setsWrapper.querySelectorAll('.set-row')[sets.length - 1]);
         return true;

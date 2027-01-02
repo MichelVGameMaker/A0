@@ -255,6 +255,7 @@
         ensureInlineEditor()?.close();
         if (!state.pendingFocus || !move?.sets?.length) inlineKeyboard?.detach?.();
         routineMoveSets.innerHTML = '';
+        refreshRoutineTotals(move);
         if (!move) {
             return;
         }
@@ -968,7 +969,12 @@
         }, 250);
     }
 
+    function refreshRoutineTotals(move) {
+        document.getElementById('routineTotals').replaceChildren(A.components.setRow.routineTotals(move?.sets || []));
+    }
+
     async function persistRoutine(options = {}) {
+        refreshRoutineTotals(findMove());
         const { refresh = true } = options;
         if (!state.routine) {
             return;

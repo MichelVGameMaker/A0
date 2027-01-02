@@ -78,29 +78,32 @@
         return row;
     }
 
-    // The same five totals occupy the matching columns in all four views.
-    function totals(metrics, { historyLabel, unit = 'kg' } = {}) {
+    function routineTotals(sets = []) {
+        const planned = sets.map(set => ({ ...set, done: true }));
+        return totals(A.stats.computeMetrics(planned), { routine: true });
+    }
+
+    function totals(metrics, { historyLabel, unit = 'kg', routine = false } = {}) {
         const summary = document.createElement('span');
-        const compact = historyLabel !== undefined;
-        summary.className = compact ? 'exercise-card-stats set-totals' : 'analysis-facts';
+        const execution = historyLabel !== undefined || routine;
+        summary.className = execution ? 'exercise-card-stats set-totals' : 'analysis-facts';
+        if (routine) summary.classList.add('routine-stats');
         const rest = metrics.avgRest == null ? '—' : restLabel(metrics.avgRest);
-        const facts = [['Séries', metrics.setCount], ['Rép.', metrics.reps],
-            ['Vol. ' + unit, metrics.volume], ['RPE', metrics.avgRpe], ['Repos', rest],
-            compact ? ['Historique', historyLabel || 'Historique'] : ['1RM ' + unit, metrics.orm]];
+        const facts = [['Séries', metrics.setCount], ['Réps', metrics.reps],
+            ['Poids', metrics.volume], ['RPE', metrics.avgRpe], ['Repos', rest]];
+        if (!execution) facts.push(['1RM ' + unit, metrics.orm]);
         for (const [label, value] of facts) {
             const cell = document.createElement('span');
-            const text = typeof value === 'string' ? value : value == null ? '—'
+            const strong = document.createElement('strong');
+            strong.textContent = typeof value === 'string' ? value : value == null ? '—'
                 : value.toLocaleString('fr-FR', { maximumFractionDigits: 1 });
-            if (compact) {
-                cell.className = 'exercise-card-stats-cell';
-                cell.textContent = text;
-                cell.setAttribute('aria-label', label + ' ' + text);
-            } else {
-                const strong = document.createElement('strong');
-                strong.textContent = text;
-                cell.append(label, strong);
-            }
+            cell.append(label, strong);
             summary.append(cell);
+        }
+        if (historyLabel) {
+            const reference = document.createElement('span');
+            reference.textContent = historyLabel;
+            summary.append(reference);
         }
         return summary;
     }
@@ -137,5 +140,5 @@
         ], 440);
     }
 
-    components.setRow = { added, completed, setStatus, card, history, totals, editor: (set, index, routine) => create(set, index, { routine, editor: true }) };
+    components.setRow = { added, completed, setStatus, card, history, totals, routineTotals, editor: (set, index, routine) => create(set, index, { routine, editor: true }) };
 })();

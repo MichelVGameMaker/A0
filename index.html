@@ -59,7 +59,7 @@
   </script>
   <!-- Manifest + CSS -->
   <link rel="manifest" href="./manifest.webmanifest" />
-  <link rel="stylesheet" href="style.css?v=101" />
+  <link rel="stylesheet" href="style.css?v=102" />
 <link rel="stylesheet" href="design-system.css?v=91">
 </head>
 
@@ -159,17 +159,11 @@
             <div id="sessionSeriesPanel">
             <div id="execSetsLayout" class="exec-sets-layout">
                 <div class="exec-sets-column exec-sets-current">
-                    <div class="exec-grid exec-head routine-set-grid routine-set-head routine-set-grid--with-meta">
-                        <div class="lbl">#</div>
-                        <div class="lbl">Reps</div>
-                        <div class="lbl">Poids</div>
-                        <div class="lbl">RPE</div>
-                        <div class="lbl">Repos</div>
-                        <button id="execMetaToggle" class="exec-meta-toggle lbl" type="button" aria-pressed="true">Historique</button>
+                    <div id="execTotals" class="exercise-card-stats set-totals">
+                        <button id="execMetaToggle" class="exec-meta-toggle lbl" type="button" aria-pressed="true">Histo</button>
                     </div>
 
                     <div id="execSets"></div>
-                    <div id="execTotals"></div>
                 </div>
             </div>
             <div class="add-actions">
@@ -177,14 +171,7 @@
             </div>
             </div>
             <div id="routineMoveTabRoutine" hidden>
-            <div class="exec-grid exec-head routine-set-grid routine-set-head">
-                <div class="lbl">#</div>
-                <div class="lbl">Reps</div>
-                <div class="lbl">Poids</div>
-                <div class="lbl">RPE</div>
-                <div class="lbl">Repos</div>
-            </div>
-
+            <div id="routineTotals"></div>
             <div id="routineMoveSets"></div>
 
             <div class="add-actions">
@@ -259,7 +246,7 @@
         <div class="bloque">
             <div class="row between">
                 <span class="lbl">Version de l’application</span>
-                <span class="element" id="appVersion">v101</span>
+                <span class="element" id="appVersion">v102</span>
             </div>
             <div class="row">
                 <button id="btnSettingsUpdate" class="btn minor full"><i data-lucide="RefreshCw" data-size="20"></i> Update</button>
@@ -1833,22 +1820,22 @@
 <script src="preferences.js?v=68"></script>
 <script src="components/controls.js?v=92"></script>
 <script src="components/list-card.js?v=65"></script>
-<script src="components/set-row.js?v=101"></script>
+<script src="components/set-row.js?v=102"></script>
 <script src="components/tag-group.js?v=83"></script>
 <script src="components/set-editor.js?v=56"></script>
 <script src="components/modal-dialog.js?v=91"></script>
 <script src="components/confirm-dialog.js?v=98"></script>
 <script src="ui-week-strip.js?v=62"></script>
 <script src="ui-month-calendar.js?v=97"></script>
-<script src="ui-session.js?v=101"></script>
-<script src="ui-exercise-read.js?v=101"></script>
+<script src="ui-session.js?v=102"></script>
+<script src="ui-exercise-read.js?v=102"></script>
 <script src="vendor/fflate.js?v=94"></script>
 <script src="exercise-images.js?v=94"></script>
 <script src="ui-exercise-edit.js?v=95"></script>
 <script src="ui-exercises-list.js?v=94"></script>
 <script src="ui-routines-list.js?v=92"></script>
-<script src="ui-routine-edit.js?v=67"></script>
-<script src="ui-routine-execution-edit.js?v=95"></script>
+<script src="ui-routine-edit.js?v=102"></script>
+<script src="ui-routine-execution-edit.js?v=102"></script>
 <script src="ui-planning.js?v=83"></script>
 <script src="ui-meso.js?v=83"></script>
 <script src="ui-progression.js?v=63"></script>
@@ -1856,12 +1843,12 @@
 <script src="ui-settings.js?v=98"></script>
 <script src="ui-admin.js?v=63"></script>
 <script src="ui-fithero-mapping.js?v=79"></script>
-<script src="ui-volume.js?v=101"></script>
+<script src="ui-volume.js?v=102"></script>
 <script src="ui-stats.js?v=101"></script>
-<script src="ui-session-execution-edit.js?v=101"></script>
+<script src="ui-session-execution-edit.js?v=102"></script>
 <script src="github-sync.js?v=64"></script>
 <script src="ui-coach.js?v=91"></script>
-<script src="design-system.js?v=101"></script>
+<script src="design-system.js?v=102"></script>
 <script src="init.js?v=98"></script>
 
 <!-- ==================== -->
